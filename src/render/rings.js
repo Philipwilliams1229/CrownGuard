@@ -120,6 +120,7 @@ const lump = (G, cx, cy, r, tones, seed, dens = 1, wk = 0.3, wl = 0.8) => {
   const n = tones.length, cell = Math.max(2, r * 0.5);
   for (let y = Math.floor(cy - r * 1.15); y <= Math.ceil(cy + r * 1.15); y++) for (let x = Math.floor(cx - r * 1.15); x <= Math.ceil(cx + r * 1.15); x++) {
     const dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r;
+    if (dx * dx + dy * dy > 1.28) continue;                  // (past the biggest lump: most of the box)
     const d = Math.sqrt(dx * dx + dy * dy), edge = 0.8 + 0.32 * vnoise(x, y, cell, seed);
     if (d > edge) continue;
     if (dens < 1 && bay(x & 1023, y & 1023) >= dens) continue;
@@ -648,6 +649,7 @@ const cracksS = (rb) => memo(`cr|${rb}`, () => {
   }
   // the crater at the heart: rubble rim round a dark pit
   for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) {
+    if (Math.abs(x + 0.5 - c) > 10 || Math.abs(y + 0.5 - c) > 10) continue;   // (well outside it: 9 at most, and the noise is 1 either way)
     const d = Math.hypot(x + 0.5 - c, y + 0.5 - c) + (vnoise(x, y, 2, seed) - 0.5) * 2;
     if (d < 5.5) G.set(x, y, bay(x, y) < 0.7 ? EARTH[5] : EARTH[4], 230);
     else if (d < 9) { if (bay(x, y) < 0.6) G.set(x, y, y < c ? EARTH[1] : EARTH[3], 220); }
@@ -1113,6 +1115,19 @@ const hoopAt = (r, fa, fid) => {
   for (const [k, v] of HOOPS) { if (hoopBytes <= HOOP_BUDGET) break; HOOPS.delete(k); hoopBytes -= v.bytes; release(v.back.cv); release(v.front.cv); }
   return s;
 };
+// every hoop a ring of reach R will ask for as it flies out, as jobs (warm.js: painted while the hall is being raised)
+export const hoopJobs = (R) => {
+  const L = [], seen = new Set();
+  for (let q = 0; q < 200; q++) {
+    const p = q / 200, A = stepA(Math.min(1, (1 - p) * 450 / 300)), r = 2 * Math.round((R * (HOOP0 + (1 - HOOP0) * easeOut(p * 1.15)) * PX) / 2), key = r * 8 + Math.round(A * 4) - 1;
+    if (A <= 0 || r <= 4 || seen.has(key)) continue;
+    seen.add(key);
+    L.push(() => { if (HOOPS.has(key) || hoopBytes > HOOP_BUDGET * 0.8) return; const s = hoopBake(r, r >> 1, A); HOOPS.set(key, s); hoopBytes += s.bytes; });
+  }
+  return L;
+};
+// a ghast's burst, frame by frame, as the engine sends it (update.js GHAST_LIFE, GHAST_SWELL, GHAST_FLY: gbFrame's own defaults)
+export const burstJobs = () => Array.from({ length: GB_CELL.N }, (_, k) => () => { gbFrame({ ttl: 900 - (k + 0.5) / GB_CELL.N * 900 }, 900); });
 export const hoopStats = () => ({ n: HOOPS.size, mb: +(hoopBytes / 1e6).toFixed(2) });
 
 export const drawRingFx = (ctx, fx, a, g, layer = "both") => {

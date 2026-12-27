@@ -594,10 +594,14 @@ onDay(coldFigures);
 const later = (fn) => (typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 60));
 const warmStep = () => {
   const t0 = performance.now();
-  while (jobs.length && performance.now() - t0 < 4) jobs.shift()();
+  while (jobs.length && performance.now() - t0 < 4) {
+    const j = jobs.shift();
+    try { if (j() === true) jobs.unshift(j); } catch (e) { console.error("warm", e); }   // (what fails is baked on demand instead; the rest goes on)
+  }
   if (jobs.length) later(warmStep); else warmRunning = false;
 };
-// `list()` gives what to bake, [figure, clip, facing left, variant] or a function, once a `key` until the bakes are next cleared.
+// `list()` gives what to bake, [figure, clip, facing left, variant] or a function (one that answers `true` has more to do:
+// it is called again), once a `key` until the bakes are next cleared.
 // `first`: ahead of all that waits (a foe is on the road already; the castle's crews are some 280 pictures, 10 s or more on an iPhone)
 export const warmOnce = (key, list, first = false) => {
   if (warmed.has(key) || typeof document === "undefined") return;
@@ -607,8 +611,11 @@ export const warmOnce = (key, list, first = false) => {
   if (first) jobs.unshift(...out); else jobs.push(...out);
   if (!warmRunning) { warmRunning = true; later(warmStep); }
 };
+// who marches with whom: the horn that calls one calls the other (the Levy's bowmen, castle.js bowRig; Captain Hale's watchmen and crossbows)
+const COMPANY = { yeoman: ["bowman"], squire: ["bowman"], heroCaptain: ["halberdier", "crossbow"] };
 const warmType = (type) => warmOnce(type, () => {
   const d = PIX[type], v = d.variant, L = [[d.fig, "walk", false, v], [d.fig, "walk", true, v]];
+  for (const o of COMPANY[type] || []) L.push(() => warmType(o));
   if (d.fig.sheet) return L;
   if (d.views) L.push([d.views.front, "walk", false, v], [d.views.back, "walk", false, v]);
   // (a boss's blow, 2 to 17 ms a frame in headless Chromium, while he marches: facing the castle. The dragon strikes no one)

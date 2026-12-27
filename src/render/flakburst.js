@@ -205,6 +205,13 @@ const bakeFrame = (R, i) => {
   s.cv.ox = ox - s.x; s.cv.oy = oy - s.y;
   return s.cv;
 };
+// the whole shell for shards that reach `r`, frame by frame, as jobs (warm.js: painted while the Flak Crew's hall is being raised)
+export const flakJobs = (r) => Array.from({ length: NF }, (_, i) => () => {
+  const R = Math.max(20, Math.round((r * PX) / 4) * 4);
+  let set = BAKES.get(R);
+  if (!set) { set = []; BAKES.set(R, set); }
+  if (!set[i]) set[i] = bakeFrame(R, i);
+});
 // drawn in the world's units at (fx.x, fx.y): the frame its age has reached, one art px = 1 / PX world; the stars
 // reach `fx.r` world units (the shards' fragReach; 60 if the push carries none)
 export const drawFlakBurst = (ctx, fx) => {

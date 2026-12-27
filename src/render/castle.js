@@ -712,17 +712,19 @@ const underWall = (wet, ya, yb) => wet.map(([a, b]) => [Math.max(a, ya), Math.mi
 // it. Returns where its flag, smoke, slits and top are, for the live
 // pennant, torchlight and fire.
 const TOWER_E = WALL.par2;               // its east rim: it is keyed into the inner parapet
-const tower = (c, foot, o) => {
+function* tower(c, foot, o) {   // (in steps: it yields between its faces, see stoneSteps)
   const { h, x0, x1, tN, tS, yN, yS } = towerGeo(foot, o.gate);
   const seed = o.seed, E = TOWER_E;
   plinth(c, x0, yN + 1, yS, seed + 1, WALL.face0 + 1);
   westFace(c, x0, x1, tN, yS, [[x0, yN], [x1, tN], [x1, tS], [x0, yS]], seed + 3, { foot: true, dark: -0.05, corner: yS });
+  yield;
   for (const [a, b] of underWall(o.wet || [], yN, yS)) culvert(c, x0, a, b, true);
   // what stands south of it: the double wall, or (the north gate tower) the gate block
   const vis = o.gate < 0
     ? [[x0, yS], [x1, tS], [E, tS], [E, yS - HG], [GATE.face1, yS - HG], [GATE.face0, yS]]
     : [[x0, yS], [x1, tS], [E, tS], [E, yS - HI], [WALL.face2, yS - HI], [WALL.walk1, yS - HC], [WALL.face1, yS - HC], [WALL.face0, yS]];
   southFace(c, x0, yS, h, vis, [x0 - 1, tS - 1, E + 1, yS + 1], seed + 4);
+  yield;
   const slits = [];
   if (o.gate >= 0) {
     string(c, x0, x1, h, yN, yS, HC);
@@ -739,6 +741,7 @@ const tower = (c, foot, o) => {
   // the parapet juts out over both faces on a row of corbels
   corbels(c, x1 - 1.5, E, tS, [tN + 1, tS + 2.5]);
   const top = deck(c, x1, E, tN, tS, o);
+  yield;
   if (o.tier >= 2) {
     soot(c, x1 + 10, tS + 5, 9, (h - HC) * (o.tier >= 3 ? 0.8 : 0.45), seed);
     soot(c, x0 + 5, tS + 12, 4, h * (o.tier >= 3 ? 0.6 : 0.35), seed + 3);
@@ -759,7 +762,7 @@ let CASTLE = { key: "", cv: null, x0: 0, y0: 0, w: 0, h: 0, slits: [], flags: []
 // east in under an arch in it, into the shadow of the passage, the
 // portcullis's teeth hanging over the mouth. On its top, murder holes over
 // the passage, where the guards and the cauldron stand.
-const gateBlock = (c, gy, tier, hurt, out) => {
+function* gateBlock(c, gy, tier, hurt, out) {
   const S1 = CASTLE_STONE, x0 = GATE.face0, x1 = GATE.face1, lean = (x1 - x0) / HG;
   const K = keepGeo(gy);
   const yN = gy - GH, yS = gy + GH;
@@ -768,6 +771,7 @@ const gateBlock = (c, gy, tier, hurt, out) => {
   plinth(c, x0, yN + 1, m0 - ring, 44);
   plinth(c, x0, m1 + ring, yS, 45, WALL.face0 + 1);
   westFace(c, x0, x1, tN, yS, [[x0, yN], [x1, tN], [x1, tS], [x0, yS]], 43, { foot: true, dark: -0.03, corner: yS });
+  yield;
   // The gate arch, tall enough to read from across the field: plumb jambs to
   // the springing and a round head over them, a ring of pale dressed stone
   // round it. `zAt` is how high the opening (grown by `ex`) stands at y.
@@ -809,6 +813,7 @@ const gateBlock = (c, gy, tier, hurt, out) => {
   // (the face painted behind the arch is cut away there: a hole in the bake)
   for (const [sx, sy] of floor) c.clearRect(sx, sy, 0.5, 0.5);
   out.mouth = { x0, y0: m0 - 1, w: top * lean + 1, h: m1 - m0 + 2, px: floor };
+  yield;
   // The top: a flagged fighting deck like the towers', a shade warmer than
   // the walks. Over the passage the portcullis's slot, its windlass (an oak
   // drum between two cheeks, the ropes wound on it, a crank) and three
@@ -860,7 +865,9 @@ const gateBlock = (c, gy, tier, hurt, out) => {
   // gate tower stands against this end (x < 812), so only the part east of it
   // shows; the keep's own south face stands on the deck above.
   const vis = [[x0, yS], [x1, tS], [XE, tS], [XE, yS - HI], [WALL.face2, yS - HI], [WALL.walk1, yS - HC], [WALL.face1, yS - HC], [WALL.face0, yS]];
+  yield;
   southFace(c, x0, yS, HG, vis, [x0 - 1, tS - 1, XE + 1, yS + 1], 81);
+  yield;
   corbels(c, x1 - 1.5, x1 + 1, tS, [tN + 1, tS + 2.5]);
   corbels(c, TOWER_E, XE, tS);
   // battlements down its west rim and, east of the south tower, along its south rim
@@ -893,6 +900,7 @@ const gateBlock = (c, gy, tier, hurt, out) => {
   }
   if (tier >= 1) crackAcross(c, x0 + 0.5, yN + 2, 9, 70);
   if (tier >= 2) crackAcross(c, x0 + 0.5, yS - 4, 8, 71);
+  yield;
   keep(c, gy, tier, out);
   return { tN, tS };
 };
@@ -1019,11 +1027,12 @@ const wetRuns = (gy, towers, ya, yb) => {
 // hide its outer face. The walks and battlements start against the face at
 // their own heights, the first merlons standing against it. (The inner walk
 // runs on behind the towers: it is laid once, under everything.)
-const stretch = (ctx, yg, y1, G, seed, tier, hurt, out, wet) => {
+function* stretch(ctx, yg, y1, G, seed, tier, hurt, out, wet) {
   const yo = yg - HC, yi = yg - HI, vis = G.yN - HC;
   // the outer face and its footing
   plinth(ctx, WALL.face0, yg, y1, seed + 5);
   westFace(ctx, WALL.face0, WALL.face1, yo, y1, [[WALL.face0, yg], [WALL.face1, yo], [WALL.face1, y1], [WALL.face0, y1]], seed, { foot: true, dark: 0.07 });
+  yield;
   // where a river runs in under it, a culvert
   for (const [a, b] of underWall(wet, yg, G.yN)) culvert(ctx, WALL.face0, a, b);
   for (let y = yg + 16 + hash(seed, 60) * 10, i = 0; y < vis - 10; y += 30 + hash(seed + i, 61) * 14, i++) {
@@ -1041,12 +1050,15 @@ const stretch = (ctx, yg, y1, G, seed, tier, hurt, out, wet) => {
   }
   corbelsW(ctx, WALL.face1, yo, y1);
   const shade = battlement(ctx, WALL.face1, WALL.par1, yo, y1, yo - 3, tier, seed, hurt);
+  yield;
   walkFlags(ctx, WALL.par1, WALL.walk1, yo, y1, seed, -0.04);
+  yield;
   walkWeather(ctx, WALL.par1, WALL.walk1, yo, y1, seed, true);
   box(ctx, WALL.par1, yo, WALL.walk1 - WALL.par1, 0.5, INK_LINE);     // the joint where it runs out of the tower
   walkShade(ctx, WALL.par1, yo, y1, shade);
   // the inner wall rising behind the walk, and its battlements
   westFace(ctx, WALL.walk1, WALL.face2, yi, y1, [[WALL.walk1, yo], [WALL.face2, yi], [WALL.face2, y1], [WALL.walk1, y1]], seed + 7, { dark: 0.1 });
+  yield;
   // damp and grime where it stands on the walk
   ctx.fillStyle = "rgba(34,24,38,0.22)"; ctx.fillRect(WALL.walk1 - 1.5, yo, 1.5, y1 - yo);
   corbelsW(ctx, WALL.face2, yi, y1);
@@ -1061,8 +1073,11 @@ const stretch = (ctx, yg, y1, G, seed, tier, hurt, out, wet) => {
 // The castle's stone from ya to yb: the whole wall painted north to south
 // from the list of towers, each length of it the same whatever the window,
 // so the board's bake and the lengths the landscape beyond it paints
-// (bakeCastleRun) meet with no seam.
-const paintCastleStone = (ctx, gx, gy, tier, ya = TOP, yb = BOT) => {
+// (bakeCastleRun) meet with no seam. In steps of a few ms (it yields between them, its pen as it found it), so the
+// next damage can be made ready in quiet moments (readyNext); paintCastleStone runs them straight through.
+const drain = (it) => { let r = it.next(); while (!r.done) r = it.next(); return r.value; };
+const paintCastleStone = (...a) => drain(stoneSteps(...a));
+function* stoneSteps(ctx, gx, gy, tier, ya = TOP, yb = BOT) {
   const out = { slits: [], flags: [], torches: [], burn: [], banners: [], perches: [], smoke: null, cracks: [], mouth: null };
   const hurt = [];
   const towers = towersFor(gy, ya, yb);
@@ -1076,8 +1091,10 @@ const paintCastleStone = (ctx, gx, gy, tier, ya = TOP, yb = BOT) => {
   // the inner wall's walk, running on behind every tower, off the board, its
   // far parapet, and stairs going down off it between some of the towers
   walkFlags(ctx, WALL.par2, WALL.back, ya, yb, 5, 0.04, ANCHOR);
+  yield;
   walkWeather(ctx, WALL.par2, WALL.back, ya, yb, 5);
   battlement(ctx, WALL.back, XE, ya, yb, ANCHOR + 5 + MERLON * Math.ceil((ya - 12 - ANCHOR - 5) / MERLON), tier, 23, [], ANCHOR);
+  yield;
   for (let i = 0; i + 1 < towers.length; i++) {
     const [fa, ga] = towers[i], [fb, gb] = towers[i + 1];
     const a = (ga < 0 ? gy + GH : towerGeo(fa, ga).yS) - HI + 8, b = towerGeo(fb, gb).tN - 2;
@@ -1091,16 +1108,17 @@ const paintCastleStone = (ctx, gx, gy, tier, ya = TOP, yb = BOT) => {
     const [foot, gate] = towers[i], G = towerGeo(foot, gate);
     if (i > 0 && !(gate > 0 && towers[i - 1][1] < 0)) {   // (the south gate tower stands against the block's end: no curtain between)
       const [pf, pg] = towers[i - 1], yg = pg < 0 ? gy + GH : towerGeo(pf, pg).yS;
-      if (on(yg - HI - 4, G.yS + 2)) { stretch(ctx, yg, G.yS, G, seedAt(pf), tier, hurt, out, wet); fallen(); }
+      if (on(yg - HI - 4, G.yS + 2)) { yield* stretch(ctx, yg, G.yS, G, seedAt(pf), tier, hurt, out, wet); fallen(); yield; }
     }
     if (on(G.tN - 16, (gate < 0 ? gy + GH : G.yS) + 8)) {
       const seed = gate ? (gate < 0 ? 7 : 9) : foot;
       const burnt = torched.includes(foot) || (tier >= 3 && gate < 0);
-      const res = tower(ctx, foot, { gate, seed, tier, broken: burnt, wet });
+      const res = yield* tower(ctx, foot, { gate, seed, tier, broken: burnt, wet });
       if (res.flag && res.flag[1] > ya && res.flag[1] - 20 < yb) out.flags.push([...res.flag, gate ? 1 : 0]);
       out.slits.push(...res.slits);
       if (tier >= 2 && (gate < 0 || burnt)) out.burn.push(res.smoke);
-      if (gate < 0) { gateBlock(ctx, gy, tier, hurt, out); fallen(); }
+      yield;
+      if (gate < 0) { yield* gateBlock(ctx, gy, tier, hurt, out); fallen(); yield; }
     }
   }
   // shadows thrown down-right across the walls south and east of each tower
@@ -1975,11 +1993,13 @@ Object.defineProperty(GROUND, "short", { get() { if (!this.shortCv && this.bakeS
 // stone of the same tier, so its rubble heaps lie under the curtain's cracks
 // (paintCastleStone hands them out as CASTLE.cracks).
 Object.defineProperty(GROUND, "over", { get() { if (!this.overCv && this.bakeOver) this.overCv = this.bakeOver(); return this.overCv; } });
+const groundLayer = (fn) => bakeSprite(FOOT_X1 - FOOT_X0, BOT - TOP, (c) => { c.translate(-FOOT_X0, -TOP); fn(c, pixels(FOOT_X0, TOP, FOOT_X1 - FOOT_X0, BOT - TOP)); }, false);
+const overBake = (gx, gy, tier, cracks) => { const out = { braziers: [] }; return { cv: groundLayer((c, B) => paintGroundOver(c, gx, gy, tier, out, B, cracks)), braziers: out.braziers }; };
 const groundBakes = (gx, gy, tier) => {
   const key = `${gx}|${gy}|${W}|${H}|${REALM.id}|${PX}`;
   if (typeof document === "undefined") return GROUND.under ? GROUND : null;
   const x0 = FOOT_X0, y0 = TOP, w = FOOT_X1 - x0, h = BOT - TOP;
-  const layer = (fn) => bakeSprite(w, h, (c) => { c.translate(-x0, -y0); fn(c, pixels(x0, y0, w, h)); }, false);
+  const layer = groundLayer;
   if (GROUND.key !== key) {
     release(GROUND.under); release(GROUND.shortCv); release(GROUND.overCv);
     // the ground itself doesn't change as the siege goes on: baked once a board
@@ -1992,10 +2012,10 @@ const groundBakes = (gx, gy, tier) => {
   if (GROUND.tier !== tier) {
     release(GROUND.overCv); GROUND.tier = tier; GROUND.overCv = null; GROUND.braziers = [];
     GROUND.bakeOver = () => {
-      const out = { braziers: [] };
-      const cv = layer((c, B) => paintGroundOver(c, gx, gy, tier, out, B, CASTLE.cracks || []));
-      GROUND.braziers = out.braziers;
-      return cv;
+      const o = (NEXT.key === CASTLE.key && NEXT.over) || overBake(gx, gy, tier, CASTLE.cracks || []);
+      if (o === NEXT.over) NEXT.over = null;
+      GROUND.braziers = o.braziers;
+      return o.cv;
     };
   }
   return GROUND;
@@ -2103,9 +2123,9 @@ const royalCloth = (ctx, x, y, time) => {
 // growing toward the hem and running down the cloth.
 const BANNERS = new Map();
 const BANNER_FRAMES = 6;
-const bannerFrames = (w, len, tier, seed) => {
+const bannerFrames = (w, len, tier, seed, into = BANNERS) => {
   const key = `${w}|${len}|${tier}|${seed}|${REALM.id}|${PX}`;
-  let fr = BANNERS.get(key);
+  let fr = into.get(key);
   if (fr || typeof document === "undefined") return fr;
   // It hangs down a south face, and a plumb line on a south face leans (a
   // point lower is drawn further west): every row is laid that much west of
@@ -2127,7 +2147,7 @@ const bannerFrames = (w, len, tier, seed) => {
     fr.push(cv);
   }
   fr.pad = pad + lean; fr.w = bw; fr.h = bh;
-  BANNERS.set(key, fr);
+  into.set(key, fr);
   return fr;
 };
 
@@ -2165,14 +2185,15 @@ const torchFlame = (ctx, x, y, h, w, time, k) => {
 // on their west rim; each tower throws its shadow east across the walk and the inner strip.
 // The amber is baked once per castle bake (masked to lit stone: ink and the arch's dark stay dark).
 let SUNC = { key: "", cv: null };
-const castleSunBake = (gy) => {
-  const C = CASTLE, w = C.cv.width, h = C.cv.height, sc = w / C.w;
+const castleSunBake = (gy) => drain(castleSunSteps(CASTLE, gy));
+function* castleSunSteps(C, gy) {
+  const w = C.cv.width, h = C.cv.height, sc = w / C.w;
   const src = C.cv.getContext("2d").getImageData(0, 0, w, h).data;
   const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
   const c = cv.getContext("2d"), img = c.createImageData(w, h), d = img.data;
   const geos = towersFor(gy, TOP, BOT).map(([f, gt]) => towerGeo(f, gt));
   const LINE = [255, 168, 70], SOFT = [255, 140, 46];
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+  const line = (j) => { for (let i = 0; i < w; i++) {
     const k = (j * w + i) * 4, lum = (src[k] + src[k + 1] + src[k + 2]) / 3;
     if (src[k + 3] < 200 || lum < 38) continue;   // ink and the arch's dark stay dark
     const X = C.x0 + (i + 0.5) / sc, Y = C.y0 + (j + 0.5) / sc;
@@ -2191,9 +2212,22 @@ const castleSunBake = (gy) => {
     else if (z >= 0) { const f = z / H0; if (z < 2) { col = LINE; a = 235; } else { col = SOFT; a = f < 0.35 ? 105 : f < 0.7 ? 70 : 45; } }
     if (!col) continue;
     d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = a;
-  }
+  } };
+  for (let j = 0; j < h; j++) { if (j % 64 === 0) yield; line(j); }
   c.putImageData(img, 0, 0);
   return cv;
+};
+// (before the blood moon rises the sun sets on the castle: its amber is made ready in the wave before, with the halls': SUN.due, warm.js)
+const readyDusk = (gy) => {
+  const C = CASTLE;
+  if (!SUN.due || SUNC.key === C.key || !C.cv) return;
+  let job = null;
+  warmOnce("castle dusk " + (C.dusk ||= ++made), () => [() => {
+    if (CASTLE !== C || SUNC.key === C.key) return false;
+    const r = (job ||= castleSunSteps(C, gy)).next();
+    if (r.done) { release(SUNC.cv); SUNC = { key: C.key, cv: r.value }; }
+    return !r.done;
+  }]);
 };
 const castleSun = (ctx, time, gy) => {
   if (SUN.t !== time || !CASTLE.cv) return;
@@ -2215,7 +2249,10 @@ const castleSun = (ctx, time, gy) => {
     ctx.restore();
   }
   if (SUN.amber > 0.02) {
-    if (SUNC.key !== CASTLE.key) release(SUNC.cv), SUNC = { key: CASTLE.key, cv: castleSunBake(gy) };
+    if (SUNC.key !== CASTLE.key) {
+      release(SUNC.cv);
+      if (NEXT.dusk?.key === CASTLE.key) { SUNC = NEXT.dusk; NEXT.dusk = null; } else SUNC = { key: CASTLE.key, cv: castleSunBake(gy) };
+    }
     ctx.globalAlpha = pa * Math.min(1, SUN.amber * 1.1);
     ctx.drawImage(SUNC.cv, CASTLE.x0, CASTLE.y0, CASTLE.w, CASTLE.h);
   }
@@ -2246,7 +2283,8 @@ const segHits = (px, py, vx, vy, ax, ay, bx, by) => {
 const BAY4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 // the overlay for a bake of the castle's stone (src, its top-left x0, y0 in board units), ya..yb the
 // stretch of wall it shows. Masked to the stone: ink and the arch's dark keep their own values.
-const dayStoneBake = (src, x0, y0, gy, ya, yb) => {
+const dayStoneBake = (...a) => drain(dayStoneSteps(...a));
+function* dayStoneSteps(src, x0, y0, gy, ya, yb) {
   const w = src.width, h = src.height, sc = PX;
   const s = src.getContext("2d").getImageData(0, 0, w, h).data;
   const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
@@ -2256,21 +2294,24 @@ const dayStoneBake = (src, x0, y0, gy, ya, yb) => {
   const east = DAY.side > 0, col = RGB(DAY.col), hot = mixC(col, [255, 255, 255], east ? 0.3 : 0.3 + 0.2 * DAY.warm);
   const sh = [DAY.shade[0], DAY.shade[1], DAY.shade[2]];
   const rk = 0.25 + 0.75 * DAY.rim, wk = 0.45 + 0.55 * DAY.warm, sk = 0.3 + 0.7 * DAY.rim;
-  const lum = (i, j) => { if (i < 0 || j < 0 || i >= w || j >= h) return -1; const k = (j * w + i) * 4; return s[k + 3] < 200 ? -1 : (s[k] + s[k + 1] + s[k + 2]) / 3; };
-  const INK = 80;
-  const put = (k, rgb, a) => { a = Math.round(Math.min(255, a)); if (a <= d[k + 3]) return; d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = a; };
+  // (how light each pixel of a row is, r + g + b; -1 where there is no stone. The ink is under 3 x 80, the arch's dark under 3 x 38)
+  const lum = new Int16Array(w + 2).fill(-1), INK = 240;
+  const put = (k, rgb, a) => { a = Math.round(Math.min(255, a)); if (a <= 0) return; d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = a; };
+  // a west sun's three steps up a face, strongest low on it: its colour and its weight
+  const band = [col, mixC(col, PEACH, 0.35), mixC(col, PEACH, 0.6)], bandA = [50, 34, 22].map((v, q) => v + ([155, 118, 86][q] - v) * DAY.warm);
   // the west suns' tower shadows: each tower's deck swept along DAY.fall (as the blood moon's, castleSun)
   const L = DAY_SHEAR * DAY.len * 16, vx = DAY.fall[0] * L, vy = DAY.fall[1] * L;
   // the east suns' shadows on the tops: the inner wall's over the outer walk, the keep's over the gate deck
   const Dw = (HI - HC) * DAY_SHEAR * DAY.len * Math.abs(DAY.fall[0]);
   const Dk = (HK - HG) * DAY_SHEAR * DAY.len * Math.abs(DAY.fall[0]);
   const gateTop = [gy - GH - HG - 2, gy + GH];
-  let row = geos, rowJ = -1;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    if (rowJ !== j) { rowJ = j; const Yr = y0 + (j + 0.5) / sc; row = geos.filter((t) => Yr >= t.tN - 3 && Yr <= Math.max(t.yS, t.tS + (TOWER.h - HC), t.tS + Math.abs(vy)) + 3); }
-    const k = (j * w + i) * 4, l = lum(i, j);
-    if (l < 38) continue;
-    const X = x0 + (i + 0.5) / sc, Y = y0 + (j + 0.5) / sc, bay = BAY4[(j & 3) * 4 + (i & 3)];
+  // (a row a call: the browser speeds up a function it calls often far sooner than one long loop)
+  const line = (j) => {
+    for (let i = 0, k = j * w * 4; i < w; i++, k += 4) lum[i] = s[k + 3] < 200 ? -1 : s[k] + s[k + 1] + s[k + 2];
+    const Y = y0 + (j + 0.5) / sc, row = geos.filter((t) => Y >= t.tN - 3 && Y <= Math.max(t.yS, t.tS + (TOWER.h - HC), t.tS + Math.abs(vy)) + 3); for (let i = 0; i < w; i++) {
+    const k = (j * w + i) * 4, l = lum[i];
+    if (l < 114) continue;
+    const X = x0 + (i + 0.5) / sc, bay = BAY4[(j & 3) * 4 + (i & 3)];
     // which west face (z up it, of H0), or the lit rim along a face's top
     let z = -1, H0 = 0, rim = false, deck = null, inner = false;
     for (const t of row) {
@@ -2314,9 +2355,8 @@ const dayStoneBake = (src, x0, y0, gy, ya, yb) => {
         if (z < 2 && !inner) put(k, hot, (230 + 25 * DAY.warm) * rk);   // the silhouette's west edge (the inner face's foot is not one)
         else {
           // three steps, strongest low on the face; at golden hour the stone glows peach-amber
-          const u = DAY.warm, band = f < 0.35 ? 0 : f < 0.7 ? 1 : 2;
-          const al = [50, 34, 22][band] + ([155, 118, 86][band] - [50, 34, 22][band]) * u;
-          put(k, band === 0 ? col : mixC(col, PEACH, band === 1 ? 0.35 : 0.6), al);
+          const u = f < 0.35 ? 0 : f < 0.7 ? 1 : 2;
+          put(k, band[u], bandA[u]);
         }
       }
     } else {
@@ -2340,12 +2380,13 @@ const dayStoneBake = (src, x0, y0, gy, ya, yb) => {
       if (shd) { put(k, sh, 255 * DAY.shade[3] * sk * 0.85); continue; }
       if (l < INK) continue;
       // the east rim of a top catches the low sun: the stone just west of an ink line on its east
-      const e1 = lum(i + 1, j), e2 = lum(i + 2, j);
+      const e1 = lum[i + 1], e2 = lum[i + 2];
       if (e1 >= 0 && e1 < INK) put(k, hot, 230 * sk);
       else if (e2 >= 0 && e2 < INK) put(k, col, 120 * sk);
       else put(k, col, 22 * DAY.warm);
     }
-  }
+  } };
+  for (let j = 0; j < h; j++) { if (j % 64 === 0) yield; line(j); }
   c.putImageData(img, 0, 0);
   return cv;
 };
@@ -2391,14 +2432,16 @@ const dayGroundShadow = (gy, ya, yb) => {
   for (let j = 0; j < h; j++) {
     const Y = y0 + (j + 0.5) / 2, foot = footAt(Y, gy, towers) + 0.5;
     const row = boxes.filter(([, ay, , by, , , vy]) => Y >= ay - Math.abs(vy) - 1 && Y <= by + Math.abs(vy) + 1);
+    let last = null;   // (the box that shaded the pixel before is asked first: it mostly shades this one too)
     for (let i = 0; i < w; i++) {
       const X = x0 + (i + 0.5) / 2;
       if (X >= foot) break;
-      let core = false, tip = false;
-      for (const [ax, ay, bx, by, , vx, vy] of row) {
-        if (X + Math.max(0, vx) < ax) continue;
-        if (segHits(X, Y, vx * 0.9, vy * 0.9, ax, ay, bx, by)) { core = true; break; }
-        if (!tip && segHits(X, Y, vx, vy, ax, ay, bx, by)) tip = true;
+      let core = !!last && X + Math.max(0, last[5]) >= last[0] && segHits(X, Y, last[5] * 0.9, last[6] * 0.9, last[0], last[1], last[2], last[3]), tip = false;
+      if (!core) for (const b of row) {
+        const vx = b[5], vy = b[6];
+        if (X + Math.max(0, vx) < b[0]) continue;
+        if (segHits(X, Y, vx * 0.9, vy * 0.9, b[0], b[1], b[2], b[3])) { core = true; last = b; break; }
+        if (!tip && segHits(X, Y, vx, vy, b[0], b[1], b[2], b[3])) tip = true;
       }
       if (!core && !(tip && BAY4[(j & 3) * 4 + (i & 3)] < 8)) continue;
       const k = (j * w + i) * 4;
@@ -2409,10 +2452,15 @@ const dayGroundShadow = (gy, ya, yb) => {
   return { cv, x0, y0, w: w / 2, h: h / 2 };
 };
 let DAYC = { key: "", cv: null }, DAYG = { key: "", s: null };
+const dayKey = (C) => C.key + "|" + DAY.v;
+const dayBakeOf = (C, gy) => dayStoneSteps(C.cv, C.x0, C.y0, gy, TOP, BOT);
 const castleDay = (ctx, time, gy) => {
   if (!DAY.on || !lightingOn() || SUN.t === time || !CASTLE.cv || typeof document === "undefined") return;
-  const key = CASTLE.key + "|" + DAY.v;
-  if (DAYC.key !== key) release(DAYC.cv), DAYC = { key, cv: dayStoneBake(CASTLE.cv, CASTLE.x0, CASTLE.y0, gy, TOP, BOT) };
+  const key = dayKey(CASTLE);
+  if (DAYC.key !== key) {
+    release(DAYC.cv);
+    if (NEXT.day?.key === key) { DAYC = NEXT.day; NEXT.day = null; } else DAYC = { key, cv: drain(dayBakeOf(CASTLE, gy)) };
+  }
   ctx.drawImage(DAYC.cv, CASTLE.x0, CASTLE.y0, CASTLE.w, CASTLE.h);
 };
 const castleDayGround = (ctx, gy) => {
@@ -2426,6 +2474,54 @@ const castleDayGround = (ctx, gy) => {
   ctx.drawImage(s.cv, s.x0, s.y0, s.w, s.h);
   ctx.restore();
 };
+const castleKey = (gx, gy, tier) => `${gx}|${gy}|${tier}|${W}|${H}|${REALM.id}`;
+// the castle's stone at one step of damage, in steps of a few ms
+function* castleSteps(gx, gy, tier) {
+  const x0 = 724, y0 = TOP, w = XE + 2 - x0, h = BOT - TOP;
+  let c = null;
+  const cv = bakeSprite(w, h, (k) => { k.translate(-x0, -y0); c = k; }, false);
+  const info = yield* stoneSteps(c, gx, gy, tier);
+  yield* finishSteps(cv, () => info, x0, y0);
+  // the passage's floor seen through the gate's mouth: the road's own
+  // earth going into the dark, laid under the stone (no ink of its own)
+  const M = info.mouth, dirt = REALM.PATH_DK || "#8a6a44";
+  const floor = M && bakeSprite(M.w, M.h, (k) => {
+    k.translate(-M.x0, -M.y0);
+    for (const [sx, sy] of M.px) {
+      const d = sx - M.x0;
+      k.fillStyle = mix(dirt, "#140e14", d < 1 ? 0.46 : d < 2.5 ? 0.62 : d < 4 ? 0.76 : 0.88);
+      k.fillRect(sx, sy, 0.5, 0.5);
+    }
+  }, false);
+  return { key: castleKey(gx, gy, tier), cv, x0, y0, w, h, ...info, floor };
+}
+// The castle is painted anew at each step of damage, three times a battle, and the frame that first showed one stood
+// still for it: 126 to 400 ms (the stone, the rubble at its foot, the banners, the sun's wash). So while it stands at one
+// step the next is made ready in the quiet moments, a few ms at a time (some 2 MB, held for one step only). Hurt sooner
+// than that, or two steps at once, the rest is made on the spot as before.
+const NONE = { of: "", key: "", tier: 0, job: null, stone: null, over: null, day: null, dusk: null, flags: [] };
+let NEXT = { ...NONE }, made = 0;   // `made` numbers each job: warmOnce asks once a key, and a wave retried or a level begun again comes back to the same steps
+const dropNext = () => { release(NEXT.stone?.cv); release(NEXT.stone?.floor); release(NEXT.over?.cv); release(NEXT.day?.cv); release(NEXT.dusk?.cv); releaseDeep(NEXT.flags); NEXT = { ...NONE }; };
+function* nextSteps(N, gx, gy) {
+  const C = N.stone = yield* castleSteps(gx, gy, N.tier);
+  yield;
+  N.over = overBake(gx, gy, N.tier, C.cracks);
+  yield;
+  const flags = new Map();
+  for (const [, , bw, len, seed] of C.banners) { bannerFrames(bw, len, N.tier, seed, flags); N.flags = [...flags]; yield; }
+}
+function* nextDay(N, gy) { const key = dayKey(N.stone); release(N.day?.cv); N.day = null; N.day = { key, cv: yield* dayBakeOf(N.stone, gy) }; }
+function* nextDusk(N, gy) { N.dusk = { key: N.key, cv: yield* castleSunSteps(N.stone, gy) }; }
+const readyNext = (gx, gy, tier) => {
+  if (tier >= 3 || typeof document === "undefined") return;
+  if (NEXT.of !== CASTLE.key) { dropNext(); NEXT.of = CASTLE.key; NEXT.tier = tier + 1; NEXT.key = castleKey(gx, gy, tier + 1); NEXT.job = nextSteps(NEXT, gx, gy); NEXT.id = "castle " + ++made; }
+  const N = NEXT;
+  // (its sun's wash too, while "Lighting effects" is on)
+  if (!N.job && N.stone && DAY.on && lightingOn() && N.day?.key !== dayKey(N.stone)) { N.job = nextDay(N, gy); N.id = "castle " + ++made; }
+  // (and, while the sun goes down before a blood moon, its amber)
+  if (!N.job && N.stone && !N.dusk && SUNC.key === CASTLE.key && SUN.amber > 0.02 && lightingOn()) { N.job = nextDusk(N, gy); N.id = "castle " + ++made; }
+  if (N.job) warmOnce(N.id, () => [() => { if (NEXT !== N || !N.job) return false; if (!N.job.next().done) return true; N.job = null; return false; }]);
+};
 export const drawCastle = (ctx, time, hpPct) => {
   const [gx, gy] = PTS[PTS.length - 1];
   const tier = tierOf(hpPct);
@@ -2437,24 +2533,14 @@ export const drawCastle = (ctx, time, hpPct) => {
   ctx.fillStyle = lin(ctx, gx - 24, 0, GATE.face0 + 4, 0, [[0, "rgba(16,12,16,0)"], [1, "rgba(16,12,16,0.42)"]]);
   ctx.fillRect(gx - 24, gy - ARCH.half + 1, GATE.face0 + 4 - (gx - 24), ARCH.half * 2 - 2);
   // the stone
-  const key = `${gx}|${gy}|${tier}|${W}|${H}|${REALM.id}`;
+  const key = castleKey(gx, gy, tier);
   if (CASTLE.key !== key && typeof document !== "undefined") {
-    const x0 = 724, y0 = TOP, w = XE + 2 - x0, h = BOT - TOP;
-    let info = null;
-    const cv = finishStone(bakeSprite(w, h, (c) => { c.translate(-x0, -y0); info = paintCastleStone(c, gx, gy, tier); }, false), () => info, x0, y0);
-    // the passage's floor seen through the gate's mouth: the road's own
-    // earth going into the dark, laid under the stone (no ink of its own)
-    const M = info.mouth, dirt = REALM.PATH_DK || "#8a6a44";
-    const floor = M && bakeSprite(M.w, M.h, (c) => {
-      c.translate(-M.x0, -M.y0);
-      for (const [sx, sy] of M.px) {
-        const d = sx - M.x0;
-        c.fillStyle = mix(dirt, "#140e14", d < 1 ? 0.46 : d < 2.5 ? 0.62 : d < 4 ? 0.76 : 0.88);
-        c.fillRect(sx, sy, 0.5, 0.5);
-      }
-    }, false);
+    if (NEXT.key !== key) dropNext(); else while (!NEXT.stone && NEXT.job && !NEXT.job.next().done);   // (made ready, or half made: only what is left)
+    const next = NEXT.stone || drain(castleSteps(gx, gy, tier));
     dropLive(); release(CASTLE.cv); release(CASTLE.floor);   // the last castle's stone (release.js)
-    CASTLE = { key, cv, x0, y0, w, h, ...info, floor };
+    CASTLE = next; NEXT.stone = null;
+    for (const [k, fr] of NEXT.flags) BANNERS.set(k, fr);
+    NEXT.flags = [];
   }
   if (!CASTLE.cv) return;
   if (CASTLE.floor) ctx.drawImage(CASTLE.floor, CASTLE.mouth.x0, CASTLE.mouth.y0, CASTLE.mouth.w, CASTLE.mouth.h);
@@ -2506,6 +2592,7 @@ export const drawCastle = (ctx, time, hpPct) => {
       for (let i = 0; i < 3; i++) flame(ctx, bx - 5 + i * 5, by + 4, 7 + (i % 2) * 4, 4, time, i * 1.3 + bx);
     }
   }
+  readyNext(gx, gy, tier);
 };
 
 // ---- life on the wall between fights ------------------------------------
@@ -2647,6 +2734,7 @@ export const drawCastleWorks = (ctx, g) => {
   if (!PTS.length) return;
   if (works && g.phase === "build") warmCrews(works);
   const [gx, gy] = PTS[PTS.length - 1];
+  readyDusk(gy);
   const time = g.time;
   const cd = g.castleCd || {};
   // where the works' crews stand
@@ -2756,7 +2844,7 @@ export const drawCastleWorks = (ctx, g) => {
 };
 export const resetWorksBakes = () => WORKS.clear();
 
-export const resetCastleBakes = () => { DAYC.key = ""; DAYG.key = ""; CASTLE.key = ""; GROUND.key = ""; GROUND.tier = -1; WORKS.clear(); BANNERS.clear(); };
+export const resetCastleBakes = () => { dropNext(); DAYC.key = ""; DAYG.key = ""; CASTLE.key = ""; GROUND.key = ""; GROUND.tier = -1; WORKS.clear(); BANNERS.clear(); };
 
 
 // ======================================================================
@@ -2870,7 +2958,8 @@ const archRing = (col, joint, z, yw, m0, m1, gy, zAt, S1, ring) => {
 // After the stone is baked: the look's grade, the light that pools on the stone
 // (lit slits, the gate's torches), then the look's own line.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-export const finishStone = (cv, getInfo, x0, y0) => {
+export const finishStone = (...a) => drain(finishSteps(...a));
+function* finishSteps(cv, getInfo, x0, y0) {
   if (LK.grade > 0 || LK.pool > 0) {
     const c = cv.getContext("2d"), w = cv.width, h = cv.height, img = c.getImageData(0, 0, w, h), d = img.data;
     const info = getInfo() || {};
@@ -2893,7 +2982,7 @@ export const finishStone = (cv, getInfo, x0, y0) => {
       }
     }
     const G = LK.grade, S = LK.sat;
-    for (let py = 0; py < h; py++) for (let pxl = 0; pxl < w; pxl++) {
+    const line = (py) => { for (let pxl = 0; pxl < w; pxl++) {
       const i = (py * w + pxl) * 4;
       if (d[i + 3] < 200) continue;
       let r = d[i], g = d[i + 1], b = d[i + 2];
@@ -2908,8 +2997,10 @@ export const finishStone = (cv, getInfo, x0, y0) => {
         r += (255 - r) * a; g += (176 - g) * a; b += (84 - b) * a;
       }
       d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g)); d[i + 2] = Math.max(0, Math.min(255, b));
-    }
+    } };
+    for (let py = 0; py < h; py++) { if (py % 128 === 0) yield; line(py); }
     c.putImageData(img, 0, 0);
+    yield;
   }
   if (PIXEL && LK.line > 0) inkOutline(cv, INK_LINE, LK.line);
   return cv;
