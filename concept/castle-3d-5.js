@@ -11,6 +11,8 @@ PAL.t5deep = hx("080816 141530 202344 2f345c 424a76 5b6694 8492bc b6c4e0");     
 PAL.t5trim = hx("10101f 2a2b4a 444870 646b98 8790ba aeb9da d3dcf0 f3f7ff");      // dressed stone: bands, frames, battlements
 PAL.t5roof = hx("070a2a 0f1a5c 18298a 2240b4 2f5cd8 4a80f0 80acfa c4dcff");      // royal blue slate
 PAL.t5royal = hx("0a0f44 14207e 1c34b0 2650dc 3a70f4 6498ff a4c4ff e0ecff");     // the banners' cloth
+PAL.t5sett = hx("15161f 2f313e 474a58 5f6370 787c88 9396a0 b1b3ba d2d3d6");  // the bailey's paving
+PAL.t5hole = hx("0b0710 150d18 1f141f 291a24 332129 3d2930 473038 513840");      // inside a broken roof
 PAL.t5vio = hx("120a2c 2a1858 422a86 5f3fb2 7f5ad4 a27ff0 c8aefc eee0ff");
 PAL.t5rock = hx("0b0b16 1c1d30 2e3049 444764 5f6482 8389a2 aab0c2 d6dae4");
 // light: one flat colour each, whatever the sun
@@ -42,11 +44,15 @@ MATS.t5ban = (c) => {
 const CROWN9 = ["#...#...#", "#..###..#", "##.###.##", "#########", "#########", ".#######.", ".........", ".#######."];
 MATS.t5crown = (c) => { const k = c.len / 9, i = Math.floor((c.u + c.len / 2) / k), j = Math.floor((c.high - c.v) / (c.high / 8)); return CROWN9[j]?.[i] === "#" ? ["gold", j < 2 ? 1 : j > 5 ? -0.8 : 0] : null; };
 MATS.t5gab = (c) => { const [, t] = MATS.stone({ ...c, o: ST }); return ["t5stone", t - 0.35]; }; MATS.t5gabT = (c) => ["t5trim", c.v < 0.8 ? 0.8 : -0.3];
-const ST = { mat: "stone", pal: "t5stone", pal2: "t5deep", sw: 6, sh: 3.4, quiet: 0.5, top: "flags", tone: -0.35 }, TR = { mat: "ashlar", pal: "t5trim", top: "cap", sw: 7, sh: 4 }, SM = { mat: "plain", pal: "t5trim", top: "cap" }, GO = { mat: "gold", top: "gold", pal: "gold" }, RF = { mat: "slate", pal: "t5roof", th: 2.6, tw: 2.8 }, IR = { mat: "iron", top: "iron" };
+const ST = { mat: "stone", pal: "t5stone", pal2: "t5deep", sw: 6, sh: 3.4, quiet: 0.5, top: "flags", tone: -0.35 }, TR = { mat: "ashlar", pal: "t5trim", top: "cap", sw: 7, sh: 4 }, SM = { mat: "plain", pal: "t5trim", top: "cap" }, GO = { mat: "gold", top: "gold", pal: "gold" }, RF = { mat: "t5slate", pal: "t5roof", th: 2.6, tw: 2.8 }, IR = { mat: "iron", top: "iron" };
 // the crag: black-blue ledges, moss on the tops
 MATS.t5rock = (c) => { const up = c.n[2] > 0.62, a = lump(c.W[0] * 0.9 + c.z * 2, c.W[1] * 1.1, 7, 71), b = lump(c.W[0], c.W[1], 3, 72), t = a * 0.6 + b * 0.4; const m = lump(c.W[0], c.W[1], 12, 75); if (up && m > 0.4) return ["grass", (m < 0.46 ? -1 : 0) - 0.9 + (b > 0.75 ? 0.6 : 0)]; return ["t5rock", (up ? -0.4 : -0.2) + (Math.abs(a - 0.5) < 0.03 ? -1.6 : t > 0.64 ? 0.8 : t < 0.32 ? -0.8 : 0)]; };
-// the bailey's floor: paved round the walls and across, lawns between
-MATS.t5yard = (c) => { const [p, t] = MATS.flags(c), u = c.u + 46, v = c.v, path = u < 15 || Math.abs(v - 8) < 9 || Math.abs(u - 42) < 5, e = u < 16 || Math.abs(v - 8) < 10 || Math.abs(u - 42) < 6; if (path || c.high === 1) return ["t5stone", 0.4 + t * 0.6]; if (e) return ["t5trim", -1.2]; const g = lump(c.W[0], c.W[1], 10, 46), b = rnd(c.W[0], c.W[1], 47); return ["grass", (g > 0.6 ? 0 : -0.7) - 0.5 + (b < 0.06 ? 0.8 : 0)]; };
+// a broken roof: brown rafters and laths over a dark hole, the slates torn along its rim
+const HOLES = [];
+MATS.t5slate = (c) => { for (const b of HOLES) { const q = Math.hypot(c.x - b[0], c.y - b[1], c.z - b[2]), k = b[3] * (0.82 + 0.3 * lump(c.x + c.z, c.y * 1.3 + c.z * 0.7, 2.5, 91)); if (q < k + 1.5) { const r = rnd(Math.floor(c.u / 1.3), Math.floor(c.v / 1.6), 77); return q < k + 0.6 || r < 0.35 ? ["wood", r < 0.5 ? -1 : 0.6] : ["t5roof", r > 0.75 ? 2 : -1.4]; } } return MATS.slate(c); };
+MATS.t5none = () => null;
+MATS.t5raft = (c) => { const v = c.v, o = c.o; if (o.cone) { const hw = (c.len / 2) * Math.max(0, 1 - v / o.cone), e = hw - Math.abs(c.u); const f = Math.floor(Math.atan2(c.n[0], c.n[1]) * 4), k = e < 0.75 ? (c.u < 0 ? 0 : 1) : 2, up = v - o.bare; if ((k < 2 || Math.abs(c.u) < 0.45) && up < 4 + rnd(f, k, 78) * 13) return ["wood", c.u < 0 ? 1 : 0]; if (up < 2 && mod(v, 4.2) < 0.7 && rnd(f, Math.floor(v / 4.2), 79) < 0.8) return ["wood", -0.6]; return up > 1.6 + rnd(f, 5, 80) * 2.5 ? null : ["t5hole", 0]; }
+  const f = mod(c.u, 3.6); if (f < 1.1) return ["wood", f < 0.55 ? 1.2 : 0]; if (mod(v, 4.4) < 0.65) return ["wood", -0.8]; return ["t5hole", mod(v, 4.4) > 3.6 ? -2 : 0]; };
 // ---- the wood ---- the approved pictures, turned to the level's sun as concept/castle-td-3.js does
 const T7 = "/art/maps/greenwood/round1/tone7/tries/", NM = "/art/maps/greenwood/round1/normals/", IMG = {};
 const load = (u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
@@ -75,7 +81,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
   const ban = (g, x, y, z, w, h, o = {}) => { g.box(x, y + 0.9, z, w, 0.4, h, { mat: "t5ban", big: w > 9, notuft: 1, ...o }); g.box(x, y + 1, z + h - 0.3, w + 2.4, 1, 1, GO); for (const k of [-1, 1]) g.ball(x + k * (w / 2 + 1.4), y + 1, z + h + 0.2, 0.9, 0.9, 0.9, GO); };
   const finial = (g, x, y, z, s = 1) => { g.cyl(x, y, z - 1.5, 0.75 * s, 2.5, GO); g.ball(x, y, z + 1.6 * s, 1.35 * s, 1.35 * s, 1.35 * s, GO); g.cyl(x, y, z + 2.4 * s, 0.55 * s, 6 * s, { ...GO, r2: 0.12 }); };
   // a needle spire on n sides, gold at the eave and up the ribs
-  const spire = (g, x, y, z, r, h, o = {}) => { const n = o.n ?? 8, turn = o.turn ?? 22.5, q = { ...RF, ...(o.pal ? { pal: o.pal } : {}) }; g.ngon(x, y, z, r * 1.16, 1.1, n, { ...GO, turn }); g.ngon(x, y, z + 1.1, r * 1.14, h * 0.1, n, { ...q, r2: r * 0.86, turn }); const cut = o.cut ?? 1; g.ngon(x, y, z + 1.1 + h * 0.1, r * 0.86, h * 0.9 * cut, n, { ...q, r2: r * 0.86 * (1 - cut) + 0.25, turn, top: "wood" }); if (cut < 1) { const R = r * 0.86 * (1 - cut), zt = z + 1.1 + h * 0.1 + h * 0.9 * cut; g.bite(x - R * 0.7, y + R * 0.7, zt + 1, R * 1.2 + 1.5); g.bite(x + R * 0.9, y, zt + 1.5, R + 1); }
+  const spire = (g, x, y, z, r, h, o = {}) => { const n = o.n ?? 8, turn = o.turn ?? 22.5, q = { ...RF, ...(o.pal ? { pal: o.pal } : {}) }; g.ngon(x, y, z, r * 1.16, 1.1, n, { ...GO, turn }); g.ngon(x, y, z + 1.1, r * 1.14, h * 0.1, n, { ...q, r2: r * 0.86, turn }); const cut = o.cut ?? 1; g.ngon(x, y, z + 1.1 + h * 0.1, r * 0.86, h * 0.9 * cut, n, { ...q, r2: r * 0.86 * (1 - cut) + 0.25, turn, top: "wood" }); if (cut < 1) { const H = h * 0.9, bk = Math.min(0.94, cut + 0.24), ir = r * 0.86 - 0.9; g.ngon(x, y, z + 1.1 + h * 0.1, ir, H * bk, n, { mat: "t5raft", top: "t5none", r2: ir * (1 - bk), turn, whole: 1, pal: "wood", cone: Math.hypot(H, ir), bare: H * cut - 1, noshadow: 1 }); const R = r * 0.86 * (1 - cut), zt = z + 1.1 + h * 0.1 + h * 0.9 * cut; bt(g, x - R * 0.7, y + R * 0.7, zt + 1, R * 1.2 + 1.5); bt(g, x + R * 0.9, y, zt + 1.5, R + 1); }
     if (o.crock) for (let i = 0; i < n; i++) { const a = ((turn + 360 / n / 2 + (i * 360) / n) * Math.PI) / 180, k = Math.floor((h * 0.9) / 6.5); for (let j = 1; j < k; j++) { const t = j / k; if (t > cut - 0.12) break; const R = r * 0.86 * (1 - t) + 0.35; g.ball(x - Math.sin(a) * R, y + Math.cos(a) * R, z + 1.1 + h * 0.1 + h * 0.9 * t, 0.75, 0.75, 0.75, GO); } }
     if (cut === 1) finial(g, x, y, z + 1.1 + h, o.f ?? 0.8); };
   const luc = (g, x, y, z, r, rot, w = 3.6, h = 6, light = "gold") => { const f = g.at(x, y, 0, rot); f.box(0, r - 1.5, z, w, 4, h, { ...ST, top: "cap" }); f.at(0, r - 1.5, z + h, 90).gable(0, 0, 0, 5, w + 1.4, w * 1.3, { ...RF, gmat: "t5gabT", pal: "t5roof" }); win(f, 0, r + 0.5, z + 0.8, w - 1, h - 0.2, light); };
@@ -96,6 +102,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
     else { g.ngon(x, y, h, r + 1.1, 1.4, n, { ...SM, turn }); spire(g, x, y, h + 1.4, r + 0.3, o.rise, { n, turn, crock: o.crock, f: o.f, pal: o.rpal, cut: o.cut }); }
     return g.at(x, y);
   };
+  HOLES.length = 0; const bt = (g, x, y, z, r) => { const c = Math.cos(g.r), q = Math.sin(g.r); g.bite(x, y, z, r); HOLES.push([g.ox + x * c - y * q, g.oy + x * q + y * c, g.z + z, r]); };
   const spots = { bow: [], ballista: [], wizard: [], mason: [], sentry: null };
 
   // ---- the gate ----
@@ -110,8 +117,26 @@ const plan = (S, { gy, tier, ya, yb }) => {
 
   // ---- the bailey behind it: sentry, masons, the old hall ----
   const B = S.at(796, gy - 64), BD = S.depth(92), dp = S.depth, ms = gy < 150 ? 12 : 0, low = gy >= 200, far = gy > 345;
+  const FOOT = [[-37, -42, 14.2], [-4, -36, 10], [27, -28, 13.2], [23, 25, 3], [37, 35, 5.4], [-33, -20, 4]];   // what stands on it (bailey x, drawn y, radius): its dark foot
+  MATS.t5yard = (c) => {
+    const x = c.x - 796, y = (c.y * S.sn - (gy - 64)), px = c.W[0], py = c.W[1], wob = (lump(px, py, 9, 21) - 0.5) * 5 + (lump(px, py, 3, 22) - 0.5) * 3;
+    let sh = Math.min(x + 44.5, y + 40.5); for (const [a, b, r] of FOOT) sh = Math.min(sh, Math.hypot(x - a, (y - b) / S.sn) - r); { const a = x - 26, b = (y - 2) / S.sn, q = 0.866 * a - 0.5 * b, w = 0.5 * a + 0.866 * b; sh = Math.min(sh, Math.max(Math.abs(q) - 20, Math.abs(w) - 11)); }
+    const dark = sh < 1.6 ? -1.9 : sh < 4 + bay(c.W) * 2 ? -1 : 0;
+    const d = Math.min(x + 45 - 14, Math.abs(y - 9 - Math.sin(x * 0.12) * 3) - 5.5, Math.abs(x + 1 - y * 0.12) - 4.5, y + 33) + wob * 0.5;   // how far off the paving
+    if (d < 0) { const h = 2.4, row = Math.floor(y / h), w = 4.6, off = rnd(row, 3, 23) * w, n = Math.floor((x + off) / w), jx = (rnd(n, row, 24) - 0.5) * 1.3, fx = mod(x + off, w), fy = y - row * h, r = rnd(n, row, 25), gap = fx < 0.5 + Math.abs(jx) * 0.3 || fy < 0.5; if (d > -1.8 && r < 0.4) return ["grass", 0.4 + dark]; if (gap) return d > -3.4 && r < 0.7 ? ["grass", -0.8 + dark] : ["t5sett", -1.4 + dark]; return ["t5sett", (r < 0.25 ? -0.8 : r > 0.8 ? 0.9 : r > 0.55 ? 0.4 : 0) + (fy < 1 && r > 0.4 ? 0.6 : 0) + dark]; }
+    if (d < 1 + bay(c.W) * 1.2) return ["grass", -0.8 + dark];
+    const cx = Math.floor(px / 13), cy = Math.floor(py / 9), t = rnd(cx, cy, 26), tx = mod(px, 13) - 3 - Math.floor(t * 97) % 6, ty = mod(py, 9) - 2; if (!dark && t < 0.3 && ty >= 0 && ty < 4 && ((tx === 0 && ty < 4) || (tx === 2 && ty > 0) || (tx === -2 && ty > 1))) return ["grass", ty < 2 ? 1.6 : -0.7];
+    if (!dark && t > 0.86 && tx >= 0 && tx < 2 && ty === 1) return [t > 0.93 ? "gold" : "snow", 1.5];
+    return ["grass", 0.55 + (lump(px, py, 40, 27) > 0.62 ? 0.5 : 0) * (bay(c.W) > 0.5 ? 1 : 0) + dark]; };
   B.box(0, 0, 0, 92, BD, 30, { ...ST, top: "t5yard" }); B.box(-45, 0, 30, 2, BD, 1.4, SM); { const k = Math.round(BD / 7); for (let i = 0; i < k; i++) B.box(-45, -BD / 2 + 3 + i * 7, 31.4, 2, 4, 2.8, SM); }
-  if (gy >= 150) spots.sentry = [758, gy - 116, gy - 70]; spots.mason.push([...S.stand(B, -19, dp(6 + ms), 30), 1], [...S.stand(B, -17, dp(-22 + ms), 30), 1]);
+  // its back wall, from tower to tower
+  B.box(0, dp(-43.5), 30, 92, 6, 17, ST); B.box(0, dp(-43.5), 45, 93, 7.4, 1.4, SM); B.corbels(0, dp(-43.5), 47, [92, 6], SM); B.box(0, dp(-43.5), 49, 94, 9, 2, TR); B.merlons(0, dp(-43.5), 51, 94, 9, { ...SM, sides: "s", mh: 4.4 }); for (const x of [-20, 11, 43]) win(B, x, dp(-43.5) + 3, 33.5, 3, 9);
+  if (gy >= 150) spots.sentry = [758, gy - 113, gy - 70]; spots.mason.push([...S.stand(B, -24, dp(6 + ms), 30), 1], [...S.stand(B, -11, dp(-22 + ms), 30), 1]);
+  // a well, a young tree, and the masons' timber and dressed blocks
+  { const w = B.at(37, dp(35), 30); w.ngon(0, 0, 0, 5, 4.6, 8, { ...TR, turn: 22.5, sw: 3, sh: 2.3, top: "t5hole5" }); for (const k of [-4, 4]) w.box(k, 0, 4, 1.1, 1.1, 9, { mat: "wood", top: "wood" }); w.box(0, 0, 11, 8, 0.9, 0.9, { mat: "wood", top: "wood", tone: -0.6 }); w.gable(0, 0, 13, 12, 8, 5, { ...RF, gmat: "wood" }); w.box(0.5, 0, 6.4, 1.8, 1.8, 2.2, { mat: "wood", top: "wood" }); w.box(0.5, 0, 8.6, 0.5, 0.5, 2.6, { mat: "plain", pal: "plaster" }); }
+  MATS.t5hole5 = (c) => Math.hypot(c.u, c.v) < 3.6 ? ["t5hole", c.v < -1.5 ? 0 : -2] : ["t5trim", 0.4];
+  { const t = B.at(23, dp(25), 30); t.cyl(0, 0, 0, 1.1, 8, { mat: "wood", r2: 0.8 }); for (const [x, y, z, r] of [[0, 0, 12, 5], [-3.4, 1, 10.5, 3.6], [3.4, 0.6, 11, 3.6], [0.4, 0.6, 16, 3.6]]) t.ball(x, y, z, r, r, r * 0.9, { noline: 1 }); }
+  { const q = B.at(-33, dp(-20), 30, 12); q.box(0, 0, 0, 7, 6, 4.6, { mat: "planks", top: "planks", pw: 1.5 }); q.at(-0.6, -0.4, 4.6, 16).box(0, 0, 0, 5, 4.6, 3.8, { mat: "planks", top: "planks", pw: 1.3 }); q.box(6.8, 2, 0, 4.4, 4.4, 2.8, { mat: "plain", pal: "t5sett", top: "plain", tone: 0.6 }); q.box(7, 1, 2.8, 3.6, 3.6, 2.4, { mat: "plain", pal: "t5sett", top: "plain", tone: 1 }); }
   { const h = B.at(26, dp(2), 30, -30); h.box(0, 0, 0, 40, 22, 15, { ...ST }); h.box(0, 0, 14, 41.5, 23.5, 1.4, SM); h.gable(2.1, 0, 15.4, 44, 26, 20, { ...RF, gmat: "t5gab" }); const w = h.at(0, 0, 0, 90); win(w, 0, 20, 3, 5, 15); win(w, -6.5, 20, 2, 3, 9); win(w, 6.5, 20, 2, 3, 9); }
   const N = tower(S.at(759, gy - 106), 0, 0, { r: 12.5, h: 64, top: "flat", bands: [48], win: [[7, 37, 3, 9], [1, 37, 3, 9], [7, 14, 1.8, 8]] }); ban(N.at(0, 0, 0, 22.5), 0, 12.7 * 0.924, 14, 8.4, 31); if (low) spots.ballista.push(S.stand(N, 0, 0, 67));
   // the Raven Spire, the tallest of the old north range, and the wizards' turret
@@ -166,9 +191,10 @@ const plan = (S, { gy, tier, ya, yb }) => {
 
   // ---- the siege's marks ----
   const burn = [];
-  if (tier) { G.bite(27, 2, 57, 6); G.bite(12.5, 2, 52, 4); K.bite(a + 2, -8, 106, 6); H.bite(20, 12, 62, 7); Q.bite(-9, 9, 49, 6); N.bite(-11, 8, 70, 6); B.bite(-45, dp(20), 34, 5); }
-  if (tier > 1) { H.bite(2, 13, 60, 9); H.bite(12, 6, 74, 6); H.bite(38, 16, 40, 8); K.bite(a, -a + 12, 60, 8); K.bite(-a + 7, a + 2, 103, 6); G.bite(-27, 2, 60, 6); G.bite(26, 6, 30, 6); C.bite(-7, 8, 78, 6); T2.bite(6, 7, 53, 5); burn.push(H.p(4, 10, 58), B.p(28, dp(6), 52)); }
-  if (tier > 2) { K.bite(14, 13, 143, 9); K.bite(-13, 13, 150, 8); K.bite(16, a, 40, 8); K.bite(a, 10, 86, 9); H.bite(26, 8, 70, 9); H.bite(-17, 0, 72, 8); G.bite(4, 1, 50, 6); G.bite(24, 4, 46, 7); N.bite(9, 10, 50, 8); Q.bite(9, 9, 30, 7); burn.push(K.p(4, 14, 140)); }
+  if (tier) H.gable(13.6, 0, 42.6, hl + 1.4, hd + 2.6, 34.4, { mat: "t5raft", gmat: "t5raft", pal: "wood", whole: 1, noshadow: 1 });
+  if (tier) { bt(G, 27, 2, 57, 6); bt(G, 12.5, 2, 52, 4); bt(K, a + 2, -8, 106, 6); bt(H, 20, 12, 62, 7); bt(Q, -9, 9, 49, 6); bt(N, -11, 8, 70, 6); bt(B, -45, dp(20), 34, 5); }
+  if (tier > 1) { bt(H, 2, 13, 60, 9); bt(H, 12, 6, 74, 6); bt(H, 38, 16, 40, 8); bt(K, a, -a + 12, 60, 8); bt(K, -a + 7, a + 2, 103, 6); bt(G, -27, 2, 60, 6); bt(G, 26, 6, 30, 6); bt(C, -7, 8, 78, 6); bt(T2, 6, 7, 53, 5); burn.push(H.p(4, 10, 58), B.p(28, dp(6), 52)); }
+  if (tier > 2) { bt(K, 14, 13, 143, 9); bt(K, -13, 13, 150, 8); bt(K, 16, a, 40, 8); bt(K, a, 10, 86, 9); bt(H, 26, 8, 70, 9); bt(H, -17, 0, 72, 8); bt(G, 4, 1, 50, 6); bt(G, 24, 4, 46, 7); bt(N, 9, 10, 50, 8); bt(Q, 9, 9, 30, 7); burn.push(K.p(4, 14, 140)); }
 
   // ---- light on the stone ----
   const stamps = (c) => {

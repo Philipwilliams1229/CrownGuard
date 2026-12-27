@@ -76,7 +76,7 @@ const gate = (S, gy, tier, I) => {
   g.box(0, 13.4, 35.4, 7, 0.5, 13, { mat: "cloth", tail: 3, noshadow: 1 });
   rocks(g, [[-46, 8, 4], [-49, 2, 2.6], [43, 11, 4.4], [47, 6, 2.8]]);
   I.chains = [-1, 1].map((s) => [g.p(s * 12.6, 15, 35), g.p(s * (w / 2 + 0.2), y0 + L * 0.86, 4.6)]); I.deck = [[-w / 2 - 1, y0 + 8], [w / 2 + 1, y0 + 8], [w / 2 + 1, y1], [-w / 2 - 1, y1]].map(([x, y]) => g.p(x, y, 2.6)); I.land = [[-w / 2 - 1.2, y1 - 1], [w / 2 + 1.2, y1 - 1], [w / 2 + 1.2, y1 + 6.4], [-w / 2 - 1.2, y1 + 6.4]].map(([x, y]) => g.p(x, y, 1.4));
-  I.bow.push(S.stand(g, -4, 7, 52, 13), S.stand(g, 11, 7, 52, 14)); I.bal.push(S.stand(g, -36, -5, tl, 20)); I.flags.push([...g.p(31, 0, tr - 1), "pennant"]); I.perches.push(g.p(-15, 13, 56), g.p(17, 13, 56));
+  I.bow.push(S.stand(g, -4, 7, 52, 13), S.stand(g, 11, 7, 52, 14)); I.bal.push(S.stand(g, -36, -5, tl, 20)); if (layout(gy).keep > gy) I.flags.push([...g.p(31, 0, tr - 7), "pennant"]);   // (with the keep behind it, it would hide the keep's great cloth) I.perches.push(g.p(-15, 13, 56), g.p(17, 13, 56));
   if (tier) { g.bite(21, 14, 56, 7 + tier * 2); g.bite(-44, 6, 56, 5 + tier * 3); } if (tier > 1) { g.bite(31, 13, 88, 8 + tier * 2); g.bite(-17, 14, 40, 4 + tier); I.burn.push(g.p(31, 6, 82)); } if (tier > 2) g.bite(30, 14, 46, 9);
 };
 
@@ -99,7 +99,7 @@ const keep = (S, by, tier, I, low) => {
   const t3 = tower(K, 10, -17, 7.5, 58, { z: 84, roof: 32, feat: [win(38, 0, 44, 2.6, 7), win(-30, 0, 44, 2.6, 7)], bands: [0.6] });
   K.box(0, 22.6, 66, 9, 0.5, 19, { mat: "cloth", tail: 4, noshadow: 1 });
   rocks(K, [[-34, 26, 5.5], [-39, 20, 3.4], [2, 30, 4.4], [-8, 31, 2.6], [28, 28, 5], [33, 23, 3]]);
-  I.flags.push([...K.p(10, -17, t3 - 2), "standard"], ...(low ? [] : [[...K.p(-23, 20, t1 - 1), "pennant"]])); I.stacks.push(sm); I.perches.push(K.p(-10, 22, h + 9), K.p(22, 20, t2 - 8));
+  I.flags.push([...K.p(10, -17, t3 - 8.5), "standard"], ...(low ? [] : [[...K.p(-23, 20, t1 - 8), "pennant"]])); I.stacks.push(sm); I.perches.push(K.p(-10, 22, h + 9), K.p(22, 20, t2 - 8));
   if (tier) { K.bite(20, 22, h + 8, 9 + tier * 2); K.bite(-14, 8, h + 34, 6 + tier * 2); } if (tier > 1) { K.bite(-23, 26, 128, 9 + tier * 2); K.bite(8, 14, h + 26, 8 + tier); K.bite(22, 10, 40, 7 + tier); I.burn.push(K.p(4, 14, h + 14)); } if (tier > 2) { K.bite(-20, 22, 74, 10); K.bite(0, -4, h + 46, 14); I.burn.push(K.p(-20, 22, 90)); }
 };
 // the keep's lake tower (a wizard's) and the wall that ties it in
@@ -195,7 +195,7 @@ const finish = (c, me) => {
   const cv = c.canvas, { I, S, ya, yb, f, gy } = me, h = Math.round((yb - ya) * 2), ox = (X0 - 640) * 2;
   // the deck and the landing go down to the ground pass
   const gd = document.createElement("canvas"); gd.width = cv.width; gd.height = cv.height; const g = gd.getContext("2d"), raw = new Path2D(); for (const P of [I.deck, I.land]) { P.forEach((p, i) => raw[i ? "lineTo" : "moveTo"](...p)); raw.closePath(); }
-  g.save(); g.scale(2, 2); g.translate(-640, -ya); g.clip(raw); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv, 0, 0); g.restore(); g.save(); g.globalCompositeOperation = "destination-over"; g.scale(2, 2); g.translate(-640, -ya); g.fillStyle = "rgba(16,52,28,0.42)"; for (const [x, y, r] of I.trees) { g.beginPath(); g.ellipse(x, y - 1, r * 0.72, r * 0.26, 0, 0, 7); g.fill(); } g.restore(); me.under = gd;
+  g.save(); g.scale(2, 2); g.translate(-640, -ya); g.clip(raw); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv, 0, 0); g.restore(); g.save(); g.globalCompositeOperation = "destination-over"; g.scale(2, 2); g.translate(-640, -ya); g.fillStyle = "rgba(16,52,28,0.42)"; g.beginPath(); for (const [x, y, r] of I.trees) { g.moveTo(x + r * 0.72, y - 1); g.ellipse(x, y - 1, r * 0.72, r * 0.26, 0, 0, 7); } g.fill(); g.restore(); me.under = gd;
   const pic0 = cv.getContext("2d", { willReadFrequently: true }).getImageData(ox, 0, Math.min(W0, cv.width - ox), h);
   c.save(); c.globalCompositeOperation = "destination-out"; c.fill(raw); c.restore();
   // the chains: links in turn, a little slack
