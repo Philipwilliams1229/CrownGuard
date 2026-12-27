@@ -12,7 +12,8 @@
 // the char stripe, the cracks on the cut end) sits at a fixed MATERIAL angle
 // and turns with `spin`, so it visibly rolls. Dust, chips and embers are laid
 // down by distance rolled, so they stay put on the road behind it.
-// Cost: ~60-250 fillRects per log; only a few logs are ever alive.
+// Cost: ~60-250 fillRects and one resampling per ROLLING log; only a few are ever alive. The log each hall has waiting on its ramp
+// is painted once and stamped (WAIT, below).
 //
 // The barrel is solved in its own frame onto a small offscreen picture at one art pixel a pixel,
 // which is then resampled into WORLD-aligned art pixels (no rotated, half-blended pixels), given a
@@ -20,6 +21,7 @@
 // stepped shadow.
 
 import { newHalls } from "./pix/newhalls/on.js";
+import { release } from "./release.js";
 
 const INK = "#241a26";
 const K = 0.55;                                     // screen lift per unit of height
@@ -75,39 +77,53 @@ export const haulAt = (k) => {
 };
 
 // ---- the new look: resample the unturned barrel into world-aligned art pixels ----
-let OFF = null, OFFC = null, OUT = null, OUTC = null;
+let RAW = null, OUT = null, OUTC = null;
+const PACKED = new Map();                       // "#rrggbb" -> the colour as one opaque pixel
+const packed = (c) => { let v = PACKED.get(c); if (v === undefined) { const n = parseInt(c.slice(1), 16); PACKED.set(c, (v = ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0)); } return v; };
 const INKRGB = [36, 26, 38];
 const roundBox = (lx, ly, hx, hy, r) => {
   const qx = Math.abs(lx) - (hx - r), qy = Math.abs(ly) - (hy - r);
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
 };
-function composeNew(ctx, B, OS, X, Y, EXT, a, L, hl, R, drum, ue, ink = 0.42) {
-  const src = B.getImageData(0, 0, OS, OS).data;
-  const N = EXT * 4;                                  // the world bitmap: 2 pixels a unit, EXT each side
-  if (!OUT || OUT.width < N) { OUT = document.createElement("canvas"); OUT.width = OUT.height = Math.max(N, 96); OUTC = OUT.getContext("2d"); }
-  const img = OUTC.createImageData(N, N), d = img.data;
-  const th = a + Math.PI / 2, c = Math.cos(th), s = Math.sin(th);
-  const mask = new Uint8Array(N * N), dk = ink === 0.42 ? 0.58 : 0.42;
-  const half = OS / 2;
+// where each world pixel looks in the unturned picture (`from`: a pixel's number, -1 outside it) and the shadow it shows where there is
+// no barrel (`sh`, 0..255): both hang on the bearing and the barrel's size alone, which a log keeps its whole life. The last few kept.
+const TURNS = new Map();
+const turnOf = (a, hl, R, drum, OS, EXT) => {
+  const key = `${a}|${hl}|${R}|${drum}|${OS}`;
+  let T = TURNS.get(key); if (T) return T;
+  const N = EXT * 4, from = new Int32Array(N * N), sh = new Uint8Array(N * N);
+  const th = a + Math.PI / 2, c = Math.cos(th), s = Math.sin(th), half = OS / 2;
   for (let j = 0; j < N; j++) {
     const dy = (j + 0.5) / 2 - EXT;
     for (let i = 0; i < N; i++) {
       const dx = (i + 0.5) / 2 - EXT;
       const lx = dx * c + dy * s, ly = -dx * s + dy * c;
       const u = Math.floor(lx * 2 + half), v = Math.floor(ly * 2 + half);
-      const o = (j * N + i) * 4;
-      if (u >= 0 && v >= 0 && u < OS && v < OS) {
-        const k = (v * OS + u) * 4;
-        if (src[k + 3] > 128) { d[o] = src[k]; d[o + 1] = src[k + 1]; d[o + 2] = src[k + 2]; d[o + 3] = 255; mask[j * N + i] = 1; continue; }
-      }
+      from[j * N + i] = u >= 0 && v >= 0 && u < OS && v < OS ? v * OS + u : -1;
       // not the barrel: its shadow, two stepped tones thrown down and to the right
       const sx = dx - 1.5, sy = dy - 2;
       const lx2 = sx * c + sy * s, ly2 = -sx * s + sy * c;
       let al = 0;
       if (roundBox(lx2, ly2, hl + 2, R * 0.95, R * 0.8) <= 0) al += 0.16;
       if (roundBox(lx2, ly2, hl + 0.5, R * 0.6, R * 0.5) <= 0) al += drum ? 0.3 : 0.22;
-      if (al > 0) { d[o] = INKRGB[0]; d[o + 1] = INKRGB[1]; d[o + 2] = INKRGB[2]; d[o + 3] = Math.round(al * 255); }
+      sh[j * N + i] = Math.round(al * 255);
     }
+  }
+  if (TURNS.size >= 16) TURNS.delete(TURNS.keys().next().value);
+  TURNS.set(key, (T = { from, sh })); return T;
+};
+// `src`: the unturned picture, one packed colour a pixel (0: nothing there). `keep`: a waiting log's own canvas to paint into, instead
+// of the shared one
+let IMG = null, MASK = null;
+function composeNew(ctx, src, OS, X, Y, EXT, a, hl, R, drum, ink = 0.42, keep = null) {
+  const N = EXT * 4;                                  // the world bitmap: 2 pixels a unit, EXT each side
+  if (!keep && (!OUT || OUT.width < N)) { OUT = document.createElement("canvas"); OUT.width = OUT.height = Math.max(N, 96); OUTC = OUT.getContext("2d"); }
+  if (IMG?.width !== N) { IMG = new ImageData(N, N); MASK = new Uint8Array(N * N); } else { IMG.data.fill(0); MASK.fill(0); }
+  const d = IMG.data, d32 = new Uint32Array(d.buffer), mask = MASK, dk = ink === 0.42 ? 0.58 : 0.42, { from, sh } = turnOf(a, hl, R, drum, OS, EXT);
+  for (let p = 0, o = 0; p < from.length; p++, o += 4) {
+    const k = from[p];
+    if (k >= 0 && src[k]) { d32[p] = src[k]; mask[p] = 1; }
+    else if (sh[p]) { d[o] = INKRGB[0]; d[o + 1] = INKRGB[1]; d[o + 2] = INKRGB[2]; d[o + 3] = sh[p]; }
   }
   // the one-pixel line, tinted from the body it borders: half its colour, half the ink
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -121,9 +137,14 @@ function composeNew(ctx, B, OS, X, Y, EXT, a, L, hl, R, drum, ue, ink = 0.42) {
     const o = (j * N + i) * 4;
     d[o] = d[nb] * ink + INKRGB[0] * dk; d[o + 1] = d[nb + 1] * ink + INKRGB[1] * dk; d[o + 2] = d[nb + 2] * ink + INKRGB[2] * dk; d[o + 3] = 255;
   }
-  OUTC.putImageData(img, 0, 0);
+  if (keep) { if (keep.width !== N) keep.width = keep.height = N; keep.getContext("2d").putImageData(IMG, 0, 0); ctx.drawImage(keep, X - EXT, Y - EXT, N / 2, N / 2); return; }
+  OUTC.putImageData(IMG, 0, 0);
   ctx.drawImage(OUT, 0, 0, N, N, X - EXT, Y - EXT, N / 2, N / 2);
 }
+
+// The log each Log Roller has waiting on its ramp (or stopped half way up it between waves) looks the same frame after frame: one
+// canvas a hall, painted again only when `key` says something in its picture has changed (its make, bearing, turn, the keg's embers).
+const WAIT = new Map(), WAIT_MAX = 24;
 
 export const drawLog = (ctx, lg, time) => {
   const drum = !!lg.stun, keg = !drum && !!lg.blast, fresh = newHalls("catapult");
@@ -175,13 +196,31 @@ export const drawLog = (ctx, lg, time) => {
   }
 
   // ---- the barrel, in its own frame ----
-  // painted unturned onto a small offscreen picture (2 pixels to the unit), resampled below.
   const EXT = Math.ceil(hl + R + K * R + 6), OS = EXT * 4;       // offscreen side in pixels
-  if (!OFF || OFF.width < OS) { OFF = document.createElement("canvas"); OFF.width = OFF.height = Math.max(OS, 96); OFFC = OFF.getContext("2d", { willReadFrequently: true }); }
-  const B = OFFC;
-  B.setTransform(1, 0, 0, 1, 0, 0); B.clearRect(0, 0, OFF.width, OFF.height);
-  B.setTransform(2, 0, 0, 2, OS / 2, OS / 2);
-  const rr = (x0, x1, y, c) => { const p = snap(x0), q = snap(x1); if (q > p) { B.fillStyle = c; B.fillRect(p, y, q - p, 0.5); } };
+  const xe = sg * hl;                                 // the cut end that faces the camera
+  // (`rolled` is the engine's: a hall's own log, waiting or on its way up, has none)
+  let kept = null, key = "";
+  if (lg._ramp && lg.rolled === undefined && !sil && !burning) {
+    key = `${drum ? "d" : keg ? "k" : "l"}|${fresh}|${lg.w}|${a}|${lg.spin}|${keg ? Math.floor(time * 5) + "," + Math.floor(time * 3) : ""}`;
+    kept = WAIT.get(id);
+    if (kept) { WAIT.delete(id); WAIT.set(id, kept); }                    // most recently seen last
+    else {                                                               // (full: the one unseen longest hands its canvas on, so a board with
+      const old = WAIT.size >= WAIT_MAX ? WAIT.entries().next().value : null;   // more Log Rollers than that makes no new canvas a frame)
+      if (old) WAIT.delete(old[0]);
+      WAIT.set(id, (kept = { key: "", cv: old ? old[1].cv : document.createElement("canvas") }));
+    }
+  }
+  if (kept?.key === key) ctx.drawImage(kept.cv, X - EXT, Y - EXT, OS / 2, OS / 2);
+  else {
+  // painted unturned into a small picture (2 pixels to the unit), resampled by composeNew at the end. Everything on it is a run of whole
+  // pixels in one flat colour, so it is a plain array: a canvas would have to be read back again for every log every frame.
+  if (!RAW || RAW.length < OS * OS) RAW = new Uint32Array(OS * OS); else RAW.fill(0, 0, OS * OS);
+  const B = RAW, h2 = OS / 2;
+  const rr = (x0, x1, y, c) => {
+    const row = y * 2 + h2; if (row < 0 || row >= OS) return;
+    const p = Math.max(0, Math.round(x0 * 2) + h2), q = Math.min(OS, Math.round(x1 * 2) + h2);
+    if (q > p) B.fill(packed(c), row * OS + p, row * OS + q);
+  };
   const xo = (rho, ps) => -K * (R + rho * Math.cos(ps)) * ue;     // shear: height leans along the barrel
   const yOf = (rho, ps) => cy + rho * M * Math.sin(ps - dl);
   const front = (ps) => Math.cos(ps - dl);                         // > 0 on the side we see
@@ -297,7 +336,6 @@ export const drawLog = (ctx, lg, time) => {
     }
   }
   // 4. the cut end that faces the camera: rings (a boss on the drum, a head on the keg)
-  const xe = sg * hl;
   const disc = (rho, c) => {
     const A = rho * M;
     for (let y = Math.floor((cy - A) * 2) / 2; y < cy + A; y += 0.5) {
@@ -336,7 +374,9 @@ export const drawLog = (ctx, lg, time) => {
     }
     disc(endR * 0.16, P.rim);                            // the bung, where the fuse goes in
   }
-  composeNew(ctx, B, OS, X, Y, EXT, a, L, hl, R, drum, ue, fresh ? 0.16 : 0.42);
+  composeNew(ctx, B, OS, X, Y, EXT, a, hl, R, drum, fresh ? 0.16 : 0.42, kept?.cv);
+  if (kept) kept.key = key;
+  }
 
   // ---- back in the world: fuse and sparks, flames, flying bits ----
   const toW = (lx, ly) => [X + ux * lx + vx * ly, Y + uy * lx + vy * ly];
@@ -542,7 +582,7 @@ const burnBake = (m, g, f) => {
 const BURNS = new Map();                // "kind|w|bucket" -> { m, g, steps: [], last }
 let burnBytes = 0, bakedAt = -1, bakedN = 0, burnBakes = 0, burnMs = 0;
 export const logBurnStats = () => ({ keys: BURNS.size, bytes: burnBytes, bakes: burnBakes, ms: burnMs });
-const dropOldest = () => { const k = BURNS.keys().next().value, e = BURNS.get(k); BURNS.delete(k); for (const s of e.steps) if (s) burnBytes -= s.bytes; };
+const dropOldest = () => { const k = BURNS.keys().next().value, e = BURNS.get(k); BURNS.delete(k); for (const s of e.steps) if (s) { burnBytes -= s.bytes; release(s.cv); } };
 function stampBurn(ctx, lg, X, Y, a, kind, time) {
   if (time !== bakedAt) { bakedAt = time; bakedN = 0; }
   const key = kind + "|" + lg.w + "|" + bucketOf(a);

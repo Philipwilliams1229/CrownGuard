@@ -196,6 +196,12 @@ const drawPix = (ctx, type, x, y, dir, sheet, frame, variant, alpha, aim) => {
 const CACHE = new Map();
 export const resetRigBakes = () => CACHE.clear();
 
+// A frame's bare picture and its anchor, for what only reads the figure's outline (statusfx.js): no boxed copy is made of it.
+export const rigSil = (type, sheet, frame) => {
+  if (!hasPix(type)) return rigFrame(type, sheet, frame);
+  const rec = pixRec(type, sheet, frame);
+  return rec.sil || (rec.sil = { cv: rec.cv, ax: rec.ox / 2, ay: rec.oy / 2 });
+};
 // A baked frame: { cv, ax, ay } with the anchor (feet, centre) inside it.
 export const rigFrame = (type, sheet, frame, variant = "") => {
   if (hasPix(type)) return pixSprite(type, sheet, frame, variant);

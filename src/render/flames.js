@@ -21,6 +21,7 @@
 
 import { breathMouth } from "./halls/wizard.js";
 import { PX, hash } from "./paint.js";
+import { release } from "./release.js";
 
 // ---- palette -------------------------------------------------------------
 const KC = {};
@@ -50,7 +51,7 @@ const grid = (w, h) => {
   };
   const done = () => { c.putImageData(img, 0, 0); return cv; };
   const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : d[(Math.floor(y) * W + Math.floor(x)) * 4 + 3]);
-  return { cv, W, H, set, done, d, at };
+  return { cv, W, H, set, done, img, d, at };
 };
 const SPR = new Map();
 const memo = (key, make) => {
@@ -225,7 +226,7 @@ export const drawBreath = (ctx, t, time) => {
     jetBakes++;
     s = bakeJet((aa / J_AIMS) * TAU, ii, ob / J_ONS, Lr * PX, mx, my);
     JETS.set(key, s); jetBytes += s.bytes;
-    for (const [k2, s2] of JETS) { if (jetBytes <= BREATH_BUDGET) break; JETS.delete(k2); jetBytes -= s2.bytes; }
+    for (const [k2, s2] of JETS) { if (jetBytes <= BREATH_BUDGET) break; JETS.delete(k2); jetBytes -= s2.bytes; release(s2.cv); }
     return s;
   };
   let s = make(as, i);
@@ -366,9 +367,10 @@ const paintOut = (G, out, rimCol) => {
 const trimmed = (G, ax, ay) => {
   const { d, W, H } = G; let x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  release(G.cv);                                  // (the full-size canvas is never painted, only its pixels: hand it back at once)
   if (x1 < 0) return { cv: null, ax: 0, ay: 0, empty: true };
-  const cv = G.done(), t = document.createElement("canvas"); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1;
-  t.getContext("2d").drawImage(cv, -x0, -y0);
+  const t = document.createElement("canvas"); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1;
+  t.getContext("2d").putImageData(G.img, -x0, -y0);
   return { cv: t, ax: ax - x0, ay: ay - y0, empty: false };
 };
 
