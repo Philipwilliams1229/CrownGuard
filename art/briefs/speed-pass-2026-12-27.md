@@ -12,7 +12,7 @@ Measured in headless Chromium, live (bcb3f2dd) against new: never seen on a phon
 | The same, March On tapped at once (4x) | 7.6 s | 6.8 s |
 | Our code a frame, last wave of the four boss levels, 1x | 6.9-14.0 ms | 4.7-9.1 ms |
 | The same at 4x speed | 9.7-13.5 ms | 8.5-11.8 ms |
-| Pictures held as a level opens, ten battles in a row | 71 to 313 MB, climbing | 26-60 MB, level |
+| Pictures held as a level opens, ten battles in a row | 71 to 313 MB, climbing | 26-62 MB, level |
 | Download before the title | 3.9 MB | 1.75 MB |
 | Practice players' first tries won (8 players), Greenwood / Iron Marches | 116 / 109 of 120 | 116 / 110 of 120 |
 
