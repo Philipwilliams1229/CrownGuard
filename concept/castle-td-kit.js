@@ -214,7 +214,7 @@ export const scene = (bx0, by0, bx1, by1) => {
       const j = i * 4;
       if (out[i] < 0) { if (dim[i]) { d2[j] = shc[0] * 0.5; d2[j + 1] = shc[1] * 0.7 + 16; d2[j + 2] = shc[2] * 0.7; d2[j + 3] = 88 + 30 * w; } continue; }
       const q = flat[out[i]], line = (out[i] & 7) === 0;
-      for (let k = 0; k < 3; k++) { let v = q[k]; if (!line) v = dim[i] ? v * (1 - 0.16 * w) + shc[k] * 0.16 * w : v * (1 + (sun[k] - 1) * 0.55 * w) + (k === 0 ? 10 * w : 0); d[j + k] = Math.min(255, v); }
+      for (let k = 0; k < 3; k++) { let v = q[k]; if (!line) v = dim[i] ? v * (1 - 0.16 * w) + shc[k] * 0.16 * w : v * (1 + (sun[k] - 1) * 0.28 * w) + (k === 0 ? 5 * w : 0); d[j + k] = Math.min(255, v); }
       d[j + 3] = 255;
     }
     c.putImageData(im, 0, 0); c2.putImageData(im2, 0, 0);

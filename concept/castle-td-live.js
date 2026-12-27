@@ -19,6 +19,7 @@ import { DAY } from "/src/data/sun.js";
 import { nightOn } from "/src/render/nightlight.js";
 import { stampTorch, torchLate } from "/src/render/torchflame.js";
 import { REALM } from "/src/data/maps.js";
+import { inSea, onSand, inRiver } from "/src/data/terrain.js";
 import { groundKind } from "/src/render/groundblend.js";
 import { lighten, darken, soft, shadow, ball, glow, cylinder, hash } from "/src/render/paint.js";
 import { scene, stamp, PAL, TOPS, rnd } from "/concept/castle-td-kit.js";
@@ -272,6 +273,7 @@ const bakeTufts = (R, gy, half) => {
   const cv = document.createElement("canvas"); cv.width = R.cv.width; cv.height = R.cv.height; const c = cv.getContext("2d"), d = R.cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, G = PAL.grass;
   for (let y = 4; y < cv.height; y++) {
     if (Math.abs(y / 2 + R.y0 - gy) < half + 3 || rnd(y, 3, 81) > 0.24) continue; let x = 0; while (x < cv.width && !d[(y * cv.width + x) * 4 + 3]) x++; if (x >= cv.width - 4) continue;
+    { const wx = x / 2 + R.x0 - 3, wy = y / 2 + R.y0; if (inSea(wx, wy, 4) || onSand(wx, wy) || onSand(wx, wy - 6) || inRiver(wx, wy, 4)) continue; }   // none on the beach or over water
     const n = 2 + Math.floor(rnd(y, 4) * 4); for (let i = 0; i < n; i++) { const h = 2 + Math.floor(rnd(y, i, 5) * 5), ox = x - 2 + i * 2 - Math.floor(rnd(y, 9) * 3), t = [3, 4, 5, 6][Math.floor(rnd(y, i, 6) * 4)]; for (let j = 0; j < h; j++) { c.fillStyle = `rgb(${G[j < h - 2 ? Math.max(2, t - 1) : t]})`; c.fillRect(ox + (j > h - 2 ? (i % 2 ? 1 : -1) : 0), y - j, 1, 1); } }
   }
   return cv;
