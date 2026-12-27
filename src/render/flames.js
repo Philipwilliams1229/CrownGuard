@@ -20,6 +20,7 @@
 // what burns on screen is what the engine hits.
 
 import { breathMouth } from "./halls/wizard.js";
+import { cutPixels, boxOf, boxPad } from "./trim.js";
 import { PX, hash } from "./paint.js";
 import { release } from "./release.js";
 
@@ -37,11 +38,7 @@ const sn = (v) => Math.round(v * PX) / PX;
 
 // ---- pixel canvas (as in fx.js) ------------------------------------------
 const grid = (w, h) => {
-  const cv = document.createElement("canvas");
-  cv.width = Math.max(1, Math.ceil(w)); cv.height = Math.max(1, Math.ceil(h));
-  const W = cv.width, H = cv.height;
-  const c = cv.getContext("2d", { willReadFrequently: true });
-  const img = c.createImageData(W, H), d = img.data;
+  const W = Math.max(1, Math.ceil(w)), H = Math.max(1, Math.ceil(h)), d = new Uint8ClampedArray(W * H * 4);
   const set = (x, y, k, a = 255) => {
     x = Math.floor(x); y = Math.floor(y);
     if (x < 0 || y < 0 || x >= W || y >= H) return;
@@ -49,9 +46,9 @@ const grid = (w, h) => {
     const i = (y * W + x) * 4;
     d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = a;
   };
-  const done = () => { c.putImageData(img, 0, 0); return cv; };
+  const done = () => cutPixels(d, W, H, [0, 0, W - 1, H - 1]).cv;   // (the whole of it; `trimmed` below keeps the drawn part)
   const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : d[(Math.floor(y) * W + Math.floor(x)) * 4 + 3]);
-  return { cv, W, H, set, done, img, d, at };
+  return { W, H, set, done, d, at };
 };
 const SPR = new Map();
 const memo = (key, make) => {
@@ -203,7 +200,8 @@ const bakeJet = (ang, i, ob, L, Mx, My) => {
     put1(x, y, k % 3 === 0 ? JET[0] : J_HOT, 1);
     if (k % 3 === 0) { put1(x + 1, y, JET[2], 0.8); put1(x, y + 1, JET[2], 0.8); } else if (qq > 0.5) put1(x, y + 1, JET[3], 0.7);
   }
-  return { cv: G.done(), ox, oy, bytes: G.W * G.H * 4 };
+  const j = cutPixels(G.d, G.W, G.H);                       // (at a slant the jet fills a third of its box)
+  return { cv: j.cv, ox: ox + j.x, oy: oy + j.y, bytes: j.cv.width * j.cv.height * 4 };
 };
 
 const jetKey = (as, i, ob, Lr, mx, my) => `${as}|${i}|${ob}|${Lr}|${mx}|${my}`;
@@ -365,13 +363,10 @@ const paintOut = (G, out, rimCol) => {
 };
 // a grid trimmed to what it holds (the flame sprites are mostly empty air)
 const trimmed = (G, ax, ay) => {
-  const { d, W, H } = G; let x0 = W, y0 = H, x1 = -1, y1 = -1;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  release(G.cv);                                  // (the full-size canvas is never painted, only its pixels: hand it back at once)
-  if (x1 < 0) return { cv: null, ax: 0, ay: 0, empty: true };
-  const t = document.createElement("canvas"); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1;
-  t.getContext("2d").putImageData(G.img, -x0, -y0);
-  return { cv: t, ax: ax - x0, ay: ay - y0, empty: false };
+  const box = boxOf(G.d, G.W, G.H);
+  if (!box) return { cv: null, ax: 0, ay: 0, empty: true };
+  const s = cutPixels(G.d, G.W, G.H, boxPad(box, G.W, G.H));
+  return { cv: s.cv, ax: ax - s.x, ay: ay - s.y, empty: false };
 };
 
 // ---- the burning ground ------------------------------------------------------------------------------------------------------
@@ -403,7 +398,7 @@ const fireBaseS = (rb, v, fb) => memo(`fb|${rb}|${v}|${fb}`, () => {
     if (depth < 2 && HF(my + i, sd + 5) > 0.93) walk(x, y, ang + (HF(i, my) > 0.5 ? 0.8 : -0.8), (len * 0.6) | 0, depth + 1, my * 3 + i); } };
   for (let k = 0; k < 8; k++) { const a = HF(k, sd + 1) * TAU, dd = 0.08 + 0.35 * HF(k, sd + 2); walk(Math.cos(a) * R * dd, Math.sin(a) * ry * dd, HF(k, sd + 3) * TAU, ((22 + 20 * HF(k, sd + 4)) * Math.max(0.6, sc)) | 0, 0, k); }
   for (let y = -g.hy; y <= g.hy; y++) for (let x = -g.hx; x <= g.hx; x++) if (blobEdge(x, y, R, ry, sd) < 0.7 && HF(x * 2.1, y * 1.7) > 0.985) G.set(cx + x, cy + y, FS[(fb * 2 + x) & 1 ? 2 : 3]);
-  return { cv: G.done(), ax: cx, ay: cy };
+  return trimmed(G, cx, cy);
 });
 // the flames: back = the masses rooted in the back half, front = the front half; trimmed
 const fireFlamesS = (rb, v, f, tier, front) => memo(`ff|${rb}|${v}|${f}|${tier}|${front ? 1 : 0}`, () => {

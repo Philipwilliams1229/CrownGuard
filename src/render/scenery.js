@@ -24,6 +24,7 @@ import { drawCastle, drawCastleWorks, resetWorksBakes, resetCastleBakes } from "
 import { IRON_ART } from "./scenery-iron.js";
 import { gateCrag, hasCrag, vnoise, sstep } from "../data/gatecrag.js";
 import { pixelTuft, groundKind } from "./groundblend.js";
+import { boxOf, cutCanvas } from "./trim.js";
 import { HOLLOW_ART } from "./scenery-hollow.js";
 import { VALE_ART } from "./scenery-vale.js";
 import { RIME_ART } from "./scenery-rime.js";
@@ -1206,8 +1207,11 @@ const decorSpriteOf = (d) => {
   }
   // the time of day: the sunward edge warmed (as baked: a mirrored piece has the sun on its own left)
   if (DAY.on && d.t !== "bogpool") sunRim(cv, mir || DAY.side < 0);   // (flat water takes no sunward edge)
-  sp = { cv, hw, top, bot };
-  if (SWAY.has(d.t) && !d.forest) sp.sway = swayFrames(cv, Math.round((top - (d.t === "willow" ? 18 : 24) * s) * PX));
+  // only the drawn part is kept (trim.js), and room for a swaying crown's step to either side. `w`, `h`: its size on the board
+  const sways = SWAY.has(d.t) && !d.forest, box = boxOf(cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+  const { cv: pic, x, y } = cutCanvas(cv, box && sways ? [box[0] - 1, box[1], box[2] + 1, box[3]] : box);
+  sp = { cv: pic, hw: hw - x / PX, top: top - y / PX, w: pic.width / PX, h: pic.height / PX };
+  if (sways) sp.sway = swayFrames(pic, Math.max(0, Math.round((top - (d.t === "willow" ? 18 : 24) * s) * PX) - y));
   SPRITES.set(key, sp);
   return sp;
 };
@@ -1269,7 +1273,7 @@ export const drawTree = (ctx, d, time) => {
     const sp = decorSprite(d);
     let img = sp.cv;
     if (sp.sway && time) { const k = Math.floor(time * 0.62 + hash(Math.round(d.x), Math.round(d.y)) * 4) & 3; img = k === 1 ? sp.sway[0] : k === 3 ? sp.sway[1] : sp.cv; }
-    ctx.drawImage(img, d.x - sp.hw, d.y - sp.top, sp.hw * 2, sp.top + sp.bot);
+    ctx.drawImage(img, d.x - sp.hw, d.y - sp.top, sp.w, sp.h);
     const lb = LIVE_BITS[d.t];
     if (lb && !(d.t === "mushroom" && variantOf(d).v === 3)) lb(ctx, d.x, d.y, variantOf(d).s, time);   // (a fairy ring has no big cap to puff spores)
   } else {

@@ -15,6 +15,7 @@
 // in the "iron" set (wire.js overrides them). Nothing here runs at module load but that.
 
 import { register, ovhFlags } from "../index.js";
+import { boxOf, cutCanvas } from "../../trim.js";
 import { IRON, IREACH, standRing, shrub, bracken, leafLitter, rng, h2 } from "./tree-art.js";
 import { DECOR, PONDS, COAST, FOREST, forestDepthAt, inRiver, inSea, onSand } from "../../../data/terrain.js";
 import { REALM } from "../../../data/maps.js";
@@ -188,14 +189,15 @@ const baseOf = (p) => {
   let s = BASE.get(p.key);
   if (s) return s;
   const t0 = performance.now();
-  s = IRON[p.sp](p.k, 0, p.seed, p.o);
-  // the opaque top row (for the lean's height), once
-  const w = s.cv.width, h = s.cv.height, a = s.cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
-  let top = h;
-  for (let j = 0; j < h && top === h; j++) for (let i = 0; i < w; i++) if (a[(j * w + i) * 4 + 3]) { top = j; break; }
-  s.top = Math.min(top, s.ay - 8);
-  s.sp = { cv: s.cv, hw: s.ax / 2, top: s.ay / 2, bot: (h - s.ay) / 2 };
-  STATS.bakes++; STATS.bakeMs += performance.now() - t0; STATS.bytes += w * h * 4;
+  const o = IRON[p.sp](p.k, 0, p.seed, p.o);
+  // the drawn part of it (its top row is also the lean's height), once. `w0` is the width it was painted on, which the layout
+  // still goes by (the litter, the wood's shade, what counts as in front of a hall); `ex`, `ey` its corner on that sheet, for the
+  // ghost's checker
+  const w = o.cv.width, h = o.cv.height, box = boxOf(o.cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data, w, h);
+  const { cv, x, y } = cutCanvas(o.cv, box), ay = o.ay - y;
+  s = { cv, ax: o.ax - x, ay, top: Math.min((box ? box[1] : h) - y, ay - 8), w0: w, ex: x, ey: y };
+  s.sp = { cv, hw: s.ax / 2, top: ay / 2, bot: (cv.height - ay) / 2 };
+  STATS.bakes++; STATS.bakeMs += performance.now() - t0; STATS.bytes += cv.width * cv.height * 4;
   BASE.set(p.key, s);
   return s;
 };
@@ -230,18 +232,18 @@ const poseOf = (p, a) => {
   if (BUDGET <= 0 || MSF > 2.5) return null;
   BUDGET--;
   const t0 = performance.now();
-  const w = b.cv.width, h = b.cv.height, c = document.createElement("canvas");
-  c.width = w + PAD * 2; c.height = h;
+  const w = b.cv.width, h = b.cv.height, left = a < 0 ? -a : 0, c = document.createElement("canvas");   // (room on the side it leans to only)
+  c.width = w + Math.abs(a); c.height = h;
   const x = c.getContext("2d"), ay = b.ay, H0 = Math.max(8, ay - b.top);
   const sh = (j) => (j >= ay ? 0 : Math.round(a * Math.pow(Math.min(1, (ay - j) / H0), 1.3)));
   for (let j0 = 0; j0 < h;) {
     const d0 = sh(j0);
     let j1 = j0 + 1;
     while (j1 < h && sh(j1) === d0) j1++;
-    x.drawImage(b.cv, 0, j0, w, j1 - j0, PAD + d0, j0, w, j1 - j0);
+    x.drawImage(b.cv, 0, j0, w, j1 - j0, left + d0, j0, w, j1 - j0);
     j0 = j1;
   }
-  s = { cv: c, ax: b.ax + PAD, ay: b.ay, base: b };
+  s = { cv: c, ax: b.ax + left, ay: b.ay, base: b, w0: b.w0 + PAD * 2, ex: b.ex - left, ey: b.ey };
   STATS.poses++; STATS.bytes += c.width * c.height * 4;
   if (POSES.size >= MAXPOSE) { // forget the oldest poses
     let n = 0;
@@ -271,7 +273,8 @@ const ghostOf = (s, key) => {
   x.drawImage(s.cv, 0, y1, w, h - y1, 0, y1, w, h - y1);                       // below: as it stands
   const t = document.createElement("canvas"); t.width = w; t.height = y1;
   const tx = t.getContext("2d"); tx.drawImage(s.cv, 0, 0, w, y1, 0, 0, w, y1);
-  tx.globalCompositeOperation = "destination-out"; tx.fillStyle = tx.createPattern(checker(), "repeat"); tx.fillRect(0, 0, w, y1);
+  tx.globalCompositeOperation = "destination-out"; tx.fillStyle = tx.createPattern(checker(), "repeat");
+  tx.translate(-(s.ex & 1), -(s.ey & 1)); tx.fillRect(0, 0, w + 1, y1 + 1);       // (the same squares whatever was cut off)
   x.drawImage(t, 0, 0); release(t);
   GHOSTS.set(key, c); STATS.ghosts++; STATS.bytes += w * h * 4;
   return c;
@@ -291,7 +294,7 @@ export function treeFrame(g) {
   if (halls.length) for (const p of allPlans()) {
     const s = BASE.get(p.key);
     if (!s) continue;
-    const bx0 = p.x - s.cv.width / 4, bx1 = p.x + s.cv.width / 4, by0 = p.foot - (s.ay - s.top) / 2, by1 = p.foot - (s.ay - s.top) * 0.18;
+    const bx0 = p.x - s.w0 / 4, bx1 = p.x + s.w0 / 4, by0 = p.foot - (s.ay - s.top) / 2, by1 = p.foot - (s.ay - s.top) * 0.18;
     for (const [hx, hy] of halls) {
       if (hy >= p.foot - 2) continue;                               // a hall in front of the tree needs nothing
       if (hx + 16 > bx0 && hx - 16 < bx1 && hy + 2 > by0 && hy - 50 < by1) { GHOST.add(p); break; }
@@ -304,7 +307,7 @@ export function treeFrame(g) {
 const leaves = (ctx, p, s, time) => {
   const pal = LEAFY[p.sp];
   if (!pal || !time) return;
-  const b = s.base || s, cw = (b.cv.width / 2) * 0.5, top = p.foot - (b.ay - b.top) / 2, hh = p.foot - top, wind = 6 + 14 * LEVEL[0];
+  const b = s.base || s, cw = (b.w0 / 2) * 0.5, top = p.foot - (b.ay - b.top) / 2, hh = p.foot - top, wind = 6 + 14 * LEVEL[0];
   for (let n = 0; n < 3; n++) {
     const r1 = h2(p.x | 0, n, 71), r2 = h2(p.x | 0, n, 72), r3 = h2(p.foot | 0, n, 73), t = (time / 3.2 + (n / 3 + r3 * 0.1)) % 1;
     if (t < 0.06 || t > 0.9) continue;
@@ -356,7 +359,7 @@ export function treeGroundMarks(ctx) {
   for (const p of plans) {
     const s = BASE.get(p.key), px = Math.round(p.x * 2), py = Math.round(p.foot * 2) + 1, cw = s ? s.cv.width * 0.5 : 60;
     if (p.forest) {                                          // the wood's floor: a dappled shade (the concept darkened it)
-      const rx = Math.round(cw * 0.42), ry = Math.max(3, Math.round(rx * 0.4));
+      const rx = Math.round((s ? s.w0 / 2 : cw) * 0.42), ry = Math.max(3, Math.round(rx * 0.4));
       ctx.fillStyle = "rgba(18,22,14,0.2)";
       for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) { const dd = Math.hypot(i / rx, j / ry); if (dd > 1 || (dd > 0.6 && ((i + j) & 1))) continue; ctx.fillRect(px + i, py + j, 1, 1); }
     }

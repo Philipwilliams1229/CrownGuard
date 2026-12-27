@@ -9,8 +9,13 @@ const K = 0.4;                 // how much of the piece's own colour the line ke
 
 export const inkTint = (cv, ink = INK_LINE, passes = 1, only = null) => {
   const c = cv.getContext("2d");
-  const w = cv.width, h = cv.height;
-  const img = c.getImageData(0, 0, w, h), d = img.data;
+  const img = c.getImageData(0, 0, cv.width, cv.height);
+  tintPixels(img.data, cv.width, cv.height, ink, passes, only);
+  c.putImageData(img, 0, 0);
+  return cv;
+};
+// the same on w x h pixels still in an array (RGBA bytes): a sprite painted pixel by pixel needs no canvas read back for its line
+export const tintPixels = (d, w, h, ink = INK_LINE, passes = 1, only = null) => {
   const ir = parseInt(ink.slice(1, 3), 16), ig = parseInt(ink.slice(3, 5), 16), ib = parseInt(ink.slice(5, 7), 16);
   // ring[i]: 1 = solid body (alpha), 2 = an inked ring pixel (its colour already set)
   let ring = new Uint8Array(w * h);
@@ -47,6 +52,4 @@ export const inkTint = (cv, ink = INK_LINE, passes = 1, only = null) => {
     }
     ring = next;
   }
-  c.putImageData(img, 0, 0);
-  return cv;
 };

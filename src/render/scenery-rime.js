@@ -58,6 +58,7 @@ import { Pix, mat, flat, toCanvas } from "./pix/pix.js";
 import { decorSun, sunKey, longShade } from "./scenery-gwpix.js";
 import { onDay, DAY } from "../data/sun.js";
 import { release, releaseDeep } from "./release.js";
+import { cutPixels } from "./trim.js";
 
 // ---- the Rimewater's colours -------------------------------------------------
 const INK = "#241a26";
@@ -1031,7 +1032,7 @@ onDay(() => {
   releaseDeep(BODIES); releaseDeep(FLOE_SP); BODIES.clear(); FLOE_SP.clear();
   dropGate();   // (its posts and shields are sculpted under the level's sun)
   // the ice sheet is as big as the board, and no other chapter needs the last one
-  release(ICE_SHEET.B?.cv); ICE_SHEET.B = null; ICE_SHEET.key = "";
+  releaseDeep(ICE_SHEET.B?.sheets); ICE_SHEET.B = null; ICE_SHEET.key = "";
 });
 const longhouseBody = (s, v) => {
   const key = `lh|${s}|${v}${sunKey()}`;
@@ -1489,7 +1490,7 @@ const landingSpots = () => {
 const iceBake = () => {
   const key = `${REALM.id}|${PTS.length}|${PONDS.length}|${COAST ? COAST.edge + COAST.depth : ""}|${RES}`;
   if (ICE_SHEET.key === key) return ICE_SHEET.B;
-  release(ICE_SHEET.B?.cv);
+  releaseDeep(ICE_SHEET.B?.sheets);
   ICE_SHEET.key = key; ICE_SHEET.B = null; SEA_ICE.at = null; SEA_ICE.id = REALM.id;
   if (typeof document === "undefined" || REALM.rimeIce === false || RES !== PX) return null;
   const opt = REALM.rimeIce || {};
@@ -1574,8 +1575,7 @@ const iceBake = () => {
     for (let i = 1; i < PW; i++) { const k = row + i; if (d2[k]) take(k, i, j, k - 1); }
   }
   // ---- the sheet
-  const cv = document.createElement("canvas"); cv.width = PW; cv.height = PH;
-  const c = cv.getContext("2d"), img = c.createImageData(PW, PH), D = img.data;
+  const D = new Uint8ClampedArray(N * 4);
   // the painted box of each water (the sea, each mere), so a frame stamps only those
   const boxes = base.map(() => [PW, PH, 0, 0]);
   const put = (k, col) => {
@@ -1674,9 +1674,8 @@ const iceBake = () => {
       if (r < 1) put(k, WET); else if (r < 1.6) put(k, dy < 0 ? RGB_ICE[1] : RGB_ICE[4]); else if (r < 2.8 && hash(dx, dy + sd) < 0.25) put(k, RGB_SNOW[3]);
     }
   }
-  c.putImageData(img, 0, 0);
-  const box = boxes.filter((b) => b[2] >= b[0]).map((b) => [b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1]);
-  ICE_SHEET.B = { cv, cover, cakes, box };
+  const sheets = boxes.filter((b) => b[2] >= b[0]).map((b) => cutPixels(D, PW, PH, b));   // (a picture each: one of the whole board was 7 MB)
+  ICE_SHEET.B = { cover, cakes, sheets };
   // coast.js keeps its swell, surf and swash off the fast ice
   if (seaT) SEA_ICE.at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && cover[(y | 0) * W + (x | 0)] > 0;
   return ICE_SHEET.B;
@@ -1822,7 +1821,7 @@ const drawFloes = (ctx, time) => {
 const drawRimeGate = (ctx, time) => {
   if (typeof document !== "undefined") {
     const B = iceBake();
-    if (B) { for (const [x, y, w, h] of B.box) ctx.drawImage(B.cv, x, y, w, h, x / PX, y / PX, w / PX, h / PX); drawBrash(ctx, B, time); }
+    if (B) { for (const { cv, x, y } of B.sheets) ctx.drawImage(cv, x / PX, y / PX, cv.width / PX, cv.height / PX); drawBrash(ctx, B, time); }
   }
   drawFloes(ctx, time);
   if (PTS.length < 2 || typeof document === "undefined") return;

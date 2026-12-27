@@ -113,7 +113,7 @@ const boneify = (cv, o = {}) => {
     }
   });
   // the ribcage: a torso band of an upright figure (not the beasts: they are long, not tall)
-  const upright = bh > bw * 1.05 && H < 100;   // (a troll's chest is mostly arm: no ribs)
+  const upright = bh > bw * 1.05 && (o.h || H) < 100;   // (a troll's chest is mostly arm: no ribs)
   const rt = y0 + bh * 0.38, rb = y0 + bh * 0.66, rcx = (x0 + x1) / 2, rhw = bw * 0.2;
   for (let p = 0; p < n; p++) {
     if (!solid[p]) continue;
@@ -160,9 +160,16 @@ const lookOf = (rec, variant, type) => {
   const cv = document.createElement("canvas"); cv.width = rec.cv.width; cv.height = rec.cv.height;
   const c = cv.getContext("2d"); c.drawImage(rec.cv, 0, 0);
   if (variant === "white") { c.globalCompositeOperation = "source-in"; c.fillStyle = "#f4f2ea"; c.fillRect(0, 0, cv.width, cv.height); }
-  else if (variant === "revived") boneify(cv, { ...((type && PIX[type]?.eyes) || {}), back: !!rec.back });
-  else if (variant === "net") { const big = netify(cv); if (big) return (looks[variant] = big); }   // (a net may spill past the frame: netify's canvas carries `.pad`)
+  else if (variant === "revived") boneify(cv, { ...((type && PIX[type]?.eyes) || {}), back: !!rec.back, h: rec.sheet?.h });   // (h: its whole sheet's height, not the cut frame's)
+  else if (variant === "net") { const big = netify(cv, 1, rec.cut); if (big) return (looks[variant] = big); }   // (a net may spill past the frame: netify's canvas carries `.pad`)
   return (looks[variant] = cv);
+};
+// the rig's symmetric box a frame is handed out in, and where the frame's own picture stands in it (art px). A sculpted
+// frame's picture is cut to what is drawn (pix/bake.js `cut`): in the box it has its whole sheet's height again.
+const standOf = (type, rec) => {
+  const [x, y] = rec.cut || [0, 0], B = rec.sheet || rec.cv, w = B.w || B.width, h = B.h || B.height, ox = rec.ox + x;
+  const hw = Math.max(pixBox(type).hw, ox / 2, (w - ox) / 2);
+  return { w: hw * 4, h, x: hw * 2 - rec.ox, y };
 };
 // rigFrame's answer for a pix type: the frame set in the rig's symmetric box, as
 // every caller that measures or copies a frame expects (icons, the death crumble)
@@ -171,10 +178,10 @@ const pixSprite = (type, sheet, frame, variant) => {
   if (rec[key]) return rec[key];
   // the anchor is the FRAME's own (drawPix's): a sheet figure's clips are trimmed one by one, so its BOX, the tallest and
   // widest clip, set the walk's crumble, burn, mist and health bar too high (a fist raised in the attack), 2026-12-23
-  const hw = Math.max(pixBox(type).hw, rec.ox / 2, (rec.cv.width - rec.ox) / 2), cv = document.createElement("canvas");
-  cv.width = hw * 4; cv.height = rec.cv.height;
-  cv.getContext("2d").drawImage(lookOf(rec, variant, type), hw * 2 - rec.ox, 0);
-  return (rec[key] = { cv, ax: hw, ay: rec.oy / 2 });
+  const B = standOf(type, rec), cv = document.createElement("canvas");
+  cv.width = B.w; cv.height = B.h;
+  cv.getContext("2d").drawImage(lookOf(rec, variant, type), B.x, B.y);
+  return (rec[key] = { cv, ax: B.w / 4, ay: (rec.oy + B.y) / 2 });
 };
 // drawRig's work for a pix type: the frame baked for the way it faces (one sun),
 // then whatever light falls on it, its own glow, and its blow's effect
@@ -200,10 +207,11 @@ const CACHE = new Map();
 export const resetRigBakes = () => CACHE.clear();
 
 // A frame's bare picture and its anchor, for what only reads the figure's outline (statusfx.js): no boxed copy is made of it.
+// `stand`: the box that copy would have been (iron/storm.js measures by it).
 export const rigSil = (type, sheet, frame) => {
   if (!hasPix(type)) return rigFrame(type, sheet, frame);
   const rec = pixRec(type, sheet, frame);
-  return rec.sil || (rec.sil = { cv: rec.cv, ax: rec.ox / 2, ay: rec.oy / 2 });
+  return rec.sil || (rec.sil = { cv: rec.cv, ax: rec.ox / 2, ay: rec.oy / 2, stand: standOf(type, rec) });
 };
 // A baked frame: { cv, ax, ay } with the anchor (feet, centre) inside it.
 export const rigFrame = (type, sheet, frame, variant = "") => {
@@ -270,6 +278,7 @@ export const rigCrumble = (type, variant = "", sheet = "walk") => {
   c.putImageData(img, 0, 0);
   s = { cv, w, h, x0: (l - 1) / PX - ax, y0: (t - 1) / PX - ay, n };
   CRUMBS.set(key, s); crumbBytes += cv.width * h * 4;
+  if (hasPix(type)) { const rec = pixRec(type, sheet, 0), box = "box" + variant; release(rec[box]?.cv); delete rec[box]; }   // (the boxed copy was only to be read)
   for (const k of CRUMBS.keys()) { if (crumbBytes <= CRUMB_BUDGET || k === key) break; dropCrumb(k); }
   return s;
 };

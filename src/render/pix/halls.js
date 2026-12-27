@@ -86,11 +86,11 @@ export const stampPix = (ctx, s, x, y, dir = 1) => {
 // a one-off picture a hall bakes for itself (a machine in two states): cached by key
 export const pixSprite = (key, make) => { let s = FRAMES.get("one|" + key); if (!s) FRAMES.set("one|" + key, (s = sprite(make()))); return s; };
 
-// one of a hall's box-sized pictures, mirrored about the anchor when dir < 0
+// one of a hall's box-sized pictures, mirrored about the anchor when dir < 0 (`bx`, `by`: the corner of one cut to what is drawn on it)
 const lay = (ctx, cv, H, x, y, dir) => {
-  const B = H.box;
-  if (dir >= 0) { ctx.drawImage(cv, x - B.ox / 2, y - B.oy / 2, B.w / 2, B.h / 2); return; }
-  ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(cv, -B.ox / 2, -B.oy / 2, B.w / 2, B.h / 2); ctx.restore();
+  const ox = (H.box.ox - (cv.bx || 0)) / 2, oy = (H.box.oy - (cv.by || 0)) / 2, w = cv.width / 2, h = cv.height / 2;
+  if (dir >= 0) { ctx.drawImage(cv, x - ox, y - oy, w, h); return; }
+  ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(cv, -ox, -oy, w, h); ctx.restore();
 };
 const FLICK = [1, 0.84, 0.94, 0.78, 1, 0.9, 0.74, 0.96];
 const live = (ctx, H, x, y, time, layer, id, dir = 1) => {

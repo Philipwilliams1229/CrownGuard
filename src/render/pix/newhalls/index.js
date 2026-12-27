@@ -6,6 +6,7 @@
 //   newFig(kind, who)          a crew figure for pix/crews.js drawCrewPix: clips "<who>.<clip>" of the set
 //   clipFrameOf(kind, clip, f) one frame of any clip (a flag, a machine) as { cv, ox, oy }
 // Every picture is cut out of the sheet the first time it is asked for.
+import { boxOf, boxPad, cutPixels } from "../../trim.js";
 import { HALL_DATA, LOADED, newHalls, formKey } from "./on.js";
 export { HALL_DATA, newHalls, formKey, formOf } from "./on.js";
 const URLS = typeof document === "undefined" ? {} : import.meta.glob("./*.webp", { eager: true, query: "?url", import: "default" });
@@ -23,17 +24,20 @@ const mk = (w, h) => { const cv = document.createElement("canvas"); cv.width = M
 // one picture [sx, sy, sw, sh, dx, dy] of the sheet, laid at (dx, dy) on a canvas of w x h
 const cut = (kind, p, w, h) => { const cv = mk(w, h); if (p) { const c = cv.getContext("2d"); c.imageSmoothingEnabled = false; c.drawImage(LOADED[kind], p[0], p[1], p[2], p[3], p[4], p[5], p[2], p[3]); } return cv; };
 
-// light on the stone from a lamp (hall-kit.js wallLight, without a sculpt to read: three steps by distance)
-const glowOn = (cv, F, lt) => {
-  if (!cv) return null;
-  const { width: w, height: h } = cv, d = cv.getContext("2d").getImageData(0, 0, w, h).data, out = mk(w, h), c = out.getContext("2d"), im = c.createImageData(w, h), o = im.data;
+// light on the stone from a lamp (hall-kit.js wallLight, without a sculpt to read: three steps by distance): the patch of the
+// hall's picture it falls on (trim.js; its corner in `bx`, `by`), or null where it reaches none of it. `d`: the picture's own pixels.
+const glowOn = (d, w, h, F, lt) => {
+  const o = new Uint8ClampedArray(w * h * 4);
   const col = [1, 3, 5].map((i) => parseInt(lt.col.slice(i, i + 2), 16)), A = [0, 40, 84, 132].map((v) => Math.round(v * (lt.a ?? 1)));
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const k = (j * w + i) * 4; if (d[k + 3] < 128) continue;
     const g = (1 - Math.hypot(lt.x + F.ox - i - 0.5, lt.y + F.oy - j - 0.5) / lt.r) * 0.8, s = g > 0.56 ? 3 : g > 0.32 ? 2 : g > 0.12 ? 1 : 0;
     if (s) { o[k] = col[0]; o[k + 1] = col[1]; o[k + 2] = col[2]; o[k + 3] = A[s]; }
   }
-  c.putImageData(im, 0, 0); return out;
+  const box = boxOf(o, w, h);
+  if (!box) return null;
+  const s = cutPixels(o, w, h, boxPad(box, w, h)); s.cv.bx = s.x; s.cv.by = s.y;
+  return s.cv;
 };
 const lazy = (o, key, make) => { let v; Object.defineProperty(o, key, { get: () => (v === undefined ? (v = make()) : v), enumerable: true }); return o; };
 export const newHallPix = (kind, form) => {
@@ -42,7 +46,10 @@ export const newHallPix = (kind, form) => {
   if (!F) return null;
   const back = cut(kind, F.back, F.w, F.h), front = F.front ? cut(kind, F.front, F.w, F.h) : null;
   const H = { name: kind, isNew: true, form: F, box: { w: F.w, h: F.h, ox: F.ox, oy: F.oy }, spec: { lights: F.lights || [], live: F.live || [], shadow: F.shadow || null }, back, front, glows: [] };
-  for (const lt of F.lights || []) { const g = { key: lt.key }; lazy(g, "back", () => glowOn(back, F, lt)); lazy(g, "front", () => glowOn(front, F, lt)); H.glows.push(g); }
+  // (every lamp's light on a picture is worked out the first time one of them is asked for: the picture is read back once)
+  const lights = F.lights || [], all = (cv) => { let r; return (i) => { if (!r) { const w = cv.width, h = cv.height, d = cv.getContext("2d").getImageData(0, 0, w, h).data; r = lights.map((lt) => glowOn(d, w, h, F, lt)); } return r[i]; }; };
+  const onBack = all(back), onFront = front && all(front);
+  lights.forEach((lt, i) => { const g = { key: lt.key }; lazy(g, "back", () => onBack(i)); lazy(g, "front", () => (onFront ? onFront(i) : null)); H.glows.push(g); });
   return H;
 };
 
@@ -50,7 +57,10 @@ const CUTS = new Map();
 export const clipFrameOf = (kind, clip, f) => {
   const C = HALL_DATA[kind].clips[clip], i = Math.max(0, Math.min(C.frames.length - 1, f)), key = `${kind}|${clip}|${C.frames[i]}`;
   let r = CUTS.get(key);
-  if (!r) CUTS.set(key, (r = { cv: cut(kind, C.pics[C.frames[i]], C.w, C.h), ox: C.ox, oy: C.oy }));
+  if (!r) {   // as big as its picture and a clear pixel round it, not as the whole clip's box (trim.js)
+    const p = C.pics[C.frames[i]] || [0, 0, 1, 1, 0, 0], l = Math.max(0, p[4] - 1), t = Math.max(0, p[5] - 1), w = Math.min(C.w, p[4] + p[2] + 1) - l, h = Math.min(C.h, p[5] + p[3] + 1) - t;
+    CUTS.set(key, (r = { cv: cut(kind, C.pics[C.frames[i]] && [p[0], p[1], p[2], p[3], p[4] - l, p[5] - t], w, h), ox: C.ox - l, oy: C.oy - t }));
+  }
   return r;
 };
 const FIGS = new Map();
@@ -65,7 +75,7 @@ export const newFig = (kind, who) => {
       const src = CLIPS[name].src, C = all[src], p = clipFrameOf(kind, src, f), mk = {};
       // marks: a point [x, y] for the whole clip, or one a frame [[x, y], ...]; art px from the feet, facing right
       for (const [m, v] of Object.entries(C.marks || {})) mk[m] = Array.isArray(v[0]) ? v[Math.min(v.length - 1, f)] : v;
-      recs.set(k, (r = { cv: p.cv, glow: null, fx: null, ox: C.ox, oy: C.oy, ph: f / Math.max(1, C.frames.length - 1), light: null, marks: mk, flat: true, rims: new Map() }));
+      recs.set(k, (r = { cv: p.cv, glow: null, fx: null, ox: p.ox, oy: p.oy, ph: f / Math.max(1, C.frames.length - 1), light: null, marks: mk, flat: true, rims: new Map() }));
     }
     return r;
   };

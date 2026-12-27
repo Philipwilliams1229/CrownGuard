@@ -29,6 +29,7 @@
 import { S, CELL, W, H as BH } from "../data/constants.js";
 import { PX } from "./paint.js";
 import { release } from "./release.js";
+import { cutCanvas } from "./trim.js";
 import { drawArcherTower, drawWizardSpire, drawGarrison, drawSupportTower, drawCatapult, drawBladewheel, drawGoldworks, drawTrapsmith, drawFalconry, drawSunforge, drawAssassin, drawRiverwatchHall, drawGunpowder, drawBandTower } from "./towers.js";
 import { RIGS, drawRig } from "./rigs.js";
 import { Pix, mat, toCanvas } from "./pix/pix.js";
@@ -159,6 +160,7 @@ const art = (ctx, x, y, fn) => { ctx.save(); ctx.translate(Math.round(x * PX) / 
 // baked sprites: a cell of w x h art pixels whose origin is (ax, ay). Held to BK_BUDGET, the longest unused going first
 // and handing its pixels back at once: each caller stamps its sprite before it asks for the next. (A frozen hall form is
 // 32 of them, ~1.8 MB; they were capped by count alone, ~58 MB, and never given back.)
+// A painter that knows where it drew returns that box, [left, top, right, bottom] in its own art pixels: only that part is kept.
 const BK = new Map(), BK_BUDGET = 24 * 1048576;
 let BK_BYTES = 0;
 const forget = (k, s) => { BK.delete(k); BK_BYTES -= s.cv.width * s.cv.height * 4; release(s.cv); };
@@ -166,8 +168,8 @@ const bake = (key, w, h, ax, ay, draw, ink) => {
   let s = BK.get(key);
   if (s) { BK.delete(key); BK.set(key, s); return s; }
   for (const [k, o] of BK) { if (BK_BYTES + w * h * 4 <= BK_BUDGET) break; forget(k, o); }
-  const cv = mk(w, h), g = cv.getContext("2d", { willReadFrequently: !!ink });
-  g.imageSmoothingEnabled = false; g.translate(ax, ay); draw(g);
+  let cv = mk(w, h); const g = cv.getContext("2d", { willReadFrequently: !!ink });
+  g.imageSmoothingEnabled = false; g.translate(ax, ay); const at = draw(g);
   if (ink) {   // the tinted one-pixel line round whatever was drawn, in its neighbour's own dark
     g.setTransform(1, 0, 0, 1, 0, 0);
     const img = g.getImageData(0, 0, w, h), d = img.data, out = new Uint8ClampedArray(d);
@@ -180,6 +182,7 @@ const bake = (key, w, h, ax, ay, draw, ink) => {
     }
     img.data.set(out); g.putImageData(img, 0, 0);
   }
+  if (at) { const c = cutCanvas(cv, [at[0] + ax, at[1] + ay, at[2] + ax, at[3] + ay]); cv = c.cv; ax -= c.x; ay -= c.y; }
   s = { cv, ax, ay }; BK.set(key, s); BK_BYTES += cv.width * cv.height * 4;   // (counted once it is kept: a painter that throws leaves nothing behind)
   return s;
 };
@@ -444,7 +447,8 @@ const frostSprite = (t, gi, ti, ground) => {
       const gs = ez(grow) * (1 - cl(th * 1.5)), r = ((M.x1 - M.x0) / 2 + 12) * gs;
       ell(g, mid, bot - 2, r, r * 0.28, "#d6eaf4", { dens: 0.55, a: 0.9 }); ell(g, mid, bot - 2, r * 0.7, r * 0.2, "#f2fcff", { dens: 0.33 }); ring(g, mid, bot - 2, r, r * 0.28, "#5f98c6", { th: 1, dens: 0.5 });
       if (melt > 0) { const pr = melt * (M.x1 - M.x0) * 0.55; ell(g, mid, bot - 1, pr, pr * 0.22, "#7fb4d6", { dens: 0.8, a: 0.9 }); ell(g, mid - 2, bot - 2, pr * 0.6, pr * 0.12, "#d6f0ff", { dens: 0.5 }); }
-      return;
+      const R = Math.max(r, melt * (M.x1 - M.x0) * 0.55, 1);
+      return [Math.floor(mid - R) - 1, Math.floor(bot - 2 - R * 0.28), Math.ceil(mid + R) + 1, Math.ceil(bot - 1 + R * 0.28)];
     }
     const V = new Uint8Array(w * h), tone = new Uint8Array(w * h), ALP = new Float32Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -471,17 +475,20 @@ const frostSprite = (t, gi, ti, ground) => {
     }
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = y * w + x; if (V[j] || !(at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) continue; put(j, ICE_INK); }
     g.putImageData(img, 0, 0);
+    let L0 = w, T0 = h, R0 = -1, B0 = -1;   // (the box round the ice; its ink stands a pixel outside it)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (V[y * w + x]) { if (x < L0) L0 = x; if (x > R0) R0 = x; if (y < T0) T0 = y; B0 = y; }
     for (let x = 0; x < w; x++) for (let y = 0; y < h - 1; y++) {   // icicles off the lower edges
       if (!(V[y * w + x] && !V[(y + 1) * w + x]) || y + cy0 > bot - 8) continue;
       const hs = H(x + cx0, 7); if (hs < 0.5) continue;
       const L = Math.round((2 + Math.floor(hs * 6)) * (1 - melt * 1.1) * cl(grow * 1.4 - 0.2));
       for (let n = 1; n <= L; n++) { px(g, x + cx0, y + cy0 + n, n === L ? ICE[0] : ICE[1]); if (n > 1 && n < L) px(g, x + cx0 + 1, y + cy0 + n, ICE_INK, 0.5); }
-      px(g, x + cx0, y + cy0 + L + 1, ICE_INK);
+      px(g, x + cx0, y + cy0 + L + 1, ICE_INK); if (y + L + 1 > B0) B0 = y + L + 1;
     }
     if (crk > 0) for (let n = 0; n < 4; n++) {   // cracks, each with a lit lip
       let cx = M.x0 + 6 + (n * (M.x1 - M.x0 - 10)) / 3 + H(n, 5) * 4, cy = top + 8 + H(n, 6) * span * 0.35; const len = Math.round(crk * span * 0.6);
       for (let s = 0; s < len; s++) { cx += (H(n, s) - 0.5) * 2.2; cy += 1; const jx = Math.round(cx), jy = Math.round(cy); if (V[(jy - cy0) * w + (jx - cx0)]) { px(g, jx, jy, "#4a78a6"); px(g, jx - 1, jy, ICE[0], 0.9); } }
     }
+    return R0 < 0 ? [cx0, cy0, cx0, cy0] : [L0 - 1 + cx0, T0 - 1 + cy0, R0 + 1 + cx0, B0 + 1 + cy0];
   });
 };
 // where a frozen hall stands in its growth / thaw
