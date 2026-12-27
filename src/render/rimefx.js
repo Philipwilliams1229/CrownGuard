@@ -28,6 +28,7 @@
 
 import { S, CELL, W, H as BH } from "../data/constants.js";
 import { PX } from "./paint.js";
+import { release } from "./release.js";
 import { drawArcherTower, drawWizardSpire, drawGarrison, drawSupportTower, drawCatapult, drawBladewheel, drawGoldworks, drawTrapsmith, drawFalconry, drawSunforge, drawAssassin, drawRiverwatchHall, drawGunpowder, drawBandTower } from "./towers.js";
 import { RIGS, drawRig } from "./rigs.js";
 import { Pix, mat, toCanvas } from "./pix/pix.js";
@@ -155,12 +156,16 @@ const line = (c, x0, y0, x1, y1, col, a = 1) => {
 };
 // open the art-pixel frame at a world point
 const art = (ctx, x, y, fn) => { ctx.save(); ctx.translate(Math.round(x * PX) / PX, Math.round(y * PX) / PX); ctx.scale(1 / PX, 1 / PX); fn(); ctx.restore(); };
-// baked sprites: a cell of w x h art pixels whose origin is (ax, ay)
-const BK = new Map();
+// baked sprites: a cell of w x h art pixels whose origin is (ax, ay). Held to BK_BUDGET, the longest unused going first
+// and handing its pixels back at once: each caller stamps its sprite before it asks for the next. (A frozen hall form is
+// 32 of them, ~1.8 MB; they were capped by count alone, ~58 MB, and never given back.)
+const BK = new Map(), BK_BUDGET = 24 * 1048576;
+let BK_BYTES = 0;
+const forget = (k, s) => { BK.delete(k); BK_BYTES -= s.cv.width * s.cv.height * 4; release(s.cv); };
 const bake = (key, w, h, ax, ay, draw, ink) => {
   let s = BK.get(key);
-  if (s) return s;
-  if (BK.size > 700) { let n = 200; for (const k of BK.keys()) { BK.delete(k); if (--n <= 0) break; } }
+  if (s) { BK.delete(key); BK.set(key, s); return s; }
+  for (const [k, o] of BK) { if (BK_BYTES + w * h * 4 <= BK_BUDGET) break; forget(k, o); }
   const cv = mk(w, h), g = cv.getContext("2d", { willReadFrequently: !!ink });
   g.imageSmoothingEnabled = false; g.translate(ax, ay); draw(g);
   if (ink) {   // the tinted one-pixel line round whatever was drawn, in its neighbour's own dark
@@ -175,7 +180,7 @@ const bake = (key, w, h, ax, ay, draw, ink) => {
     }
     img.data.set(out); g.putImageData(img, 0, 0);
   }
-  s = { cv, ax, ay }; BK.set(key, s);
+  s = { cv, ax, ay }; BK.set(key, s); BK_BYTES += cv.width * cv.height * 4;   // (counted once it is kept: a painter that throws leaves nothing behind)
   return s;
 };
 const stamp = (ctx, s, dx = 0, dy = 0) => ctx.drawImage(s.cv, dx - s.ax, dy - s.ay);
@@ -384,15 +389,18 @@ const paintHallRaw = (c, t) => {
 };
 // a hall's silhouette (art pixels from its foot), baked once per kind / level / form
 const MASKS = new Map();
+const formKey = (t) => `${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}|${t._head ?? ""}`;   // (a Log Roller's heading is part of how it stands)
+const frostKey = (form, gi, ti, ground) => `${ground ? "icg" : "ice"}|${form}|${gi}|${ti}`;
 const MW = 240, MH = 280, MAX = 120, MAY = 230;
 const hallMask = (t) => {
-  const key = `${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}|${t._head ?? ""}`;
+  const key = formKey(t);
   let r = MASKS.get(key);
   if (r) return r;
   const cv = mk(MW, MH), g = cv.getContext("2d", { willReadFrequently: true });
   g.imageSmoothingEnabled = false; g.translate(MAX, MAY); g.scale(PX, PX);
   try { paintHallRaw(g, t); } catch (err) { console.warn("frost mask", t.kind, err); g.fillStyle = "#000"; g.fillRect(-22, -56, 44, 60); }
   const d = g.getImageData(0, 0, MW, MH).data, m = new Uint8Array(MW * MH);
+  release(cv);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (d[(y * MW + x) * 4 + 3] > 90) { m[y * MW + x] = 1; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x0 > x1) { x0 = MAX - 22; x1 = MAX + 22; y0 = MAY - 56; y1 = MAY + 4; }
@@ -406,12 +414,29 @@ const hallMask = (t) => {
   MASKS.set(key, r);
   return r;
 };
+// a colour at a strength as the canvas itself lays it on an empty pixel (what px() would leave there), read once each
+const SWATCH = new Map();
+let SWC = null;
+const swatch = (col, a) => {
+  const k = `${col}|${a}`;
+  let v = SWATCH.get(k);
+  if (v) return v;
+  if (!SWC) SWC = mk(1, 1).getContext("2d", { willReadFrequently: true });
+  if (SWATCH.size > 400) SWATCH.clear();
+  SWC.clearRect(0, 0, 1, 1); px(SWC, 0, 0, col, a);
+  v = SWC.getImageData(0, 0, 1, 1).data;
+  SWATCH.set(k, v);
+  return v;
+};
 // one shell frame: gi 1..8 how far it has grown up the hall, ti 0..8 how far it has thawed
 const frostSprite = (t, gi, ti, ground) => {
-  const M = hallMask(t), key = `${ground ? "icg" : "ice"}|${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}|${t._head ?? ""}|${gi}|${ti}`;
+  const M = hallMask(t), key = frostKey(formKey(t), gi, ti, ground);
   const grow = gi / 8, th = ti / 8, melt = cl((th - 0.5) / 0.5), crk = cl(th / 0.5);
   const MG = 32, cx0 = M.x0 - MG, cy0 = M.y0 - 14, w = (M.x1 - M.x0) + MG * 2 + 1, h = (M.y1 - M.y0) + 14 + 22;
-  return bake(key, w, h, -cx0, -cy0, (g) => {
+  // the ground frame is a flat ellipse at the hall's foot: only its rows are kept, not the hall's whole height
+  const Rg = (M.x1 - M.x0) / 2 + 12, gy0 = ground ? Math.max(cy0, Math.floor(M.y1 - Rg * 0.28) - 3) : cy0;
+  const gh = ground ? Math.min(cy0 + h, Math.ceil(M.y1 + 2 + Rg * 0.28) + 3) - gy0 : h;
+  return bake(key, w, gh, -cx0, -gy0, (g) => {
     const inD = (X, Y) => (X + MAX < 0 || Y + MAY < 0 || X + MAX >= MW || Y + MAY >= MH ? 0 : M.D[(Y + MAY) * MW + X + MAX]);
     const inM = (X, Y) => (X + MAX < 0 || Y + MAY < 0 || X + MAX >= MW || Y + MAY >= MH ? 0 : M.m[(Y + MAY) * MW + X + MAX]);
     const top = M.y0 - 2, bot = M.y1 + 2, span = bot - top, mid = (M.x0 + M.x1) / 2;
@@ -433,14 +458,19 @@ const frostSprite = (t, gi, ti, ground) => {
       tone[j] = cl(tn, 0, 3);
     }
     const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : V[y * w + x]);
+    // the ice and its line go down as ONE image (thousands of pixels, each its own fillRect, took 11-20 ms a frame of the
+    // first freeze); the icicles and cracks are drawn over it as before
+    const img = g.createImageData(w, h), D8 = img.data;
+    const put = (j, col, a = 1) => { const c = swatch(col, a), o = j * 4; D8[o] = c[0]; D8[o + 1] = c[1]; D8[o + 2] = c[2]; D8[o + 3] = c[3]; };
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const j = y * w + x; if (!V[j]) continue;
       let tn = tone[j];
       if (!at(x - 1, y - 1) || !at(x, y - 1) && !at(x - 1, y)) tn = 0; else if (!at(x + 1, y + 1) || !at(x, y + 1) && !at(x + 1, y)) tn = 3;
       const edge = tn === 0 || tn === 3 ? !(at(x - 1, y - 1) && at(x + 1, y + 1)) : false;
-      px(g, x + cx0, y + cy0, ICE[tn], edge ? 0.95 : ALP[j]);
+      put(j, ICE[tn], edge ? 0.95 : ALP[j]);
     }
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = y * w + x; if (V[j] || !(at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) continue; px(g, x + cx0, y + cy0, ICE_INK); }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = y * w + x; if (V[j] || !(at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) continue; put(j, ICE_INK); }
+    g.putImageData(img, 0, 0);
     for (let x = 0; x < w; x++) for (let y = 0; y < h - 1; y++) {   // icicles off the lower edges
       if (!(V[y * w + x] && !V[(y + 1) * w + x]) || y + cy0 > bot - 8) continue;
       const hs = H(x + cx0, 7); if (hs < 0.5) continue;
@@ -476,16 +506,33 @@ const warmFrost = (g) => {
   if (!g.enemies.some((e) => e.freezeEvery && !e.dead)) return;
   for (let n = 0; n < g.towers.length; n++) {
     const t = g.towers[(warmI + n) % g.towers.length];
-    const key = `${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}`;
-    if (MASKS.has(key)) continue;
+    const form = formKey(t);
+    if (MASKS.has(form) && BK.has(frostKey(form, 1, 0, true))) continue;
     warmI = (warmI + n + 1) % g.towers.length;
     try { frostSprite(t, 1, 0); frostSprite(t, 1, 0, true); } catch (err) { /* the shell will report */ }
     return;
   }
 };
+// and the steps a hall already freezing comes to next (its growth, then its thaw), one a frame, so no frame has to bake its own
+const frostAhead = (g, tms) => {
+  for (const t of g.towers) {
+    if (!(t.iceLeft > 0)) continue;
+    const { gi, ti } = frostPhase(t, tms), form = formKey(t);
+    for (let q = gi + ti + 1; q <= Math.min(16, gi + ti + 4); q++) {
+      const G = Math.min(8, q), T = Math.max(0, q - 8);
+      for (let n = 0; n < 2; n++) if (!BK.has(frostKey(form, G, T, n === 1))) { try { frostSprite(t, G, T, n === 1); } catch (err) { /* the shell will report */ } return; }
+    }
+  }
+};
+// a new battle (weatherfx.js resetSky): the last one's hall forms go
+export const resetFrost = () => {
+  for (const [k, s] of BK) if (k.startsWith("ice|") || k.startsWith("icg|")) forget(k, s);
+  MASKS.clear();
+};
 export const drawFrostShells = (ctx, g) => {
   const tms = g.time * 1000;
   warmFrost(g);
+  frostAhead(g, tms);
   for (const t of g.towers) {
     if (!(t.iceLeft > 0)) continue;
     const { k, grow, th, gi, ti } = frostPhase(t, tms);
@@ -545,7 +592,7 @@ const drawDowned = (ctx, g, tms) => {
 const drawDazed = (ctx, g, tms) => {
   const star = (x, y) => { ctx.fillStyle = "#f8e890"; ctx.fillRect(S(x), S(y), CELL, CELL); };
   const one = (u) => {
-    if (!(u.dazedUntil > tms) || u.state === "dead") return;
+    if (!(u.dazedUntil > tms) || u.dazedBy !== "stomp" || u.state === "dead") return;   // (lightning's daze is weatherfx.js dazed)
     for (let i = 0; i < 3; i++) { const a = tms / 220 + i * 2.1; star(u.x + Math.cos(a) * 7, u.y - 26 + Math.sin(a) * 2); }
   };
   for (const t of g.towers) if (t.units) for (const u of t.units) one(u);

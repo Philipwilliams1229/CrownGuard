@@ -37,6 +37,7 @@ register("stormFoot", S.stormStrikeFoot, I);
 register("stormFlash", S.stormFlash, I);
 register("stormGround", S.stormGround, I);
 register("stormWetRoad", S.stormWetRoad, I);
+register("stormWetJobs", S.stormWetJobs, I);
 register("stunSparks", S.stunSparks, I);
 register("unitSparks", S.unitSparks, I);
 register("stormNoteHall", S.stormNoteHall, I);

@@ -634,7 +634,7 @@ const landStrikes = (g, w, def, tms) => {
           u.hp = Math.max(1, u.hp - (wet ? def.boltUnit + (def.poolUnit - def.boltUnit) * wet : def.boltUnit));
           u.atkCd = Math.max(u.atkCd || 0, sh);
           u.downUntil = Math.max(u.downUntil || 0, tms + sh);
-          u.dazedUntil = tms + sh;
+          u.dazedUntil = tms + sh; u.dazedBy = "bolt";   // (which stars the picture draws, as rime.js's stomp; no rule reads it)
           if (wet) poolHit++;
         }
       }

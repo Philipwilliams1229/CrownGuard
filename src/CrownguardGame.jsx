@@ -56,6 +56,7 @@ import {
 } from "./engine/actions.js";
 import { updateGame } from "./engine/update.js";
 import { draw } from "./render/draw.js";
+import { resetSky } from "./render/weatherfx.js";
 import { VIEW, setView } from "./render/view.js";
 import TowerPortrait from "./ui/TowerPortrait.jsx";
 import EnemyIcon from "./ui/EnemyIcon.jsx";
@@ -370,6 +371,7 @@ export default function Crownguard() {
     parkBattle(G.current);   // a campaign battle left unfinished is kept to pick up again (data/checkpoint.js)
     bankLedger(G.current);   // the battle being left behind banks what its halls learned
     music.forget();   // a new battle: its wave music starts from the top
+    resetSky();       // ... and its clock from 0: nothing the last one's night, fog or storm left behind may show in it
     // eslint-disable-next-line react-hooks/exhaustive-deps
     // dev-server playtest knob: /?gold=5000 pads the war chest. Stripped from
     // production builds, so the shipped game can't be talked into it.

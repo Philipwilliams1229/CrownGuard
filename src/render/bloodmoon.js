@@ -20,9 +20,11 @@ import { PIX, pixRec, hasPix, isViewSheet } from "./pix/pixrigs.js";
 import { nightTick, nightOff, nightOn, drawLampPools, drawLampBloom, swapLamps } from "./nightlight.js";
 import { drawTorchesLate } from "./torchflame.js";
 import { lightingOn } from "../data/prefs.js";
-import { VIEW, viewKey, isBoardView } from "./view.js";
+import { VIEW, viewH, viewKey, isBoardView } from "./view.js";
 import { sunCurves, drawLongShadows, drawHallShadows, sunFrame, SUN, SUN_KEY, SUN_RIM } from "./sunset.js";
 import { LOD } from "./lod.js";
+import { release, releaseDeep } from "./release.js";
+import { rectsOf, laySparse } from "./sparse.js";
 
 const PX = 2;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
@@ -37,43 +39,61 @@ const reach = (x, y) => clamp01((x * 0.62 + y * 0.74) / (W * 0.62 + H * 0.74));
 // layers are baked over the whole VIEW instead, each cell reading the board-sized layer's own pattern at
 // the matching point (so the board looks as it did), and running on, unclamped, past its edges: the night,
 // its red and the amber come in over the margin with no line. A board-only view keeps the board-sized bake.
-let LAYERS = null;
-const bakeLayers = () => {
+let LAYERS = null, BAKING = null;
+const SHADE_A = [0, 0.3, 0.42, 0.54, 0.66, 0.78, 0.9].map((a) => Math.round(a * 255)), RAKE_A = [0, 0.05, 0.1, 0.16, 0.22, 0.3].map((a) => Math.round(a * 255));   // the steps' alphas
+const startBake = () => {
   const full = !isBoardView();
   const fx0 = full ? Math.floor(VIEW.x0) : 0, fy0 = full ? Math.floor(VIEW.y0) : 0;
   const w = full ? Math.ceil(VIEW.x1) - fx0 : W, h = full ? Math.ceil(VIEW.y1) - fy0 : H;   // one cell per board unit (2 screen pixels at RES 2)
   const mk = () => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const c = cv.getContext("2d"); return { cv, c, img: c.createImageData(w, h) }; };
-  const shade = mk(), rake = mk(), warm = mk();
+  return { key: viewKey(), full, fx0, fy0, w, h, shade: mk(), rake: mk(), warm: mk(), row: 0 };
+};
+// `rows` of it at a time (the idle warm-up); null until it is whole
+const bakeLayers = (rows = 1e9) => {
+  const k0 = viewKey();
+  if (!BAKING || BAKING.key !== k0) { releaseDeep(BAKING); BAKING = startBake(); }
+  const { key, full, fx0, fy0, w, h, shade, rake, warm } = BAKING, end = Math.min(h, BAKING.row + rows);
+  const sd = shade.img.data, rd = rake.img.data, wd = warm.img.data;
   // a world point's place in the old board-sized layer (laid over -8 .. W + 8)
   const ku = W / (W + 16), kv = H / (H + 16);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+  for (let j = BAKING.row; j < end; j++) for (let i = 0; i < w; i++) {
     const x = full ? (fx0 + i + 0.5 + 8) * ku : i + 0.5, y = full ? (fy0 + j + 0.5 + 8) * kv : j + 0.5;
     const r = reach(x, y), o = (j * w + i) * 4, b = BAYER[(full ? ((j + fy0) & 3) : (j & 3)) * 4 + (full ? ((i + fx0) & 3) : (i & 3))] - 0.5;
     // the shade, MULTIPLIED over the board (lead, 2026-11-21: laid on plain it greyed the board to
     // mauve): night that darkens and reddens, lighter at the lit corner, six dithered steps
     const dark = 0.45 + 0.5 * Math.pow(r, 1.1);
     const ls = Math.round(clamp01(dark + b * 0.12) * 6);
-    if (ls > 0) { const a = [0, 0.3, 0.42, 0.54, 0.66, 0.78, 0.9][ls]; shade.img.data[o] = 74; shade.img.data[o + 1] = 22; shade.img.data[o + 2] = 44; shade.img.data[o + 3] = Math.round(a * 255); }
+    if (ls > 0) { sd[o] = 74; sd[o + 1] = 22; sd[o + 2] = 44; sd[o + 3] = SHADE_A[ls]; }
     // the rake: red light laid on by 'lighter', brightest at the upper-left corner, an elliptical reach
     // that stretches along the diagonal, in steps
     const d = Math.hypot((x + 40) / (W * 0.95), (y + 40) / (H * 1.1));
-    const v = Math.pow(clamp01(1 - d), 1.3);
-    const lr = Math.round(clamp01(v + b * 0.18) * 5);
-    if (lr > 0) { const a = [0, 0.05, 0.1, 0.16, 0.22, 0.3][lr]; rake.img.data[o] = 255; rake.img.data[o + 1] = 24 + lr * 3; rake.img.data[o + 2] = 30; rake.img.data[o + 3] = Math.round(a * 255); }
+    const lr = d >= 1 ? 0 : Math.round(clamp01(Math.pow(1 - d, 1.3) + b * 0.18) * 5);   // (past its reach the dither alone never lights a step)
+    if (lr > 0) { rd[o] = 255; rd[o + 1] = 24 + lr * 3; rd[o + 2] = 30; rd[o + 3] = RAKE_A[lr]; }
     // the low sun's warm rake (the sunset, before the moon): the same reach, amber
-    if (lr > 0) { const a = [0, 0.05, 0.1, 0.16, 0.22, 0.3][lr]; warm.img.data[o] = 255; warm.img.data[o + 1] = 120 + lr * 10; warm.img.data[o + 2] = 36; warm.img.data[o + 3] = Math.round(a * 255); }
+    if (lr > 0) { wd[o] = 255; wd[o + 1] = 120 + lr * 10; wd[o + 2] = 36; wd[o + 3] = RAKE_A[lr]; }
   }
+  BAKING.row = end;
+  if (end < h) return null;
+  BAKING = null;
   shade.c.putImageData(shade.img, 0, 0); rake.c.putImageData(rake.img, 0, 0); warm.c.putImageData(warm.img, 0, 0);
-  return { shade: shade.cv, rake: rake.cv, warm: warm.cv, key: viewKey(), full, x: fx0, y: fy0, w, h };
+  return { shade: shade.cv, rake: rake.cv, warm: warm.cv, lit: rectsOf(rake.img), key, full, x: fx0, y: fy0, w, h };   // (`lit`: where the red falls; the amber falls there too)
 };
 const layers = () => {
-  if (!LAYERS || LAYERS.key !== viewKey()) { if (LAYERS) for (const k of ["shade", "rake", "warm"]) { LAYERS[k].width = 1; LAYERS[k].height = 1; } LAYERS = bakeLayers(); }
+  if (!LAYERS || LAYERS.key !== viewKey()) { drop(); LAYERS = bakeLayers(); }
   return LAYERS;
 };
+const drop = () => { if (LAYERS) for (const k of ["shade", "rake", "warm"]) release(LAYERS[k]); LAYERS = null; };
+// (weatherfx.js) baked in idle time, a strip of rows a slice, before the sun sets and not in the frame it does; and, on a
+// level without the moon, the three view-sized layers (8 MB on a phone) handed back
+export const MOON_SLICES = 8;
+export const warmMoon = () => { if (lightingOn() && LAYERS?.key !== viewKey()) { drop(); LAYERS = bakeLayers(Math.ceil(viewH() / MOON_SLICES)); } };
+export const dropMoon = () => { drop(); releaseDeep(BAKING); BAKING = null; };
+export const resetMoon = () => { EYELIST = []; };   // a new battle: none of the last one's eyes
 // lay one baked layer where it belongs
-const blit = (ctx, cv) => {
+const blit = (ctx, cv, rects = null) => {
   const L = LAYERS;
-  if (L.full) ctx.drawImage(cv, L.x, L.y, L.w, L.h);
+  if (L.full && rects) laySparse(ctx, cv, rects, L.x, L.y);
+  else if (L.full) ctx.drawImage(cv, L.x, L.y, L.w, L.h);
   else ctx.drawImage(cv, -8, -8, W + 16, H + 16);
 };
 
@@ -92,10 +112,15 @@ const isEyeLoose = (r, g, b) => (r > 200 && g > 150 && b < 90) || (g > 200 && b 
 export const eyeSprite = (rec, o = {}) => {
   const cv = rec.cv;
   if (EYES.has(cv)) return EYES.get(cv);
-  const w = cv.width, h = cv.height, d = cv.getContext("2d").getImageData(0, 0, w, h).data;
-  let y0 = h, y1 = 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  const lim = y0 + (y1 - y0 + 1) * (o.top ?? 0.45);
+  const w = cv.width, h = cv.height;
+  // (a sheet frame that says where its eyes are, sheetfig.js, is taken at its word, none included, and never read back:
+  // a read stops the frame until the GPU has caught up, and up to four frames were read in one)
+  let d = null, y0 = h, y1 = 0, lim = 0;
+  if (!rec.eyes) {
+    d = cv.getContext("2d").getImageData(0, 0, w, h).data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    lim = y0 + (y1 - y0 + 1) * (o.top ?? 0.45);
+  }
   const spots = (pts) => {   // keep only clusters (8-connected) of at most o.spot pixels
     if (!o.spot) return pts;
     const key = new Map(pts.map((p, i) => [p[1] * w + p[0], i])), seen = new Set(), out = [];
@@ -108,7 +133,6 @@ export const eyeSprite = (rec, o = {}) => {
     return out;
   };
   const scan = (test) => { const out = []; for (let y = y0; y < lim; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] > 200 && test(d[i], d[i + 1], d[i + 2])) out.push([x, y]); } return spots(out); };
-  // a sheet frame that says where its eyes are (rec.eyes, sheetfig.js) is taken at its word, none included
   let pts = rec.eyes || scan(isEyeStrict);
   if (!rec.eyes && (!pts.length || pts.length > 30) && o.loose !== false) pts = scan(isEyeLoose);
   let s = null;
@@ -194,9 +218,11 @@ const shade = (ctx, a) => {
 // The sun sets first (render/sunset.js, owner's pick 2026-11-22: long shadows, an amber rim, no
 // colour wash), then the night's shade, the lamps and the moon's red come in behind it. A small slow
 // swell keeps the light alive between waves too (g.time).
-export const bloodmoonPaint = (ctx, g, w) => {
+// (`held`: "Lighting effects" was just switched on in mid-battle and the layers are still on their way, weatherfx.js: the
+// flat wash stays until they are there)
+export const bloodmoonPaint = (ctx, g, w, held = false) => {
   const c = sunCurves(clamp01(w.k)), t = g.time;
-  if (!lightingOn()) {
+  if (!lightingOn() || held) {
     // "Lighting effects" off (owner, 2026-12-17: the phone ran hot): none of the night's blended layers, lamps,
     // eyes or rims, only ONE cheap flat wine wash (plain alpha, no blend mode) so the board still reads as a
     // blood moon. nightTick is never called, so nothing notes a lamp or queues a late torch.
@@ -211,8 +237,8 @@ export const bloodmoonPaint = (ctx, g, w) => {
   // a lighter shade over the actors, then the low sun's amber and the moon's red from the upper left
   shade(ctx, c.shade * SHADE_ACTORS);
   ctx.globalCompositeOperation = "lighter";
-  if (c.amber > 0.01) { ctx.globalAlpha = WARM * c.amber; blit(ctx, LAYERS.warm); }
-  if (c.red > 0.01) { ctx.globalAlpha = c.red * swell; blit(ctx, LAYERS.rake); }
+  if (c.amber > 0.01) { ctx.globalAlpha = WARM * c.amber; blit(ctx, LAYERS.warm, LAYERS.lit); }
+  if (c.red > 0.01) { ctx.globalAlpha = c.red * swell; blit(ctx, LAYERS.rake, LAYERS.lit); }
   ctx.globalCompositeOperation = prevOp;
   // each hall's torches as light
   ctx.globalAlpha = c.lamps;
@@ -224,10 +250,10 @@ export const bloodmoonPaint = (ctx, g, w) => {
   // the halls' and the castle's flames, queued while the night was on: a fire is a light, not shaded (torchflame.js)
   drawTorchesLate(ctx);
 };
-export const bloodmoonGround = (ctx, g, w) => {
+export const bloodmoonGround = (ctx, g, w, held = false) => {
   const k = clamp01(w.k);
   if (k < 0.01) return;
-  if (!lightingOn()) {
+  if (!lightingOn() || held) {
     // off: no ground shade, long shadows or lamp pools (see bloodmoonPaint). Disarm everything the night had armed:
     // a PAUSED game's clock never moves, so the old stamps would otherwise stay "this frame" (torches queued and
     // never drawn, the castle and halls still amber, foes with no foot shadow).
