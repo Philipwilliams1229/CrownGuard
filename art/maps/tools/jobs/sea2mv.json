@@ -1,0 +1,62 @@
+[
+ {
+  "name": "seaLagoon_mv",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "first_frame_url": "seaLagoon_in.png",
+   "last_frame_url": "seaLagoon_in.png",
+   "frame_count": 16,
+   "no_background": false,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sandy beach and sea in a top-down pixel art game map",
+   "initial_pose": "surf resting on the sand",
+   "description": "The thin white foam line laps gently up the sand and slides back. The short pale ripple marks twinkle and drift a little. The bands of water sway softly. The grass, the bank and the dry sand stay perfectly still. The camera does not move."
+  }
+ },
+ {
+  "name": "seaRollers_mv",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "first_frame_url": "seaRollers_in.png",
+   "last_frame_url": "seaRollers_in.png",
+   "frame_count": 16,
+   "no_background": false,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sandy beach and sea in a top-down pixel art game map",
+   "initial_pose": "surf resting on the sand",
+   "description": "The long white rollers roll slowly in toward the beach and the foam sheet slides up the wet sand and drains back. The grass, the bank and the dry sand stay perfectly still. The camera does not move."
+  }
+ },
+ {
+  "name": "seaRiver_mv",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "first_frame_url": "seaRiver_in.png",
+   "last_frame_url": "seaRiver_in.png",
+   "frame_count": 16,
+   "no_background": false,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sandy beach and sea in a top-down pixel art game map",
+   "initial_pose": "surf resting on the sand",
+   "description": "The surf line washes up the sand and drains back, the bright highlights drift and shimmer, the foam rings round the rocks pulse. The rocks and stones stay still. The grass, the bank and the dry sand stay perfectly still. The camera does not move."
+  }
+ },
+ {
+  "name": "seaFree_mv",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "first_frame_url": "seaFree_in.png",
+   "last_frame_url": "seaFree_in.png",
+   "frame_count": 16,
+   "no_background": false,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sandy beach and sea in a top-down pixel art game map",
+   "initial_pose": "surf resting on the sand",
+   "description": "The foamy surf washes up the sand and drains back, the thin pale ripple lines drift gently sideways, the dark weed under the water sways. The grass, the bank and the dry sand stay perfectly still. The camera does not move."
+  }
+ }
+]

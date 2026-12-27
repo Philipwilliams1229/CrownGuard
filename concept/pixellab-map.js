@@ -28,8 +28,8 @@ const PLACES = {
 const DROP = { millrace: new Set(["rock@700"]), greenwood: new Set(), gullwick: new Set() };
 export async function install(I, o) {
   ({ DECOR, forestDepthAt, nearestOnPath, treeLift } = o.game);
-  // tone=1|2: the whimsy pass (art/maps/tools/tone.py), shadows as darker shades of the same colour
-  const tn = Number(o.q.get("tone") || 0), W = tn === 2 ? 0.55 : tn ? 0.72 : 1, INK = tn ? "14,74,40" : "18,44,40"; if (tn) { T = `/art/maps/greenwood/round1/tone${tn}/tries/`; B = `/art/maps/greenwood/round1/tone${tn}/boards/`; }
+  // tone=1|2: the whimsy pass (art/maps/tools/tone.py), shadows as darker shades of the same colour; 3|4: calmer too
+  const tn = Number(o.q.get("tone") || 0), W = tn === 2 ? 0.55 : tn ? 0.72 : 1, FEW = tn === 3 ? 0.5 : tn === 4 ? 0.8 : 0, INK = tn ? "14,74,40" : "18,44,40"; if (tn) { T = `/art/maps/greenwood/round1/tone${tn}/tries/`; B = `/art/maps/greenwood/round1/tone${tn}/boards/`; }
   const S = {};
   await Promise.all(Object.entries(NEED).flatMap(([k, n]) => Array.from({ length: n }, async (_, i) => { (S[k] = S[k] || [])[i] = cut(await load(`${!tn && ["birch", "oakB", "willow"].includes(k) ? T.replace("tries", "recoloured") : T}${k}/${i}.png`)); })));
   const ground = await load(o.q.get("gnd") || `${B}${o.realm}.png`);
@@ -50,11 +50,13 @@ export async function install(I, o) {
   const WIDE = new Set(["ruincastle", "cottage", "mill"]);
   const stamp = (ctx, s, x, y) => { ctx.drawImage(s.cv, Math.round(x * 2 - s.fx) / 2, Math.round(y * 2 - s.b) / 2, s.cv.width / 2, s.cv.height / 2); };
   const under = (ctx, s, x, y) => { const c = shade((s.r - s.l) * 0.92); ctx.drawImage(c, Math.round(x * 2 - c.width / 2 + 5) / 2, Math.round(y * 2 - c.height * 0.62) / 2, c.width / 2, c.height / 2); };
-  const P = (PLACES[o.realm] || []).map(([k, i, x, y]) => ({ s: S[k][i], x, y, k }));
+  // calmer (tone 3, 4): fewer small pieces lying about; the ruins, houses and mills stay
+  const P = (PLACES[o.realm] || []).filter(([k, i, x, y]) => k !== "small" || [9, 10, 15].includes(i) || hash(x, y, 11) >= FEW).map(([k, i, x, y]) => ({ s: S[k][i], x, y, k }));
   const mine = new Map(); for (const d of DECOR) { const s = pickOf(d); if (s) mine.set(d, s); }
   const foot = (d) => (d.t === "rock" || d.t === "marram" ? 6 : d.t === "watermill" ? 14 : 10);
   // a lone tree whose crown would hang over the lanes is left out of this test
   for (const [d, s] of mine) if (!d.forest && d.t !== "watermill" && d.t !== "rock" && nearestOnPath(d.x, d.y + 10 - 34).d < 32 + (s.r - s.l) / 4 * 0.8) mine.set(d, d.t === "pine" ? null : S.small[Math.floor(hash(d.x, d.y, 8) * 3)]);
+  if (FEW) for (const [d] of mine) if (!d.forest && d.t !== "watermill" && d.t !== "tree" && hash(d.x | 0, d.y | 0, 12) < FEW * 0.8) mine.set(d, null);
   const R = I.register, none = () => {};
   R("frame", none); R("ground", none); R("groundMarks", none); R("over", none); R("overCastle", none); R("shadowExtras", () => []); R("shadowItem", () => null); R("key", () => "pxl" + Math.random());
   R("bakeWater", (ctx) => {

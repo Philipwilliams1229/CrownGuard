@@ -1,0 +1,62 @@
+[
+ {
+  "name": "seaLagoon",
+  "args": {
+   "width": 256,
+   "height": 256,
+   "no_background": false,
+   "description": "Seen from above for a tower defence game map, nothing standing on it: a strip of bright green meadow along the top edge, a sandy beach below it with a gently wandering shoreline, then open sea filling the lower two thirds. SEA: a calm sunny lagoon. Clear light turquoise shallows melting in two or three big smooth curved bands into a rich blue, one thin soft white foam line lapping the sand, a few short pale ripple marks far apart, mostly plain open water. Bright, cheerful and vibrant like a storybook; shadows are only darker shades of the same colour, never black. Simple and uncluttered so small game figures stand out against it. Crisp pixel art at one pixel scale, few hard tones, no blur, no gradients. No boats, no people, no trees, no buildings, no text.",
+   "reference_images": [
+    {
+     "url": "sea_ref.png",
+     "usage": "only the colours and pixel finish of the game's river and meadow, so the sea belongs beside them; NOT a layout to follow"
+    }
+   ]
+  }
+ },
+ {
+  "name": "seaRollers",
+  "args": {
+   "width": 256,
+   "height": 256,
+   "no_background": false,
+   "description": "Seen from above for a tower defence game map, nothing standing on it: a strip of bright green meadow along the top edge, a sandy beach below it with a gently wandering shoreline, then open sea filling the lower two thirds. SEA: three or four long rounded rollers coming in parallel to the beach, each a clean pale crest with a plump white foam edge, calm plain blue-green water between them, lacy foam sheet sliding up the wet sand. Bright, cheerful and vibrant like a storybook; shadows are only darker shades of the same colour, never black. Simple and uncluttered so small game figures stand out against it. Crisp pixel art at one pixel scale, few hard tones, no blur, no gradients. No boats, no people, no trees, no buildings, no text.",
+   "reference_images": [
+    {
+     "url": "sea_ref.png",
+     "usage": "only the colours and pixel finish of the game's river and meadow, so the sea belongs beside them; NOT a layout to follow"
+    }
+   ]
+  }
+ },
+ {
+  "name": "seaRiver",
+  "args": {
+   "width": 256,
+   "height": 256,
+   "no_background": false,
+   "description": "Seen from above for a tower defence game map, nothing standing on it: a strip of bright green meadow along the top edge, a sandy beach below it with a gently wandering shoreline, then open sea filling the lower two thirds. SEA: painted exactly the way the reference river is painted: clear teal shallows with round stones and sand showing through near the shore, deep blue-teal beyond, short broken bright highlights drifting along the current, small foam rings round a few rocks. Bright, cheerful and vibrant like a storybook; shadows are only darker shades of the same colour, never black. Simple and uncluttered so small game figures stand out against it. Crisp pixel art at one pixel scale, few hard tones, no blur, no gradients. No boats, no people, no trees, no buildings, no text.",
+   "reference_images": [
+    {
+     "url": "sea_ref.png",
+     "usage": "only the colours and pixel finish of the game's river and meadow, so the sea belongs beside them; NOT a layout to follow"
+    }
+   ]
+  }
+ },
+ {
+  "name": "seaFree",
+  "args": {
+   "width": 256,
+   "height": 256,
+   "no_background": false,
+   "description": "Seen from above for a tower defence game map, nothing standing on it: a strip of bright green meadow along the top edge, a sandy beach below it with a gently wandering shoreline, then open sea filling the lower two thirds. SEA: your own most beautiful design for a summer sea in a dark fantasy storybook world with bright colours. Be original. Bright, cheerful and vibrant like a storybook; shadows are only darker shades of the same colour, never black. Simple and uncluttered so small game figures stand out against it. Crisp pixel art at one pixel scale, few hard tones, no blur, no gradients. No boats, no people, no trees, no buildings, no text.",
+   "reference_images": [
+    {
+     "url": "sea_ref.png",
+     "usage": "only the colours and pixel finish of the game's river and meadow, so the sea belongs beside them; NOT a layout to follow"
+    }
+   ]
+  }
+ }
+]

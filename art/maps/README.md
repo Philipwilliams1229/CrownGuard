@@ -27,6 +27,15 @@ every map picture, and for prompts** (say it when asking PixelLab). `tools/tone.
 lit colour near it and lifts it, leaves most, into `greenwood/round1/tone<n>/` (git-ignored: rerun it); the lab shows it with `tone=1|2`.
 Pixels darker than 0.35 (OKLab lightness): today's game ~6%, as painted ~12%, strength 1 ~5%, strength 2 ~2-3%. Strength 1 recommended; awaiting the pick.
 
+## Calmer, and a new sea (owner, 2026-12-27)
+Owner: "Possibly it's too busy now as well. I liked it on its simpler side so that the towers stand out more", and of the ruins "again it's like a contrast
+thing". `tools/tone.py 3 4` (0 generations, ~35 s) = strength 1's colours, specks filtered into the tone round them, light and dark moved closer, then
+every pixel snapped to a short colour list (`snap`), without which it reads blurred; the lab's `tone=3|4` also drops half / four fifths of the small pieces.
+3 recommended; 4's mills and ruins fade. **Ask PixelLab for plain, uncluttered ground from now on: towers and figures carry the detail.**
+The sea was turned down ("let pixel lab have some fresh tries of its own design ... I never really liked it"); the river "looks great". Four new seas, 256 px,
+16 frames each (`greenwood/round1/seas/<Lagoon|River|Free|Rollers>/`, jobs `sea2.json`, `sea2mv.json`, 48 generations): Lagoon recommended (simplest, brightest),
+Rollers weak (its foam goes messy mid-loop). Not laid on a coast yet: do it for the pick only.
+
 ## Costs (281 generations this round)
 - Up to 128 px: 10 for 4 candidates (64 px: 16 candidates). 129-170 px: 15. A 512 px ground: 25 for one. A 256 px 16-frame loop: 2.
 - 16 different 64 px props in one call: 10 (`create_1_direction_object` with `item_descriptions`, `tools/small.py`; PNGs from
