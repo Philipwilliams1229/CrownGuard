@@ -356,9 +356,13 @@ export const masonry = (ctx, x, top, w, h, col, o = {}) => {
 // where a full ring would cut the thing into balls.
 export const inkOutline = (cv, ink = INK_LINE, passes = STYLE.line, only = null) => {
   const c = cv.getContext("2d");
-  const w = cv.width, h = cv.height;
-  const img = c.getImageData(0, 0, w, h);
-  const d = img.data;
+  const img = c.getImageData(0, 0, cv.width, cv.height);
+  inkPixels(img.data, cv.width, cv.height, ink, passes, only);
+  c.putImageData(img, 0, 0);
+  return cv;
+};
+// the same on w x h pixels still in an array (RGBA bytes)
+export const inkPixels = (d, w, h, ink = INK_LINE, passes = STYLE.line, only = null) => {
   const solid = new Uint8Array(w * h);
   // translucent ground shadows are not part of the silhouette
   for (let i = 0; i < w * h; i++) solid[i] = d[i * 4 + 3] > 110 ? 1 : 0;
@@ -379,8 +383,6 @@ export const inkOutline = (cv, ink = INK_LINE, passes = STYLE.line, only = null)
     }
     ring = next;
   }
-  c.putImageData(img, 0, 0);
-  return cv;
 };
 
 // While a sprite bakes, `part()` can ink each piece of it separately.

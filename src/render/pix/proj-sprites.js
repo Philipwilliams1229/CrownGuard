@@ -12,6 +12,7 @@
 // the trail / spark meanings in fx.js are unchanged). Keep shots STRAIGHT: the aim contract
 // (art/briefs/aim-contract.md) draws arrows along their line, which is what the heading is.
 import { shared, asked } from "../release.js";   // (what a whole level never asked for goes back at the next)
+import { cutPixels } from "../trim.js";
 
 const PXS = 2;                                       // art pixels to a world unit (render/paint.js PX)
 const DIRS = 32;
@@ -46,10 +47,10 @@ const outline = (b) => {
     const p = add[i] * 4; d[p] = add[i + 1]; d[p + 1] = add[i + 2]; d[p + 2] = add[i + 3]; d[p + 3] = 255;
   }
 };
-const toCv = (b) => {
-  const cv = document.createElement("canvas"); cv.width = b.w; cv.height = b.h;
-  const c = cv.getContext("2d"); const img = c.createImageData(b.w, b.h); img.data.set(b.d); c.putImageData(img, 0, 0);
-  return cv;
+// (the buffers are sized for the longest shot at any heading: only what is drawn is kept)
+const sprite = (b, ax, ay) => {
+  const { cv, x, y } = cutPixels(b.d, b.w, b.h);
+  return { cv, ax: ax - x, ay: ay - y };
 };
 const CACHE = shared(new Map());
 const memo = (k, make) => { let s = CACHE.get(k); if (!s) { s = make(); CACHE.set(k, s); } return asked(s); };
@@ -78,7 +79,7 @@ const bakeRot = (d, reach, shape, streak) => {
       if (B.d[p + 3] === 0) { B.d[p] = k[0]; B.d[p + 1] = k[1]; B.d[p + 2] = k[2]; B.d[p + 3] = Math.round(a0 * (1 - i / len)); }
     }
   }
-  return { cv: toCv(B), ax: half, ay: half };
+  return sprite(B, half, half);
 };
 
 // ---- arrows and bolts -----------------------------------------------------------------------
@@ -193,7 +194,7 @@ export const rockSprite = (size, f) => memo(`rk|${size}|${f}`, () => {
     if (Math.hypot(x - c, y - c) < r * 0.85) { put(B, x, y, STONE[3]); put(B, x + 1, y, STONE[2]); put(B, x, y - 1, STONE[0]); }
   }
   outline(B);
-  return { cv: toCv(B), ax: c, ay: c };
+  return sprite(B, c, c);
 });
 
 // ---- the bombardier's shell: a black-iron sphere with a riveted band and a rope fuse -------------
@@ -217,7 +218,7 @@ export const shellSprite = (f) => memo(`sh|${f}`, () => {
   const a = ph - 2.2, FU = hexes("#e2c488", "#a88050", "#6a4a30");
   for (let i = 0; i < 4; i++) put(B, c + Math.cos(a) * (r - 0.5 + i), c + Math.sin(a) * (r - 0.5 + i), FU[i === 0 ? 2 : i % 2 ? 1 : 0], 1);
   outline(B);
-  return { cv: toCv(B), ax: c, ay: c };
+  return sprite(B, c, c);
 });
 
 // ---- the wizard's orbs: a lit core in a ringed shell, a swirl turning inside, a dithered glow ----
@@ -255,5 +256,5 @@ export const orbSprite = (el, f, big = 0) => memo(`orb|${el}|${f}|${big}`, () =>
   // two glints wheeling round the rim
   const a = sw + 0.4;
   for (const s of [0, Math.PI]) put(B, c + Math.cos(a + s) * (r0 + (sm ? 1.6 : 3)), c + Math.sin(a + s) * (r0 + (sm ? 1.6 : 3)), T[0], 0);
-  return { cv: toCv(B), ax: c, ay: c };
+  return sprite(B, c, c);
 });

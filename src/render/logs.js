@@ -22,6 +22,7 @@
 
 import { newHalls } from "./pix/newhalls/on.js";
 import { release } from "./release.js";
+import { cutCanvas } from "./trim.js";
 
 const INK = "#241a26";
 const K = 0.55;                                     // screen lift per unit of height
@@ -453,7 +454,12 @@ const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const per = (i, n) => ((i % n) + n) % n;
 const cellP = (a, b, n) => H2(per(a, n), b);
 const FIFTH = (v) => Math.ceil(cl(v) * 5 - 1e-6) / 5;
-const pxA = (c, x, y, col, al = 1) => { if (al <= 0) return; c.globalAlpha = al; c.fillStyle = col; c.fillRect(Math.floor(x), Math.floor(y), 1, 1); c.globalAlpha = 1; };
+let PB = [0, 0, 0, 0];                                                                  // where pxA has painted (burnBake cuts its canvas to it)
+const pxA = (c, x, y, col, al = 1) => {
+  if (al <= 0) return;
+  x = Math.floor(x); y = Math.floor(y); if (x < PB[0]) PB[0] = x; if (y < PB[1]) PB[1] = y; if (x > PB[2]) PB[2] = x; if (y > PB[3]) PB[3] = y;
+  c.globalAlpha = al; c.fillStyle = col; c.fillRect(x, y, 1, 1); c.globalAlpha = 1;
+};
 
 // the barrel's ridge (where today's flames stood: ps 0.35) and the stream, in art px from the ground point
 const flameGeom = (kind, w, a) => {
@@ -545,6 +551,7 @@ const burnBake = (m, g, f) => {
   const PAD = 44, ox = PAD - m.x0, oy = PAD - m.y0, cw = m.x1 - m.x0 + PAD * 2, ch = m.y1 - m.y0 + PAD * 2;
   const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
   const c = cv.getContext("2d"); c.translate(ox, oy);
+  PB = [1e9, 1e9, -1e9, -1e9];
   const { has } = m;
   // 1. the ground glow: a stepped warm pool round the barrel's footprint on the road (fifths, dithered rim), never over it
   const au = (g.hl + 4) * 2 + 12, av = g.R * 2 + 12, rr = Math.ceil(Math.max(au, av));
@@ -576,7 +583,8 @@ const burnBake = (m, g, f) => {
     const q = frac(f / BURN_N + k / 3), [rx, ry] = along(g, 0.2 + 0.6 * H2(k, 4));
     pxA(c, rx + g.d[0] * (8 + q * 22) + Math.sin(q * 6 + k) * 1.5, ry + g.d[1] * (8 + q * 22) - q * 14, q < 0.3 ? BFIRE[0] : q < 0.6 ? BFIRE[1] : q < 0.85 ? BFIRE[2] : BFIRE[4]);
   }
-  return { cv, ox, oy, bytes: cw * ch * 4 };
+  const s = cutCanvas(cv, [PB[0] + ox, PB[1] + oy, PB[2] + ox, PB[3] + oy]);
+  return { cv: s.cv, ox: ox - s.x, oy: oy - s.y, bytes: s.cv.width * s.cv.height * 4 };
 };
 
 const BURNS = new Map();                // "kind|w|bucket" -> { m, g, steps: [], last }

@@ -11,6 +11,7 @@
 //   - the night (the caller's shade), the lamps and the moon's red come in after.
 // Concept and clip: sunset-concepts.html (option C), sunset-anim.html.
 import { W, H } from "../data/constants.js";
+import { boxOf, boxPad, cutPixels } from "./trim.js";
 import { VIEW, isBoardView } from "./view.js";
 import { LOD } from "./lod.js";
 import { releaseDeep } from "./release.js";
@@ -136,9 +137,9 @@ const bakeHallSun = (H, dir, P = null) => {
   const op = (i, j) => i >= 0 && j >= 0 && i < w && j < h && (ob[j * w + i] || of[j * w + i]);
   const sx = (P ? P.side : -1) * (dir < 0 ? -1 : 1);   // the step TOWARD the sun in the canvas (a mirrored hall is baked flipped)
   const FD = P ? P.F : DIR, SRGB = P ? P.rgb : BM_RGB;
-  const mk = () => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const c = cv.getContext("2d"); return { cv, c, img: c.createImageData(w, h) }; };
+  const mk = () => new Uint8ClampedArray(w * h * 4);
   const back = mk(), front = mk(), sil = mk();
-  const put = (L, k, rgb, a) => { const d = L.img.data; if (d[k * 4 + 3] >= a) return; d[k * 4] = rgb[0]; d[k * 4 + 1] = rgb[1]; d[k * 4 + 2] = rgb[2]; d[k * 4 + 3] = a; };
+  const put = (d, k, rgb, a) => { if (d[k * 4 + 3] >= a) return; d[k * 4] = rgb[0]; d[k * 4 + 1] = rgb[1]; d[k * 4 + 2] = rgb[2]; d[k * 4 + 3] = a; };
   const LINE = P ? P.line : [255, 168, 70], SOFT = P ? P.soft : [255, 140, 46];
   let top = h;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (op(i, j)) { top = Math.min(top, j); break; }
@@ -206,7 +207,7 @@ const bakeHallSun = (H, dir, P = null) => {
   // the shadow: the silhouette above the base row, its rows narrowed to k0 of their width at the foot and
   // flaring to full width over the first 16 units up (so it leaves the base inside its outline), stepped
   // by height (a dither stretched into stripes under the shear)
-  { const d = sil.img.data;
+  { const d = sil;
     for (let j = 0; j <= base; j++) {
       const hh = (base - j) / 2, f = k0 + (1 - k0) * Math.min(1, hh / (T.flare ?? 16)), t = (base - j) / tall;
       const a = t < 0.55 ? 160 : t < 0.75 ? 115 : t < 0.9 ? 75 : 40;
@@ -216,23 +217,25 @@ const bakeHallSun = (H, dir, P = null) => {
         const k = j * w + i; d[k * 4] = SRGB[0]; d[k * 4 + 1] = SRGB[1]; d[k * 4 + 2] = SRGB[2]; d[k * 4 + 3] = a;
       }
     } }
-  for (const L of [back, front, sil]) L.c.putImageData(L.img, 0, 0);
+  const pic = (d) => { const b = boxOf(d, w, h); return b && cutPixels(d, w, h, boxPad(b, w, h)); };   // ({ cv, x, y }: the part drawn, or null)
   // the width across the light: the base's widest row (half-width rx) lands on the footing ellipse's two
   // tangent points for this light (where its outline turns away from the sun), so the shadow leaves the
   // base cleanly instead of jutting past its front (owner: "it juts out at the bottom")
-  return (per[pk] = { back: back.cv, front: front.cv, sil: sil.cv, base, M, col });
+  // (the shadow whole: it is laid sheared, and a cut one's pixels fall a hair off where they did)
+  return (per[pk] = { back: pic(back), front: pic(front), sil: cutPixels(sil, w, h, [0, 0, w - 1, h - 1]).cv, base, M, col });
 };
-const layBox = (ctx, cv, H, x, y, dir) => {
-  const B = H.box;
-  if (dir >= 0) { ctx.drawImage(cv, x - B.ox / 2, y - B.oy / 2, B.w / 2, B.h / 2); return; }
-  ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(cv, -B.ox / 2, -B.oy / 2, B.w / 2, B.h / 2); ctx.restore();
+const layBox = (ctx, s, H, x, y, dir) => {
+  const cv = s.cv, ox = (H.box.ox - s.x) / 2, oy = (H.box.oy - s.y) / 2, w = cv.width / 2, h = cv.height / 2;
+  if (dir >= 0) { ctx.drawImage(cv, x - ox, y - oy, w, h); return; }
+  ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(cv, -ox, -oy, w, h); ctx.restore();
 };
 // pix/halls.js, right after the building (side "back") and its front piece (side "front")
 export const hallRim = (ctx, H, x, y, dir, side, time) => {
   if (!armed(time) || SUN.amber < 0.02) return;
-  const s = bakeHallSun(H, dir < 0 ? -1 : 1, SUN.P), pa = ctx.globalAlpha;
+  const s = bakeHallSun(H, dir < 0 ? -1 : 1, SUN.P)[side], pa = ctx.globalAlpha;
+  if (!s) return;
   ctx.globalAlpha = pa * Math.min(1, SUN.amber * 1.15);
-  layBox(ctx, s[side], H, x, y, dir);
+  layBox(ctx, s, H, x, y, dir);
   ctx.globalAlpha = pa;
 };
 // the ground pass: last frame's halls, each its own shape, sheared down-right from its base line

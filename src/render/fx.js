@@ -10,8 +10,10 @@
 // so a wave of five hundred under a sky full of splash stays cheap: the cost
 // of a blast on screen is one or two blits, whatever it looks like.
 
-import { PX, INK_LINE, inkOutline, hash } from "./paint.js";
-import { inkTint } from "./inktint.js";
+import { PX, INK_LINE, inkOutline, inkPixels, hash } from "./paint.js";
+import { tintPixels } from "./inktint.js";
+import { cutPixels, boxOf, boxBoth, boxPad } from "./trim.js";
+import { release } from "./release.js";
 import { drawFireGround, drawLavaFlames } from "./flames.js";
 import { hasRig, rigFrame } from "./rigs.js";
 import { onHeroStyle } from "./pix/pixrigs.js";
@@ -35,14 +37,12 @@ const STONE = pal("#cdc6ba", "#9a948e", "#6a6470", "#4a4452");
 const SOOT = pal("#221a1e", "#3a2c28", "#4e3e32");
 
 // ---- pixel canvas ----------------------------------------------------
-// A canvas painted straight into its ImageData, one art pixel at a time:
+// A sprite painted straight into its pixels, one art pixel at a time:
 // nothing is antialiased, so every edge comes out as a clean pixel step.
+// `at` lays the finished sprite on a canvas no bigger than what was drawn, its anchor (ax, ay) moved with it (trim.js);
+// `whole` keeps the size it was painted at, for a painter that reads it (putRise).
 const grid = (w, h) => {
-  const cv = document.createElement("canvas");
-  cv.width = Math.max(1, Math.ceil(w)); cv.height = Math.max(1, Math.ceil(h));
-  const W = cv.width, H = cv.height;
-  const c = cv.getContext("2d", { willReadFrequently: true });
-  const img = c.createImageData(W, H), d = img.data;
+  const W = Math.max(1, Math.ceil(w)), H = Math.max(1, Math.ceil(h)), d = new Uint8ClampedArray(W * H * 4);
   const set = (x, y, k, a = 255) => {
     x = Math.floor(x); y = Math.floor(y);
     if (x < 0 || y < 0 || x >= W || y >= H) return;
@@ -50,8 +50,10 @@ const grid = (w, h) => {
     d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = a;
   };
   const rect = (x, y, w, h, k, a) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, k, a); };
-  const done = (ink = null, passes = 1, flat = false) => { c.putImageData(img, 0, 0); if (ink) (flat ? inkOutline : inkTint)(cv, ink, passes); return cv; };
-  return { cv, W, H, set, rect, done };
+  const outline = (ink, passes = 1, flat = false) => { if (ink) (flat ? inkPixels : tintPixels)(d, W, H, ink, passes); };
+  const at = (ax, ay, ink = null, passes, flat) => { outline(ink, passes, flat); const s = cutPixels(d, W, H); return { cv: s.cv, ax: ax - s.x, ay: ay - s.y }; };
+  const whole = (ax, ay) => ({ cv: cutPixels(d, W, H, [0, 0, W - 1, H - 1]).cv, ax, ay });
+  return { W, H, d, set, rect, outline, at, whole };
 };
 
 // Baked sprites: { cv, ax, ay } with the anchor in art pixels. Blasts are the
@@ -60,8 +62,9 @@ const SMALL = shared(new Map()), BIG = shared(new Map());
 const memo = (key, make, M = SMALL, cap = 1600) => {
   let s = M.get(key);
   if (!s) {
-    // over budget: let the oldest quarter go (a Map keeps insertion order)
-    if (M.size >= cap) { let n = cap >> 2; for (const k of M.keys()) { M.delete(k); if (--n <= 0) break; } }
+    // over budget: let the oldest quarter go (a Map keeps insertion order), handed back at once: so a painter stamps a
+    // sprite before it asks for the next, never two held at a time
+    if (M.size >= cap) { let n = cap >> 2; for (const [k, old] of M) { M.delete(k); release(old.cv); if (--n <= 0) break; } }
     s = make(); M.set(key, s);
   }
   return asked(s);
@@ -623,13 +626,13 @@ const blastSprite = (type, rb, f, layer, v) => memo(`${type}|${rb}|${f}|${layer}
     const G = grid(w, 2 * Math.ceil(ry + pad));
     const cx = G.W >> 1, cy = G.H >> 1;
     BLAST[type].g(G, cx, cy, R, ry, p, seed);
-    return { cv: G.done(), ax: cx, ay: cy };
+    return G.at(cx, cy);
   }
   const up = Math.ceil(R * 1.25) + pad, dn = Math.ceil(ry) + pad;
   const G = grid(w, up + dn);
   const cx = G.W >> 1, cy = up;
   BLAST[type].a(G, cx, cy, R, ry, p, seed);
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 }, BIG, 240);
 
 export const isBlast = (t) => t in BLAST;
@@ -643,24 +646,9 @@ export const drawBlast = (ctx, fx, layer) => {
   // one painting per type and size, mirrored for half the blasts
   const flip = !!(((Math.floor(fx.x) * 7 + Math.floor(fx.y) * 3) >>> 0) & 2);
   const f = Math.min(NF - 1, Math.floor(p * NF));
-  if (fx.type === "dust" || fx.type === "shrapnelhit") { put(ctx, blastSprite(fx.type, bucket(r), f, layer, 0), fx.x, fx.y, flip); return; }
-  // the occlusion rule: the ground half of a blast (its shockwave ring and wash)
-  // is cut at its centre line; the BACK half (above) draws under the actors, the
-  // FRONT half (below) over them, so a figure in the blast stands inside the ring
-  const gs = blastSprite(fx.type, bucket(r), f, "g", 0), cut = gs.ay;
-  const w = gs.cv.width, h = gs.cv.height;
-  const X = Math.round(fx.x * PX) / PX, Y = Math.round(fx.y * PX) / PX;
-  const part = (y0, y1) => {
-    if (y1 <= y0) return;
-    if (!flip) { ctx.drawImage(gs.cv, 0, y0, w, y1 - y0, X - gs.ax / PX, Y - gs.ay / PX + y0 / PX, w / PX, (y1 - y0) / PX); return; }
-    ctx.save(); ctx.translate(X, Y); ctx.scale(-1, 1);
-    ctx.drawImage(gs.cv, 0, y0, w, y1 - y0, -gs.ax / PX, -gs.ay / PX + y0 / PX, w / PX, (y1 - y0) / PX);
-    ctx.restore();
-  };
   // (owner, 2026-11-16: the ring never draws over a foe's body, so the whole ground
   // half goes under the actors; a foe on its front arc covers it, the right depth)
-  if (layer === "g") { part(0, h); return; }
-  put(ctx, blastSprite(fx.type, bucket(r), f, "a", 0), fx.x, fx.y, flip);
+  put(ctx, blastSprite(fx.type, bucket(r), f, layer, 0), fx.x, fx.y, flip);
 };
 
 // ---- scorch & rime -----------------------------------------------------
@@ -701,7 +689,7 @@ const scorchSprite = (rb, frost, v) => memo(`sc|${rb}|${frost ? 1 : 0}|${v}`, ()
       }
     }
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 
 export const drawScorch = (ctx, fx) => {
@@ -845,7 +833,7 @@ const sparkSprite = (kind, f) => memo(`sp|${kind}|${f}`, () => {
     }
     if (f === 1) G.set(c, c, T[1]);
   }
-  return { cv: G.done(), ax: c, ay: c };
+  return G.at(c, c);
 });
 export const drawSpark = (ctx, fx, kind, dflt) => {
   const life = lifeOf(fx, dflt), p = 1 - fx.ttl / life;
@@ -862,7 +850,7 @@ const poofSprite = (f) => memo(`pf|${f}`, () => {
     const a = j * 1.7 + 0.4, d = 3 + p * 9;
     ball(G, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.6 - p * 5, 4.5 + p * 3.5, T, 70 + j, dens, 0.3, 0.7);
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 export const drawPoof = (ctx, fx) => {
   const life = lifeOf(fx, 400), p = 1 - fx.ttl / life;
@@ -876,7 +864,7 @@ const flashSprite = (f) => memo(`fl|${f}`, () => {
   const G = grid(2 * r + 4, 2 * r + 4), c = G.W >> 1;
   wash(G, c, c, r, r, CREAM, 130 * fa + 10);
   ring(G, c, c, r, r, 2, pal("#ffffff", "#f4ecd0"), fa + 0.2);
-  return { cv: G.done(), ax: c, ay: c };
+  return G.at(c, c);
 }, BIG);
 export const drawFlash = (ctx, fx) => {
   const f = Math.min(5, Math.floor((1 - fx.ttl / 450) * 6));
@@ -924,16 +912,19 @@ const bakeShard = (heat, v, d) => {
     else if (ch === "t") E.set(x, y, tones[0]);
     else if (ch === "e") E.set(x, y, tones[2]);
   }
-  const cv = G.done(INK_LINE, 1, true), cx = cv.getContext("2d");
-  cx.drawImage(E.done(), 0, 0);                            // the point and the tail, un-inked
+  G.outline(INK_LINE, 1, true);
   for (let i = 0; i < SHARD_TRAIL; i++) {
     const lx = -tail - i;
     S2.set(half + lx * c, half + lx * s, SHARD_STREAK[heat], Math.round(255 * (1 - i / SHARD_TRAIL)));
   }
+  const N = half * 2, box = boxPad(boxBoth(boxBoth(boxOf(G.d, N, N), boxOf(E.d, N, N)), boxOf(S2.d, N, N)), N, N);
+  const { cv, x, y } = cutPixels(G.d, N, N, box), cx = cv.getContext("2d");
+  const lay = (p) => { const s = cutPixels(p.d, N, N, box); cx.drawImage(s.cv, 0, 0); release(s.cv); };
+  lay(E);                                                  // the point and the tail, un-inked
   cx.globalCompositeOperation = "destination-over";        // the streak sits behind
-  cx.drawImage(S2.done(), 0, 0);
+  lay(S2);
   cx.globalCompositeOperation = "source-over";
-  return { cv, ax: half, ay: half };
+  return { cv, ax: half - x, ay: half - y };
 };
 // a plain array per heat, no key strings: a late board has a few hundred shards in the air
 const SHARD_BAKED = { iron: [], hot: [] };
@@ -955,7 +946,7 @@ const shadowSprite = (rx2) => memo(`sd|${rx2}`, () => {
     const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry;
     if (nx * nx + ny * ny <= 1) G.set(x, y, k, 80);
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 const groundShadow = (ctx, x, y, rx) => put(ctx, shadowSprite(Math.max(2, Math.round(rx * 2))), x, y);
 
@@ -1161,8 +1152,7 @@ const textSprite = (text, big, red) => memo(`tx|${text}|${big ? 1 : 0}|${red ? 1
         }
       });
     });
-    const cv = G.done(INK_LINE, 2, true);
-    return { cv, ax: cv.width >> 1, ay: cv.height >> 1 };
+    return G.at(G.W >> 1, G.H >> 1, INK_LINE, 2, true);
   }
   // anything else (banners, notices): the board face (fonts.js), thresholded to hard
   // pixels, shaded in the same bands and inked the same way
@@ -1216,7 +1206,7 @@ const flameSprite = (f) => memo(`flm|${f}`, () => {
     const h = (1 - dx) * (1 - t * 0.85);
     G.set(x, y, h > 0.5 ? FIRE[0] : h > 0.3 ? FIRE[1] : h > 0.12 ? FIRE[2] : FIRE[3]);
   }
-  return { cv: G.done("#7a2a2a"), ax: 5, ay: 17 };
+  return G.at(5, 17, "#7a2a2a");
 });
 const crustSprite = (sb) => memo(`ice|${sb}`, () => {
   const rx = sb * 0.72 * PX, ry = Math.max(3, rx * 0.36), G = grid(rx * 2 + 4, ry * 2 + 12);
@@ -1237,7 +1227,7 @@ const crustSprite = (sb) => memo(`ice|${sb}`, () => {
     const y0 = cy + (hash(sb, k + 3) - 0.3) * ry;
     for (let i = 0; i < L; i++) { G.set(x, y0 - i, i === L - 1 ? ICE[0] : ICE[1]); G.set(x + 1, y0 - i, i === L - 1 ? ICE[1] : ICE[3]); }
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 const bubbleSprite = (big) => memo(`bub|${big ? 1 : 0}`, () => {
   const G = grid(10, 10), K = pal("#f6ffd0", "#d0f060", "#98c83a", "#5a8a2a");
@@ -1249,7 +1239,7 @@ const bubbleSprite = (big) => memo(`bub|${big ? 1 : 0}`, () => {
   }
   G.set(c - 1, c - 1 - (big ? 1 : 0), K[0]);
   if (big) G.set(c - 2, c - 1, K[0]);
-  return { cv: G.done(INK_LINE), ax: c, ay: c };
+  return G.at(c, c, INK_LINE);
 });
 const crackSprite = (sb) => memo(`crk|${sb}`, () => {
   const R = sb * 0.42 * PX, G = grid(R * 2 + 6, R * 2.4 + 6), cx = G.W >> 1, cy = G.H >> 1;
@@ -1265,13 +1255,13 @@ const crackSprite = (sb) => memo(`crk|${sb}`, () => {
       x = ex; y = ey; a += (hash(sb + k, s + 20) - 0.5) * 1.8;
     }
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 const plusSprite = () => memo("plus", () => {
   const G = grid(11, 11), K = pal("#f0ffe8", "#9aee9a", "#4aa84a");
   G.rect(4, 1, 3, 9, K[1]); G.rect(1, 4, 9, 3, K[1]); G.rect(4, 4, 3, 3, K[0]); G.set(4, 1, K[0]); G.set(4, 2, K[0]);
   G.rect(6, 7, 1, 3, K[2]); G.rect(7, 6, 3, 1, K[2]);
-  return { cv: G.done(INK_LINE), ax: 5, ay: 5 };
+  return G.at(5, 5, INK_LINE);
 });
 const sizeBucket = (s) => Math.max(8, Math.min(40, Math.round((s || 14) / 4) * 4));
 
@@ -1336,7 +1326,7 @@ const starWheel = (n, sb, f) => hmemo(((n * 64 + sb) * 32 + f) * 8 + 1, () => {
     const tw = near && (f + i * 7) % 8 < 2 ? 1 : 0;
     starAt(G, Math.round(x), Math.round(y), near ? 4 + tw : far ? 2 : 3, K, far);
   }
-  return { cv: G.done(INK_LINE), ax: cx, ay: cy };
+  return G.at(cx, cy, INK_LINE);
 });
 
 // STUN — the ring of a knock to the head: a jagged gold ring spinning fast
@@ -1376,7 +1366,7 @@ const stunRing = (sb, f) => hmemo((sb * 16 + f) * 8 + 3, () => {
       if (q === 1) G.set(sx + dx * 2, sy + dy * 2, K[2]);
     }
   }
-  return { cv: G.done(INK_LINE), ax: cx, ay: cy };
+  return G.at(cx, cy, INK_LINE);
 });
 
 // FREEZE — a shell of ice over the body: a block of crystal with sharp peaks
@@ -1493,7 +1483,7 @@ const iceShell = (wb, hb, f) => hmemo(((wb * 64 + hb) * 8 + f) * 8 + 4, () => {
     G.set(gx, gy, ICE[0]);
     for (let i = 1; i <= (big ? 3 : 1); i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) G.set(gx + dx * i, gy + dy * i, i < 3 ? ICE[0] : ICE[1]);
   }
-  return { cv: G.done(), ax: Math.round(cx), ay: base };
+  return G.whole(Math.round(cx), base);
 });
 
 // Held, burning, poisoned, cracked, mended: drawn over the foe's body.
@@ -1604,7 +1594,7 @@ const groundSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
       if (hash(seed, k + 60) < 0.5) { G.set(x - 1, y - 1, IRON[2]); G.set(x + 1, y + 1, IRON[3]); }
     }
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 
 // Round 4, B (owner's pick): broken crust plates over glowing cracks (lava),
@@ -1657,7 +1647,7 @@ const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
       G.set(x, y, ph < 0.5 ? SPORE[0] : SPORE[1]); if (k % 2) G.set(x + 1, y, SPORE[2]);
     }
     for (let k = 0; k < 3; k++) poolBubble(G, Math.round(cx + (hash(k, 51) - 0.5) * R), Math.round(cy + (hash(k, 52) - 0.5) * ry), (t + k / 3) % 1, 2 + (k % 2), SPORE, true);
-    return { cv: G.done(), ax: cx, ay: cy };
+    return G.at(cx, cy);
   }
   const K = kind === "lava" ? LAVA : ROT, cell = kind === "lava" ? 9.5 : 7.5;
   for (let y = -my; y <= my; y++) for (let x = -mx; x <= mx; x++) {
@@ -1685,7 +1675,7 @@ const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
     const an = hash(k, seed + 20) * 6.283, d = Math.sqrt(hash(k, seed + 30)) * 0.62, rm = 1 + (k % 4) + (k > 4 ? 1 : 0);
     poolBubble(G, Math.round(cx + Math.cos(an) * R * d), Math.round(cy + Math.sin(an) * ry * d), (t + hash(k, seed + 40)) % 1, rm, K, rm > 2);
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 
 export const drawGround = (ctx, gr, time, tms) => {

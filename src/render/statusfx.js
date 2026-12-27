@@ -14,7 +14,8 @@
 // carry the whole read.
 
 import { PX, INK_LINE } from "./paint.js";
-import { inkTint } from "./inktint.js";
+import { inkTint, tintPixels } from "./inktint.js";
+import { boxPad } from "./trim.js";
 import { rigSil } from "./rigs.js";
 import { isViewSheet } from "./pix/pixrigs.js";
 import { shared, asked } from "./release.js";   // (what a whole level never asked for goes back at the next)
@@ -35,7 +36,11 @@ const H = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const bay = (x, y) => (BAYER[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-const px = (c, x, y, col, a = 1) => { if (a < 1) c.globalAlpha = a; c.fillStyle = col; c.fillRect(Math.floor(x), Math.floor(y), 1, 1); if (a < 1) c.globalAlpha = 1; };
+// where px and ell have painted since boxNew(): left, top, right, bottom (bake below cuts a mark's canvas to it)
+let BL = 0, BT = 0, BR = 0, BB = 0;
+const boxNew = () => { BL = BT = 1e9; BR = BB = -1e9; };
+const seen = (x, y) => { if (x < BL) BL = x; if (x > BR) BR = x; if (y < BT) BT = y; if (y > BB) BB = y; };
+const px = (c, x, y, col, a = 1) => { x = Math.floor(x); y = Math.floor(y); seen(x, y); if (a < 1) c.globalAlpha = a; c.fillStyle = col; c.fillRect(x, y, 1, 1); if (a < 1) c.globalAlpha = 1; };
 const ell = (c, cx, cy, rx, ry, col, o = {}) => {
   const a = o.a ?? 1, dens = o.dens ?? 1, hole = o.hole ?? 0;
   if (rx < 0.5 || ry < 0.4) return;
@@ -44,7 +49,7 @@ const ell = (c, cx, cy, rx, ry, col, o = {}) => {
     const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry, d = nx * nx + ny * ny;
     if (d > 1 || d < hole * hole) continue;
     if (dens < 1 && bay(x, y) >= dens) continue;
-    c.fillRect(x, y, 1, 1);
+    seen(x, y); c.fillRect(x, y, 1, 1);
   }
   c.globalAlpha = 1;
 };
@@ -93,7 +98,7 @@ const CAP = 900;
 const memo = (key, make) => {
   let s = CACHE.get(key);
   if (!s) {
-    if (CACHE.size >= CAP) { let n = CAP >> 2; for (const k of CACHE.keys()) { CACHE.delete(k); if (--n <= 0) break; } }
+    if (CACHE.size >= CAP) { let n = CAP >> 2; for (const [k, old] of CACHE) { CACHE.delete(k); release(old.cv); if (--n <= 0) break; } }
     s = make(); CACHE.set(key, s);
   }
   return asked(s);
@@ -104,19 +109,34 @@ export const bucketT = (worldH) => Math.max(18, Math.min(96, Math.round((worldH 
 const UP = 34, DOWN = 12, SIDE = 18;           // room above the crown, below the feet, beside the body
 
 // A sprite anchored on the foe's feet. `ground(c)` paints under; `marks(c)` is inked, then `over(c)` is not.
-// All three draw with the origin at the feet's centre, y up negative.
+// All three draw with the origin at the feet's centre, y up negative, through px and ell only (they keep the box) and with no
+// transform of their own. Painted on two shared sheets, then only the drawn part is kept (trim.js has why).
+const SHEET = [null, null];
+const sheet = (i, w, h) => {
+  let c = SHEET[i];
+  if (!c || c.canvas.width < w || c.canvas.height < h) { release(c?.canvas); c = SHEET[i] = mk(Math.max(w, 96), Math.max(h, 142)).getContext("2d", { willReadFrequently: true }); }   // (the biggest foe's: bucketHW 30, bucketT 96)
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+  return c;
+};
 const bake = (hw, T, ground, marks, over) => {
-  const cw = (hw + SIDE) * 2, ch = T + UP + DOWN, ax = cw >> 1, ay = T + UP;
-  const cv = mk(cw, ch), c = cv.getContext("2d", { willReadFrequently: true });
-  if (ground) { c.save(); c.translate(ax, ay); ground(c); c.restore(); }
+  const cw = (hw + SIDE) * 2, ch = T + UP + DOWN, ax = cw >> 1, ay = T + UP, c = sheet(0, cw, ch);
+  const paint = (k, fn) => { k.setTransform(1, 0, 0, 1, ax, ay); fn(k); k.setTransform(1, 0, 0, 1, 0, 0); };
+  let ink = null;
+  boxNew();
   if (marks) {
-    const m = mk(cw, ch), g = m.getContext("2d", { willReadFrequently: true });
-    g.translate(ax, ay); marks(g); g.setTransform(1, 0, 0, 1, 0, 0);
-    inkTint(m, INK_LINE, 1);
-    c.drawImage(m, 0, 0);
+    const g = sheet(1, cw, ch); paint(g, marks);
+    if (BR >= BL) {
+      const [x, y, r, b] = (ink = boxPad([BL + ax, BT + ay, BR + ax, BB + ay], cw, ch)), w = r - x + 1, h = b - y + 1;   // (the line is one pixel out)
+      const img = g.getImageData(x, y, w, h); tintPixels(img.data, w, h); g.putImageData(img, x, y);
+    }
   }
-  if (over) { c.save(); c.translate(ax, ay); over(c); c.restore(); }
-  return { cv, ax, ay };
+  boxNew();
+  if (ground) paint(c, ground);
+  if (ink) { const w = ink[2] - ink[0] + 1, h = ink[3] - ink[1] + 1; c.drawImage(SHEET[1].canvas, ink[0], ink[1], w, h, ink[0], ink[1], w, h); seen(ink[0] - ax, ink[1] - ay); seen(ink[2] - ax, ink[3] - ay); }
+  if (over) paint(c, over);
+  const [x, y, r, b] = boxPad([BL + ax, BT + ay, BR + ax, BB + ay], cw, ch), cv = mk(r - x + 1, b - y + 1);
+  cv.getContext("2d").drawImage(c.canvas, -x, -y);
+  return { cv, ax: ax - x, ay: ay - y };
 };
 const stampAt = (ctx, s, x, y) => {
   const X = Math.round(x * PX) / PX, Y = Math.round(y * PX) / PX;
@@ -213,13 +233,11 @@ const stunSprite = (hw, T, f) => memo(`stn|${hw}|${T}|${f}`, () => {
 // ---- ARMOR CRACK (concept A): a jagged split in the plate, a few chips dropping off ---------
 const CRACK = [[0, -7], [-2, -4], [1, -2], [-2, 1], [1, 3], [-1, 6]];
 const crackSprite = (hw, T, f) => memo(`crk|${hw}|${T}|${f}`, () => {
-  const y = Math.round(-T * 0.48), K = Math.max(1, Math.min(2.2, T / 40)), pts = CRACK.map(([a, b]) => [a * K, b * K]), t = f / FX_N;
+  const y = Math.round(-T * 0.48), K = Math.max(1, Math.min(2.2, T / 40)), pts = CRACK.map(([a, b]) => [a * K, y + b * K]), t = f / FX_N;
   return bake(hw, T, null, null, (c) => {
-    c.save(); c.translate(0, y);
     jag(c, pts, 1, ICE[1], ICE[4]);
     jag(c, pts.map(([a, b]) => [a + 1, b]), 1, ICE[1]);
-    for (let k = 0; k < 2; k++) { const q = (t + k * 0.5) % 1; px(c, (k ? 4 : -4) * K * 0.8, 3 * K + q * 10, k ? ICE[1] : ICE[2]); }
-    c.restore();
+    for (let k = 0; k < 2; k++) { const q = (t + k * 0.5) % 1; px(c, (k ? 4 : -4) * K * 0.8, y + 3 * K + q * 10, k ? ICE[1] : ICE[2]); }
   });
 });
 

@@ -54,7 +54,7 @@ const SPR = new Map();                  // the left-facing copies (all its own)
 onBoard(() => { releaseDeep(SPR); SPR.clear(); });   // a new sun: the crew is sculpted again from its side, so mirrored again too
 // The three are pix figures (pix/fig-builder.js), baked into the same box (the art is two
 // pixels to a unit, so the canvas is 2x)
-const BUILDER = crew("builder", builderFig);
+const BUILDER = { ...crew("builder", builderFig), whole: true };   // (stamped as the whole box: bake.js cuts nothing off)
 const clipOf = (look, pose, load) => (pose === "run" ? (look === "mason" ? "runM" : !load ? "run" : look === "hod" ? "runH" : "runS") : pose);
 // A worker's baked frame facing `dir` (a mirrored copy of the +x bake).
 export const workerSprite = (look, pose, frame, load, dir = 1) => {
@@ -158,7 +158,7 @@ const ringCv = (front, f, wide) => bit(`rg${front ? 1 : 0}${f}${wide ? 1 : 0}`, 
   if (front) { c.fillStyle = SPRAY_LO; c.fillRect(7 - rx * 0.6, 3 + ry + a, rx * 1.2, a); }   // the wet shadow under the lip
 });
 const blockCv = () => crewRec(BLOCK, "fly", 0).cv;       // 16 x 14 art pixels, stamped at the same 8 x 7 units
-const BLOCK = crew("block", builderFig.BLOCK);
+const BLOCK = { ...crew("block", builderFig.BLOCK), whole: true };
 
 // ---- water on the way ------------------------------------------------------
 // how deep (x, y) is for a wader (0 on dry land) and how far a bridge's deck

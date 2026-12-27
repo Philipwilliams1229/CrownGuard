@@ -17,7 +17,9 @@
 //   stormHallShock(ctx, g, h)             -> true: sparks crackling over a struck hall
 //   stormStats()                          -> { bytes, entries, bakes, ms }
 import { PX } from "../../paint.js";
-import { rigFrame } from "../../rigs.js";
+import { rigSil } from "../../rigs.js";
+import { cutCanvas, cutPixels } from "../../trim.js";
+import { BOX } from "./storm-art.js";
 import { isViewSheet } from "../../pix/pixrigs.js";
 import * as WB from "../../weatherbake.js";
 import { VIEW } from "../../view.js";
@@ -40,7 +42,7 @@ const STAT = { bakes: 0, ms: 0 };
 let frameT = NaN, frameN = 0;
 const budget = (t) => { if (t !== frameT) { frameT = t; frameN = 0; } return frameN < BAKES_PER_FRAME; };
 const spend = () => { frameN++; };
-const SPARKS = new Map();    // key -> { cv, ax, ay } most recently used last
+const SPARKS = new Map();    // key -> { cv, x, y } (its corner from the silhouette's, art px) most recently used last
 let sparkBytes = 0;
 const sparkGet = (key) => { const s = SPARKS.get(key); if (s) { SPARKS.delete(key); SPARKS.set(key, s); } return s; };
 const sparkPut = (key, s) => {
@@ -51,24 +53,33 @@ const timed = (fn) => { const t0 = performance.now(); const r = fn(); STAT.ms +=
 export const stormWetInfo = () => { const S = WB.held("ironwet"); return S && { tiles: S.tiles.length, bytes: S.bytes, ms: +S.ms.toFixed(1) }; };
 export const stormStats = () => ({ bytes: sparkBytes + boltBytes() + wetBytes() + litBytes(), entries: SPARKS.size, bakes: STAT.bakes, ms: +STAT.ms.toFixed(1) });
 
-// a canvas's silhouette: alpha > 20 as a mask, its box (read once per canvas)
+// a canvas's silhouette: alpha > 20 as a mask, its box (read once per canvas, off a copy, as statusfx.js alphaOf has it: a
+// picture the board stamps every frame is never read back itself)
 const SIL = new WeakMap();
-let SIL_ID = 1;
-const silOf = (cvs, w, h) => {
+let SIL_ID = 1, READ = null;
+const pixels = (cv, w, h, x, y) => {
+  if (!READ || READ.canvas.width < w || READ.canvas.height < h) { const old = READ?.canvas; READ = mk(Math.max(128, w, old?.width || 0), Math.max(128, h, old?.height || 0)).getContext("2d", { willReadFrequently: true }); release(old); }
+  READ.clearRect(0, 0, w, h); READ.drawImage(cv, x, y);
+  return READ.getImageData(0, 0, w, h).data;
+};
+const silOf = (cvs, w, h, x = 0, y = 0) => {      // (the canvas standing at x, y in w x h)
   const m = new Uint8Array(w * h);
-  for (const cv of cvs) { if (!cv) continue; const d = cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data; for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 20) m[i] = 1; }
+  for (const cv of cvs) { if (!cv) continue; const d = pixels(cv, w, h, x, y); for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 20) m[i] = 1; }
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   return { m, w, h, b: x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }, id: SIL_ID++ };
 };
-// the sparks for silhouette S at loop step f, variant v: a canvas PAD larger all round
+// the sparks for silhouette S at loop step f, variant v: painted with PAD to spare all round, kept as big as they are
 const sparksFor = (S, ringKey, f, v, n, front, cut, deep) => {
   if (!S.b) return null;
   if (!S[ringKey]) S[ringKey] = edgeRing(S.m, S.w, S.h, S.b, cut);
   const cv = mk(S.w + PAD * 2, S.h + PAD * 2), c = cv.getContext("2d");
   c.translate(PAD, PAD);
+  BOX[0] = BOX[1] = 1e9; BOX[2] = BOX[3] = -1e9;
   paintSparks(c, S[ringKey], n, f, v * 101 + 7, cut, front, deep);
-  return cv;
+  const s = cutCanvas(cv, [BOX[0] + PAD, BOX[1] + PAD, BOX[2] + PAD, BOX[3] + PAD]);
+  s.x -= PAD; s.y -= PAD;
+  return s;
 };
 
 // ---- the struck figure: a foe (e._rf) or one of ours (u._rf) -------------------------------------------------------------------
@@ -77,21 +88,21 @@ const sparksFor = (S, ringKey, f, v, n, front, cut, deep) => {
 const LIT_NOW = [];          // puddles lit this moment (stormGround): a body standing in one gets the deeper amber edge
 const inLit = (x, y) => LIT_NOW.some((p) => ((x - p.x) / p.rx) ** 2 + ((y - p.y) / p.ry) ** 2 <= 1);
 const figureSparks = (ctx, rf, id, x, feet, face, time, n, front) => {
-  const sf = rf && rigFrame(rf.skin, rf.ps, rf.pf, "");
+  const sf = rf && rigSil(rf.skin, rf.ps, rf.pf);
   if (!sf || !sf.cv) return false;
+  const B = sf.stand || { w: sf.cv.width, h: sf.cv.height, x: 0, y: 0 };
   let S = SIL.get(sf.cv);
-  if (!S) { if (!budget(time)) return true; spend(); S = timed(() => silOf([sf.cv], sf.cv.width, sf.cv.height)); SIL.set(sf.cv, S); }
+  if (!S) { if (!budget(time)) return true; spend(); S = timed(() => silOf([sf.cv], B.w, B.h, B.x, B.y)); SIL.set(sf.cv, S); }
   if (!S.b) return false;
   const f = ((Math.floor(time * 12 + id * 5) % STEPS) + STEPS) % STEPS, v = ((id % 3) + 3) % 3, deep = inLit(x, feet);
   const key = `f|${S.id}|${f}|${v}|${deep ? 1 : 0}|${n}|${front}`;
-  let cv = sparkGet(key);
-  if (!cv) { if (!budget(time)) return true; spend(); cv = timed(() => sparksFor(S, "ring", f, v, n, front, 0, deep)); if (!cv) return false; sparkPut(key, { cv }); }
-  else cv = cv.cv;
+  let s = sparkGet(key);
+  if (!s) { if (!budget(time)) return true; spend(); s = timed(() => sparksFor(S, "ring", f, v, n, front, 0, deep)); if (!s) return false; sparkPut(key, s); }
   const view = isViewSheet(rf.ps), flip = face < 0 && !view;
   const X = Math.round(x * PX) / PX, Y = Math.round(feet * PX) / PX;
-  ctx.save(); ctx.translate(X, Y); if (flip) ctx.scale(-1, 1);
-  ctx.drawImage(cv, -(sf.ax * PX + PAD) / PX, -(sf.ay * PX + PAD) / PX, cv.width / PX, cv.height / PX);
-  ctx.restore();
+  const cv = s.cv, ox = (s.x - B.x) / PX - sf.ax, oy = (s.y - B.y) / PX - sf.ay, w = cv.width / PX, h = cv.height / PX;
+  if (!flip) ctx.drawImage(cv, X + ox, Y + oy, w, h);
+  else { ctx.save(); ctx.translate(X, Y); ctx.scale(-1, 1); ctx.drawImage(cv, ox, oy, w, h); ctx.restore(); }
   return true;
 };
 // fx.js (the status tells, where statusStun is called): a stunned foe
@@ -132,9 +143,9 @@ export const stormHallShock = (ctx, g, h) => {
   if (q < 0.12 && (f & 1)) return true;                                  // flickering out
   const v = (h.id | 0) & 1, key = `h|${S.id}|${f}|${v}`;
   let s = sparkGet(key);
-  if (!s) { if (!budget(time)) return true; spend(); const cv = timed(() => sparksFor(S, "hring", f, v, 9, 3, 0.07, false)); if (!cv) return false; sparkPut(key, (s = { cv })); }
+  if (!s) { if (!budget(time)) return true; spend(); s = timed(() => sparksFor(S, "hring", f, v, 9, 3, 0.07, false)); if (!s) return false; sparkPut(key, s); }
   const cv = s.cv, sc = B.w / H.back.width;   // canvas px to the box (1 for every hall today)
-  const ox = (B.ox + PAD * sc) / 2, oy = (B.oy + PAD * sc) / 2, dw = cv.width * sc / 2, dh = cv.height * sc / 2;
+  const ox = (B.ox - s.x * sc) / 2, oy = (B.oy - s.y * sc) / 2, dw = cv.width * sc / 2, dh = cv.height * sc / 2;
   if (n.dir >= 0) ctx.drawImage(cv, n.x - ox, n.y - oy, dw, dh);
   else { ctx.save(); ctx.translate(n.x, n.y); ctx.scale(-1, 1); ctx.drawImage(cv, -ox, -oy, dw, dh); ctx.restore(); }
   return true;
@@ -285,7 +296,7 @@ const wetRows = (S, rows) => timed(() => {
       let any = false;
       for (let y = ty; y < ty + h && !any; y += 2) for (let x = tx; x < tx + w; x += 2) if (d[(y * PW + x) * 4] > 128) { any = true; break; }
       if (!any) continue;
-      const cv = mk(w, h), c = cv.getContext("2d"), img = c.createImageData(w, h), o = img.data;
+      const o = new Uint8ClampedArray(w * h * 4);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const X = tx + x, Yy = ty + y;
         if (d[(Yy * PW + X) * 4] < 128) continue;
@@ -294,8 +305,8 @@ const wetRows = (S, rows) => timed(() => {
         const [r, gg, b, A] = wetPixel(X, Yy);
         o[j] = r; o[j + 1] = gg; o[j + 2] = b; o[j + 3] = Math.round(A * 255);
       }
-      c.putImageData(img, 0, 0);
-      tiles.push({ cv, x: tx / PX, y: ty / PX, w: w / PX, h: h / PX }); S.bytes += w * h * 4;
+      const { cv, x, y } = cutPixels(o, w, h);      // (the road crosses a corner of most tiles)
+      tiles.push({ cv, x: (tx + x) / PX, y: (ty + y) / PX, w: cv.width / PX, h: cv.height / PX }); S.bytes += cv.width * cv.height * 4;
     }
   }
   if (S.ty >= PH) S.d = null;

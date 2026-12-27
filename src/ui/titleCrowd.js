@@ -273,7 +273,9 @@ const drawGarrison = (ctx, D, t) => {
     const rec = crewRec(m.fig, m.clip, m.f, m.face < 0, m.variant), kk = WALL_S * D / 2;
     ctx.translate(Math.round(m.x * D), Math.round(p.on.feet * D));
     if (m.face < 0) ctx.scale(-1, 1);
-    ctx.drawImage(rec.cv, -Math.round(rec.ox * kk), -Math.round(rec.oy * kk), Math.round(rec.cv.width * kk), Math.round(rec.cv.height * kk));
+    // (rounded as the figure's whole box, then the part of it that is drawn: `cut`, pix/bake.js)
+    const B = m.fig.BOX, [cx, cy] = rec.cut || [0, 0], qx = Math.round(B.w * kk) / B.w, qy = Math.round(B.h * kk) / B.h;
+    ctx.drawImage(rec.cv, cx * qx - Math.round(B.ox * kk), cy * qy - Math.round(B.oy * kk), rec.cv.width * qx, rec.cv.height * qy);
     ctx.restore();
   });
 };
