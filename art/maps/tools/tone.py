@@ -44,7 +44,7 @@ def palette(a,k):
     for _ in range(14):
         i=cKDTree(ctr).query(X)[1]; ctr=np.array([np.average(X[i==j],axis=0,weights=w[i==j]) if (i==j).any() else ctr[j] for j in range(len(ctr))])
     return np.unique(rgb(ctr),axis=0)
-LEAF={'oakA','oakB','pine','birch','willow'}
+LEAF={'wood','oakA','oakB','pine','birch','willow'}
 import tempfile,re
 from scipy.ndimage import distance_transform_edt as edt
 #       owner: "Brighter 1 is the vibe ... still a bit too busy though on the road texture": how much of the dirt's patches stays, the share of stones kept, its tones

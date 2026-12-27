@@ -779,7 +779,9 @@ be references our artists then draw, to save generations: one oak was tried (clo
 lighter and more vibrant colors"): `art/maps/tools/tone.py` recolours them for 0 generations, two strengths on the same page, awaiting the pick.
 **Map art stays simple so the towers stand out** (owner, same day: "too busy ... I liked it on its simpler side"): `tone.py 3 4` are calmer versions; the first sea was turned
 down, four new ones on the page (art/maps/README.md); the river "looks great". **Picks so far:** "Brighter 1 is the vibe", with a quieter road (`tone.py 5` / `6`); NO birches in the
-Greenwood; evergreens green, not blue; the ruins "looks good". The game's sunset / sunrise lighting works on these pictures (lab `sun=golden&light=1`). Awaiting the road and the sea.
+Greenwood; evergreens green, not blue; the ruins "looks good". The game's sunset / sunrise lighting works on these pictures (lab `sun=golden&light=1`). **The goblins come out of dense forest, not caves**
+(owner, same day): lab `wood=1` (our trees over the road) or `2|3|4` (PixelLab's arch, tunnel, hollow). Bridges, small pieces and the 4th mill approved; PixelLab draws the map art, not
+our artists. Awaiting the road, the sea and the entrance.
 
 ## The new towers are in the game (2026-12-24, owner: "get everything into the game")
 

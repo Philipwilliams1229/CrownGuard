@@ -46,6 +46,7 @@
       if (q.get("light")) prefs.spellLight = true;   // light=1: Settings > Lighting effects on
       setDay(BLOOD ? "noon" : q.get("sun") || "morning");
       selectRealm(q.get("realm") || "millrace");
+      if (q.get("wood")) REALM.spawn = "wood";   // no cave (concept/pixellab-map.js grows the forest instead)
       if (q.get("season")) REALM.season = q.get("season");
       selectFaction(q.get("faction") || "greenwood");
       setWaveWindow(null);

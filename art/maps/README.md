@@ -45,6 +45,15 @@ Rollers weak (its foam goes messy mid-loop). Not laid on a coast yet: do it for 
   sun trees, rocks and ruins are mirrored so their painted light sits on the sun's side (houses and mills are not). The painted shading itself stays put; PixelLab
   normal maps (as the heroes have) could reshade ruins and trees, not tried. Weak: the wood's shadow over the meadow is heavy at golden hour. Storm, fog unseen.
 
+## Forest entrances instead of caves (owner, 2026-12-27: "just dense forest entrances instead of the caves for the goblins")
+In the lab, `wood=1`: our own trees stood close along the road's first 74 units, the near side's crowns over the road, green shade under them in hard steps; works
+on any board from `posAt(0)` / `posAt(70)`, 0 generations (recommended for most maps). `wood=2|3|4`: PixelLab's showpieces (`tries/wood/0-2`: oak arch, leaf tunnel,
+hollow; 256 x 232, 10 generations each, `jobs/wood.json`), each cut into a back and near parts (`MOUTH.front`) so goblins walk out THROUGH it. Weak: the hollow's skull
+and banner fall off Wolfrun's board edge. In the game this needs a new `REALM.spawn` kind (the lab's "wood" only works because no crag is baked for it).
+Also approved the same day: "Small pieces and rocks" and "Not used yet: caves and bridges" ("They look great!"), the 4th mill ("I actually like that 4th mill house!",
+now on Millrace, Greenwood 4), side-turned cottages. Our own artists drawing instead: "maybe not" (much usage to save few generations): **PixelLab draws the map art.**
+Spent so far: 281 + 48 (seas) + 30 (entrances) = 359; 3,018 left.
+
 ## Costs (281 generations this round)
 - Up to 128 px: 10 for 4 candidates (64 px: 16 candidates). 129-170 px: 15. A 512 px ground: 25 for one. A 256 px 16-frame loop: 2.
 - 16 different 64 px props in one call: 10 (`create_1_direction_object` with `item_descriptions`, `tools/small.py`; PNGs from

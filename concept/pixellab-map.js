@@ -20,6 +20,8 @@ const cut = (im, sun, turn) => {
   return { cv: c, l: a, r: b, t, b: l, fx, hw: fx / 2, top: l / 2 };
 };
 const NEED = { oakA: 4, oakB: 4, pine: 4, birch: 4, willow: 4, rocks: 16, small: 16, ruintower: 4, ruincastle: 4, cottage: 4, mill: 4 };
+// the showpiece forest mouths (tries/wood): m = the middle of the opening; front = the parts nearer than the road, [x0, y0, x1, y1, foot y] in art px, drawn over the goblins behind them
+const MOUTH = [{ m: [128, 168], front: [[0, 0, 104, 232, 224], [104, 0, 256, 84, 224]] }, { m: [166, 146], front: [[0, 0, 138, 232, 226], [138, 0, 256, 92, 226]] }, { m: [148, 150], front: [[0, 0, 92, 232, 214], [92, 0, 178, 78, 214], [178, 0, 256, 232, 226]] }];
 // pieces set by hand, [kind, index, foot x, foot y] in board units
 const PLACES = {
   millrace: [["cottage", 3, 596, 66], ["small", 9, 566, 92], ["small", 10, 646, 58], ["small", 10, 664, 48], ["small", 12, 556, 68], ["small", 15, 576, 116], ["small", 15, 604, 116], ["small", 13, 622, 88], ["small", 0, 630, 76], ["small", 4, 260, 474], ["small", 4, 274, 482], ["small", 3, 330, 60], ["small", 2, 128, 180],
@@ -34,6 +36,7 @@ export async function install(I, o) {
   // tone=1|2: the whimsy pass (art/maps/tools/tone.py), shadows as darker shades of the same colour; 3|4: calmer too
   const tn = Number(o.q.get("tone") || 0), W = tn === 2 ? 0.55 : tn ? 0.72 : 1, FEW = tn === 3 ? 0.5 : tn === 4 ? 0.8 : tn > 4 ? 0.3 : 0, INK = tn ? "14,74,40" : "18,44,40"; if (tn) { T = `/art/maps/greenwood/round1/tone${tn}/tries/`; B = `/art/maps/greenwood/round1/tone${tn}/boards/`; }
   const SUN = o.sun, lit = !!(SUN && SUN.DAY.on);
+  if (Number(o.q.get("wood")) > 1) NEED.wood = 3;
   const S = {};
   await Promise.all(Object.entries(NEED).flatMap(([k, n]) => Array.from({ length: n }, async (_, i) => { (S[k] = S[k] || [])[i] = cut(await load(`${!tn && ["birch", "oakB", "willow"].includes(k) ? T.replace("tries", "recoloured") : T}${k}/${i}.png`), lit ? SUN : null, k !== "mill" && k !== "cottage"); })));
   const ground = await load(o.q.get("gnd") || `${B}${o.realm}.png`);
@@ -43,7 +46,7 @@ export async function install(I, o) {
     if (d.t === "pine") return S.pine[at([0, 1, 2, 3])];
     if (d.t === "willow") return S.willow[at([0, 1, 2])];
     if (d.t === "rock") return S.rocks[at([0, 1, 2, 4, 5, 6, 9, 12, 13, 15])];
-    if (d.t === "watermill") return S.mill[0];
+    if (d.t === "watermill") return S.mill[tn > 4 ? 3 : 0];   // (owner: "I actually like that 4th mill house!")
     if (d.t === "skeps") return S.small[13]; if (d.t === "haywain") return S.small[11]; if (d.t === "marram") return S.small[3];
     if (d.t === "tree") return d.forest ? (r < 0.6 ? S.oakA[at([0, 1, 2, 3])] : S.oakB[at([0, 1, 3])]) : (r < 0.72 ? S.oakA[at([0, 1, 3])] : S.oakB[at([0, 1])]);
     return null;
@@ -56,6 +59,17 @@ export async function install(I, o) {
   const under = (ctx, s, x, y) => { if (lit) return; const c = shade((s.r - s.l) * 0.92); ctx.drawImage(c, Math.round(x * 2 - c.width / 2 + 5) / 2, Math.round(y * 2 - c.height * 0.62) / 2, c.width / 2, c.height / 2); };
   // calmer (tone 3, 4): fewer small pieces lying about; the ruins, houses and mills stay
   const P = (PLACES[o.realm] || []).filter(([k, i, x, y]) => k !== "small" || [9, 10, 15].includes(i) || hash(x, y, 11) >= FEW).map(([k, i, x, y]) => ({ s: S[k][i], x, y, k }));
+  // wood=1: no cave; the road comes out of dense forest (owner, 2026-12-27: "dense forest entrances instead of the caves"). Trees stand close along both
+  // sides of the road's first stretch; the near side's crowns hang right over it, so the goblins walk out from behind the leaves.
+  const wood = o.q.get("wood"), [ax, ay] = o.game.posAt(0), [bx, by] = o.game.posAt(70), wl = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / wl, uy = (by - ay) / wl, DEEP = 74;
+  const mi = Number(wood) - 2, GM = mi >= 0 ? { s: S.wood[mi], x: Math.round(ax + ux * [46, 46, 30][mi] - MOUTH[mi].m[0] / 2), y: Math.round(ay + uy * [46, 46, 30][mi] - MOUTH[mi].m[1] / 2) } : null;
+  if (wood) {
+    const put = (a, off, seed) => { const x = ax + ux * a - uy * off + (hash(a, off, seed) - .5) * 9, y = ay + uy * a + ux * off + (hash(a, off, seed + 1) - .5) * 6, r = hash(a, off, seed + 2), i = Math.floor(hash(a, off, seed + 3) * 4);
+      if (y < 4 || y > 590 || nearestOnPath(x, y - 2).d < 33 || (GM && x > GM.x - 6 && x < GM.x + 134 && y > GM.y + 40 && y < GM.y + 186)) return;
+      P.push({ s: r < .45 ? S.oakB[[0, 1, 3, 1][i]] : r < .85 ? S.oakA[i] : S.pine[i], x, y, k: "wood", o: 1 }); };
+    // near side (its crowns cover the road), then the far side, then the thicket behind each
+    for (const [off, a0, a1, st] of [[39, -34, DEEP - 8, 17], [58, -34, DEEP + 4, 21], [80, -30, DEEP - 6, 24], [104, -30, DEEP - 24, 27], [-37, -34, DEEP + 2, 19], [-56, -34, DEEP + 10, 21], [-78, -30, DEEP, 24], [-102, -30, DEEP - 16, 27]]) for (let a = a0; a <= a1; a += st) put(a, off, 21);
+  }
   const mine = new Map(); for (const d of DECOR) { const s = pickOf(d); if (s) mine.set(d, s); }
   const foot = (d) => (d.t === "rock" || d.t === "marram" ? 6 : d.t === "watermill" ? 14 : 10);
   // a lone tree whose crown would hang over the lanes is left out of this test
@@ -69,6 +83,10 @@ export async function install(I, o) {
   R("shadowItem", (d) => { const s = mine.get(d), up = s && d.forest ? treeLift(d) : 0; return s && up >= 0 ? cast(s, d.x - (d.t === "watermill" ? 9 : 0), d.y + foot(d), d.t === "watermill" ? "mill" : "tree", up) : null; }); R("key", () => "pxl" + Math.random());
   R("bakeWater", (ctx) => {
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(ground, 0, 0, 840, 560);
+    if (wood) for (let j = Math.max(0, ay - 150) | 0; j < Math.min(560, ay + 170); j++) for (let i = 0; i < 260; i++) {   // the shade under the leaves, in hard steps
+      const a = (i - ax) * ux + (j - ay) * uy, off = -(i - ax) * uy + (j - ay) * ux, e = a + (hash(i >> 1, j >> 1, 9) - .5) * 9 + Math.abs(off) * .12; const n = Math.abs(off); if (n > 118 || e > (n < 32 ? DEEP + 34 : DEEP + 2 - Math.max(0, n - 50) * .7)) continue;
+      ctx.fillStyle = `rgba(10,40,30,${e < 22 ? .74 : e < 50 ? .58 : e < DEEP ? .4 : .2})`; ctx.fillRect(i, j, 1, 1);
+    }
     // the wood's floor: the same meadow in shade, in three hard steps
     const c = document.createElement("canvas"); c.width = 840; c.height = 560; const x = c.getContext("2d");
     for (let j = 0; j < 560; j += 1) for (let i = 0; i < 260; i += 1) { const f = forestDepthAt(i, j) + (hash(i >> 1, j >> 1, 5) - .5) * 7; if (f <= -4) continue; const n = nearestOnPath; const a = f > 26 ? 0.62 : f > 9 ? 0.46 : 0.24; x.fillStyle = `rgba(${INK},${a * W})`; if (f > 60 || i % 2 === 0 || true) x.fillRect(i, j, 1, 1); }
@@ -76,6 +94,7 @@ export async function install(I, o) {
     // never over the road
     ctx.globalCompositeOperation = "source-over"; const road = x; road.globalCompositeOperation = "destination-out"; for (let j = 0; j < 560; j += 2) for (let i = 0; i < 260; i += 2) if (nearestOnPath(i, j).d < 32) road.fillRect(i, j, 2, 2);
     ctx.drawImage(c, 0, 0, 840, 560);
+    if (GM) ctx.drawImage(GM.s.cv, GM.x, GM.y, GM.s.cv.width / 2, GM.s.cv.height / 2);
     for (const [d, s] of mine) if (s) under(ctx, s, d.x - (d.t === "watermill" ? 9 : 0), d.y + foot(d));
     for (const p of P) under(ctx, p.s, p.x, p.y);
     ctx.restore();
@@ -86,6 +105,6 @@ export async function install(I, o) {
   if (o.realm === "gullwick" && wat.length) R("bridgesBack", wash);
   R("owns", () => true);
   R("drawDecor", (ctx, d) => { const s = mine.get(d), up = s && d.forest ? treeLift(d) : 0; if (s && up >= 0) stamp(ctx, s, d.x - (d.t === "watermill" ? 9 : 0), d.y + foot(d) - up); });
-  R("drawables", (list, ctx) => { for (const p of P) list.push({ y: p.y, fn: () => stamp(ctx, p.s, p.x, p.y) }); });
+  R("drawables", (list, ctx) => { if (GM) for (const [a, b, c, d, f] of MOUTH[mi].front) list.push({ y: GM.y + f / 2, fn: () => ctx.drawImage(GM.s.cv, a, b, c - a, d - b, GM.x + a / 2, GM.y + b / 2, (c - a) / 2, (d - b) / 2) }); for (const p of P) list.push({ y: p.y, fn: () => stamp(ctx, p.s, p.x, p.y) }); });
   window.__px = { o, S };
 }
