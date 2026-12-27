@@ -125,8 +125,8 @@ export const fromPreset = (id, keep = {}) => ({ ...DEFAULTS, ...presetById(id).p
 // ---- what the choices mean -----------------------------------------------------
 // The armies a setting draws from.
 export const armiesOf = (s) => (s.army === "all" ? Object.keys(FACTIONS).filter((id) => !FACTIONS[id].preview) : [s.army in FACTIONS ? s.army : "greenwood"]);
-// Every foe the chosen armies could field (roster, script, champions), for the
-// setup screen's toggles. Mothballed foes (the raft goblin) are included —
+// Every foe that belongs to the chosen armies, for the in-battle panel, which can
+// call up any of them. Mothballed foes (the raft goblin) are included —
 // the sandbox is where they get to walk again.
 export const typesOf = (s) => {
   const out = [];
@@ -137,6 +137,12 @@ export const typesOf = (s) => {
   return out;
 };
 export const isBoss = (t) => !!ENEMIES[t]?.boss;
+// Foes who never march in a Free Play army: those only the campaign's hand-written waves send (`written`), the chapters'
+// lieutenants, and the pieces a rider comes apart into. (Turning one foe off used to bring them all in, by the dozen.)
+const PIECES = new Set(["unhorsed", "unseated", "loosehorse"]);
+export const isGuest = (t) => !!ENEMIES[t]?.written || !!ENEMIES[t]?.lieutenant || PIECES.has(t);
+// the foes the setup screen has a tile for: `types` is a pick of these
+export const marchersOf = (s) => typesOf(s).filter((t) => !isGuest(t));
 export const allTowers = () => Object.keys(TOWERS);
 
 // A run is "honest" when nothing in it is easier than Classic, so what it
@@ -155,7 +161,7 @@ export const sanitize = (raw) => {
     s[k] = Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : DEFAULTS[k];
   }
   if (!(s.army in FACTIONS) && s.army !== "all") s.army = DEFAULTS.army;
-  if (Array.isArray(s.types)) { s.types = s.types.filter((t) => ENEMIES[t]); if (!s.types.length) s.types = null; } else s.types = null;
+  if (Array.isArray(s.types)) { s.types = s.types.filter((t) => ENEMIES[t] && !isGuest(t)); if (!s.types.length || marchersOf(s).every((t) => s.types.includes(t))) s.types = null; } else s.types = null;
   if (Array.isArray(s.towers)) { s.towers = s.towers.filter((k) => TOWERS[k]); if (!s.towers.length) s.towers = null; } else s.towers = null;
   for (const k of ["script", "bosses", "crowd", "infiniteGold", "invincible", "hero", "militia", "autoWaves"]) s[k] = !!s[k];
   if (typeof s.heroKey !== "string" || !s.heroKey) s.heroKey = null;
@@ -196,7 +202,7 @@ export const buildArmy = (s) => {
   const bosses = [];
   for (const id of ids) { const b = FACTIONS[id].endlessBoss; if (b && ok(b) && s.bosses) bosses.push(b); }
   // champions the player allowed that no army leads with still take a turn
-  if (s.bosses && allow) for (const t of allow) if (isBoss(t) && !bosses.includes(t)) bosses.push(t);
+  if (s.bosses && allow) for (const t of allow) if (isBoss(t) && !isGuest(t) && !bosses.includes(t)) bosses.push(t);
   // the scripts, with disallowed groups struck out and champions held back
   // for the boss rhythm (a script's own final wave keeps its champion)
   let waves = [];
@@ -206,18 +212,22 @@ export const buildArmy = (s) => {
       if (kept.length) waves.push(kept);
     }
   }
-  // the roster the Endless March buys from: the armies' own, filtered, plus
-  // any allowed foe no roster lists (priced from its bounty), minus champions
+  // the roster the Endless March buys from: the armies' own, filtered, minus
+  // champions, plus any allowed foe the armies have no way of their own to bring
+  // (the raft goblin), priced from its bounty. (A magister is not hired: he
+  // comes as the escort, two at most; the sea's monsters only by the script)
   const roster = [];
   for (const id of ids) for (const r of FACTIONS[id].roster) if (ok(r.type) && !roster.some((q) => q.type === r.type)) roster.push(r);
-  if (allow) for (const t of allow) {
-    if (isBoss(t) || roster.some((q) => q.type === t)) continue;
-    const d = ENEMIES[t];
-    roster.push({ type: t, cost: Math.max(0.8, d.bounty / 6), gap: Math.max(320, Math.round(3000 / Math.max(1, d.speed / 30))) });
-  }
+  const hire = (t) => { const d = ENEMIES[t]; roster.push({ type: t, cost: Math.max(0.8, d.bounty / 6), gap: Math.max(320, Math.round(3000 / Math.max(1, d.speed / 30))) }); };
+  const brought = new Set(ids.flatMap((id) => [...FACTIONS[id].roster.map((r) => r.type), ...FACTIONS[id].waves.flat().map(([t]) => t), FACTIONS[id].escort?.type]));
+  if (allow) for (const t of allow) if (!isBoss(t) && !isGuest(t) && !brought.has(t)) hire(t);
+  // (picked down to foes no roster lists, magisters alone say: they march after all)
+  if (allow && !roster.length) for (const t of allow) if (!isBoss(t)) hire(t);
   // never an empty army: fall back to the cheapest foe of the first army
   if (!roster.length && !waves.length && !bosses.length) roster.push(FACTIONS[ids[0]].roster[0]);
   const lead = FACTIONS[ids[0]];
+  // the one of them that comes by sea too (the Rime Clans' longships), its parties without the foes struck out
+  const sea = ids.map((id) => FACTIONS[id]).find((f) => f.landings || f.landingGen), aboard = (party) => party.filter(([t]) => ok(t));
   return {
     id: "sandbox", name: ids.length > 1 ? "Every Army" : lead.name, tag: "SANDBOX", tagColor: lead.tagColor, blurb: lead.blurb,
     types: typesOf(s).filter(ok),
@@ -227,6 +237,11 @@ export const buildArmy = (s) => {
     // an army that escorts its big columns (the Iron Kingdom's magisters)
     // keeps doing so, unless the escort's type was struck out
     escort: ids.map((id) => FACTIONS[id].escort).find((e) => e && ok(e.type)) || null,
+    // and those who walk amid its columns (chaplains, skalds) still do, and its landings still come where there is a beach
+    gather: [...new Set(ids.flatMap((id) => FACTIONS[id].gather || []))].filter(ok),
+    landings: sea?.landings && Object.fromEntries(Object.entries(sea.landings).map(([w, party]) => [w, aboard(party)])),
+    landingGen: sea?.landingGen && { ...sea.landingGen, party: aboard(sea.landingGen.party) },
+    landingShip: sea?.landingShip,
     // one army swells as it always does; many swell like the gentlest of them
     crowdScale: s.crowd ? Math.min(...ids.map((id) => FACTIONS[id].crowdScale ?? 1)) : 0,
   };

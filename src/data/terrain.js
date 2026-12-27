@@ -431,6 +431,7 @@ export function regenTerrain(map) {
   // side of the bridge. The span keeps 8 of margin past the water's ends.
   BRIDGES = [];
   for (const rv of RIVERS) {
+    const far = Math.max(rv.w || 0, ...(rv.ws || [])) / 2 + 8;   // further than this from its line nothing is wet
     const wetAt = (x, y) => (rv.ws ? riverPast(rv, x, y) < 3 : distToSegs(rv.segs, x, y) < rv.w / 2 + 3);
     let inside = false, d0 = 0;
     for (let d = 0; d <= TOTAL_LEN; d += 4) {
@@ -443,7 +444,10 @@ export function regenTerrain(map) {
         const m0 = (d0 + d) / 2, a = angleAt(m0), [mx, my] = posAt(m0), c = Math.cos(a), s = Math.sin(a);
         let lo = Infinity, hi = -Infinity;
         for (let v = -PATH_HALF; v <= PATH_HALF; v += 2) for (let u = -(d - d0) - 40; u <= (d - d0) + 40; u += 0.5) {
-          if (wetAt(mx + u * c - v * s, my + u * s + v * c)) { if (u < lo) lo = u; if (u > hi) hi = u; }
+          // (on dry ground stride straight to where the water could first begin: a step brings its line at most that much nearer)
+          const past = riverPast(rv, mx + u * c - v * s, my + u * s + v * c), off = NEAR.d - far;
+          if (off > 0) { u += Math.floor(off * 2) / 2; continue; }
+          if (past < 3) { if (u < lo) lo = u; if (u > hi) hi = u; }
         }
         if (lo === Infinity) { lo = d0 - m0; hi = d - m0; }
         const mid = m0 + (lo + hi) / 2;

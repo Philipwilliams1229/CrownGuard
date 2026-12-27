@@ -26,7 +26,7 @@ export const WEATHER_INFO = {
     blurb: "A morning fog hangs over the greenwood. The battle opens in it, and it thins as the day wears on.",
     effects: (d) => [`At its thickest, every hall reaches ${pct((1 - d.fx.reach) * (d.peak ?? 1))} less far. Their reach returns as the fog thins.`],
     rhythm: (d) => d.floor > 0
-      ? `Half as thick a quarter of the way through the level, then by halfway a light fog that stays all level (${pct((1 - d.fx.reach) * d.floor)} less reach)`
+      ? `Half as thick a quarter of the way through the level, then by halfway a light fog that stays all level (${pct((1 - d.fx.reach) * d.floor)} less reach)${d.back ? ", until it rolls back in thick for the last wave" : ""}`
       : "Half as thick a quarter of the way through the level, gone by halfway, and it does not come back",
     tip: "Build closer to the road while the fog is thick. Knights fight what is in front of them, so they do not mind it.",
     opens: () => "Opens in thick fog",
@@ -107,7 +107,8 @@ export const nowOf = (g) => {
   // its strength now, against the strongest it can blow
   const level = Math.round(Math.min(1, k) * 100);
   let title;
-  if (def.fade) title = k <= 0.02 ? "Fog gone" : (w.thick ?? 1) >= 0.999 ? words.height : w.phase === "lingering" ? words.lingering : words.easing;
+  if (def.fade) title = k <= 0.02 ? "Fog gone" : (w.thick ?? 1) >= 0.999 ? words.height
+    : w.fogBack > 0 && w.thick <= w.fogBack ? words.rising : w.phase === "lingering" ? words.lingering : words.easing;
   else title = { calm: "Calm", rising: words.rising, squall: words.height, easing: words.easing }[w.phase] || def.name;
   // what it does at this moment (WX holds the multipliers the engine applies)
   const lines = [];

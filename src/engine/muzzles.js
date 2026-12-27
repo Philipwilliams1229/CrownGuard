@@ -206,6 +206,7 @@ export const syncBirds = (t, st, every = st.rate) => {
   if (!t.birds) t.birds = [];
   if (t.birds.length > n) t.birds.length = n;
   while (t.birds.length < n) t.birds.push({ aim: null, cd: (every * t.birds.length) / Math.max(1, n), preyId: null });
+  if (t.menAim) { t.birds.forEach((b, i) => { b.aim = t.menAim[i] ?? null; }); t.menAim = null; }   // (their orders from before a retry or a resume: actions.js menOf)
   return t.birds;
 };
 export const falconKind = (t, b) => {

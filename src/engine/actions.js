@@ -17,7 +17,7 @@ import { cragBlocks } from "../data/gatecrag.js";
 import { barrowBlocks } from "../data/barrowgate.js";
 import { waveSpec, waveHpMult, victoryWave, CROWD_WEIGHT } from "../data/waves.js";
 import { ENEMIES, RISE_ONLY_IN_MOON } from "../data/enemies.js";
-import { makeTower, syncUnits, getStats, bowPosts } from "./towers.js";
+import { makeTower, syncUnits, getStats, bowPosts, powderCrew, knowHalls } from "./towers.js";
 import { nextId } from "./ids.js";
 import { recordFavored, favoredFor } from "../data/profile.js";
 import { sfx } from "../audio/sfx.js";
@@ -26,6 +26,7 @@ import { tierGate, addTowerXp, xpForKill, ASSIST_SHARE, HARM_XP } from "../data/
 import { buildClock } from "./build.js";
 import { bandArrowFrom, planShot, bandFeet } from "./muzzles.js";
 import { queueLanding } from "./rime.js";
+import { keepWeather, layWeather } from "./weather.js";
 import { heroHook, HERO_HOOKS } from "./heroes/index.js";
 
 // The hall a tap lands on: the nearest anchor within 30 (halls stand closer now)
@@ -93,25 +94,70 @@ export const buildableAt = (g, x, y, kind = null) => {
 const RAISER_SPREAD = [0.3, 1];
 const raiserAt = (j, n) => n === 1 ? 0.6 : n === 2 ? [0.35, 0.8][j] : RAISER_SPREAD[0] + (RAISER_SPREAD[1] - RAISER_SPREAD[0]) * j / (n - 1);
 const ARCHER_SPREAD = [0.4, 1], ARCHER_GAP = 350;   // archers' place in their column (startWave)
-// The battle as it stands between waves: what a retried wave puts back
-// (restartWave) and what a campaign battle keeps on the device so it can be
-// picked up again after the game is closed (data/checkpoint.js).
-export const takeSnapshot = (g) => ({
-    wave: g.wave, gold: g.gold, lives: g.lives,
-    towers: g.towers.map((t) => ({ kind: t.kind, x: t.x, y: t.y, level: t.level, branch: t.branch, rank4: t.rank4, invested: t.invested, aim: t.aim, rally: t.rally ? { ...t.rally } : null,
-      kills: t.kills || 0, dmgOut: t.dmgOut || 0, liveTime: t.liveTime || 0, formDmg: t.formDmg || 0, formTime: t.formTime || 0,
-      mintBonus: t.mintBonus || 0, paidTotal: t.paidTotal || 0 })),
-    // the castle's works and the hero as they stood; the militia goes home
-    castle: g.castle ? { ...g.castle } : null,
-    castleRanks: g.castleRanks ? { ...g.castleRanks } : null,
-    // the barricades as the wave found them (they keep their damage between waves now)
-    barricades: g.barricades ? g.barricades.map((r) => ({ ...r, segs: r.segs.map((sg) => ({ ...sg })) })) : null, spikeKey: g._spikeKey,
-    militiaCd: g.militiaCd || 0, masonCd: g.masonCd || 0,
-    towerXp: { ...(g.towerXp || {}) },
-    // every hero on the field (several on some levels: art/briefs/two-heroes.md); a record kept before that has
-    // one `hero` instead (read both with snapHeroes)
-    heroes: heroBands(g).map((b) => ({ key: b.hero, level: b.level, xp: b.xp, talents: { ...(b.talents || {}) }, rally: { ...b.rally }, abCd: { ...(b.abCd || {}) } })),
-});
+// ============ WHAT A KEPT WAVE HOLDS ============
+// ONE record, the battle as it stands between waves: `takeSnapshot` writes it, `restartWave` lays it out again, and both a
+// retried wave and a campaign battle picked up after the game was closed (data/checkpoint.js) come back from it, so the two
+// always give the same battle. The rule: whatever the player owns, has ordered or is waiting for as the horn sounds is IN the
+// record (the lists below, and takeSnapshot); whatever belongs to the fight is swept (SWEPT, and restartWave), the men who
+// were in it come back fresh; the session's own things (speed, camera, tallies, a win already taken) are left alone.
+// Something new that lasts from one wave to the next is forgotten by Retry Wave and by CONTINUE until it is written here:
+// add it, then to scripts/resume-test.mjs, which sets everything, sends it through JSON and fails on a loss.
+//   - plain JSON, each field read as if it might be missing: a record kept by an older build must still load;
+//   - no ids: a hall and his men are new ones when laid out (the Heralds' halls are kept as places in the list);
+//   - no times: a resumed battle's clock starts again at 0 (a barricade's `at` says only which row is the older).
+const BATTLE_KEEPS = ["wave", "gold", "goldCarry", "lives", "militiaCd", "masonCd"];
+const HALL_KEEPS = ["kind", "x", "y", "level", "branch", "rank4", "invested", "aim",
+  "kills", "dmgOut", "liveTime", "formDmg", "formTime", "mintBonus", "paidTotal",   // (what it has done; a mint's compounding)
+  "charges", "chargeCd"];                                                           // (a Trapsmith's rack)
+const SWEPT = ["enemies", "projectiles", "effects", "blastHits", "ghastHits", "bombs", "strikes", "grounds", "spawnQueue", "corpses", "traps", "logs", "volleys", "bands"];
+// The men of a hall who may each hold an order of their own (`aim`, null = the hall's): boats, blades, falcons, the Powder
+// Works' two. Boats and falcons are made only as the battle runs, so a hall just laid out holds their orders in `t.menAim`
+// until then (update.js launchSkiffs, muzzles.js syncBirds take them), and a record written in between reads them there.
+const menOf = (t) => (t.kind === "riverwatch" || t.kind === "assassin" ? t.units : t.kind === "falconry" ? t.birds : t.kind === "gunpowder" ? powderCrew(t) : null);
+const keepHall = (t, _, halls) => {
+  const r = {}, men = menOf(t);
+  for (const k of HALL_KEEPS) if (t[k] != null) r[k] = t[k];
+  r.rally = t.rally ? { ...t.rally } : null;
+  if (men?.length) r.men = men.map((m) => m.aim ?? null); else if (t.menAim) r.men = t.menAim;
+  if (t.solo?.length) r.solo = t.solo.map((id) => halls.findIndex((o) => o.id === id)).filter((i) => i >= 0);
+  return r;
+};
+const layHall = (r) => {
+  const t = makeTower(r.kind, r.x, r.y, r.level, r.branch, r.invested, r.rank4);
+  for (const k of HALL_KEEPS) if (r[k] != null) t[k] = r[k];
+  if (r.rally && t.rally) { t.rally = { ...r.rally }; if (t.units) syncUnits(t); }
+  const men = r.men && menOf(t);
+  if (men?.length) men.forEach((m, i) => { if (i < r.men.length) m.aim = r.men[i]; }); else if (r.men) t.menAim = r.men;
+  return t;
+};
+// a hero as the wave found him: his level, xp and post, his abilities still recharging, so a restart can't refill them. One
+// on his way out before the first horn (swapHero) is not kept: the one the player chose in his place is, at his post.
+const keepHero = (g, b) => {
+  const next = g.heroSwap?.[b.id];
+  return next ? { key: next.key, level: 1, xp: 0, talents: { ...next.talents }, rally: { ...next.rally }, abCd: {} }
+    : { key: b.hero, level: b.level, xp: b.xp, talents: { ...(b.talents || {}) }, rally: { ...b.rally }, abCd: { ...(b.abCd || {}) } };
+};
+const copyRow = (r) => ({ ...r, segs: r.segs.map((sg) => ({ ...sg })) });
+// the barricades keep their damage; a wreck and the shudder of the last blow go with the fight, and every kept row is older
+// than any set from now on
+const layRows = (rows) => {
+  const left = (rows || []).filter((r) => !r.brokeAt), last = Math.max(0, ...left.map((r) => r.at || 0));
+  return left.map((r) => { const c = copyRow(r); c.at = (r.at || 0) - last; for (const sg of c.segs) sg.hitAt = 0; return c; });
+};
+export const takeSnapshot = (g) => {
+  const s = {};
+  for (const k of BATTLE_KEEPS) s[k] = g[k] || 0;
+  s.towers = g.towers.map(keepHall);
+  s.castle = g.castle ? { ...g.castle } : null;
+  s.castleRanks = g.castleRanks ? { ...g.castleRanks } : null;
+  s.barricades = g.barricades ? g.barricades.map(copyRow) : null; s.spikeKey = g._spikeKey;
+  s.towerXp = { ...(g.towerXp || {}) };
+  // every hero on the field (several on some levels: art/briefs/two-heroes.md); a record kept before that has
+  // one `hero` instead (read both with snapHeroes)
+  s.heroes = heroBands(g).map((b) => keepHero(g, b));
+  s.weather = keepWeather(g);
+  return s;
+};
 export const startWave = (g) => {
   if (!g || g.phase !== "build") return;
   g.snapshot = takeSnapshot(g);
@@ -229,35 +275,28 @@ export const startWave = (g) => {
 export const restartWave = (g) => {
   if (!g || !g.snapshot) return;
   const s = g.snapshot;
-  g.wave = s.wave; g.gold = s.gold; g.saleGold = 0; g.lives = s.lives;
-  g.towers = s.towers.map((td) => {
-    const t = makeTower(td.kind, td.x, td.y, td.level, td.branch, td.invested, td.rank4);
-    t.aim = td.aim || "first";  // a retried wave keeps the orders you gave
-    if (td.rally && t.rally) { t.rally = { ...td.rally }; if (t.units) syncUnits(t); }   // ...and where you posted them
-    t.kills = td.kills || 0; t.dmgOut = td.dmgOut || 0; t.liveTime = td.liveTime || 0;
-    t.formDmg = td.formDmg || 0; t.formTime = td.formTime || 0;
-    if (td.mintBonus) t.mintBonus = td.mintBonus;   // a Gold Works' compounding
-    if (td.paidTotal) t.paidTotal = td.paidTotal;
-    return t;
-  });
-  g.enemies = []; g.projectiles = []; g.effects = []; g.blastHits = []; g.ghastHits = []; g.bombs = []; g.spawnQueue = []; g.corpses = []; g.traps = []; g.logs = [];
-  if (s.castle) g.castle = { ...s.castle };
-  g.castleRanks = s.castleRanks ? { ...s.castleRanks } : g.castleRanks && {};
-  if (s.barricades) { g.barricades = s.barricades.map((r) => ({ ...r, segs: r.segs.map((sg) => ({ ...sg })) })); g._spikeKey = s.spikeKey; }
-  g.militiaCd = s.militiaCd || 0; g.masonCd = s.masonCd || 0;
-  g.towerXp = { ...(s.towerXp || {}) };   // a retried wave earns its experience only once
-  // the hero comes back as the wave found him: level, xp, and his abilities
-  // still recharging, so a restart can't refill them
-  g.bands = [];
-  g.volleys = [];
+  for (const k of SWEPT) g[k] = [];
   // the newer heroes clear their own lingering effects (engine/heroes/<key>.js reset)
   for (const k in HERO_HOOKS) HERO_HOOKS[k].reset?.(g);
+  // (summonFight: a fight called up in Free Play is over; left up, the next real wave would end as one, unpaid.
+  // shipWave: the wave's one longship has yet to sail. castleCd: the wall's bows stand loaded, as at any horn)
+  g.saleGold = 0; g.summonFight = false; g.shipWave = null; g.castleCd = null; g.coinTally = null; g.banner = null;
+  for (const k of BATTLE_KEEPS) g[k] = s[k] || 0;
+  knowHalls([]);   // (or a Covert's blades would come out clear of the old halls, their own tent among them)
+  g.towers = s.towers.map(layHall);
+  s.towers.forEach((r, i) => { if (r.solo) g.towers[i].solo = r.solo.map((k) => g.towers[k]?.id).filter((id) => id != null); });
+  if (s.castle) g.castle = { ...s.castle };
+  g.castleRanks = s.castleRanks ? { ...s.castleRanks } : g.castleRanks && {};
+  g.barricades = layRows(s.barricades); g._spikeKey = s.spikeKey;
+  g.towerXp = { ...(s.towerXp || {}) };   // a retried wave earns its experience only once
+  // (the militia goes home, and the retinue and the Gate Guard muster again)
   for (const h of snapHeroes(s)) {
     const b = fieldHero(g, h.key, h.level, h.rally.x, h.rally.y, h.talents);
     if (b) { b.xp = h.xp; b.abCd = { ...(h.abCd || {}) }; }
   }
   g.heroPick = null; g.heroSwap = null;
   g.phase = "build"; g.selectedId = null; g.buildMode = null; g.rallyFor = null; g.paused = false; g.buildUntil = null;
+  layWeather(g, s.weather);
 };
 
 // Mark a tower as just raised or reworked, for the build animation
@@ -350,7 +389,8 @@ export const placeMasterTower = (g, kind, x, y, pick = null) => {
       name: rank4 ? br.rank4[rank4].name : br.name,
     };
   }
-  if (g.gold < plan.cost || !buildableAt(g, x, y, kind) || !tierGate(kind, plan.rank4 ? 5 : 4, g).open) return;
+  const tier = plan.rank4 ? 5 : 4;
+  if (g.gold < plan.cost || !buildableAt(g, x, y, kind) || !tierOpen(tier) || !tierGate(kind, tier, g).open) return;
   pay(g, plan.cost);
   g.towers.push(makeTower(kind, x, y, 3, plan.branch, plan.cost, plan.rank4));
   markRaised(g, g.towers[g.towers.length - 1], "build");
