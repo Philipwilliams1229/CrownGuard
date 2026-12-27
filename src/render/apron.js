@@ -1120,7 +1120,7 @@ function paveOut(g, lx0, ly0, lw, lh, k, road) {
 const RUNS = { key: "", top: null, bot: null };
 // a new sun: the castle runs (castle.js bakes the sun into them) bake again
 const dropRuns = (key = "") => { release(RUNS.top?.cv); release(RUNS.bot?.cv); Object.assign(RUNS, { key, top: null, bot: null }); };
-onBoard(() => { dropRuns(); releaseDeep(LOWS); LOWS.clear(); });   // (the tufts' key carries the board)
+onBoard(() => { dropRuns(); releaseDeep(LOWS); LOWS.clear(); dropGoing(); });   // (the tufts' key carries the board; a bake part way holds pieces given back here)
 // (in steps: a board made ready ahead asks for them a few ms at a time, ahead.js; the frame that needs them takes them whole)
 function* wallOutSteps(vy0, vy1) {
   if (!PTS.length || typeof document === "undefined") return;

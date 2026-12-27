@@ -14,7 +14,7 @@ speed and bug pass learned, each rule from a fault shown failing first. Art rule
 | `node scripts/rules-test.mjs` | engine rules that once broke unseen. A new rule fault gets a block here, shown failing on the code before | ~15 s |
 | `node scripts/fuzz.mjs <seed> <seed>` | random legal battles, every tick checked: numbers finite, gold adds up, no hold by a dead man, a retry gives all back. ~20 seeds after an engine change | ~10 s a seed |
 | `node scripts/play-test.mjs [view=1180x820] [view=874x402 notch=62]` | a robot plays the real game by its real buttons, the dev server or a built copy. Before a push | 3-7 min |
-| `node scripts/ahead-identity.mjs [from= to=] [ways=full,part,swap,back]` | a board made ready while its card is read is the board its first frame paints | ~15 s a board |
+| `node scripts/ahead-identity.mjs [from= to=] [ways=full,part,swap,back,flick]` | a board made ready while its card is read is the board its first frame paints | ~15 s a board |
 | `node scripts/packs-test.mjs` | the figure files a build cuts out come back whole, and every foe is in the file its battle waits for | seconds |
 | `node scripts/keep-test.mjs` | the iOS copy of the save | seconds |
 | `node scripts/map-identity.mjs`, `map-check.mjs`, `map-perf.mjs` | the campaign map: 44 pictures, taps and drags, cost | ~2 min |
@@ -70,6 +70,7 @@ canvas is no longer its BOX: place it by `rec.ox` / `rec.oy`, find its corner wi
 
 **The next board is painted while its card is read** (ahead.js, from CampaignMap's own frame loop when nothing moves). So a one-time bake for a board is written in steps (steps.js: a generator that yields between pieces; `finish()` where it is needed now). A step never
 leaves a shared scratch buffer half used; a dropped bake gives its canvases back. A painter that bakes on first use joins `restSteps`, in draw()'s own order: one that bakes to whoever asks first gives another picture in another order.
+A bake kept part way holds sprites that another board gives back: drop it with `onBoard` too (a card left for its neighbour and opened again once lost every tree's shadow for the whole level).
 `g.dry` = a board being made ready, no frame of a battle. Run `ahead-identity.mjs`.
 
 **Heavy pictures are made between frames, before they are needed.** warm.js: an effect too big for its first frame gets a job there, asked for once what will need it is on the board. The castle's NEXT step of damage is made while it stands at this one (castle.js `NEXT`): its painters

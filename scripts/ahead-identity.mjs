@@ -4,7 +4,8 @@
 // one that bakes to WHOEVER ASKS FIRST must be asked in draw()'s own order (ahead.js keeps to it; three were found this way).
 //   node scripts/ahead-identity.mjs [from=0] [to=60] [ways=full] [light=0|1] [old=http://127.0.0.1:<port>]      CG_DEV= the dev server
 // ways: full (all of it ready), part (1500 steps of it), swap (another board begun first), back (all of it ready, another board of
-// the chapter begun, then this one again). old= paints the first-frame side on another server (the code before a change), so one run
+// the chapter begun, then this one again), flick (its card left while its shadows are being laid, and again once all is
+// ready, for a moment's look at another hour's board). old= paints the first-frame side on another server (the code before a change), so one run
 // proves both. About 15 s a board.
 import { createRequire } from "node:module";
 const { chromium } = createRequire("/opt/node22/lib/node_modules/")("playwright");
@@ -25,6 +26,7 @@ const open = async (base, lv, way, light) => {
     if (way) { const R = await at("render/ahead"), go = (n) => { for (let i = 0; i < n && R.stepBoard(0); i++); };
       if (way === "swap") { R.prepareBoard(realm === "ironford" ? "millrace" : "ironford", "golden", view); go(2600); }
       if (way === "back") { R.prepareBoard(realm, sun, view); go(1e9); R.prepareBoard({ rime: "saltreach", hollow: "bellmarsh", iron: "stonewatch" }[faction] || "millrace", sun, view); go(2600); }
+      if (way === "flick") { const { GROUND_PROF } = await at("render/world"), glance = () => { R.prepareBoard(realm === "ironford" ? "millrace" : "ironford", sun === "golden" ? "early" : "golden", view); go(40); }; R.prepareBoard(realm, sun, view); while (GROUND_PROF.water == null && R.stepBoard(0)); go(150); glance(); R.prepareBoard(realm, sun, view); go(1e9); glance(); }
       R.prepareBoard(realm, sun, view); go(way === "part" ? 1500 : 1e9); if (!R.boardReady(realm, sun)) throw new Error("not made ready"); R.dropBoard(); } else M.selectRealm(realm);
     const ahead = real() - t0; performance.now = () => clock; S.setDay(sun); V.setView(view); F.selectFaction(faction); W.setWaveWindow(null); X.setLevelWeather(null);
     const g = { run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: 9999, wave: 8, phase: "build", freeplay: true, castle: emptyWorks(), castleRanks: {}, towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false, selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null, grounds: [], cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0 };
