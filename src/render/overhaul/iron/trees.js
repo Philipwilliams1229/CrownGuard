@@ -35,8 +35,8 @@ if (typeof window !== "undefined") window.__ibTrees = STATS;
 
 // ---- the plans ----
 const PLANS = new WeakMap();
-let REALM_ID = null, EXTRAS = null, ALL = null, ALL_N = -1;
-const reset = () => { if (REALM_ID !== REALM.id) { REALM_ID = REALM.id; EXTRAS = null; ALL = null; ALL_N = -1; } };
+let REALM_ID = null, EXTRAS = null, ALL = null, ALL_FOR = null;
+const reset = () => { if (REALM_ID !== REALM.id) { REALM_ID = REALM.id; EXTRAS = null; ALL = null; dropBakes(); } };
 const sprKey = (sp, k, slot, o) => `${sp}|${k}|${slot}|${JSON.stringify(o)}`;
 const mk = (sp, x, foot, k, slot, o = {}, extra = {}) => {
   k = Math.round(k * SIZE_K * 20) / 20;
@@ -132,7 +132,8 @@ if (typeof window !== "undefined") {
 }
 // (the block's whole box, not its oval: the tents and walls at a place's ends stand in the oval's corners; plus half a crown to
 // either side, and in front as far as a tall tree would reach up over it)
-const inBlocks = (x, y) => { if (!BLOCKS) return false; for (const f of BLOCKS) { let bl = []; try { bl = f(REALM.id) || []; } catch (e) { bl = []; } for (const b of bl) if (Math.abs(x - b.x) < b.rx + 24 && y > b.y - b.ry - 8 && y < b.y + b.ry + 56) return true; } return false; };
+const blocksHere = () => (BLOCKS || []).flatMap((f) => { try { return f(REALM.id) || []; } catch (e) { return []; } });
+const inBlocks = (bl, x, y) => { for (const b of bl) if (Math.abs(x - b.x) < b.rx + 24 && y > b.y - b.ry - 8 && y < b.y + b.ry + 56) return true; return false; };
 let OPEN = null;     // the river field's own open-water test, read late
 if (typeof window !== "undefined") import("./water.js").then((m) => { OPEN = m.openWater; EXTRAS = null; ALL = null; }).catch(() => {});
 // water under a trunk's foot OR its crown (crowns stand ~28 units above the foot): ponds with a 14 margin, then the field's open water
@@ -145,9 +146,11 @@ function extras() {
   const mood = MOOD[BOARD_MOOD[REALM.id] || "moor"];
   const out = [], taken = [], R = rng((REALM.seed | 0) ^ 0x7ee5 || 77);
   const others = DECOR.filter((d) => !d.forest && d.t !== "irheather" && !OWNED.has(d.t));
-  const okSpot = (x, y, rad) => x > 24 && x < W - WALL_W + 4 && y > 24 && y < H - 16 && (!PTS.length || nearestOnPath(x, y).d >= PATH_HALF + 18)
-    && !inRiver(x, y, 12) && !wet(x, y) && !wet(x, y - 14) && !wet(x, y - 28)
-    && forestDepthAt(x, y) < -10 && !onBeach(x, y) && others.every((d) => Math.hypot(d.x - x, d.y - y) > 26) && !inBlocks(x, y)
+  const bl = blocksHere();
+  // (the cheap questions first: some three thousand spots are asked)
+  const okSpot = (x, y, rad) => x > 24 && x < W - WALL_W + 4 && y > 24 && y < H - 16 && !inBlocks(bl, x, y) && others.every((d) => Math.hypot(d.x - x, d.y - y) > 26)
+    && forestDepthAt(x, y) < -10 && (!PTS.length || nearestOnPath(x, y).d >= PATH_HALF + 18) && !inRiver(x, y, 12) && !onBeach(x, y)
+    && !wet(x, y) && !wet(x, y - 14) && !wet(x, y - 28)
     && !BUILD(NOHALLS, x, y, "bladewheel");           // a tree stands only where no hall can (the smallest footing)
   // every unbuildable, dry, clear cell on a 12-unit grid is a candidate
   const cand = [];
@@ -170,16 +173,17 @@ function extras() {
 }
 const allPlans = () => {
   reset();
-  if (ALL && ALL_N === DECOR.length) return ALL;
+  if (ALL && ALL_FOR === DECOR) return ALL;
   const out = [];
   for (const d of DECOR) { const p = planOf(d); if (p && !p.none && !p.hidden) out.push(p); }
-  ALL = out.concat(extras()); ALL_N = DECOR.length;
+  ALL = out.concat(extras()); ALL_FOR = DECOR;
   return ALL;
 };
 
 // ---- the bakes (dropped on a new sun) ----
 let BASE = new Map(), POSES = new Map(), GHOSTS = new Map();
-onDay(() => { releaseDeep(BASE); releaseDeep(POSES); releaseDeep(GHOSTS); BASE = new Map(); POSES = new Map(); GHOSTS = new Map(); STATS.bytes = 0; });
+const dropBakes = () => { releaseDeep(BASE); releaseDeep(POSES); releaseDeep(GHOSTS); BASE = new Map(); POSES = new Map(); GHOSTS = new Map(); STATS.bytes = 0; };
+onDay(dropBakes);
 const baseOf = (p) => {
   let s = BASE.get(p.key);
   if (s) return s;
@@ -207,7 +211,7 @@ export function windOf(g) {
 }
 const AMP = { larch: 10, scots: 9, thorn: 6, spruce: 8, birch: 8, rowan: 6, oak: 4, aspen: 13 };
 const PAD = 26, STEP = 2, PER = 2.0, MAXPOSE = 700;
-let LEVEL = CALM, BUDGET = 0, MSF = 0, FRAMES = 0, POSE_N = 0;
+let LEVEL = CALM, BUDGET = 0, MSF = 0, FRAMES = 0;
 // the pose a tree takes now: whole art pixels of lean at the crown's top (even numbers, as the concept's loops)
 const leanNow = (p, time) => {
   const f = p.dk >= 1 ? 0.6 : 1;
@@ -238,12 +242,12 @@ const poseOf = (p, a) => {
     j0 = j1;
   }
   s = { cv: c, ax: b.ax + PAD, ay: b.ay, base: b };
-  POSES.set(key, s); POSE_N++;
   STATS.poses++; STATS.bytes += c.width * c.height * 4;
-  if (POSE_N > MAXPOSE) { // forget the oldest poses
+  if (POSES.size >= MAXPOSE) { // forget the oldest poses
     let n = 0;
-    for (const [k2, v] of POSES) { release(v.cv); POSES.delete(k2); POSE_N--; if (++n >= 60) break; }
+    for (const [k2, v] of POSES) { release(v.cv); POSES.delete(k2); if (++n >= 60) break; }
   }
+  POSES.set(key, s);
   const ms = performance.now() - t0; STATS.poseMs += ms; MSF += ms;
   return s;
 };
@@ -268,7 +272,7 @@ const ghostOf = (s, key) => {
   const t = document.createElement("canvas"); t.width = w; t.height = y1;
   const tx = t.getContext("2d"); tx.drawImage(s.cv, 0, 0, w, y1, 0, 0, w, y1);
   tx.globalCompositeOperation = "destination-out"; tx.fillStyle = tx.createPattern(checker(), "repeat"); tx.fillRect(0, 0, w, y1);
-  x.drawImage(t, 0, 0);
+  x.drawImage(t, 0, 0); release(t);
   GHOSTS.set(key, c); STATS.ghosts++; STATS.bytes += w * h * 4;
   return c;
 };
@@ -300,7 +304,7 @@ export function treeFrame(g) {
 const leaves = (ctx, p, s, time) => {
   const pal = LEAFY[p.sp];
   if (!pal || !time) return;
-  const cw = (s.cv.width / 2) * 0.5, top = p.foot - (s.ay - s.top) / 2, hh = p.foot - top, wind = 6 + 14 * LEVEL[0];
+  const b = s.base || s, cw = (b.cv.width / 2) * 0.5, top = p.foot - (b.ay - b.top) / 2, hh = p.foot - top, wind = 6 + 14 * LEVEL[0];
   for (let n = 0; n < 3; n++) {
     const r1 = h2(p.x | 0, n, 71), r2 = h2(p.x | 0, n, 72), r3 = h2(p.foot | 0, n, 73), t = (time / 3.2 + (n / 3 + r3 * 0.1)) % 1;
     if (t < 0.06 || t > 0.9) continue;

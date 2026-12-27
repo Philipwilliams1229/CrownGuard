@@ -17,7 +17,7 @@
 // (or a new OVH slot `apronGround` with that call as its body; default: nothing).
 import { W, H } from "../../data/constants.js";
 import { FOREST } from "../../data/terrain.js";
-import { palette, seedOf, heightGrid, waterGrid, woodRows, massPainter, raised, fringeLook, fringeAt, shadeOf } from "./meadow.js";
+import { palette, seedOf, heightGrid, waterGrid, woodRows, woodAt, fieldRow, fieldAt, massTable, massAt, raised, fringeLook, fringeAt, shadeOf } from "./meadow.js";
 
 export const APRON_PROF = {};
 
@@ -27,28 +27,29 @@ export function apronGround(ctx, rect, k) {
   if (!w || !h) return;
   const [x0, y0] = rect;
   const img = ctx.getImageData(0, 0, w, h), d = img.data;
-  const P = palette(), G = P.G, seed = seedOf(), mass = massPainter(G);
+  const P = palette(), G = P.G, seed = seedOf(), C = massTable(G);
   // the art-px rect the strip covers (absolute: 2 art px a world unit, as the board's)
   const AX0 = Math.floor(x0 * 2), AY0 = Math.floor(y0 * 2), AW = Math.ceil(w * 2 / k) + 2, AH = Math.ceil(h * 2 / k) + 2;
   const hgt = heightGrid(AX0, AY0, AW, AH, seed, k < 1.5 ? 8 : 4);
   const outside = (x, y) => Math.max(-x, x - W, -y, y - H, 0);
   const near = outside(x0 + w / k / 2, y0 + h / k / 2) < 400;   // (no water lookups far out)
-  const wdAt = near ? waterGrid(AX0, AY0, AW, AH, true) : () => 999;
-  const fdAt = woodRows(AX0, AY0, AW, AH);
+  const wat = near ? waterGrid(AX0, AY0, AW, AH, true) : null;
+  const wood = woodRows(AX0, AY0, AW, AH);
   const fine = Math.abs(k - 2) < 1e-6;
   const T1 = performance.now();
   const TURF = new Uint8Array(N), WD = fine ? new Int16Array(N) : null, FD = fine ? new Float32Array(N) : null;
   for (let py = 0; py < h; py++) {
     const y = y0 + (py + 0.5) / k, Y = Math.floor(y * 2);
+    fieldRow(hgt, Y); if (wat) fieldRow(wat, Y);
     for (let px = 0; px < w; px++) {
       const i = py * w + px, o = i * 4;
       if (!d[o + 3]) continue;
       if (!P.turf.has((d[o] << 16) | (d[o + 1] << 8) | d[o + 2])) continue;
       const x = x0 + (px + 0.5) / k, X = Math.floor(x * 2), out = outside(x, y);
-      const wd = out < 60 ? wdAt(X, Y) : 999, fd = fdAt(X, Y);
-      const c = mass(X, Y, hgt(X, Y), wd, fd);
+      const wd = wat && out < 60 ? fieldAt(wat, wat.a, X) : 999, fd = woodAt(wood, X, Y);
+      const c = massAt(X, Y, fieldAt(hgt, hgt.a, X), fieldAt(hgt, hgt.b, X), wd, fd);
       TURF[i] = 1;
-      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2];
+      d[o] = C[c]; d[o + 1] = C[c + 1]; d[o + 2] = C[c + 2];
       if (fine) { WD[i] = Math.round(Math.max(-999, Math.min(999, wd))); FD[i] = fd; }
     }
   }
@@ -70,8 +71,7 @@ export function apronGround(ctx, rect, k) {
         FM[i] = 1; any = true;
         if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
       }
-      const fm = (x, y) => x >= 0 && y >= 0 && x < w && y < h && FM[y * w + x] === 1;
-      if (any) raised(S, fm, [bx0, by0, bx1, by1], 5, fringeLook(G, 700));
+      if (any) raised(S, FM, [bx0, by0, bx1, by1], 5, fringeLook(G, 700));
       const [sc, sa] = shadeOf();
       for (let i = 0; i < N; i++) {
         if (!TURF[i] || !SH[i]) continue;

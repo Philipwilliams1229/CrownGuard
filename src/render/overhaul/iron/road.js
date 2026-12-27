@@ -25,8 +25,13 @@ const PAT = {   // flag tones: [base, lit, shade, mortar]
 // one flag at art px (fx, fy) clipped to the road: a lit top-left edge, a shaded bottom-right, a mortar joint round it
 const flag = (ctx, fx, fy, w, h, tones, seed, o = {}) => {
   const [b, l, s, mo] = tones, lim = PATH_HALF * 0.97;
+  // a pixel is no further from the flag's middle than half its diagonal, so the middle alone tells for most flags that
+  // every pixel lies on the road, or none; only one across the edge asks pixel by pixel
+  const mid = dAt(fx + (w - 1) / 2, fy + (h - 1) / 2), half = Math.hypot(w - 1, h - 1) / 4 + 0.01;
+  if (mid - half > lim) return;
+  const ask = mid + half > lim;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    if (dAt(fx + i, fy + j) > lim) continue;
+    if (ask && dAt(fx + i, fy + j) > lim) continue;
     const n = hash(fx + i, fy + j + seed);
     if (o.chip && ((i < 2 && j < 2) || (i >= w - 3 && j >= h - 2)) && hash(seed, i + j) > 0.35) continue;   // a chipped corner: leave what is under it
     let c = b;

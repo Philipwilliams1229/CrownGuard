@@ -5,12 +5,12 @@
 // The water shade: once after a bake (the first live frame) the ground layer is read ONCE over the
 // lanes' points to find which lie in a cast shadow (shadows are baked after the water); a dash there
 // is drawn in the shaded tones, so a shadow on the river is never lit up by the current.
+// Both chapters' water runs on this file (the Iron rivers too: iron/water.js): only one board is ever live.
 import { lineAt, probe, hs, vn, clamp } from "./field.js";
 import { underBridge } from "../../data/terrain.js";
 import { W, H, WALL_W } from "../../data/constants.js";
 import { groundLayer } from "../world.js";
 import { VIEW, isBoardView, MARGIN_CAP } from "../view.js";
-import { ovhBridgePiers } from "./bridges.js";
 
 const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 const WA = ["#18384a", "#1f4a5a", "#28606c", "#33787c", "#46908a", "#68aa98", "#96c6ac"].map(hex);
@@ -71,7 +71,8 @@ const pastIn = (x, y) => x > -MARGIN_CAP - 8 && y > -MARGIN_CAP - 8 && y < H + M
 const pastOk = (B, x, y) => (pastIn(x, y) && probe(x, y, PO, true).B === B && PO.d < -2 ? 2 : 0);
 const inView = (x, y) => x > VIEW.x0 - 6 && y > VIEW.y0 - 6 && x < VIEW.x1 + 6 && y < VIEW.y1 + 6;
 
-export function buildLive(F, img) {
+// piers(): every foot of this chapter's bridges that stands in the water ({ x, y, r }), asked at the first live frame
+export function buildLive(F, img, piers) {
   if (!F) { LIVE = null; return; }
   const lanes = [], feet = [], rings = [], weirs = [];
   const IP = img.data, XR = W - WALL_W;
@@ -185,7 +186,7 @@ export function buildLive(F, img) {
   }
   cand.sort((a, b) => b.r - a.r);
   for (const c of cand) { if (rings.length >= 6) break; if (rings.some((r) => Math.hypot(r.x - c.x, r.y - c.y) < 50)) continue; rings.push({ ...c, per: 3.5 + c.r * 2.5, ph: c.r * 7 }); }
-  LIVE = { lanes, feet, rings, weirs, shaded: false, x0: F.x0, y0: F.y0, x1: F.x0 + F.w / F.k, y1: F.y0 + F.h / F.k };
+  LIVE = { lanes, feet, rings, weirs, piersOf: piers, fa: [], fb: [], tq: NaN, vx0: 0, vy0: 0, vx1: 0, vy1: 0, shaded: false, x0: F.x0, y0: F.y0, x1: F.x0 + F.w / F.k, y1: F.y0 + F.h / F.k };
 }
 
 // once a bake: which lane points lie in a baked cast shadow
@@ -230,7 +231,7 @@ export function drawLive(ctx, g) {
   if (!LIVE.piers) {
     LIVE.piers = [];
     try {
-      for (const f of ovhBridgePiers()) {
+      for (const f of LIVE.piersOf()) {
         const o = probe(f.x, f.y); if (!o.B || o.d > 0.5) continue;
         LIVE.piers.push({ x: Math.round(f.x * 2) / 2, y: Math.round(f.y * 2) / 2, r: Math.max(1, f.r || 1.5), ux: o.B.type === "lake" ? 0 : o.ux, uy: o.B.type === "lake" ? 0 : o.uy, k: LIVE.piers.length });
       }
@@ -260,21 +261,23 @@ export function drawLive(ctx, g) {
     const u = (((time + r.ph) / r.per) % 1 + 1) % 1; if (u >= 0.6) continue;
     ctx.drawImage(RS[Math.floor((u / 0.6) * 8)], r.x - 5, r.y - 3, 10, 6);
   }
-  // foam working at the feet of the faces, scrolling downstream (10 steps a second)
-  const tq = Math.floor(time * 10) / 10;
+  // foam working at the feet of the faces, scrolling downstream (10 steps a second): which specks are lit is worked
+  // out once a step (and when the view moves), into two flat lists drawn every frame
+  const tq = Math.floor(time * 10) / 10, { fa, fb } = LIVE;
+  if (LIVE.tq !== tq || LIVE.vx0 !== VIEW.x0 || LIVE.vy0 !== VIEW.y0 || LIVE.vx1 !== VIEW.x1 || LIVE.vy1 !== VIEW.y1) {
+    LIVE.tq = tq; LIVE.vx0 = VIEW.x0; LIVE.vy0 = VIEW.y0; LIVE.vx1 = VIEW.x1; LIVE.vy1 = VIEW.y1;
+    fa.length = fb.length = 0;
+    for (const f of LIVE.feet) {
+      if (f.past && (board || !inView(f.x, f.y))) continue;
+      const h = hs(Math.floor((f.s - tq * (f.quay ? 9 : 6)) / 1.25), f.side, f.quay ? 41 : 43);
+      if (h > (f.quay ? 0.78 : 0.62)) fa.push(f.x, f.y, h > 0.85 ? 1 : 0.5);
+      if (hs(Math.floor((f.s - tq * 6) / 2.5), f.side, 47) > 0.7) fb.push(f.x + 0.5, f.y + 0.5);
+    }
+  }
   ctx.fillStyle = FOAM;
-  for (const f of LIVE.feet) {
-    if (f.past && (board || !inView(f.x, f.y))) continue;
-    const cell = Math.floor((f.s - tq * (f.quay ? 9 : 6)) / 1.25);
-    const h = hs(cell, f.side, f.quay ? 41 : 43);
-    if (h > (f.quay ? 0.78 : 0.62)) ctx.fillRect(f.x, f.y, h > 0.85 ? 1 : 0.5, 0.5);
-  }
+  for (let i = 0; i < fa.length; i += 3) ctx.fillRect(fa[i], fa[i + 1], fa[i + 2], 0.5);
   ctx.fillStyle = FOAM2;
-  for (const f of LIVE.feet) {
-    if (f.past && (board || !inView(f.x, f.y))) continue;
-    const cell = Math.floor((f.s - tq * 6) / 2.5), h = hs(cell, f.side, 47);
-    if (h > 0.7) ctx.fillRect(f.x + 0.5, f.y + 0.5, 0.5, 0.5);
-  }
+  for (let i = 0; i < fb.length; i += 2) ctx.fillRect(fb[i], fb[i + 1], 0.5, 0.5);
   ctx.imageSmoothingEnabled = sm;
   LAST_MS = LAST_MS * 0.9 + (performance.now() - T0) * 0.1;
 }

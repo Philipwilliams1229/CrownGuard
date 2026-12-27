@@ -4,12 +4,14 @@
 // Slots: bakeWater, waterLive, openWater, apronRiver (set "iron"). Bridges: ./bridges.js.
 // Exports: waterDist / openWater (the field's, for the other builders), waterMB, STATS.
 // BAKE once per sun (groundLayer rebuilds on a new sun): field -> colour pass -> overlay, the live pieces take their
-// lanes and foam feet from the same field. FRAME: water-live.js only (blits).
+// lanes and foam feet from the same field. FRAME: ../waterlive.js only (blits).
 import { register, ovhFlags } from "../index.js";
 import { buildField, bodies, riverIndex, clipToBody, HFACE, openWater as fieldOpen, waterDist as fieldDist } from "../field.js";
+import { release } from "../../release.js";
 import { RIVERS } from "../../../data/terrain.js";
 import { W, H } from "../../../data/constants.js";
-import { buildLive, drawLive, liveMB } from "./water-live.js";
+import { buildLive, drawLive, liveMB } from "../waterlive.js";
+import { ovhBridgePiers } from "./bridges.js";
 import { REALM } from "../../../data/maps.js";
 import { paintField, dress, dressWalled, KINDS } from "./water-paint.js";
 import "./bridges.js";
@@ -57,9 +59,9 @@ function bakeWater(ctx) {
     const img = paintField(F);
     dressFor(F, img);
     const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(toCanvas(img), x0, y0, F.w / 2, F.h / 2);
+    { const t = toCanvas(img); ctx.drawImage(t, x0, y0, F.w / 2, F.h / 2); release(t); }
     ctx.imageSmoothingEnabled = sm;
-    buildLive(F, img);
+    buildLive(F, img, ovhBridgePiers);
   });
   STATS.bakeMs = performance.now() - T0;
 }
@@ -72,7 +74,7 @@ function apronRiver(ctx, rv, rect, k) {
     const F = buildField(a, b, c, e, kk, [B]), img = paintField(F);
     if (kk === 2) dressFor(F, img, true);
     const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(toCanvas(img), a, b, F.w / kk, F.h / kk);
+    { const t = toCanvas(img); ctx.drawImage(t, a, b, F.w / kk, F.h / kk); release(t); }
     ctx.imageSmoothingEnabled = sm;
   });
 }

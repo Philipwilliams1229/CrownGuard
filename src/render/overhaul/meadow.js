@@ -54,6 +54,7 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 export const BAY = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map((r) => r.map((v) => (v + 0.5) / 16));
+const BAYF = Float64Array.from(BAY.flat());   // (the same, flat: [(Y & 3) * 4 + (X & 3)])
 export const dith = (X, Y) => DITH[(Y & 127) * 128 + (X & 127)];
 
 // the calm meadow's dials (concept strength 1)
@@ -70,11 +71,25 @@ export function palette() {
   return { G, look: T.look, turf: new Set(T.meadow.map(pack)), floor: new Set(T.floor.map(pack)), pack };
 }
 
+// A FIELD on a coarse grid of S art px over a rect of art px, read back eased between its points. The meadow asks its fields
+// some four million times a board, so they are plain records read by top-level functions (closures here ran 2-3x slower from
+// the second board on): fieldRow(F, Y) once a row, then fieldAt(F, a, X) with the field's own array a.
+const field = (X0, Y0, w, h, S, two) => {
+  const gw = Math.ceil(w / S) + 4, gh = Math.ceil(h / S) + 4, gx0 = Math.floor(X0 / S) - 1, gy0 = Math.floor(Y0 / S) - 1, n = gw * gh;
+  const XI = new Int32Array(w + 1), XU = new Float64Array(w + 1);   // each column's grid point and how far past it (0..1)
+  for (let i = 0; i <= w; i++) { const fx = (X0 + i) / S - gx0; XI[i] = clamp(fx | 0, 0, gw - 2); XU[i] = fx - XI[i]; }
+  return { a: new Float32Array(n), b: two ? new Float32Array(n) : null, XI, XU, gw, gh, gx0, gy0, S, X0, yq: 0, v: 0 };
+};
+export function fieldRow(F, Y) { const fy = Y / F.S - F.gy0, yi = clamp(fy | 0, 0, F.gh - 2); F.yq = yi * F.gw; F.v = fy - yi; }
+export function fieldAt(F, a, X) {
+  const i = X - F.X0, q = F.yq + F.XI[i], u = F.XU[i], v = F.v, gw = F.gw;
+  return (a[q] * (1 - u) + a[q + 1] * u) * (1 - v) + (a[q + gw] * (1 - u) + a[q + gw + 1] * u) * v;
+}
+
 // ---- the height field on a coarse grid (4 art px), with its sun term ----
-// returns at(X, Y) -> [height, sunTerm] eased between grid points
+// a: the height, b: the sun's term
 export function heightGrid(X0, Y0, w, h, seed, S = 4) {
-  const gw = Math.ceil(w / S) + 4, gh = Math.ceil(h / S) + 4, gx0 = Math.floor(X0 / S) - 1, gy0 = Math.floor(Y0 / S) - 1;
-  const hg = new Float32Array(gw * gh), sn = new Float32Array(gw * gh);
+  const F = field(X0, Y0, w, h, S, true), { gw, gh, gx0, gy0, a: hg, b: sn } = F;
   const sc = M1.sc, sc2 = sc * 0.42;
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const x = (gx0 + i) * S, y = (gy0 + j) * S;
@@ -88,13 +103,7 @@ export function heightGrid(X0, Y0, w, h, seed, S = 4) {
     const c = hg[Math.max(0, j - 1) * gw + i], d = hg[Math.min(gh - 1, j + 1) * gw + i];
     sn[j * gw + i] = ((b - a) * RL.ax + (d - c) * RL.ay) * k;
   }
-  const out = [0, 0];
-  return (X, Y) => {
-    const fx = X / S - gx0, fy = Y / S - gy0, xi = clamp(fx | 0, 0, gw - 2), yi = clamp(fy | 0, 0, gh - 2), u = fx - xi, v = fy - yi, q = yi * gw + xi;
-    out[0] = (hg[q] * (1 - u) + hg[q + 1] * u) * (1 - v) + (hg[q + gw] * (1 - u) + hg[q + gw + 1] * u) * v;
-    out[1] = (sn[q] * (1 - u) + sn[q + 1] * u) * (1 - v) + (sn[q + gw] * (1 - u) + sn[q + gw + 1] * u) * v;
-    return out;
-  };
+  return F;
 }
 
 // ---- how far (art px) from open water, signed (< 0 in it) ----
@@ -132,23 +141,23 @@ export function waterUnits(ext = false) {
     return d;
   };
 }
-// the water distance on a 4-unit grid over a rect of art px, eased: (X, Y) -> art px
+// the water distance (art px, clamped to +-999) on a 4-unit grid over a rect of art px, a field; null on a dry board
 export function waterGrid(X0, Y0, w, h, ext = false) {
-  const S = 8, gw = Math.ceil(w / S) + 4, gh = Math.ceil(h / S) + 4, gx0 = Math.floor(X0 / S) - 1, gy0 = Math.floor(Y0 / S) - 1;
-  const wu = waterUnits(ext), g = new Float32Array(gw * gh);
-  const any = RIVERS.length || PONDS.length;
-  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) g[j * gw + i] = any ? clamp(wu((gx0 + i) * S / 2, (gy0 + j) * S / 2) * 2, -999, 999) : 999;
-  return (X, Y) => {
-    const fx = X / S - gx0, fy = Y / S - gy0, xi = clamp(fx | 0, 0, gw - 2), yi = clamp(fy | 0, 0, gh - 2), u = fx - xi, v = fy - yi, q = yi * gw + xi;
-    return (g[q] * (1 - u) + g[q + 1] * u) * (1 - v) + (g[q + gw] * (1 - u) + g[q + gw + 1] * u) * v;
-  };
+  if (!RIVERS.length && !PONDS.length) return null;
+  const F = field(X0, Y0, w, h, 8, false), wu = waterUnits(ext);
+  for (let j = 0; j < F.gh; j++) for (let i = 0; i < F.gw; i++) F.a[j * F.gw + i] = clamp(wu((F.gx0 + i) * F.S / 2, (F.gy0 + j) * F.S / 2) * 2, -999, 999);
+  return F;
 }
-// how deep in the wood (board units; < 0 open ground) at art px (X, Y): one bound per row / column
+// how deep in the wood (board units; < 0 open ground) at art px (X, Y): one bound per row / column; woodAt reads it
 export function woodRows(X0, Y0, w, h) {
-  if (!FOREST) return () => -999;
+  if (!FOREST) return { left: false, b: null, X0, Y0 };
   const left = FOREST.edge === "left", n = left ? h : w, b = new Float32Array(n);
   for (let i = 0; i < n; i++) b[i] = left ? forestDepthAt(0, (Y0 + i + 0.5) / 2) : forestDepthAt((X0 + i + 0.5) / 2, 0);
-  return left ? (X, Y) => b[clamp(Y - Y0, 0, n - 1)] - (X + 0.5) / 2 : (X, Y) => b[clamp(X - X0, 0, n - 1)] - (Y + 0.5) / 2;
+  return { left, b, X0, Y0 };
+}
+export function woodAt(F, X, Y) {
+  const b = F.b; if (!b) return -999;
+  return F.left ? b[clamp(Y - F.Y0, 0, b.length - 1)] - (X + 0.5) / 2 : b[clamp(X - F.X0, 0, b.length - 1)] - (Y + 0.5) / 2;
 }
 
 // how far inland from the sea's waterline (board units; > 0 in the sea) at art px (X, Y): one waterline
@@ -167,69 +176,90 @@ export function seaRows(X0, Y0, w, h) {
 }
 
 // ---- the masses: one turf pixel's colour, before the edges and features ----
-// massPainter(G) -> (X, Y, hs, wd, fd) -> [r, g, b] (a shared array from a small table: never mutate it).
-// hs: heightGrid's sample [h, sun]; wd water art px; fd wood depth units. The damp band at the water's
-// edge (9 units, dithered darker) is folded in; rushes are the caller's.
-export function massPainter(G) {
-  const [a, b2, c] = M1.thr, T = M1.tones, G10 = G(1, 0);
-  // [ti][tone] -> colour, then the two darkenings memoised by reference (a handful of colours in all)
-  const TAB = [0, 1, 2, 3].map((ti) => [0, 1, 2, 3, 4, 5, 6].map((tone) => {
+// massTable(G): the few colours there are, r g b each; massAt(...): where in it a pixel's colour stands.
+// h, sun: heightGrid's two; wd water art px; fd wood depth units. The damp band at the water's edge (9 units,
+// dithered darker) is folded in; rushes are the caller's.
+export function massTable(G) {
+  const C = new Uint8ClampedArray(4 * 7 * 4 * 3), G10 = G(1, 0);
+  for (let ti = 0; ti < 4; ti++) for (let tone = 0; tone < 7; tone++) for (let dk = 0; dk < 4; dk++) {
     let col = G(tone, ti === 0 ? 0 : ti === 3 ? 2 : 1);
     if (ti === 3) col = mix(col, DRY, M1.dry);
     if (ti === 0) col = mix(col, DAMP, 0.08);
-    return col;
-  }));
-  const memo = (k) => { const m = new Map(); return (col) => { let o = m.get(col); if (!o) { o = mix(col, G10, k); m.set(col, o); } return o; }; };
-  const woodDk = memo(0.55), dampDk = memo(0.5);
-  return (X, Y, hs, wd, fd) => {
-    let v = hs[0] - Math.max(0, 1 - wd / 110) * 0.22 + hs[1];
-    // under the wood's eaves the ground lies in shade (as today's turf: world.js shadeField)
-    if (fd > -40) v -= 0.2 * Math.min(1, (fd + 40) / 36);
-    const bz = BAY[Y & 3][X & 3], dt = dith(X, Y), vd = v + (dt - 0.5) * 0.16 + (bz - 0.5) * 0.03;
-    const ti = vd < a ? 0 : vd < b2 ? 1 : vd < c ? 2 : 3;
-    let tone = T[ti];
-    // the turf's blades: dark strokes from the same tile, a little thicker on the masses' rims
-    if (dt < 0.3) {
-      const rimK = 1 - Math.min(1, Math.min(Math.abs(vd - a), Math.abs(vd - b2), Math.abs(vd - c)) / 0.06);
-      if (h32(X, Math.floor(Y / 3), 21 + (X & 7)) < M1.fleck * (2 + rimK * 2) * 2.2) tone -= 1;
+    if (dk & 1) col = mix(col, G10, 0.55);   // the wood's foot
+    if (dk & 2) col = mix(col, G10, 0.5);    // the water's edge
+    C.set(col, ((ti * 7 + tone) * 4 + dk) * 3);
+  }
+  return C;
+}
+const [THR0, THR1, THR2] = M1.thr;
+export function massAt(X, Y, h, sun, wd, fd) {
+  let v = h - Math.max(0, 1 - wd / 110) * 0.22 + sun;
+  // under the wood's eaves the ground lies in shade (as today's turf: world.js shadeField)
+  if (fd > -40) v -= 0.2 * Math.min(1, (fd + 40) / 36);
+  const bz = BAYF[(Y & 3) * 4 + (X & 3)], dt = dith(X, Y), vd = v + (dt - 0.5) * 0.16 + (bz - 0.5) * 0.03;
+  const ti = vd < THR0 ? 0 : vd < THR1 ? 1 : vd < THR2 ? 2 : 3;
+  let tone = M1.tones[ti];
+  // the turf's blades: dark strokes from the same tile, a little thicker on the masses' rims
+  if (dt < 0.3) {
+    const hv = h32(X, Math.floor(Y / 3), 21 + (X & 7));
+    if (hv < M1.fleck * 4 * 2.2) {   // (never a blade past this, whatever the rim: most pixels stop here)
+      const rimK = 1 - Math.min(1, Math.min(Math.abs(vd - THR0), Math.abs(vd - THR1), Math.abs(vd - THR2)) / 0.06);
+      if (hv < M1.fleck * (2 + rimK * 2) * 2.2) tone -= 1;
     }
-    let col = TAB[ti][tone];
-    // the wood's foot: a deep shade band, dithered out
-    if (fd > -24 && bz < (fd + 24) / 18) col = woodDk(col);
-    if (wd < 18 && wd >= -2 && bz < 1 - wd / 18) col = dampDk(col);
-    return col;
-  };
+  }
+  // the wood's foot: a deep shade band, dithered out
+  const dk = (fd > -24 && bz < (fd + 24) / 18 ? 1 : 0) + (wd < 18 && wd >= -2 && bz < 1 - wd / 18 ? 2 : 0);
+  return ((ti * 7 + tone) * 4 + dk) * 3;
 }
 
-// ---- a raised mass (tall grass, the wood's fringe): footprint m(X, Y) in a local grid, painted as a low
-// prism with a lit top, a dark front of blades and its shadow along the sun's fall (concept `raised`).
+// ---- a raised mass (tall grass, the wood's fringe): its footprint M (a w x h mask), painted as a low prism
+// with a lit top, a dark front of blades and its shadow along the sun's fall (concept `raised`).
 // S = { set(i, rgb), Z (ground row per px), SH (shadow 0..200, Uint8), w, h, X0, Y0 } in art px.
-export function raised(S, m, box, h, o) {
-  const { Z, SH, w, h: HH, X0, Y0 } = S, jag = o.jag ?? 1, seed = o.seed || 1;
+// Every pixel stands alone (it reads M and writes only itself). LAST: per column, the lowest row of the mass the
+// prism over this row could still show; HX: the column's own ragged height; DX: where its shadow's steps look, per column.
+export function raised(S, M, box, h, o) {
+  const { w, h: HH, X0 } = S, jag = o.jag ?? 1, seed = o.seed || 1;
   const [bx0, by0, bx1, by1] = box, ls = Math.max(o.minLen ?? 0.5, DAY.len) * (o.shadowK ?? 1), fx = DAY.fall[0], fy = DAY.fall[1];
   const sx0 = fx < 0 ? Math.floor(h * ls * Math.abs(fx) * 1.3) + 4 : 2, sx1 = fx > 0 ? Math.ceil(h * ls * fx * 1.3) + 4 : 2;
-  for (let y = Math.max(0, by0 - h - 3); y <= Math.min(HH - 1, by1 + Math.ceil(h * ls) + 4); y++) for (let x = Math.max(0, bx0 - sx0); x <= Math.min(w - 1, bx1 + sx1); x++) {
-    const i = y * w + x, hh = Math.max(1, h + Math.round((vn((x + X0) / 2.3, 0.5, seed) - 0.5) * 2 * jag));
-    let k = -1;
-    for (let kk = hh; kk >= 0; kk--) if (m(x, y + kk)) { k = kk; break; }
+  const xa = Math.max(0, bx0 - sx0), xb = Math.min(w - 1, bx1 + sx1), ya = Math.max(0, by0 - h - 3), n = xb - xa + 1;
+  if (n < 1) return;
+  const HX = new Int32Array(n), LAST = new Int32Array(n).fill(-1);
+  let hi = 0;
+  for (let c = 0; c < n; c++) {
+    const hh = HX[c] = Math.max(1, h + Math.round((vn((xa + c + X0) / 2.3, 0.5, seed) - 0.5) * 2 * jag)); if (hh > hi) hi = hh;
+    for (let y = ya; y < ya + hh && y < HH; y++) if (M[y * w + xa + c]) LAST[c] = y;
+  }
+  const LM = Math.max(2, Math.round(hi * ls)), DX = new Int32Array(n * LM);
+  for (let c = 0; c < n; c++) for (let t = 1; t <= LM; t++) DX[c * LM + t - 1] = Math.round(xa + c - fx * t);
+  const R = { S, M, o, ls, fy, seed, xa, n, HX, LAST, LM, DX, DY: new Int32Array(LM), sha: o.shadow ?? 1 };
+  for (let y = ya; y <= Math.min(HH - 1, by1 + Math.ceil(h * ls) + 4); y++) raisedRow(R, y);
+}
+function raisedRow(R, y) {
+  const { S, M, o, ls, fy, seed, xa, n, HX, LAST, LM, DX, DY, sha } = R, { Z, SH, w, h: HH, X0, Y0 } = S;
+  for (let t = 1; t <= LM; t++) DY[t - 1] = Math.round(y - fy * t);
+  for (let c = 0; c < n; c++) {
+    const x = xa + c, i = y * w + x, hh = HX[c], yt = y + hh;
+    if (yt < HH && M[yt * w + x]) LAST[c] = yt;
+    const k = LAST[c] - y;   // the top row of the mass this pixel shows: 0 its foot .. hh its top
     if (k >= 0) {
       if (Z[i] > y + k) continue;
       Z[i] = y + k;
-      const c = k === hh ? o.top(x + X0, y + Y0, !m(x, y + hh - 1)) : o.face(x + X0, y + Y0, k, hh);
-      S.set(i, c);
+      S.set(i, k === hh ? o.top(x + X0, y + Y0, !M[(yt - 1) * w + x]) : o.face(x + X0, y + Y0, k, hh));
       continue;
     }
     // a blade tip poking above the top's back rim
-    if (o.tip && m(x, y + 1 + hh) && !m(x, y + hh) && h32(x + X0, seed, 3) < o.tipP && Z[i] <= y + 1 + hh) {
-      S.set(i, o.tip()); Z[i] = y + 1 + hh; continue;
+    if (yt + 1 < HH && M[(yt + 1) * w + x] && h32(x + X0, seed, 3) < o.tipP && Z[i] <= yt + 1) {
+      S.set(i, o.tip()); Z[i] = yt + 1; continue;
     }
     // its shadow on the ground, cast away from the sun
     if (Z[i] !== y) continue;
-    const L = Math.max(2, Math.round(hh * ls));
     let sh = 0;
-    for (let t = 1; t <= L; t++) if (m(Math.round(x - fx * t), Math.round(y - fy * t))) { sh = t <= 1 ? 1 : 0.8; break; }
-    if (m(x, y - 1) || m(x, y - 2)) sh = Math.max(sh, 1); // the foot
-    if (sh) SH[i] = Math.max(SH[i], Math.round(sh * (o.shadow ?? 1) * 200));
+    for (let t = 1, L = Math.max(2, Math.round(hh * ls)); t <= L; t++) {
+      const mx = DX[c * LM + t - 1], my = DY[t - 1];
+      if (mx >= 0 && my >= 0 && mx < w && my < HH && M[my * w + mx]) { sh = t <= 1 ? 1 : 0.8; break; }
+    }
+    if ((y > 0 && M[i - w]) || (y > 1 && M[i - 2 * w])) sh = 1; // the foot
+    if (sh) SH[i] = Math.max(SH[i], Math.round(sh * sha * 200));
   }
 }
 // the colours of a stand of tall grass in seed (concept: straw-tinged heads, a lit back rim)
@@ -274,20 +304,40 @@ export function fringeLook(G, sd) {
 }
 // the fringe's footprint at art px (X, Y): a ragged, broken band just outside the wood (~8 units)
 export const fringeAt = (X, Y, fd, seed) => {
+  if (fd >= -6) return false;
   const e = fd + (vn(X / 22, Y / 14, seed + 61) - 0.5) * 9 + (vn(X / 3, Y / 2.5, seed + 62) - 0.5) * 3;
-  return fd < -6 && e > -14 && vn(X / 60, Y / 60, seed + 63) > 0.3;
+  return e > -14 && vn(X / 60, Y / 60, seed + 63) > 0.3;
 };
 // the shadow tint (DAY.shade) and how strong
 export const shadeOf = () => { const sc = DAY.shade || [42, 28, 44, 0.3]; return [sc, Math.min(0.6, sc[3] * 1.35)]; };
 
 // =====================================================================================================
 // the board: the ground layer's pixels repainted in place
+// (its first pass, a ROW at a time: the engine speeds a function up as it is CALLED, so 1120 calls are soon fast, and
+// stay fast on the next board, where one long loop starts slow each time. The height's own reading, fieldAt of its two
+// arrays, is written out: one lookup for both)
+function massRow(Y, AW, od, C, hgt, wat, wood, P, sea, KEEP, WD, FD, Z) {
+  fieldRow(hgt, Y); if (wat) fieldRow(wat, Y);
+  const { a, b, XI, XU, yq, v, gw } = hgt, v1 = 1 - v, r = Y * AW;
+  for (let X = 0; X < AW; X++) {
+    const i = r + X, o = i * 4, fd = woodAt(wood, X, Y);
+    Z[i] = Y; FD[i] = fd;
+    if (fd > 9 || (fd > -6 && P.floor.has((od[o] << 16) | (od[o + 1] << 8) | od[o + 2])) || (COAST && seaKeeps(od, o, sea(X, Y), P))) { KEEP[i] = 1; continue; }
+    const wd = wat ? fieldAt(wat, wat.a, X) : 999, q = yq + XI[X], u = XU[X], u1 = 1 - u, d = q + gw;
+    WD[i] = Math.round(clamp(wd, -999, 999));
+    const c = massAt(X, Y, (a[q] * u1 + a[q + 1] * u) * v1 + (a[d] * u1 + a[d + 1] * u) * v, (b[q] * u1 + b[q + 1] * u) * v1 + (b[d] * u1 + b[d + 1] * u) * v, wd, fd);
+    od[o] = C[c]; od[o + 1] = C[c + 1]; od[o + 2] = C[c + 2];
+  }
+}
+// the sea, its sand, and what is painted on the sand's edge in neither the turf's palette nor any green
+const seaKeeps = (od, o, sd, P) => sd > -(COAST.sand + 1) || (sd > -(COAST.sand + 24) && !P.turf.has((od[o] << 16) | (od[o + 1] << 8) | od[o + 2]) && !(od[o + 1] > od[o] + 10 && od[o + 1] >= od[o + 2] - 4));
+
 function paintMeadow(ctx) {
   const T0 = performance.now();
   const cv = ctx.canvas, AW = cv.width, AH = cv.height, N = AW * AH, RES = AW / W;
   if (Math.abs(RES - 2) > 1e-6) return;   // (the meadow works in art px: 2 a unit, as the game's RES)
   const img = ctx.getImageData(0, 0, AW, AH), od = img.data;
-  const P = palette(), G = P.G, seed = seedOf(), mass = massPainter(G);
+  const P = palette(), G = P.G, seed = seedOf();
   const RH = PATH_HALF * 2;
 
   // the road's distance (art px, from the centre line): chamfer over the board
@@ -296,46 +346,34 @@ function paintMeadow(ctx) {
   for (let d = 0; d <= TOTAL_LEN; d += 0.25) { const [x, y] = posAt(d); const X = Math.round(x * 2), Y = Math.round(y * 2); if (X >= 0 && X < AW && Y >= 0 && Y < AH) roadD[Y * AW + X] = 0; }
   chamfer(roadD, AW, AH);
   const T1 = performance.now();
-  const hgt = heightGrid(0, 0, AW, AH, seed), wdAt = waterGrid(0, 0, AW, AH), fdAt = woodRows(0, 0, AW, AH), sea = seaRows(0, 0, AW, AH);
+  const hgt = heightGrid(0, 0, AW, AH, seed), wat = waterGrid(0, 0, AW, AH), wood = woodRows(0, 0, AW, AH), sea = seaRows(0, 0, AW, AH);
   const T2 = performance.now();
 
   // which pixels stay as they are: the wood's floor (its own palette), the sea and the sand, the castle's strip
   const KEEP = new Uint8Array(N), WD = new Int16Array(N), FD = new Float32Array(N);
   const Z = new Int16Array(N), SH = new Uint8Array(N);
-  for (let Y = 0; Y < AH; Y++) {
-    for (let X = 0; X < AW; X++) {
-      const i = Y * AW + X, o = i * 4;
-      Z[i] = Y;
-      const fd = fdAt(X, Y);
-      FD[i] = fd;
-      const px = (od[o] << 16) | (od[o + 1] << 8) | od[o + 2];
-      if (fd > 9 || (fd > -6 && P.floor.has(px)) || (COAST && (sea(X, Y) > -(COAST.sand + 1) || (sea(X, Y) > -(COAST.sand + 24) && !P.turf.has(px) && !(od[o + 1] > od[o] + 10 && od[o + 1] >= od[o + 2] - 4))))) { KEEP[i] = 1; continue; }
-      const wd = wdAt(X, Y);
-      WD[i] = Math.round(clamp(wd, -999, 999));
-      const c = mass(X, Y, hgt(X, Y), wd, fd);
-      od[o] = c[0]; od[o + 1] = c[1]; od[o + 2] = c[2];
-    }
-  }
+  const C = massTable(G);
+  for (let Y = 0; Y < AH; Y++) massRow(Y, AW, od, C, hgt, wat, wood, P, sea, KEEP, WD, FD, Z);
   const T3 = performance.now();
   // (straight into the layer's own pixels: no float copy of the board kept alongside)
   const set = (i, c) => { if (KEEP[i]) return; const o = i * 4; od[o] = c[0]; od[o + 1] = c[1]; od[o + 2] = c[2]; };
-  const get = (i) => [od[i * 4], od[i * 4 + 1], od[i * 4 + 2]];
+  const blend = (i, c, t) => { if (KEEP[i]) return; const o = i * 4; for (let k = 0; k < 3; k++) od[o + k] = od[o + k] + (c[k] - od[o + k]) * t; };
 
   // ---- edges: the trampled verge, rushes at the water ----
-  const vergeC = mix(G(4, 2), PALE, 0.35);
+  const vergeC = mix(G(4, 2), PALE, 0.35), RUSH = hex("#8a8a48");
   for (let Y = 0; Y < AH; Y++) for (let X = 0; X < AW; X++) {
     const i = Y * AW + X;
     if (KEEP[i]) continue;
     const rd = roadD[i], wd = WD[i];
     if (rd < RH + 14) {
       const t = 1 - (rd - RH + 2) / 16;
-      if (BAY[Y & 3][X & 3] < t * 0.9) set(i, mix(get(i), vergeC, 0.55));
+      if (BAYF[(Y & 3) * 4 + (X & 3)] < t * 0.9) blend(i, vergeC, 0.55);
       if (rd > RH + 1 && rd < RH + 9 && h32(X >> 1, Y >> 2, 31) < M1.verge * 3 && h32(X, Y, 32) < 0.5) {
         for (let j = 0; j < 3; j++) if (Y - j >= 0 && !KEEP[i - j * AW]) set(i - j * AW, j === 2 ? G(6, 2) : j === 1 ? G(4, 1) : G(2, 0));
       }
     }
     if (wd > 3 && wd < 9 && rd > RH + 6 && h32(X >> 1, Y >> 2, 41) < 0.06) {
-      for (let j = 0; j < 5; j++) if (Y - j >= 0 && !KEEP[i - j * AW]) set(i - j * AW, j >= 3 ? hex("#8a8a48") : j >= 1 ? G(2, 0) : G(0, 0));
+      for (let j = 0; j < 5; j++) if (Y - j >= 0 && !KEEP[i - j * AW]) set(i - j * AW, j >= 3 ? RUSH : j >= 1 ? G(2, 0) : G(0, 0));
     }
   }
   // lone trees and rocks: a shade pool down-sun (B3 lays its stand rings over this)
@@ -348,7 +386,7 @@ function paintMeadow(ctx) {
       const i = Y * AW + X;
       if (KEEP[i]) continue;
       const e = Math.hypot((X - X0) / (r * 1.2), (Y - Y0) / (r * 0.55));
-      if (e < 1 && BAY[Y & 3][X & 3] < (1 - e) * 1.6) set(i, mix(get(i), G(1, 0), d.tree ? 0.45 : 0.3));
+      if (e < 1 && BAY[Y & 3][X & 3] < (1 - e) * 1.6) blend(i, G(1, 0), d.tree ? 0.45 : 0.3);
     }
   }
   const T4 = performance.now();
@@ -363,7 +401,6 @@ function paintMeadow(ctx) {
       if (fd < -26 || fd > -5 || KEEP[i] || roadD[i] <= RH + 6 || WD[i] <= 6) continue;
       if (fringeAt(X, Y, fd, seed)) FM[i] = 1;
     }
-    const fm = (x, y) => x >= 0 && y >= 0 && x < AW && y < AH && FM[y * AW + x] === 1;
     const left = FOREST.edge === "left";
     // in bands, so the prism's search box stays small
     const span = left ? AH : AW;
@@ -374,7 +411,7 @@ function paintMeadow(ctx) {
         lo = Math.min(lo, b); hi = Math.max(hi, b);
       }
       const box = left ? [Math.floor(lo) + 2, s0, Math.ceil(hi) + 48, Math.min(AH - 1, s0 + 159)] : [s0, Math.floor(lo) + 2, Math.min(AW - 1, s0 + 159), Math.ceil(hi) + 48];
-      raised(S, fm, box, 5, fringeLook(G, 700));
+      raised(S, FM, box, 5, fringeLook(G, 700));
     }
   }
 
@@ -399,14 +436,16 @@ function paintMeadow(ctx) {
     }
     return true;
   };
-  // how much of a footprint no hall could stand on (0..5)
-  const noHall = (xu, yu, rx, ry) => {
-    const g0 = { towers: [] };
-    let n = 0;
-    for (const [dx, dy] of [[0, 0], [-rx * 0.7, 0], [rx * 0.7, 0], [0, -ry * 0.8], [0, ry * 0.8]]) {
-      try { if (!buildableAt(g0, xu + dx, yu + dy, "archer")) n++; } catch (e) { /* (an engine read the bake can't answer: count it buildable) */ }
+  // whether no hall could stand on at least `need` of a footprint's five points (asked a point at a time, only as far
+  // as the answer needs: `st` keeps how many were asked, and how many barred, for a later pass)
+  const G0 = { towers: [] };
+  const noHall = (st, need, xu, yu, rx, ry) => {
+    const pt = [[0, 0], [-rx * 0.7, 0], [rx * 0.7, 0], [0, -ry * 0.8], [0, ry * 0.8]];
+    while (st.n < need && st.n + 5 - st.k >= need) {
+      const [dx, dy] = pt[st.k++];
+      try { if (!buildableAt(G0, xu + dx, yu + dy, "archer")) st.n++; } catch (e) { /* (an engine read the bake can't answer: count it buildable) */ }
     }
-    return n;
+    return st.n >= need;
   };
   const feature = (x, y) => x >= 0 && y >= 0 && x < AW && y < AH && !KEEP[y * AW + x] && roadD[y * AW + x] > RH + 14 && WD[y * AW + x] > 10;
   let s = seed * 977 + 7;
@@ -424,7 +463,7 @@ function paintMeadow(ctx) {
         if (placed.some((p) => Math.hypot(p[0] - x, p[1] - y) < p[2] + rx + 40)) continue;
         if (!ok.has(c)) ok.set(c, free(x, y, rx * 0.8, rx, ry));
         if (!ok.get(c)) continue;
-        if (need) { if (!nh.has(c)) { if (nh.size >= 90) continue; nh.set(c, noHall(x, y, rx, ry)); } if (nh.get(c) < need) continue; }
+        if (need) { if (!nh.has(c)) { if (nh.size >= 90) continue; nh.set(c, { k: 0, n: 0 }); } if (!noHall(nh.get(c), need, x, y, rx, ry)) continue; }
         out.push([x, y, rx]); placed.push([x, y, rx]);
       }
     }
@@ -433,7 +472,7 @@ function paintMeadow(ctx) {
   const stands = take(M1.stands, M1.standR, M1.standR * 0.5, 5);
   stands.forEach(([x, y, rx], n) => {
     const M = new Uint8Array(N), box = blob(M, AW, AH, x, y, rx * 1.1, rx * 0.44, { seed: seed + 100 + n, rag: 0.6, warp: 1.05, ok: feature });
-    raised(S, (X, Y) => X >= 0 && X < AW && Y >= 0 && Y < AH && M[Y * AW + X], box, M1.standH, standLook(G, seed + 200 + n));
+    raised(S, M, box, M1.standH, standLook(G, seed + 200 + n));
   });
   const drifts = take(M1.drifts, 26, 14);
   drifts.forEach(([x0, y0], n) => {
@@ -473,20 +512,27 @@ function blob(M, AW, AH, xu, yu, rx, ry, o = {}) {
   }
   return box;
 }
-// two-pass chamfer distance in place (0 = seed, else a big number)
+// two-pass chamfer distance in place (0 = seed, else a big number). `v` starts each pixel; the neighbours already
+// done are carried along the row (p: the one before; b0 b1 b2: the three in the row above / below)
 function chamfer(d, AW, AH) {
-  const D = Math.SQRT2;
-  for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) {
-    const i = y * AW + x; let v = d[i]; if (!v) continue;
-    if (x > 0) v = Math.min(v, d[i - 1] + 1);
-    if (y > 0) { v = Math.min(v, d[i - AW] + 1); if (x > 0) v = Math.min(v, d[i - AW - 1] + D); if (x < AW - 1) v = Math.min(v, d[i - AW + 1] + D); }
-    d[i] = v;
+  const D = Math.SQRT2, FAR = 2e9;
+  for (let y = 0; y < AH; y++) {
+    const r = y * AW, up = r - AW;
+    let p = FAR, b0 = FAR, b1 = y ? d[up] : FAR;
+    for (let x = 0; x < AW; x++) {
+      const b2 = y && x < AW - 1 ? d[up + x + 1] : FAR; let v = d[r + x];
+      if (v) { if (p + 1 < v) v = p + 1; if (b1 + 1 < v) v = b1 + 1; if (b0 + D < v) v = b0 + D; if (b2 + D < v) v = b2 + D; d[r + x] = v = Math.fround(v); }
+      p = v; b0 = b1; b1 = b2;
+    }
   }
-  for (let y = AH - 1; y >= 0; y--) for (let x = AW - 1; x >= 0; x--) {
-    const i = y * AW + x; let v = d[i]; if (!v) continue;
-    if (x < AW - 1) v = Math.min(v, d[i + 1] + 1);
-    if (y < AH - 1) { v = Math.min(v, d[i + AW] + 1); if (x < AW - 1) v = Math.min(v, d[i + AW + 1] + D); if (x > 0) v = Math.min(v, d[i + AW - 1] + D); }
-    d[i] = v;
+  for (let y = AH - 1; y >= 0; y--) {
+    const r = y * AW, dn = r + AW, low = y < AH - 1;
+    let p = FAR, b0 = FAR, b1 = low ? d[dn + AW - 1] : FAR;
+    for (let x = AW - 1; x >= 0; x--) {
+      const b2 = low && x > 0 ? d[dn + x - 1] : FAR; let v = d[r + x];
+      if (v) { if (p + 1 < v) v = p + 1; if (b1 + 1 < v) v = b1 + 1; if (b0 + D < v) v = b0 + D; if (b2 + D < v) v = b2 + D; d[r + x] = v = Math.fround(v); }
+      p = v; b0 = b1; b1 = b2;
+    }
   }
 }
 

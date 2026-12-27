@@ -110,24 +110,17 @@ class Buf {
     for (let j = 0; j < k; j++) for (let i = 0; i < n; i++) this.setPx(i0 + i, j0 + j, c, m);
   }
   shadow(x, y) {
-    const [i, j] = this.ij(x, y);
-    for (let dj = 0; dj < 2; dj++) for (let di = 0; di < 2; di++) {
-      const I = i + di, J = j + dj;
-      if (I >= 0 && J >= 0 && I < this.pw && J < this.ph) this.sh[J * this.pw + I] = 1;
-    }
+    const i = Math.floor((x - this.x0) * PX), j = Math.floor((y - this.y0) * PX), { pw, ph, sh } = this;
+    for (let J = Math.max(0, j); J < j + 2 && J < ph; J++) for (let I = Math.max(0, i); I < i + 2 && I < pw; I++) sh[J * pw + I] = 1;
   }
   // the tinted one-pixel line: a member's pixel meeting nothing or an earlier member darkens
   outline() {
     const { pw, ph, d, mem, flags } = this, out = new Uint8Array(pw * ph);
     for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) {
       const p = j * pw + i; if (!d[p * 4 + 3]) continue;
-      const m = mem[p], fl = flags[m] || 0;
-      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const I = i + di, J = j + dj;
-        const q = I < 0 || J < 0 || I >= pw || J >= ph ? -1 : J * pw + I;
-        if (q < 0 || !d[q * 4 + 3]) { if (!(fl & F_NOEMPTY)) { out[p] = 1; break; } }
-        else if (mem[q] < m && mem[q] !== 0) { out[p] = 1; break; }
-      }
+      const m = mem[p], edge = !((flags[m] || 0) & F_NOEMPTY);
+      const ends = (q) => (q < 0 || !d[q * 4 + 3] ? edge : mem[q] < m && mem[q] !== 0);
+      if (ends(i + 1 < pw ? p + 1 : -1) || ends(i > 0 ? p - 1 : -1) || ends(j + 1 < ph ? p + pw : -1) || ends(j > 0 ? p - pw : -1)) out[p] = 1;
     }
     for (let p = 0; p < pw * ph; p++) if (out[p]) {
       const o = p * 4, k = 0.58;
@@ -146,7 +139,7 @@ class Buf {
 export const frameOf = (b) => {
   const c = Math.cos(b.a), s = Math.sin(b.a);
   return {
-    c, s,
+    c, s, ox: b.x, oy: b.y,
     at: (u, v, z = 0) => [b.x + u * c - v * s, b.y + u * s + v * c - z],
     gy: (u, v) => b.y + u * s + v * c,
     // a frame direction (along u, along v) as a world direction
@@ -160,12 +153,15 @@ const STEP = 0.25;
 // the actors' sort keys run y + 9 (soldiers) / y + 10 (foes) from their y: a front piece keyed at the
 // ground y of its foot gets the same (bridge.js FRONT_KEY)
 const FRONT_KEY = 10.5;
-const mkSplat = (B, Fr, cast) => (u, v, z, m, col) => {
-  const [x, y] = Fr.at(u, v, z);
-  const [i, j] = B.ij(x, y);
-  const c = typeof col === "function" ? col(i, j) : col;
-  if (c) B.setPx(i, j, c, m);
-  if (cast && z > 0.3) { const [gx, gy] = Fr.at(u, v, 0); cast.shadow(gx + OFF[0] * z, gy + OFF[1] * z); }
+// (run some 200,000 times a span: Fr.at and B.ij written out, so it makes no arrays)
+const mkSplat = (B, Fr, cast) => {
+  const { c, s, ox, oy } = Fr;
+  return (u, v, z, m, col) => {
+    const x = ox + u * c - v * s, g = oy + u * s + v * c, i = Math.floor((x - B.x0) * PX), j = Math.floor((g - z - B.y0) * PX);
+    const q = col(i, j);
+    if (q) B.setPx(i, j, q, m);
+    if (cast && z > 0.3) cast.shadow(x + OFF[0] * z, g + OFF[1] * z);
+  };
 };
 
 // a box in the frame: its visible upright faces (outward normal looking south), then its top
@@ -210,8 +206,13 @@ export const planSpan = (b, kind) => {
   const sp = SPEC[kind], Fr = frameOf(b), half = (b.d1 - b.d0) / 2, hw = sp.hw;
   const wetUV = (u, v) => { const [x, y] = Fr.at(u, v, 0); return inRiver(x, y, 0); };
   // the water's run along the span, over the deck's whole width (a skew crossing runs long)
+  // (each line across asked from its two ends inward, only as far as could still widen the run)
   let uN = Infinity, uS = -Infinity;
-  for (let v = -hw; v <= hw; v += 1.5) for (let u = -half - 30; u <= half + 30; u += 0.5) if (wetUV(u, v)) { if (u < uN) uN = u; if (u > uS) uS = u; }
+  const us = []; for (let u = -half - 30; u <= half + 30; u += 0.5) us.push(u);
+  for (let v = -hw; v <= hw; v += 1.5) {
+    for (let i = 0; i < us.length && us[i] < uN; i++) if (wetUV(us[i], v)) uN = us[i];
+    for (let i = us.length - 1; i >= 0 && us[i] > uS; i--) if (wetUV(us[i], v)) uS = us[i];
+  }
   if (uN === Infinity) { uN = -half + 8; uS = half - 8; }
   const Z = sp.Z, arch = !!sp.arch;
   let A, B, lo, hi, R, z, dz;
@@ -319,17 +320,17 @@ export const bakeSpan = (pl) => {
     }
     // the piles: posts (raked on a trestle, upright on today's bridge), lit on the sun's side, wet at the foot
     for (const u of bents) {
-      const m = BK.member(), top = z(u);
+      const m = BK.member(), top = z(u), wetFoot = wetUV(u, fv(0, u));
       for (let zz = -0.6; zz <= top; zz += STEP) for (let du = -W2; du <= W2; du += STEP) {
         P.splat(u + du, fv(zz, u), zz, m, (i, j) => {
           const sideLit = (du * Fr.n(1, 0)[0]) * -LV[0] > 0.25 || (up && (s * Fr.n(0, 1)[0]) * LV[0] > 0.1 && Math.abs(du) < W2 - 0.3);
           let c = face(WOOD, (sideLit ? 4.5 : Math.abs(du) > W2 - 0.3 ? 1.8 : 3.2) + ST, nx * 0.9, ny * 0.9, BAT, i, j, 2.8);
-          if (zz < 1.4 && wetUV(u, fv(0, u))) c = mix(c, WOOD_WET, 0.6);
+          if (zz < 1.4 && wetFoot) c = mix(c, WOOD_WET, 0.6);
           return c;
         });
       }
       const [fx, fy] = Fr.at(u, fv(0, u), 0);
-      if (wetUV(u, fv(0, u))) feet.push({ x: fx, y: fy, r: 0.9 });
+      if (wetFoot) feet.push({ x: fx, y: fy, r: 0.9 });
       // the cap's end, past the deck
       block(P, u - 0.8, u + 0.8, s > 0 ? hw : -hw - 2.2 - OUT, s > 0 ? hw + 2.2 + OUT : -hw, top - 1.6, top - 0.2, WOOD, 3.6, BK.member());
     }
@@ -342,12 +343,12 @@ export const bakeSpan = (pl) => {
     // the crib at each abutment (a trestle's): logs laid flat, their battered face
     if (!arch) for (const [c0, c1] of [[A, A + 3], [B - 3, B]]) {
       const m = BK.member();
-      for (let u = c0; u <= c1; u += STEP) for (let zz = -0.5; zz <= Z - 1.2; zz += STEP) {
+      for (let u = c0; u <= c1; u += STEP) for (let zz = -0.5, wetFoot = wetUV(u, fv(0, u)); zz <= Z - 1.2; zz += STEP) {
         P.splat(u, fv(zz, u), zz, m, (i, j) => {
           const course = ((zz + 0.6) % 1.6 + 1.6) % 1.6;
           let c = face(WOOD, course < 0.45 ? 1.6 : 3, nx * 0.9, ny * 0.9, BAT, i, j, 2.8);
           if (Math.abs(u - c0) < 0.4 || Math.abs(u - c1) < 0.4) c = face(WOOD, 4.2, nx, ny, 0.3, i, j);   // log ends
-          if (zz < 1.2 && wetUV(u, fv(0, u))) c = mix(c, WOOD_WET, 0.55);
+          if (zz < 1.2 && wetFoot) c = mix(c, WOOD_WET, 0.55);
           return c;
         });
       }
@@ -365,17 +366,17 @@ export const bakeSpan = (pl) => {
     for (const s of [-1, 1]) {
       const m = BK.member(), v0 = hw + OUT + BAT * Z * 0.2, len = arch ? 4 : 8;
       for (let k = 0; k <= len; k += STEP) {
-        const f = k / len, h = H0 * (f < 0.34 ? 1 : f < 0.67 ? 0.68 : 0.38);   // three steps down, outward
+        const f = k / len, h = H0 * (f < 0.34 ? 1 : f < 0.67 ? 0.68 : 0.38), wetFoot = wetUV(far, s * (v0 + k));   // three steps down, outward
         for (let zz = -0.8; zz <= h; zz += STEP) P.splat(far, s * (v0 + k), zz, m, (i, j) => {
           const course = ((zz + 0.8) % 1.5 + 1.5) % 1.5;
           let c = face(WOOD, course < 0.4 ? 2.4 : 3.9, nx, ny, 0.2, i, j);
           if (Math.abs(f - 0.34) < 0.03 || Math.abs(f - 0.67) < 0.03 || f > 0.97) c = face(WOOD, 4.6, nx, ny, 0.3, i, j);   // log ends at each step
           if (zz > h - 0.7) c = face(TURF, 3.3, 0, 0, 1, i, j);          // turf on its top
-          if (zz < 1.2 && wetUV(far, s * (v0 + k))) c = mix(c, WOOD_WET, 0.6);
+          if (zz < 1.2 && wetFoot) c = mix(c, WOOD_WET, 0.6);
           return c;
         });
         const [fx, fy] = Fr.at(far, s * (v0 + k), 0);
-        if (k > 1 && k < len - 1 && Math.round(k * 4) % 12 === 0 && wetUV(far, s * (v0 + k))) feet.push({ x: fx, y: fy + 0.5, r: 1.2, wall: true });
+        if (k > 1 && k < len - 1 && Math.round(k * 4) % 12 === 0 && wetFoot) feet.push({ x: fx, y: fy + 0.5, r: 1.2, wall: true });
       }
     }
   }
@@ -616,23 +617,22 @@ export const bakeSpan = (pl) => {
   const sh = BK.sh, d = BK.d, pw = BK.pw, ph = BK.ph, SHC = SHADE.map((v) => v * 0.6);
   const out = new Uint8ClampedArray(pw * ph * 4);
   const inv = { c: Fr.c, s: Fr.s };
+  const dry = (i, j) => i < 0 || j < 0 || i >= pw || j >= ph || !sh[j * pw + i];
   for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) {
-    const p = j * pw + i, x = BK.x0 + (i + 0.5) / PX, y = BK.y0 + (j + 0.5) / PX;
+    const p = j * pw + i, o = p * 4;
+    if (d[o + 3]) { out[o] = d[o]; out[o + 1] = d[o + 1]; out[o + 2] = d[o + 2]; out[o + 3] = 255; continue; }
+    const x = BK.x0 + (i + 0.5) / PX, y = BK.y0 + (j + 0.5) / PX, dx = x - b.x, dy = y - b.y, u = dx * inv.c + dy * inv.s, v = -dx * inv.s + dy * inv.c;
+    const gap = u > A && u < B ? hw + OUT + BAT * Z + 4 - Math.abs(v) : 0;
+    if (!sh[p] && gap <= 0) continue;                  // neither in the shadow nor beside the level part
     const wet = inRiver(x, y, 0);
     let a = 0;
     if (sh[p]) {
-      let ring = 0;
-      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const I = i + di, J = j + dj; if (I < 0 || J < 0 || I >= pw || J >= ph || !sh[J * pw + I]) ring = 1; }
+      const ring = dry(i + 1, j) || dry(i - 1, j) || dry(i, j + 1) || dry(i, j - 1);
       a = ring ? (bay(i, j) < 0.7 ? SH_A * 0.9 : 0) : SH_A;
       if (!wet) a *= 0.72;
     }
-    if (wet) {
-      const dx = x - b.x, dy = y - b.y, u = dx * inv.c + dy * inv.s, v = -dx * inv.s + dy * inv.c;
-      if (u > A && u < B) { const gap = hw + OUT + BAT * Z + 4 - Math.abs(v); if (gap > 0) a = Math.max(a, Math.min(0.42, 0.18 + gap * 0.025)); }
-    }
-    const o = p * 4;
-    if (d[o + 3]) { out[o] = d[o]; out[o + 1] = d[o + 1]; out[o + 2] = d[o + 2]; out[o + 3] = 255; }
-    else if (a > 0) { out[o] = SHC[0]; out[o + 1] = SHC[1]; out[o + 2] = SHC[2]; out[o + 3] = Math.round(a * 255); }
+    if (wet && gap > 0) a = Math.max(a, Math.min(0.42, 0.18 + gap * 0.025));
+    if (a > 0) { out[o] = SHC[0]; out[o + 1] = SHC[1]; out[o + 2] = SHC[2]; out[o + 3] = Math.round(a * 255); }
   }
   BK.d = out;
   const back = { cv: BK.canvas(), x0: BK.x0, y0: BK.y0, w: BK.pw / PX, h: BK.ph / PX };
