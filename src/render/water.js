@@ -2350,8 +2350,9 @@ export const drawPond = (ctx, p, time) => {
 
 // The board's rivers, baked together (so where two meet they merge), with
 // the rocks the current foams round.
+// (by the sun's name, as the ground is kept, not DAY.v: a card of another hour looked at and left would lose a finished ground its foam)
 const BOARD = { key: "", rocks: [] };
-const boardKey = () => `${REALM.id}|${RIVERS.length}|${RIVERS[0]?.pts.length}|${PONDS.length}|${REALM.water?.deep}|${DAY.v}`;
+const boardKey = () => `${REALM.id}|${RIVERS.length}|${RIVERS[0]?.pts.length}|${PONDS.length}|${REALM.water?.deep}|${DAY.id}`;
 
 // Painted once into the ground layer (world.js groundLayer, after the road
 // and the chapter's road art): every pond and every river, still.

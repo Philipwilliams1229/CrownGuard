@@ -12,7 +12,7 @@ import { W, H, PATH_HALF, RES, WALL_W, MX, MXR, mulberry32 } from "../data/const
 const SW = W - (MXR - MX);
 import { REALM } from "../data/maps.js";
 import { tintRing, mirrorsFor } from "./scenery-gwpix.js";
-import { DAY } from "../data/sun.js";
+import { DAY, onBoard } from "../data/sun.js";
 import { castShadowSteps } from "./sceneryday.js";
 import { steps, finish } from "./steps.js";
 import { decorShadowSteps, decorShadowItem } from "./scenery.js";
@@ -1519,6 +1519,9 @@ export const setEdgeCasters = (key, items) => { if (key !== EDGE.key) EDGE = { k
 export function groundLayer() { finish(groundSteps()); return layer; }
 let going = null;   // { key, cv, it }: a ground part way through its bake
 const dropGoing = () => { if (going) { going.it.return(); release(going.cv); } going = null; };
+// (another board or sun: what it had gathered to lay is given back with the rest. Gone on with when the player came back to its card, it cast
+// its shadows from trees no longer there)
+onBoard(dropGoing);
 // its bake, in steps (steps.js): begun, or gone on with from where it was left
 export function* groundSteps() {
   const key = `${REALM.id}|${PTS.length}|${PTS[0]}|${PTS[PTS.length - 1]}|${RES}|${PATH_HALF}|${DAY.on ? DAY.id : ""}|${DAY.on && DAY.len > 0 ? EDGE.key : ""}${ovhOn() ? `|ovh:${OVH.key()}` : ""}`;

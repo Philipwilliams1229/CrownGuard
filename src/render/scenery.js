@@ -1091,8 +1091,9 @@ const SPRITES = new Map();
 // which sprite each piece on the board stamps, so a frame doesn't work its look and key out again (a piece is its
 // board's own object). Reset with SPRITES, always: what it holds is released with them
 let SPR_OF = new WeakMap();
-// a new sun (data/sun.js): every piece re-bakes (its lit side, its warm edge, the pix sculpts in it)
-const dropSprites = () => { releaseDeep(SPRITES); SPRITES.clear(); SPR_OF = new WeakMap(); release(GATE.cv); GATE.cv = null; GATE.key = ""; dropGateGoing(); };
+// a new sun or board (data/sun.js): every piece re-bakes (its lit side, its warm edge, the pix sculpts in it), and the gate is forgotten
+// whole: a board come back to later in the visit is then painted as the first time (its wood asked the old crag, and lost some shade)
+const dropSprites = () => { releaseDeep(SPRITES); SPRITES.clear(); SPR_OF = new WeakMap(); release(GATE.cv); GATE.cv = null; forgetGate(); };
 onBoard(dropSprites);
 // how many bakes the scenery holds, and their pixels (for the lab pages)
 export const sceneryBakeStats = () => { let px = 0; for (const sp of SPRITES.values()) px += sp.cv.width * sp.cv.height; return { n: SPRITES.size, mb: +(px * 4 / 1048576).toFixed(1) }; };
