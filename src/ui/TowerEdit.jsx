@@ -1,6 +1,6 @@
 // ============ THE TOWER EDIT MENU (pieces) ============
 // What the tray turns into when a tower on the board is selected (owner,
-// 2026-09-30; the sketch is in CLAUDE.md "The tower menu is the tray"):
+// 2026-09-30; the sketch is in notes/ui.md "The tower menu is the tray"):
 //   the BANNER   - picture, name, level pips, the ⓘ, the form's numbers and
 //                  its service record (kills, dps);
 //   the TARGETS  - one slim bar that drops its choices down over the panel;

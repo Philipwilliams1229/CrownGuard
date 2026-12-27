@@ -5,9 +5,10 @@ description: Put a signed-off new-style Crownguard figure (a concept/hero-rig-<n
 
 # A finished figure into the game
 
-The road the five heroes and five followers took (CLAUDE.md "The new heroes are in the game" and "The heroes'
+The road the five heroes and five followers took (`notes/heroes-look.md` "The new heroes are in the game" and "The heroes'
 followers are in too"; rulebook `art/CHARACTER-DESIGN.md` "Getting a figure into the game"). Only signed-off files
-go in. Keep `CLAUDE.md` and the rulebook current in the same commit.
+go in. Keep `notes/heroes-look.md` (a foe: `notes/foes-look.md`, a crew: `notes/halls-look.md`) and the rulebook current in the
+same commit. PixelLab figures take their own build scripts: `notes/foes-look.md` "The Greenwood", `notes/heroes-look.md` "Ysolde is PixelLab's own figure".
 
 ## 1. Generate its data
 - Add the name to `scripts/build-hero-sheets.mjs` (`HEROES` or `FOLLOWERS`; a clip that duplicates another can be

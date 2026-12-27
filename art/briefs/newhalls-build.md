@@ -13,7 +13,7 @@ Look only: no rule, number or timing in the engine changes, and every sim stays 
    `src/engine/muzzles.js`, and what it looks like: run the hallstrip and shotlab commands below with `kind=archer`.
 3. Your halls' files `src/render/halls/<kind>.js` whole: what moves, on which clock (t.cd, t.anim, t.lastAim, idle, noFolk...), and
    which live effects the hall draws itself. Your engine's shot points in `src/engine/muzzles.js`.
-4. CLAUDE.md's notes on your halls (grep the kind).
+4. `notes/halls-look.md`, and `notes/towers.md` for your halls (grep the kind).
 
 ## The road
 1. **Animate.** `scripts/pixellab/run.py` (header) from your scratch folder `/tmp/claude-0/s/219001787376/scratchpad/<your prefix>/`, LIM=3.

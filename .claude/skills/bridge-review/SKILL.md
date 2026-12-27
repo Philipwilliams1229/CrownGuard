@@ -7,7 +7,8 @@ description: Check, fix or review any bridge in Crownguard against the bridge ru
 
 The owner, after sending bridges back round after round, made `art/BRIDGES.md` the law for every bridge.
 Read it first, every time: the engine numbers a bridge must fit, the physics, the owner's decisions and the
-9-question checklist. This skill is the loop that applies it.
+9-question checklist. This skill is the loop that applies it. The boards the bridges stand on (which chapter is on the
+overhaul, `PLANS`, `KINDS`): `notes/boards-and-scenery.md`.
 
 ## 1. Know what you are touching
 
@@ -62,6 +63,6 @@ every check lie.
 
 Report per span: what failed, what changed, the pair, and anything NOT CHECKED (a skiff actually passing under
 is not shot by these tools; say so). When the owner decides something new about bridges, add it to
-`art/BRIDGES.md` (the decisions list and the table) and to CLAUDE.md's "Bridges follow one rulebook" in the same
+`art/BRIDGES.md` (the decisions list and the table) and to `notes/boards-and-scenery.md` "Bridges follow one rulebook" in the same
 commit. Artists briefed on a bridge get `art/BRIDGES.md` and this skill's checklist; the artist profile already
 requires the section 8 answers in their report.

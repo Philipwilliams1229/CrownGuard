@@ -1,7 +1,7 @@
 # Hero rig: animate the new hero designs on the game's own skeleton (handover, 2026-12-12)
 
 ## Why this exists
-Round 22 (art/briefs/hero-style.md "# Round 22"; CLAUDE.md "Round 22") gave the five picked hero designs walks,
+Round 22 (art/briefs/hero-style.md "# Round 22"; `notes/hero-style-rounds.md` "Round 22") gave the five picked hero designs walks,
 side / back views and attacks. The owner turned the whole round down: "oh boy. Listen i need you to go back and
 look at the animations we hade for these guys, how their bodies are rigged up, skeleton logic, etc. and try again.
 Take your time ... Use as many opus agents as you want", then "wrens joints are all the wrong way."
@@ -56,13 +56,13 @@ before | after, reuse a drawing only where it is right (heads, torsos), never th
    APNG), not only strips; put it beside the game's own Wren playing the same clip.
 4. Then one Opus artist per hero on the proven rig, in parallel; each owns its hero's stamps and tuning only.
 5. One page for the owner with every loop playing: the game's figure | round 22 (rejected) | the rigged retry, per
-   hero and clip. Weak spots go to a Fable advisor before the owner sees them (CLAUDE.md, "Who does what").
+   hero and clip. Weak spots go to a Fable advisor before the owner sees them (`notes/how-we-work.md`, "Who does what").
 
 ## Standing notes
 Plain words to the owner, no jargon. Nothing goes in `src/`. No religious symbols on heroes. Artists never search
 outside the repo and run no git that changes anything. Side views were drawn facing right only; whether left is a
 mirror or its own drawing is still an open question to the owner (the game's figures mirror). Osric's mace: resting
-or carried is also still open. Keep CLAUDE.md and art/HERO-DIRECTION.md current.
+or carried is also still open. Keep `notes/heroes-look.md` and art/HERO-DIRECTION.md current.
 
 ## STATUS (2026-12-12, the retry: "round 23")
 Built, concepts only (nothing in `src/`):

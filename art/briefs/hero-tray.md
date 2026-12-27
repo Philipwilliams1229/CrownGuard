@@ -117,6 +117,6 @@ now empty on the right, room to spare. Not built yet.
 
 Owner: "lets do E, but i want it pinned to the bottom of the screen, like the other menu. On the ipad ones you shows
 me its way high up." The column now stands on the screen's foot on every screen (concept/herotray-e.jsx too), and E is
-in the game as `src/ui/HeroRail.jsx` (see CLAUDE.md). Checked headless: phone and iPad, 1 / 2 / 3 / 5 heroes, a tile
+in the game as `src/ui/HeroRail.jsx` (see `notes/heroes-and-soldiers.md`, "Several heroes in one battle"). Checked headless: phone and iPad, 1 / 2 / 3 / 5 heroes, a tile
 picks its hero and moves him, Shield Slam fires for the hero whose tile it is, Change hero swaps Wren for Osric while
 Aldric stays, the Barrowfields (gate low) keeps the column on the wall beside the gate.

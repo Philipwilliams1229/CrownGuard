@@ -5,7 +5,7 @@ Greenwood boards; after that, "we can begin looking at the iron marches" (concep
 picks looks per area; do NOT start building Iron). Work autonomously; the owner is away.
 
 Read first: `art/briefs/overhaul-build-millrace.md` (how the build works: the switch, slots, modules,
-rules for builders, checks), `CLAUDE.md` "The overhaul, built", and `art/briefs/overhaul-round2.md`
+rules for builders, checks), `notes/boards-and-scenery.md` "The overhaul, built", and `art/briefs/overhaul-round2.md`
 (every owner pick). All of that still holds. This brief only adds the roll-out.
 
 ## The boards (realm ids, in campaign order)

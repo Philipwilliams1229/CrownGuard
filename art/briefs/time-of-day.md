@@ -63,7 +63,7 @@ and REPORT it; otherwise ask the lead in your report.
 
 ## Working rules
 
-- Read `CLAUDE.md` "Several sessions at once" and "Default way of working". Never run git commands
+- Read `CLAUDE.md` "Several sessions at once" and `notes/how-we-work.md` "Default way of working". Never run git commands
   that change anything (no add, commit, stash, checkout, restore, reset). Never search outside
   the repo. Scratch files go in `scratchpad/<your name>/` or `.shots/` with your prefix.
 - `node --check <file>` after every edit: one syntax error breaks the shared dev server for all.

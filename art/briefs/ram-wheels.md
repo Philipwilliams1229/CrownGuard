@@ -1,6 +1,6 @@
 # The Siege Ram: four wheels a side, sat on them, an open underside (2026-11-30, owner)
 
-The owner looked at the magic ram animated (CLAUDE.md, "The big ones and the fliers have views too":
+The owner looked at the magic ram animated (`notes/figures.md`, "The big ones and the fliers have views too":
 the crew-less ram driven by a pale-blue ward crystal in an iron cage on the ridge). Their words:
 
 > "Siege ram still need a bit of work, mostly a fourth row of wheels and making sure the body is sat

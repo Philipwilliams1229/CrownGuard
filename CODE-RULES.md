@@ -1,7 +1,8 @@
 # Code rules: speed, memory, saves, tests
 
 Read this before touching `src/engine/`, `src/render/`, the campaign map, the save code or the launch. It is what the December 2026
-speed and bug pass learned, each rule from a fault shown failing first. Art rules live in `art/STYLE-GUIDE.md`.
+speed and bug pass learned, each rule from a fault shown failing first. Art rules live in `art/STYLE-GUIDE.md`; what each part of the
+game does and why, by topic, in `notes/` (the index is in `CLAUDE.md`).
 
 ## Tests to run (each says what it does in its header)
 

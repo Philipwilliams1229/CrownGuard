@@ -61,7 +61,7 @@ this pass unless the owner says so. Large cutscene figures and portraits: LATER 
 
 ## Read first (and point every sub-session at the same)
 
-1. `CLAUDE.md` on your branch (the project's rules; "Several sessions at once" and "Who does what").
+1. `CLAUDE.md` on your branch (the project's rules; "Several sessions at once"), `notes/heroes-look.md`, `notes/how-we-work.md` "Who does what".
 2. `art/pixellab/PIXELLAB-GUIDE.md`: PixelLab's
    tools, costs and the rules that each cost a round to learn. The PixelLab test session was asked to add the whole hero
    pipeline to it; if it has, that section is the recipe.
@@ -150,7 +150,7 @@ Budget: about 120 generations a hero for Phase 2. Report the spend on every page
 - Never upload other people's pictures (the owner's stock examples) to PixelLab: describe them in words.
 - Aldric clean-shaven; Wren's cap and feather, no hood; Hale's moustache.
 - Every question to the owner is one decision with clear options (pick A / B / C).
-- Keep `CLAUDE.md` current: when the first of these heroes lands, add a section saying the heroes are PixelLab figures
+- Keep `notes/heroes-look.md` current: when the first of these heroes lands, add a section saying the heroes are PixelLab figures
   now, how to redo one (this recipe), and where the files live.
 
 ## Report to the owner, each time

@@ -1,7 +1,7 @@
 # Ground, road and trees in look C: the artists' brief (the lead is the Opus session briefing you)
 
 The owner picked look C ("bolder") for the board's ground and trees from the concept round
-(CLAUDE.md, "The roster and scenery concept round"): richer saturation, bigger leaf masses
+(`notes/boards-and-scenery.md`, "The ground's first big pass"): richer saturation, bigger leaf masses
 with bright flecks, deeper cast shadows and stronger highlights, grass in tufts and tone
 patches, a road with pebbles and a worn edge. One change from the concept, in the owner's
 words: "don't make the lanes in the road so obvious" (the concept's two rut lines and the
@@ -13,7 +13,7 @@ for the Greenwood on a small patch; your job is to carry its LOOK onto the real 
 painters, which serve every chapter and every board.
 
 ## Read first
-1. `CLAUDE.md`: "The roster and scenery concept round", "Who does what", "Several sessions at once".
+1. `CLAUDE.md` "Several sessions at once"; `notes/boards-and-scenery.md` "The ground's first big pass"; `notes/how-we-work.md` "Who does what".
 2. `art/STYLE-GUIDE.md`: "The look", "A chapter's own ground", "Water, roads and ground",
    "How to look at your work", and anything the section names about the file you own.
 3. Your file(s), in the parts you need, and `concept/scenery.js` for the look C recipe.

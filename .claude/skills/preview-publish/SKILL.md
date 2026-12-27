@@ -6,7 +6,8 @@ description: Build the whole Crownguard game from the current branch and publish
 # A playable preview of the game
 
 The owner plays branch work in a private Artifact before it goes to `main` (the Blood Moon, the new heroes). The
-preview is the BUILT game; its saves are its own (they don't touch the real game's).
+preview is the BUILT game; its saves are its own (they don't touch the real game's). How a build, its stamp and its saves work:
+`notes/app-launch-and-saves.md`.
 
 ## Known previews (republish these, don't make a second)
 | Preview | Slug |

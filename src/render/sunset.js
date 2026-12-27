@@ -1,6 +1,6 @@
 // ============ THE SUN GOING DOWN (2026-11-22; owner's pick: concept C) ============
 // Reusable: any painter with a 0..1 "sun clock" can call it (the Blood Moon now; sunsets and night
-// maps elsewhere later, CLAUDE.md wishlist). Nothing here tints the whole board: the sunset is told
+// maps elsewhere later, notes/wishlist-and-open-threads.md). Nothing here tints the whole board: the sunset is told
 // by the WORLD (owner, on a flat orange wash: "someone would think their phone is breaking"):
 //   - long shadows: every hall, soldier and ground foe throws a shadow down-right that stretches to
 //     ~2.5x as the sun sinks, then draws back in a little and darkens under the moon (owner: "the

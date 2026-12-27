@@ -7,7 +7,7 @@ description: Show a visual change as a labelled before | after pair, rendered by
 
 The owner judges every visual change from side-by-side pictures ("Before and after appreciated"). Make them
 with `scripts/before-after.mjs`, never by swapping files in the working tree (other sessions share it) and
-never from memory.
+never from memory. (How the owner likes to be shown things: `notes/how-we-work.md`.)
 
 ## The tool
 

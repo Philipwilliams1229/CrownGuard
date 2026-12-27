@@ -6,7 +6,7 @@ TONE stone by stone, weathering and ivy, lit windows, torch and spell light on t
 The Archer hall is done and in the game; it is your worked example. You redraw ONE hall.
 
 ## Read first (in this order)
-1. `CLAUDE.md`: "The tower BUILDINGS", "Several sessions at once".
+1. `CLAUDE.md` "Several sessions at once"; `notes/halls-look.md` (its "Newest rules", then "The tower BUILDINGS").
 2. `art/STYLE-GUIDE.md`: "The look", "Rules for halls (towers)", "The new halls: buildings in
    the pixel sculptor" (the contract, the kit, the rules, the labs).
 3. `src/render/pix/halls.js` (the seam), `src/render/pix/hall-archer.js` (the worked example),

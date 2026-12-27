@@ -8,6 +8,7 @@ description: Check, start or bring back Crownguard's shared dev server (Vite on 
 Every lab page and shot script reads the game from one dev server, `http://127.0.0.1:5173`, shared by every
 session and artist in this folder. A dead server makes every shot fail ("Failed to fetch", timeouts, a blank
 page). Restarting it the wrong way kills other sessions' work, so use the script, never a bare `pkill vite`.
+(Working beside other sessions: `CLAUDE.md` "Several sessions at once"; tests that need a fresh server: `CODE-RULES.md`.)
 
 ## The script
 

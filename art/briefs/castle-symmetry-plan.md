@@ -55,7 +55,7 @@ And: "we can rework archer placement and stuff if that's the problem."
 - concept/castle-before.js: freeze the old numbers (-58 / 90 and the old ballistaSpots) INSIDE
   it so castle-compare.html's "before" pane keeps showing the old castle.
 - Title castle (src/ui/titleArt.js): a later check only.
-- Style guide "The castle" and CLAUDE.md: remove "the north gate tower 35", "its south face
+- Style guide "The castle" and `notes/castle.md`: remove "the north gate tower 35", "its south face
   runs on up as the keep's (one face, no ledge)" and the -80 paragraph; describe the mirror.
 
 ## Crews (free to redesign)

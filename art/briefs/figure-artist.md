@@ -7,7 +7,7 @@ Greenwood horde and every tower crew are already redrawn in the pixel sculptor
 its own `fig-<name>.js`, matching that standard.
 
 ## Read first (in this order; read long files in the parts you need)
-1. `CLAUDE.md`: "The new sprites; the castle pass", "Who does what".
+1. `notes/figures.md` (its "Newest rules", then "The new sprites; the castle pass"), `notes/how-we-work.md` "Who does what".
 2. `art/STYLE-GUIDE.md`: "The new sprites: the pixel sculptor" and "The kit and the rules
    the concepts settled" (the contract, walk pace, four legs, fliers, light, the artists'
    lessons), "The three armies' colours", and "The newer heroes' figures" if you draw a hero.

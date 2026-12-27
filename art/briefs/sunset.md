@@ -9,7 +9,7 @@ The fix (the advisor's diagnosis): **the dark must have an edge, a direction, an
 the world.**
 
 Read first: `art/STYLE-GUIDE.md` (one sun, upper left; pixel rules; performance),
-`.claude/agents/artist.md`, CLAUDE.md "The Blood Moon", then src/render/bloodmoon.js and
+`.claude/agents/artist.md`, `notes/weather-and-time-of-day.md` "The Blood Moon", then src/render/bloodmoon.js and
 src/render/nightlight.js.
 
 Geometry: the sun sets off the LEFT, behind the wood. Its shadow crosses the board left to right;

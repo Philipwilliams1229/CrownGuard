@@ -99,6 +99,6 @@ The Jarl rides a war-mammoth; his shield-maiden rides a great white bear.
 
 The owner paused the concept rounds (characters are being redesigned in another session) and asked for the current drawings
 to go in as placeholders. Everything above is built except: a marker of its own (the boss skull for now), the story clue,
-real special clips (slam, dive, mass raising use the attack clip), front / back views. Details and numbers: CLAUDE.md,
-the wishlist's "Mid-chapter mini-bosses". When the redesigned characters land, replace the four fig files and the afoot
+real special clips (slam, dive, mass raising use the attack clip), front / back views. Details and numbers: `notes/foes.md`,
+"The four lieutenants", the wishlist's old "Mid-chapter mini-bosses". When the redesigned characters land, replace the four fig files and the afoot
 forms (`marshalknight`, `maidenfoot` in pixrigs.js) and keep the type names.

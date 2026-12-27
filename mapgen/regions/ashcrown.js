@@ -1,5 +1,5 @@
 // ============ THE WORLD MAP: Ashcrown's skin (the wild volcanic island; in no chapter) ============
-// A placeholder for a later expansion (CLAUDE.md "The world map rework"). Dark basalt and ash, a scoria cone, live
+// A placeholder for a later expansion (notes/campaign-and-map.md "The new continent"). Dark basalt and ash, a scoria cone, live
 // lava in the crater and down the lobes' seams, wind-bent scrub low on the wet west side, black sand in the coves.
 // Basalt from the Crownlands patch's BAS ramp (style-crown-r2.js); the rest new, kept in the house's flat steps.
 import { R, hx } from "../kit/core.js";

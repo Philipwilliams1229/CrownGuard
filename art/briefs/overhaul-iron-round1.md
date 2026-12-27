@@ -1,6 +1,6 @@
 # The overhaul in the Iron Marches: concept ROUND 1 (2026-11-28, owner: "go, all five")
 
-The Greenwood overhaul is built and live (CLAUDE.md "The overhaul, built" and "The whole Greenwood is on the
+The Greenwood overhaul is built and live (`notes/boards-and-scenery.md` "The overhaul, built" and "The whole Greenwood is on the
 overhaul"). Now the Iron Marches, the same way: concepts first, the owner picks, then ONE board (Ironford)
 built to play, then the rest. This round BUILDS NOTHING INTO THE GAME.
 

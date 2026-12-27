@@ -1,6 +1,6 @@
 # The speed pass (2026-12-26/27, owner: "swarm the codebase ... speed and efficiency. World map rn is actually really laggy")
 
-How it is built and the rules it left: `CODE-RULES.md`. This page is for the owner: what plays or looks different, and what is theirs to decide.
+How it is built and the rules it left: `CODE-RULES.md`. This page is for the owner: what plays or looks different, and what they decided.
 Measured in headless Chromium, live (bcb3f2dd) against new: never seen on a phone.
 
 | | live | new |
@@ -36,37 +36,37 @@ Measured in headless Chromium, live (bcb3f2dd) against new: never seen on a phon
 - Weather and Lighting switches come in over a few seconds. Damage cards for Powder Works, River Watch and Crossbow Company read lower (they counted wrong).
 - The gift line says War Room. Build stamp lower right on phones.
 
-## For the owner to decide (nothing here is done)
+## The owner's answers (2026-12-27, by popup), and what was done
+On main since 13:01 UTC the same day ("Map works great btw"); the changes below followed.
+
 **Rules**
-1. A leaked Grave Amalgam, Gryphon Marshal or Shield-maiden: hearts once, or again for what falls out of it?
-2. Should a retried wave pay hall experience again? It does.
-3. Blowing the horn early pays +25; it once promised +45. The button now says 25. Which?
-4. A foe climbing out of the ground can shoot and claw while nothing can touch it. Wait until it is up?
-5. Halls lose about 1% at each reload to rounding (Steel Tempest up to 10% at 2x / 4x). Mend it? Slightly stronger halls.
-6. Gravity Well says "Yes, even him", but the Troll Warlord and the Rime Jarl walk through it. Change the words or the rule?
-7. A weaker fire sometimes replaces a stronger one. Should the stronger always win? The same for a falcon's mark against Wren's.
-8. Sea monsters burn without being hurt. Should it hurt?
-9. Osric alone against the Head Necromancer under a full moon can last for ever. Let one of them slip away? Magisters held by Hale also take very long.
-10. Musket balls said "punches through armor" and never did; the words are gone. Should they?
-11. Skill ranks that do nothing: Skyknight's, Log Roller's, Wren's Hobbling Shot. New effects, or take them out?
-12. A Trapsmith's old strips count toward his new form's limit. Keep?
-13. The Kraken stays about 95 s when summoned in Free Play. Keep?
+1. A foe that gets through costs what its card says: nothing falls out of it at the gate (Grave Amalgam 6 -> 3, Gryphon Marshal and Shield-maiden 10 -> 5).
+2. A retried wave keeps paying hall experience.
+3. The early horn: "Make it 50". Two gold for each second left, 50 at most (`earlyPay`, engine/actions.js; the button reads it).
+4. A foe climbing out of the ground neither shoots, stands off nor claws until it is up.
+5. The halls' reload rounding stays as it is.
+6. Gravity Well's words: "Only foes immune to slowing walk on."
+7. Fires stack ("Can we make them stack? Maybe at .5 strength for new instances"): hottest whole, a second hall's at half, a third's at a quarter, three at most, a hall never with itself (`engine/fire.js`). Marks do not: the strongest counts, for its own time (`engine/mark.js`).
+8. Sea monsters can't catch fire.
+9. The Head Necromancer, held 22 s without losing a twenty-fifth of his health, breaks away and can't be held for 6 s (`outlasts`).
+10. Armor goes on stopping musket balls.
+11. "Only fix the towers": the Falconry's and Catapult's skill ranks reach the Skyknight's eagle and the Log Roller's logs (`FORM_PERK`, engine/towers.js; a log's "range" is momentum, its "blast radius" its width). Hobbling Shot waits for the owner's pick of a new talent.
+12. A Trapsmith's new traps take the place of those he laid before his path or final, the oldest first.
+13. A Kraken called up in Free Play with no wave on stays until it is killed or the field is swept.
 
 **Looks and comfort**
-14. Behind the victory card, slow the battle to a few pictures a second, as behind the pause menu? Cooler phone, but flags and torches move in steps.
-15. Shorter echo in the music for a cooler phone? Needs the owner's ears.
-16. The Rimewater gates show their rope and beam of shields and skull again. Keep?
-17. The Iron trees' falling leaves always show now. Too much? Should Iron's gatehouse cast a real shadow?
-18. Hall pictures in menus keep the last level's sun on them. Fix them to noon?
-19. While placing a hall on a phone, the ribbon covers grass where a hall can stand, and its X cancels. Move it?
-20. When a phone is turned back, the battle goes on by itself. Wait for a tap?
-21. Wave card: show shields and ranged damage? Storm brief: mention the puddle strike, and the halls lightning never hits?
-22. Which music for Free Play's "Every Army"? Its tiles for campaign-only foes are gone: fine?
-23. The words of the waiting cover, and of "This device wouldn't store that save. Yours is untouched."
+14. Behind the victory card the battle is drawn about four times a second.
+15. Shorter echo: two clips for the owner's ears.
+16. The Rimewater gates' rope and beam stay. 17. So do all the Iron leaves; the Iron gatehouse gets a long shadow of its own.
+18. Hall pictures in menus are always in midday light.
+19. The placing ribbon slides to the bottom of the board when it would be in the way.
+20. A phone turned back waits for a tap; the card's words say so.
+21. The wave preview's foe card shows shields and shooting. The storm's puddle strike and the halls lightning spares are KEPT SECRET: never explain them in the game.
+22. Free Play has a choice of music; the campaign-only foes and the lieutenants can be picked for an army of one's own, and never come by themselves.
+23. The waiting cover's words stay.
 
 **Housekeeping**
-24. Delete the old fallback figures and dead files?
-25. CLAUDE.md is about 447 KB and every session reads all of it. Split it? Sessions would start faster and cost less.
+24. The old fallback figures stay for now. 25. CLAUDE.md is split: a short main file and `notes/`.
 
 ## Not checked
 A real iPhone or iPad, Safari, the iOS app, sound, heat. After the first push: does GitHub Pages compress `figures-*.json`, and does an unchanged file keep its cached copy?

@@ -10,8 +10,8 @@ roster. Repo `philipwilliams1229/crownguard`; work on branch `claude/sleepy-fran
 names another (commit and push there only; no PR; never push `main` unasked).
 
 **Read first, in this order**
-1. `CLAUDE.md`: "Who does what", "The hero style round" from Round 8 on, "The new heroes are in the game",
-   "Several sessions at once".
+1. `CLAUDE.md` (all of it, it is short), `notes/how-we-work.md` "Who does what", `notes/hero-style-rounds.md` from Round 8 on,
+   `notes/heroes-look.md` "The new heroes are in the game".
 2. **`art/CHARACTER-DESIGN.md`: the rulebook. Every rule in it was paid for with an owner's note; follow it and
    keep it current as the owner decides more.**
 3. `art/HERO-DIRECTION.md` (the heroes' picks), `art/briefs/hero-rig.md` (the passes, the owner's words),
@@ -57,5 +57,5 @@ names another (commit and push there only; no PR; never push `main` unasked).
 - No religious symbols or anything cross-like. Every drawing our own.
 - Keep each figure's size class and its army's colours; keep the weapon hand, muzzle and strike frame where the
   engine expects them (the engine and the sims must not change unless the owner asks).
-- Artists stay inside the repo and run no git commands that change anything. Keep `CLAUDE.md` and
+- Artists stay inside the repo and run no git commands that change anything. Keep `notes/heroes-look.md` and
   `art/CHARACTER-DESIGN.md` current in the same commits.

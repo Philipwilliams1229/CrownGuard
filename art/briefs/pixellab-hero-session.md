@@ -7,7 +7,7 @@ run for Ysolde is `art/pixellab/PIXELLAB-GUIDE.md`, section
 
 ## Read first
 
-1. `CLAUDE.md` (the project's rules: "Several sessions at once", "Who does what").
+1. `CLAUDE.md` (the project's rules: "Several sessions at once"; the index), `notes/heroes-look.md`, `notes/how-we-work.md` "Who does what".
 2. The PixelLab guide above, all of it.
 3. `art/pixellab/heroes/README.md` and your hero's `<hero>.md`
    (identity, weapon hand, the owner's past decisions, the art direction).

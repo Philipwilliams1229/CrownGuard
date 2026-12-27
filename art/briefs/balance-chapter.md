@@ -18,7 +18,7 @@ all for each when they're all done." One session a chapter: **rime** (the Rimewa
 - Free Play and the Endless March keep their waves EXACTLY (`scripts/player/hash.mjs`, old tree and new).
 
 ## Read
-`CLAUDE.md` "The headless player and the price pass" (the method and what it found) and your chapter's sections; the header of
+`notes/balance-and-waves.md` "The headless player and the price pass" (the method and what it found) and your chapter's sections; the header of
 `src/data/waves-greenwood.js` (the wave language and the rules of a good wave) and its fifteen levels; `src/data/wave-lines.js`; `src/data/waves.js`
 (`waveSpec`, `marchOut`: a written wave goes through nothing else, so what the old chain did for your army by rule, such as the ram's
 escort, `wallFrom`, landings, the lieutenant and his guard (`lastWave` does this one), you now write or wire yourself);
@@ -41,7 +41,7 @@ your foes in `src/data/enemies.js`; your levels in `src/data/levels-<chapter>.js
 2. **Read the roster and how it leaves:** which foes make each other worse, which are wasted today, which gaps the army has.
 3. **Write every wave of the fifteen levels** in `src/data/waves-<chapter>.js` (`W`, `TEXT`, `WAVES`, as the Greenwood's), wire them in the level file (`waves:`, `tough:`; `push` and
    `finale` then do nothing: remove them), a character for each level, no more than one or two new foes taught a level, the owner's fixed rules kept
-   (CLAUDE.md: e.g. no ram before wave 15, at most three; bosses and lieutenants as they are; every bigger wave its magister).
+   (`notes/foes.md`: e.g. no ram before wave 15, at most three; bosses and lieutenants as they are; every bigger wave its magister).
 4. **Tune, then edit by hand, then replay.** Look for walls (one wave taking most of the lives) and for levels nobody loses.
 5. **You may change, inside your chapter:** its waves, starting gold, `tough`, and its own foes' numbers when the waves alone cannot fix it (few, small, each
    listed old -> new with the reason). **Do not change:** halls, heroes, castle works, prices, XP, other chapters, Free Play. If one of those is the real trouble, measure
@@ -56,7 +56,7 @@ your foes in `src/data/enemies.js`; your levels in `src/data/levels-<chapter>.js
 - Your branch is `claude/balance-<chapter>`, cut from `claude/gifted-newton-bfumzj`. Commit and push there often, and nowhere else. Never `main`, no pull request. Commit lines as the session's own rules say.
 - Files you own: `waves-<chapter>.js`, `levels-<chapter>.js`, your foes' lines in `enemies.js`, `art/hordes/<chapter>/`, `art/briefs/<chapter>-new-foes.md`, `art/briefs/balance-<chapter>.md`,
   `saves/after-<chapter>.json`. Shared files (`waves.js`, `wave-lines.js`, `scripts/player/*`, the engine): small additions only, each named in your report, since three sessions merge into one.
-  Do NOT edit `CLAUDE.md`: write the paragraph you would add at the end of `art/briefs/balance-<chapter>.md` under "FOR CLAUDE.md"; the lead merges it.
+  Do NOT edit `CLAUDE.md` or `notes/`: write the paragraph you would add at the end of `art/briefs/balance-<chapter>.md` under "FOR CLAUDE.md"; the lead merges it into `notes/balance-and-waves.md`.
 - Keep measuring commands short where you can (one level at a time while editing, the full chapter for the before and the after). No subagents unless you are truly stuck.
 - Say plainly what is weak or unproven. The simulated player is a floor, not the owner.
 

@@ -16,7 +16,7 @@ Keening Widow (Hollowfen) went in; the Greenwood was not touched, so its row is 
 The strong player (up to 26 cheap halls, `--fast`, 3 blind tries a level): never loses the Greenwood or the Rimewater;
 loses 12 of 15 Hollowfen levels on all three tries (he builds walls of catapults, which cannot touch a wraith), and only the Citadel Gate that way in the Iron Marches.
 
-By chapter reports: `balance-rime.md`, `balance-hollow.md`, `balance-iron.md`; the Greenwood in CLAUDE.md.
+By chapter reports: `balance-rime.md`, `balance-hollow.md`, `balance-iron.md`; the Greenwood in `notes/balance-and-waves.md`.
 Not checked: a person playing, a phone.
 
 **After this replay** (2026-12-23): the Rimewater got stronger fire (`fireBane` 1.5, the same evening cut to 1.25 on the owner's word; 106 of 120 when replayed at 1.25; the figures here are at 1.5) and a flat 15% blizzard. Its own session replayed that chapter alone: 109 of 120 first tries won, nobody

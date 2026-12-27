@@ -1,12 +1,12 @@
 # Effects, round 2 (owner, 2026-11-16)
 
-The owner, after picking round 1 (CLAUDE.md "The effects pass"): "do the toll, plague burst and
+The owner, after picking round 1 (`notes/effects.md` "The effects pass"): "do the toll, plague burst and
 level-up effects too. Lets also revisit the fire effect, and raising the dead. I actually liked the
 purple and green wispies from the original, but i like the ground look from B better. ... lets make
 sure our builders who pop up the new towers are in the new style as well."
 
 Read first: `art/STYLE-GUIDE.md` (palette, the tinted one-pixel line, one sun from the upper left,
-performance), CLAUDE.md "The effects pass", and `src/render/statusfx.js` (how round 1 bakes and
+performance), `notes/effects.md` "The effects pass", and `src/render/statusfx.js` (how round 1 bakes and
 blits). The round-1 concept page is `fx-concepts.html` + `concept/fx-concepts.js`, built by
 `node scripts/build-fx-concepts.mjs` into `.shots/fx-concepts/` (the lead publishes it).
 

@@ -5,6 +5,8 @@ description: Draw and animate a Crownguard character in the new hand-pixelled st
 
 # A figure in the new style, from still to signed off
 
+**Since 2026-12-24 PixelLab draws the figures** (`notes/heroes-look.md`, `notes/foes-look.md`, `art/pixellab/PIXELLAB-GUIDE.md`): read those
+first, and use this skill only for figures already in the hand-pixelled style (the heroes' followers) or when the owner asks for it.
 The rulebook is `art/CHARACTER-DESIGN.md`: read ALL of it first; this skill is the order of work and the tools.
 Worked examples: the five heroes (`concept/hero-rig-<aldric|wren|osric|hale|ysolde>.js`) and the five followers
 (`concept/hero-rig-<squire|archer|templar|watchman|apprentice>.js`, stills `concept/roster-<name>.js`). The briefs that

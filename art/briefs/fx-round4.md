@@ -3,7 +3,7 @@
 The owner asked Fable for a sweep of the game's moving effects that still lag behind the effects
 pass (statusfx.js, rings.js, flames.js: baked pixel frames, tinted one-pixel line, one sun from the
 upper left). Its report is `scratchpad/fable-sweep/report.md`. This round shows the owner A / B / C
-concepts beside TODAY for the picked effects, as Rounds 1-3 did (CLAUDE.md, "The effects pass").
+concepts beside TODAY for the picked effects, as Rounds 1-3 did (`notes/effects.md`, "The effects pass").
 
 ## How the page works
 

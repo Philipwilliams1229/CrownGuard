@@ -28,7 +28,7 @@ The owner is asleep and wants it done by morning. Work autonomously; never wait 
   the whole upgrade may add about 1 ms a frame on the dev Mac in total, so each area gets a
   fraction of a millisecond; water may take the largest share. Memory: phones were once killed
   for memory; say how many MB your new bakes hold and cap or drop caches.
-- **The time of day is binding** (`src/data/sun.js`, CLAUDE.md "The time of day"): a level has one
+- **The time of day is binding** (`src/data/sun.js`, `notes/weather-and-time-of-day.md` "The time of day"): a level has one
   of seven suns. Draw for noon (light upper left); pix sculpts follow the sun by themselves;
   hand-painted pieces are drawn mirrored under an eastern sun (`NO_MIRROR` in scenery-gwpix.js for
   ones that must not turn); a piece's cast shadow is its silhouette made by sceneryday.js: never
@@ -82,7 +82,7 @@ change there? One or two lines: make it and REPORT it. More: ask in your report.
 
 ## Working rules
 
-- Read CLAUDE.md "Several sessions at once" and "Default way of working". Never run git commands
+- Read CLAUDE.md "Several sessions at once" and `notes/how-we-work.md` "Default way of working". Never run git commands
   that change anything. Never search outside the repo. Scratch files: `scratchpad/<your name>/`.
 - `node --check <file>` after EVERY edit: a syntax error breaks the shared dev server for all
   eight agents. Keep the file loadable at every save (finish an edit before saving it).

@@ -46,8 +46,8 @@ reuse what it made, and ask the owner before changing a shared file (`src/render
 
 ## Read first
 
-1. `CLAUDE.md`: "Several sessions at once", "Who does what", "Ysolde is PixelLab's own figure", "Every hero redone with
-   PixelLab".
+1. `CLAUDE.md` "Several sessions at once"; `notes/foes-look.md`; `notes/heroes-look.md` ("Ysolde is PixelLab's own figure", "Every hero redone with
+   PixelLab"); `notes/how-we-work.md` "Who does what".
 2. `art/pixellab/PIXELLAB-GUIDE.md`, all of it (the tools, the rules that cost a round each, the hero recipe).
 3. `art/pixellab/heroes/README.md`: the owner's art direction ("a dark fantasy vibe but with brighter color
    direction ... medieval fair vibes for the colors"). The hordes follow the same direction, as foes: menacing,
@@ -161,7 +161,7 @@ walk bow-legged), facing south-east, holding its weapon the way today's does.
 
 ## The page for the owner
 
-One private Artifact per pass (the concept-round skill; pictures inlined as WebP data, see CLAUDE.md "Concept pages
+One private Artifact per pass (the concept-round skill; pictures inlined as WebP data, see `notes/how-we-work.md` "Concept pages
 carry their pictures INSIDE the page"; test it served alone). Per foe, one row: TODAY's figure (its side walk frame,
 `concept-render.mjs`), A, B, and a hero standing beside them for scale: each at true size AND at 4x (nearest
 neighbour). Name each picture plainly. End the page with ONE ask: "Which foes meet your standard as they are, and
@@ -181,8 +181,8 @@ under their character. Before each owner-facing turn, `db_list` the open pages f
 bring them back, can you include a description of what each enemy does in the game? I want to make sure they match up
 design and description"). On EVERY review page (first pass, tries, animations), beside each foe: a few plain lines on
 its role and how it fights, and any special rule (shield pips, heals, raises the dead, falls off and walks on, flies,
-splits, summons, stands off and shoots...), taken from the game's own data (`src/data/enemies.js`, and CLAUDE.md's
-notes on that foe), never guessed. The owner checks the design against it.
+splits, summons, stands off and shoots...), taken from the game's own data (`src/data/enemies.js`, and the
+notes on that foe in `notes/foes.md` or `notes/foes-hollow-and-rime.md`), never guessed. The owner checks the design against it.
 
 ## Files and git
 
@@ -191,7 +191,7 @@ notes on that foe), never guessed. The owner checks the design against it.
   so (that is a later phase, on the heroes' recipe).
 - Commit to your own branch only, staging your own paths. Push only that branch. Never push or merge `main`.
 - At the end, append what you learned to "Lessons" below (what tool, prompts and sizes worked, what failed, the
-  cost), so the next chapter's session starts ahead. Keep CLAUDE.md current in the same commit (a short section
+  cost), so the next chapter's session starts ahead. Keep `notes/foes-look.md` current in the same commit (a short section
   "The hordes redone with PixelLab" pointing here, added by the first session, updated by each).
 
 ## The chapters
@@ -226,13 +226,13 @@ the caged-crystal staff), ram (Siege Ram: a MAGIC machine now, no crew, the ward
 road), gryphon (Gryphon Knight, flies), unhorsed (Unhorsed Knight: the cavalier's knight on foot) and unseated
 (Unseated Knight: the gryphon's knight on foot): design these two from their mounted knights' looks.
 Notes for the Iron session:
-- **The gryphon's look was approved by the owner on 2026-11-30** after five rounds (CLAUDE.md "The gryphon's wings": layered
+- **The gryphon's look was approved by the owner on 2026-11-30** after five rounds (`notes/figures.md` "The gryphon's wings": layered
   eagle wing, golden-eagle head, legs held in flight with talons in front and hooves behind, the knight sitting where he
   is). Look A keeps all of it. The cavalier and gryphon stay at a soldier-rider's size (owner: "keep those riders down to
   the same size as the normal troops").
 - **The ram is a machine, not a creature**, ~102 x 61 board px today: try PixelLab's object tools
   (`create_object_pro_flash`, then `animate_object` for the roll and the glowing crystal) if the character tool won't
-  hold its shape, and report which worked. Its wheels: four a side, sitting ON the axles (CLAUDE.md "Its wheels").
+  hold its shape, and report which worked. Its wheels: four a side, sitting ON the axles (`notes/figures.md` "Its wheels").
 - Mounts: look for a horse template in `animate_character` (`search_help` is free) the way the wolf used the dog's.
 
 ## Lessons (each chapter's session adds here)

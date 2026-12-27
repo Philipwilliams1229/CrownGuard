@@ -4,7 +4,7 @@ Owner: "all towers have some kind of light source after hitting level 2, except 
 This doesn't mean take it away from the ones that already have it."
 
 Read first: `art/STYLE-GUIDE.md` ("The new halls", light, one sun), `.claude/agents/artist.md` (standing
-rules), CLAUDE.md "The Blood Moon" (the night look). The night lighting is DONE in code: every entry in a
+rules), `notes/weather-and-time-of-day.md` "The Blood Moon" (the night look). The night lighting is DONE in code: every entry in a
 hall spec's `lights` list (`{ key, x, y, r, col, a, k? }`, art px from the hall's anchor) is lit at night
 by `src/render/pix/halls.js` (warm colours as fire, others as magic light). So a hall form "has a light"
 when it DRAWS a light source (a lantern, torch, brazier, fire basket, hanging lamp, lit window...) AND

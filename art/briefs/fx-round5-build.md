@@ -39,7 +39,7 @@ The owner's picks on "Crownguard Effects Concepts, Round 5" (concepts in `concep
 - The concepts lab paints TODAY with the game's own painters: `/fx-concepts.html?only=burn5` (or
   `raise5`, `frostnova5`) -> `.shots/fxc_<row>_today.png` is now YOUR game version; compare it with the
   owner's pick in the same row (`_B.png`, and `_C.png` for the nova). That is the main check.
-- Then on the real engine: `shotlab.html` (CLAUDE.md, "The new sprites": `&set=` lays fields on the
+- Then on the real engine: `shotlab.html` (`notes/figures.md`, "The new sprites": `&set=` lays fields on the
   lab's foes, e.g. `burnUntil:9e9`), or a Free Play board in your own tab.
 - Every frame, both facings, the zoom-1 (board size) look, a dark Hollow ground. Report anything weak
   or NOT CHECKED plainly (`.claude/agents/artist.md` standing rules).

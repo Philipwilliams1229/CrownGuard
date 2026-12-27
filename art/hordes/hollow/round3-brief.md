@@ -1,7 +1,7 @@
 # Hollowfen round 3 (2026-12-24): the owner's notes on four foes
 Shared rules for every artist here. Read `art/briefs/pixellab-hordes.md` ("Big figures must stay crisp", "One finish"),
 `art/hordes/hollow/anim-round2.md` (the foes' PixelLab ids, sizes and lessons) and the end of `PICKS.md` first.
-- Own ONLY the files your job names. Never touch `scripts/crisp.py`, `src/`, `CLAUDE.md`, another foe's frames. No git commands that change
+- Own ONLY the files your job names. Never touch `scripts/crisp.py`, `src/`, `CLAUDE.md`, `notes/`, another foe's frames. No git commands that change
   anything. Stay in the repo and the session scratchpad. Never write the PixelLab token anywhere; never upload other people's pictures.
 - PixelLab: tools `mcp__pixellab-cloud__*` (load with ToolSearch). At most 2 jobs at once per artist. Downloads only through
   https://api.pixellab.ai/mcp/characters/<id>/download. Say how many generations you spent.

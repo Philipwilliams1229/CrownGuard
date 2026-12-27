@@ -1,5 +1,5 @@
 // ============ FIGURE: the Knights Errant ============
-// The Knight Garrison's second path (CLAUDE.md "Knights Errant replace the Berserker path"):
+// The Knight Garrison's second path (notes/towers.md "Knights Errant replace the Berserker path"):
 // gunmetal plate, a forest-green surcoat with a brass chevron on the breast, a green kite
 // shield with a brass chevron, brass at the brow, the belt and the hinge, a closed bascinet
 // whose pointed visor (a hound's snout) is pushed up over the brow so the face reads, and a

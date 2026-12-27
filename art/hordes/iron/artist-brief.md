@@ -76,7 +76,7 @@ no crosses. 7. Matches the heroes' outline and shading, and sits beside levy-A a
   from sallet to sabaton, oxblood surcoat with dagged brass hem, a short torn riding cape, small dented heater shield
   on the far arm, an arming sword. Scuffed, dazed-grim. Canvas 64. Do it AFTER the cavalier so it matches.
 - **gryphon** (Gryphon Knight), 64 tall with raised wings and lance, ~77 long: **A keeps the owner-approved look in
-  full** (CLAUDE.md "The gryphon's wings"): a golden-eagle head with a flat crown, gold-orange eye under a steel brow
+  full** (`notes/figures.md` "The gryphon's wings"): a golden-eagle head with a flat crown, gold-orange eye under a steel brow
   plate, hooked horn beak with yellow cere; steel crinet down the neck and steel peytral over a feathered brown breast;
   a tawny lion barrel and haunch, hind legs hanging with bent knees ending in dark HOOVES; eagle forelegs reaching
   forward-down with golden talons; a lion tail with a dark tuft; layered feathered eagle wings raised (pale leading

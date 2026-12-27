@@ -4,7 +4,7 @@ NOTHING here is built or drawn. The owner said "then we can begin looking at the
 Greenwood showed that the owner picks a look per area from concepts, so these are the questions a first
 Iron concept round should answer. Put them to the owner before any artist starts.
 
-What the owner has already said that bears on Iron (art/briefs/overhaul-round2.md, CLAUDE.md):
+What the owner has already said that bears on Iron (art/briefs/overhaul-round2.md, `notes/boards-and-scenery.md`):
 - Bridges: the HUMPBACK stone bridge for Iron and the Hollow; decks matching each area's road.
 - Decor: "Iron and the graveyard need polish"; C's cliff edges and rock walls liked; a light source in
   every lived-in place; rocks by the rock rule (stacked loaves, nothing pointing at the camera).

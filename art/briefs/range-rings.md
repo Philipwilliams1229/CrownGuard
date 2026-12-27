@@ -4,7 +4,7 @@ range ring looks dated next to the new stuff")
 Today (`src/render/draw.js`, `rangeRing` / `fullRing` / `musketRing` / `drawRanges`, ~lines 224-312): a
 turning ring of square ticks (two on, two off), a flat translucent disc fill drawn with a smooth
 `ctx.arc`, and a flat 40x40 square under the build ghost. Make them belong with the new pixel art
-(`art/STYLE-GUIDE.md`; the effects pass in CLAUDE.md; `src/render/halls/pixrings.js` and
+(`art/STYLE-GUIDE.md`; the effects pass in `notes/effects.md`; `src/render/halls/pixrings.js` and
 `src/render/rings.js` for stepped pixel rings; `src/render/inktint.js` for the tinted line).
 
 ## Keep (they are the player's measure, not decoration)

@@ -6,8 +6,9 @@ description: Run a Crownguard art concept round (wide A/B/C options, then narrow
 # A concept round, start to finish
 
 The owner judges looks; you (the lead) run the round and only show checked, finished work. The rules
-behind each step live in CLAUDE.md ("Who does what", "The concept loop that works") and
-`art/STYLE-GUIDE.md`; this is the order to do them in. Talk to the owner in plain words.
+behind each step live in `notes/how-we-work.md` ("Who does what", "The concept loop that works") and
+`art/STYLE-GUIDE.md`; what was already offered and turned down is in the topic's own notes file (`notes/effects.md`,
+`notes/halls-look.md`, `notes/boards-and-scenery.md`, `notes/figures.md`, `notes/foes-look.md`: read it before the brief); this is the order to do them in. Talk to the owner in plain words.
 
 ## 1. Brief
 - Read the thing as it is today, whole (its file, its clips, its labs), and render TODAY's frames. Name
@@ -63,5 +64,5 @@ behind each step live in CLAUDE.md ("Who does what", "The concept loop that work
 - `publish_files` with the one `index.html`, a new private Artifact per round ("Crownguard <Thing>
   Concepts", "..., Round 2"), icon one generic word. Give the owner the link, two or three lines per
   option, your recommendation, and ONE question: which pick (and what to change).
-- Note the round in CLAUDE.md (a dated paragraph: files, brief, slug, picks so far) and keep the brief
+- Note the round in the topic's file in `notes/` (a dated paragraph: files, brief, slug, picks so far) and keep the brief
   current. Commit only if asked; never push from a round.

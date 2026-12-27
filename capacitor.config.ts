@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 // The iOS app (and one day the Android one): Capacitor wraps the same Vite
 // build the web game ships (dist/) in a native web view. See APP-STORE.md for
-// how a build reaches the App Store, and CLAUDE.md "The iOS app".
+// how a build reaches the App Store, and notes/app-launch-and-saves.md "The iOS app".
 //
 // Never change appId once the app is on the store: it IS the app's identity
 // there. Never set server.hostname / iosScheme either: they make the page's

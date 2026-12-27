@@ -9,8 +9,8 @@ tone, lit facets, real cast shadows to the lower right, each chapter in its own 
 (Greenwood C bold, Iron B worked, Hollow B worked, Rime C bold).
 
 ## Read first
-1. `CLAUDE.md`: "The roster and scenery concept round" (the picks and the ground pass),
-   "Who does what", "Several sessions at once".
+1. `CLAUDE.md` "Several sessions at once"; `notes/figures.md` "The roster and scenery concept round" (the picks),
+   `notes/boards-and-scenery.md` "The ground's first big pass", `notes/how-we-work.md` "Who does what".
 2. `art/STYLE-GUIDE.md`: "The look", "A chapter's own ground", "The new halls" (the kit),
    and the section about your files.
 3. Worked examples: `src/render/scenery-iron.js` `irspruce` / `ircrag` / `irwall` /

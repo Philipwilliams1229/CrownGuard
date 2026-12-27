@@ -18,7 +18,7 @@ readable, toy-like solidity.
   Not grimdark, not chibi.
 - One-pixel dark outline (navy / tinted, not pure black), 24-40 colours.
 
-Sources: CLAUDE.md "The newer heroes", art/STYLE-GUIDE.md "The newer heroes' figures",
+Sources: notes/heroes-and-soldiers.md "The newer heroes", art/STYLE-GUIDE.md "The newer heroes' figures",
 art/STORY.md (each hero's tie to the old king), src/data/bands.js + src/data/heroes/*.js.
 
 ## Second example from the owner (look C)

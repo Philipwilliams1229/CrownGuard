@@ -7,7 +7,7 @@
 The owner, on the Marshal (the usurper king, design B4): "go ahead and give me his animations too. I want that mace to swing
 when he walks. He'll have a few different attacks, like super attacks like our heroes have, be creative."
 
-Read first: CLAUDE.md "The hordes redone with PixelLab", `art/hordes/iron/LESSONS.md`, `art/hordes/iron/anim-brief.md`
+Read first: `notes/foes-look.md` "The hordes redone with PixelLab", `art/hordes/iron/LESSONS.md`, `art/hordes/iron/anim-brief.md`
 (how the army was animated: skeleton-v3 / pixminimax, frame 0 pinned, the input echo dropped, `scripts/army.py` after any
 regeneration). The design is `pass5/marshal-B4.png`; the PixelLab character id is in `ids-r5-marshal.json` (`marshal-B4`).
 His base clips (idle, walk in three views, a normal attack) are drawn by another artist in `frames/marshal/`.

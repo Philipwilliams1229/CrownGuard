@@ -28,7 +28,7 @@
 // nothing, and so does the Endless March after a level is won (`g.victory`; a
 // campaign level's own waves are what teach); UNLOCK_ALL (campaign.js) opens everything for testing.
 //
-// Numbers are PROVISIONAL, pending the owner's playtest: see CLAUDE.md.
+// Numbers are PROVISIONAL, pending the owner's playtest: see notes/campaign-and-map.md, "Tower XP and the hall unlocks".
 
 import { SANDBOX } from "./sandbox.js";
 import { TOWERS } from "./towers.js";

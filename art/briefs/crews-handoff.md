@@ -13,7 +13,7 @@ Write to the owner in plain words, no jargon.
 2. **Read, in this order:**
    - `art/CHARACTER-DESIGN.md`: THE rulebook for every figure (look, motion, checks, working with the owner,
      getting a figure into the game, "Every shooter's shot leaves what is DRAWN"). Everything below assumes it.
-   - `CLAUDE.md`, "The new heroes are in the game" and "The heroes' followers are in too": the road a figure
+   - `notes/heroes-look.md`, "The new heroes are in the game" and "The heroes' followers are in too": the road a figure
      takes from a concept file into the game.
    - `art/STYLE-GUIDE.md`, "Tower crews" (~line 1415: the crews' contract today, their looks, their known weak
      spots) and "The new halls" (~line 1707: the buildings, "The crew decides the building").
@@ -33,7 +33,7 @@ Write to the owner in plain words, no jargon.
 - No religious or cross-like symbols. Every drawing our own.
 - Keep each figure's size class, colours, weapon hand / muzzle / strike frame and timing where the engine
   expects them. The rules and sims don't change unless asked.
-- Keep `art/CHARACTER-DESIGN.md`, `CLAUDE.md` and this brief current in the same commits.
+- Keep `art/CHARACTER-DESIGN.md`, `notes/halls-look.md` and this brief current in the same commits.
 
 ## The crews today
 

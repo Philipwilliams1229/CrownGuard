@@ -39,7 +39,7 @@ const vignetteFor = (ctx, strength) => {
 // The tint and the vignette as ONE multiplied layer, baked once per light (2026-11-22: they were two
 // whole-board passes a frame, the second a live radial gradient). The vignette's own colour is nearly
 // black, so multiplying by it is the same picture to within a shade in the far corners (measured: see
-// CLAUDE.md "A cooler phone"). A realm with a `glow` keeps the old three passes: its glow sits between them.
+// notes/performance-and-crashes.md "A cooler phone"). A realm with a `glow` keeps the old three passes: its glow sits between them.
 // The land past the board darkens and quietens with distance from it (it was the old apron's own
 // `falloff`, apron.js; 2026-12-11 it is ONE pass here, last, over the margin only: the board is untouched).
 // A small mask, one texel per FALL_S world units, laid smooth; baked once per view.

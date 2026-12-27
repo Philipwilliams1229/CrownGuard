@@ -1,5 +1,5 @@
 // ============ THE NATIVE APP'S GLUE ============
-// The iOS app (Capacitor, see capacitor.config.ts and CLAUDE.md "The iOS
+// The iOS app (Capacitor, see capacitor.config.ts and notes/app-launch-and-saves.md "The iOS
 // app") runs this same bundle in a web view. Everything native the game asks
 // for goes through here, so the web build stays the web build: on the web
 // `native` is false and every call below does what a browser tab would.

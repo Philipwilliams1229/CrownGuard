@@ -304,7 +304,7 @@ Line stays 1 px and tones stay three at EVERY size: a small figure simply has fe
 - **Holy figures without holy signs**: the templar's cross and sign became a plain visor slit and a round sun.
 
 ### Getting a figure into the game
-The five heroes are in through generated sheets (see "The new heroes are in the game" in CLAUDE.md for the
+The five heroes are in through generated sheets (see "The new heroes are in the game" in `notes/heroes-look.md` for the
 files, the build script, the switch and what is not wired). A roster figure follows the same road: approved
 concept file -> build script -> generated data in `src/` -> its `PIX` entry -> checked on the real board.
 The followers took it further (2026-12-14): `scripts/build-hero-sheets.mjs` lists them in `FOLLOWERS` (a clip that

@@ -95,7 +95,7 @@ unsaid. `node --check` every module after a scripted edit. Delete scratch PNGs w
 - 2026-11-30, the owner's notes on the review page (db `notes`): the inn 1.5x (O); the beacon's top a plain platform
   with a fire pit and logs, no fencing (O, Opus: a fix that came back weak); ruins re-toned to the castle's stone, a
   step darker, charred and battle-stained, and Gallows Cross's ruin moved off the foes' exit (P); trees never touch
-  the castle (T, the Muster's right edge). To the to-do (CLAUDE.md wishlist): a standalone bridge-logic session, and
+  the castle (T, the Muster's right edge). To the to-do (`notes/wishlist-and-open-threads.md`): a standalone bridge-logic session, and
   the foes' exits reworked in every chapter.
 - 2026-11-30, the notes done and republished (same page, new version): inn 1.5x (WORK_BLOCKS kingsroad 405/64/96/48);
   beacon tops (`iron/work-beacon.js` `beaconTower`, used by places.js); ruins in the castle's stone (places-kit.js);

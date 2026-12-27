@@ -6,7 +6,8 @@ description: Shoot whole Crownguard boards (or a crop of each) on the real game 
 # Board shots
 
 One command shoots each board the way the player sees it, from the running dev server, and lays the shots side
-by side. It only reads: nothing in the repo changes, so artists may run it too.
+by side. It only reads: nothing in the repo changes, so artists may run it too. What each board should look like, and what is parked: `notes/boards-and-scenery.md`; its weather and
+its sun: `notes/weather-and-time-of-day.md` (Lighting and Weather effects are off by default).
 
 ## Before you start
 
