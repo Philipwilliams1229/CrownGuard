@@ -1,0 +1,79 @@
+// PIXELLAB MAP TEST (concept only, 2026-12-27; art/maps/README.md). Fills the Greenwood's scenery slots with PixelLab's pictures
+// for one lab page (pxl-map-lab.html): the ground and water laid from a PixelLab painting by art/maps/tools/quilt.py, every
+// tree, rock, ruin and prop a PixelLab picture stamped at 1 art px = 1 art px, never scaled. Bridges, castle, cave, halls,
+// foes: the game's own. Not imported by src/.
+
+
+let DECOR, forestDepthAt, nearestOnPath, treeLift;   // (handed in: the copies the game itself loaded)
+const T = "/art/maps/greenwood/round1/tries/", B = "/art/maps/greenwood/round1/boards/";
+const load = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("missing " + u)); i.src = u; });
+const hash = (x, y, s = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+// a picture cut to its pixels, its foot = the middle of its lowest rows
+const cut = (im) => {
+  const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data; let a = 1e9, b = -1, t = 1e9, l = -1, sx = 0, n = 0;
+  for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3] > 100) { if (i < a) a = i; if (i > b) b = i; if (j < t) t = j; if (j > l) l = j; }
+  for (let j = l - 14; j <= l; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3] > 100) { sx += i; n++; }
+  return { cv: c, l: a, r: b, t, b: l, fx: Math.round(sx / n), hw: 0 };
+};
+const NEED = { oakA: 4, oakB: 4, pine: 4, birch: 4, willow: 4, rocks: 16, small: 16, ruintower: 4, ruincastle: 4, cottage: 4, mill: 4 };
+// pieces set by hand, [kind, index, foot x, foot y] in board units
+const PLACES = {
+  millrace: [["cottage", 3, 596, 66], ["small", 9, 566, 92], ["small", 10, 646, 58], ["small", 10, 664, 48], ["small", 12, 556, 68], ["small", 15, 576, 116], ["small", 15, 604, 116], ["small", 13, 622, 88], ["small", 0, 630, 76], ["small", 4, 260, 474], ["small", 4, 274, 482], ["small", 3, 330, 60], ["small", 2, 128, 180],
+    ["small", 5, 460, 250], ["small", 6, 698, 470], ["small", 8, 556, 250], ["small", 8, 478, 184], ["small", 8, 553, 330], ["small", 1, 700, 232], ["ruincastle", 3, 706, 268]],
+  greenwood: [["cottage", 1, 672, 58], ["small", 9, 640, 66], ["small", 12, 712, 40], ["small", 10, 716, 66], ["small", 15, 672, 84], ["ruincastle", 0, 298, 152], ["small", 6, 344, 168], ["small", 0, 250, 146], ["small", 1, 380, 60], ["small", 4, 540, 40], ["small", 4, 554, 48], ["small", 3, 526, 30],
+    ["ruintower", 2, 500, 232], ["small", 0, 474, 240], ["small", 2, 530, 238], ["small", 14, 300, 250], ["small", 4, 280, 180], ["small", 5, 230, 520], ["small", 11, 460, 452], ["small", 7, 344, 232]],
+  gullwick: [["cottage", 0, 690, 206], ["ruintower", 0, 692, 288], ["small", 9, 722, 216], ["small", 12, 716, 196], ["small", 15, 700, 316], ["small", 14, 700, 346], ["small", 6, 404, 306], ["small", 4, 680, 50], ["small", 4, 694, 58], ["small", 0, 400, 150], ["small", 1, 186, 26], ["small", 2, 372, 226], ["small", 5, 240, 190], ["ruincastle", 1, 566, 70]],
+};
+const DROP = { millrace: new Set(["rock@700"]), greenwood: new Set(), gullwick: new Set() };
+export async function install(I, o) {
+  ({ DECOR, forestDepthAt, nearestOnPath, treeLift } = o.game);
+  const S = {};
+  await Promise.all(Object.entries(NEED).flatMap(([k, n]) => Array.from({ length: n }, async (_, i) => { (S[k] = S[k] || [])[i] = cut(await load(`${["birch", "oakB", "willow"].includes(k) ? T.replace("tries", "recoloured") : T}${k}/${i}.png`)); })));
+  const ground = await load(o.q.get("gnd") || `${B}${o.realm}.png`);
+  const wat = []; for (let i = 0; i < o.water; i++) wat.push(await load(`${B}${o.realm}_w${i}.png`));
+  const pickOf = (d) => {
+    const r = hash(d.x | 0, d.y | 0), at = (a) => a[Math.floor(hash(d.x | 0, d.y | 0, 3) * a.length)];
+    if (d.t === "pine") return S.pine[at([0, 1, 2, 3])];
+    if (d.t === "willow") return S.willow[at([0, 1, 2])];
+    if (d.t === "rock") return S.rocks[at([0, 1, 2, 4, 5, 6, 9, 12, 13, 15])];
+    if (d.t === "watermill") return S.mill[0];
+    if (d.t === "skeps") return S.small[13]; if (d.t === "haywain") return S.small[11]; if (d.t === "marram") return S.small[3];
+    if (d.t === "tree") return d.forest ? (r < 0.5 ? S.oakA[at([0, 1, 2, 3])] : r < 0.85 ? S.oakB[at([0, 1, 3])] : S.birch[at([0, 2])]) : (r < 0.6 ? S.oakA[at([0, 1, 3])] : r < 0.78 ? S.birch[at([0, 2])] : S.oakB[at([0, 1])]);
+    return null;
+  };
+  // a stepped, dithered contact shadow down-right of the foot
+  const SH = new Map(), shade = (w) => { w = Math.max(10, Math.round(w / 4) * 4); let c = SH.get(w); if (c) return c; const h = Math.round(w * 0.36); c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.fillStyle = "rgba(24,40,34,0.36)";
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const e = ((i - w / 2 + .5) / (w / 2)) ** 2 + ((j - h / 2 + .5) / (h / 2)) ** 2; if (e < 0.72 || (e < 1 && (i + j) % 2)) x.fillRect(i, j, 1, 1); } SH.set(w, c); return c; };
+  const WIDE = new Set(["ruincastle", "cottage", "mill"]);
+  const stamp = (ctx, s, x, y) => { ctx.drawImage(s.cv, Math.round(x * 2 - s.fx) / 2, Math.round(y * 2 - s.b) / 2, s.cv.width / 2, s.cv.height / 2); };
+  const under = (ctx, s, x, y) => { const c = shade((s.r - s.l) * 0.92); ctx.drawImage(c, Math.round(x * 2 - c.width / 2 + 5) / 2, Math.round(y * 2 - c.height * 0.62) / 2, c.width / 2, c.height / 2); };
+  const P = (PLACES[o.realm] || []).map(([k, i, x, y]) => ({ s: S[k][i], x, y, k }));
+  const mine = new Map(); for (const d of DECOR) { const s = pickOf(d); if (s) mine.set(d, s); }
+  const foot = (d) => (d.t === "rock" || d.t === "marram" ? 6 : d.t === "watermill" ? 14 : 10);
+  // a lone tree whose crown would hang over the lanes is left out of this test
+  for (const [d, s] of mine) if (!d.forest && d.t !== "watermill" && d.t !== "rock" && nearestOnPath(d.x, d.y + 10 - 34).d < 32 + (s.r - s.l) / 4 * 0.8) mine.set(d, d.t === "pine" ? null : S.small[Math.floor(hash(d.x, d.y, 8) * 3)]);
+  const R = I.register, none = () => {};
+  R("frame", none); R("ground", none); R("groundMarks", none); R("over", none); R("overCastle", none); R("shadowExtras", () => []); R("shadowItem", () => null); R("key", () => "pxl" + Math.random());
+  R("bakeWater", (ctx) => {
+    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(ground, 0, 0, 840, 560);
+    // the wood's floor: the same meadow in shade, in three hard steps
+    const c = document.createElement("canvas"); c.width = 840; c.height = 560; const x = c.getContext("2d");
+    for (let j = 0; j < 560; j += 1) for (let i = 0; i < 260; i += 1) { const f = forestDepthAt(i, j) + (hash(i >> 1, j >> 1, 5) - .5) * 7; if (f <= -4) continue; const n = nearestOnPath; const a = f > 26 ? 0.62 : f > 9 ? 0.46 : 0.24; x.fillStyle = `rgba(18,44,40,${a})`; if (f > 60 || i % 2 === 0 || true) x.fillRect(i, j, 1, 1); }
+    ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 1;
+    // never over the road
+    ctx.globalCompositeOperation = "source-over"; const road = x; road.globalCompositeOperation = "destination-out"; for (let j = 0; j < 560; j += 2) for (let i = 0; i < 260; i += 2) if (nearestOnPath(i, j).d < 32) road.fillRect(i, j, 2, 2);
+    ctx.drawImage(c, 0, 0, 840, 560);
+    for (const [d, s] of mine) if (s) under(ctx, s, d.x - (d.t === "watermill" ? 9 : 0), d.y + foot(d));
+    for (const p of P) under(ctx, p.s, p.x, p.y);
+    ctx.restore();
+  });
+  R("waterLive", (ctx, g) => { if (wat.length) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(wat[Math.floor(((g && g.time * 1000) + o.at) / 110) % wat.length], 0, 0, 840, 560); ctx.restore(); } });
+  // a coast: after the game's own shore lines (drawn with the road marks), so only this sea shows
+  const wash = (ctx, g) => { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(wat[Math.floor((g.time * 1000 + o.at) / 190) % wat.length], 0, 0, 840, 560); ctx.restore(); };
+  if (o.realm === "gullwick" && wat.length) R("bridgesBack", wash);
+  R("owns", () => true);
+  R("drawDecor", (ctx, d) => { const s = mine.get(d), up = s && d.forest ? treeLift(d) : 0; if (s && up >= 0) stamp(ctx, s, d.x - (d.t === "watermill" ? 9 : 0), d.y + foot(d) - up); });
+  R("drawables", (list, ctx) => { for (const p of P) list.push({ y: p.y, fn: () => stamp(ctx, p.s, p.x, p.y) }); });
+  window.__px = { o, S };
+}

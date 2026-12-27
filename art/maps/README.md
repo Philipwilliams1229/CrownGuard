@@ -1,0 +1,45 @@
+# The maps' art from PixelLab (concept round 1, the Greenwood, 2026-12-27)
+
+Owner: "get pixel lab to start generating the elements ... for the actual game maps ... Trees, road textures, WATERRRR, broken
+castles, set pieces". Nothing is in `src/`: a lab page swaps the scenery inside the real running game. Awaiting the owner's picks.
+Page: private Artifact "Greenwood maps by PixelLab" (slug 4f62794f-34c1-4673-a4bd-5922c7b17e79, comment boxes).
+
+## How pictures follow a layout that is data
+- **Ground, road, river, beach:** PixelLab paints ONE 512 x 512 sample at our scale over a flat colour guide (`paintings/guide*.png`).
+  `tools/quilt.py` + `ground.py` build each board from 28 px pieces of it, picked by distance to that board's real road / river / sea
+  and joined on least-difference seams. Pixels are only copied. ~15 s a board, 0 generations, so a changed layout costs nothing.
+- **River motion:** PixelLab animates three 256 px windows of the sample (16 frames, first = last, 2 generations each,
+  `paintings/wC0-2`); the quilt's source map replays them on every river.
+- **Sea motion:** PixelLab's windows tear along a long beach (256 px is its limit), so `surf.py` slides the still's own pixels along the shore.
+- **Standing things** are sprites stamped 1 art px to 1, never scaled. Birch, old oak and willow came out yellow: hue shifted (`recoloured/`).
+
+## Rebuild a board
+Dev server up, then in an empty work folder: `node <tools>/export.mjs . <realm>`; `python3 <tools>/ground.py <realm>`
+(a coast board: `ground.py <realm> still`, then `surf.py <realm>`). Still only: copy `c_<realm>.png` to `greenwood/round1/boards/<realm>.png`.
+Water frames (`boards/*_w<n>.png`, ~0.8 MB each) are git-ignored: rebuild them. Checked: Millrace and Gullwick rebuild byte-identical.
+Look: `pxl-map-lab.html?realm=<id>&water=16&towers=...&behind=0` (its header lists the rest; `water=0` without frames; `px=0` = today), painters in
+`concept/pixellab-map.js` (hand-placed `PLACES` for the first three boards). `tools/shot.mjs "<query>" ...` shoots several at once.
+
+## Costs (281 generations this round)
+- Up to 128 px: 10 for 4 candidates (64 px: 16 candidates). 129-170 px: 15. A 512 px ground: 25 for one. A 256 px 16-frame loop: 2.
+- 16 different 64 px props in one call: 10 (`create_1_direction_object` with `item_descriptions`, `tools/small.py`; PNGs from
+  `api.pixellab.ai/mcp/objects/<id>/download`, no other host needed). Prompts: `tools/jobs/*.json`; `tools/run.py <jobs.json>` submits and downloads.
+- Estimate: 150-200 more for the Greenwood, ~250 for each other area, ~1,200 in all.
+
+## Hand-made from a PixelLab reference (owner's question)
+One oak drawn in code by an Opus artist looking at `tries/oakA/0.png`: `concept/pxl-handmade-oak.py`, `greenwood/round1/handmade/oak.png`.
+0 generations, ~290k tokens. Leaves nearly match, bark and roots a step behind. Advice given: fine for trees, bushes and rocks; keep PixelLab for
+ground, water, ruins and buildings (not tested by hand).
+
+## Weak / not done
+- Bridges, the cave mouth, the toll huts and the castle wall are still today's art. New caves and bridges are in `tries/`, unused: a bridge
+  must follow `art/BRIDGES.md`, the cave where the foes walk out.
+- Cottages and three of the four mills stand corner-on; the halls face front.
+- Sun from the upper left only (noon). Other suns, storm, fog, the Blood Moon, the margin past the board, phones: not seen. Frame cost not
+  measured; 16 whole-board water frames are too heavy to ship as they are (pack only the water).
+- Set pieces need `blocks` (ground no hall can take) and a re-sim when they go in.
+
+## Lessons
+- Heavy wheel ruts in the sample chop into straw: ask for smooth packed dirt, and give the road's middle a plain dirt picture.
+- Dark scraps near an edge get repeated everywhere: clean the sample, not the boards.
+- A lab must import the game's modules statically, or it registers painters on a second copy and shows today's art.

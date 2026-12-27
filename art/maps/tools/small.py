@@ -1,0 +1,5 @@
+import px,json,re
+s=[{'image':px.upload(f'out/rocks/{i}.png')} for i in (4,)]
+items=["round leafy green bush with lit top","bush with small red berries","low clump of green ferns","tall meadow grass clump with white daisies","patch of yellow and white wildflowers in short grass","old mossy tree stump with a few mushrooms","fallen mossy log with ferns","cluster of brown toadstools in grass","clump of river reeds with brown cattails","stone village well with a small red tiled roof and bucket","golden haystack with a wooden pitchfork","small wooden hay cart loaded with straw","stacked firewood pile","three straw beehives on a wooden bench","broken wooden cart with one wheel off","short run of split-rail wooden fence with moss"]
+r=px.call('create_1_direction_object',description="medieval countryside prop for a fantasy game map, high three-quarter top-down camera, sun from the upper left, thin dark tinted outline, natural bright summer greens, no ground patch, no shadow, no text, no crosses",name='gw small',style_images=s,item_descriptions=items)
+print(r[:1500]); open('small.id','w').write(r)

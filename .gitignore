@@ -17,3 +17,6 @@ samples/
 scratchpad/
 pix-hashes.json
 __pycache__/
+
+# PixelLab map test: animated water frames, rebuilt by art/maps/tools
+art/maps/**/boards/*_w*.png
