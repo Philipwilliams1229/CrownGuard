@@ -21,7 +21,7 @@
 import { SUN_ORDER, SUN_POS } from "../data/sun.js";
 import { useState, useRef, useEffect, useMemo } from "react";
 import {
-  DEFAULTS, LIMITS, PRESETS, presetById, fromPreset, sanitize, saveSandbox, isHonest, typesOf, isBoss, allTowers, WEATHER_CHOICES,
+  DEFAULTS, LIMITS, PRESETS, presetById, fromPreset, sanitize, saveSandbox, isHonest, marchersOf, isBoss, allTowers, WEATHER_CHOICES,
 } from "../data/sandbox.js";
 import { FACTIONS } from "../data/factions.js";
 import { ENEMIES } from "../data/enemies.js";
@@ -263,7 +263,7 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
   const edited = diffs(s);
   const custom = edited.length > 0;
   const honest = isHonest(s);
-  const allTypes = useMemo(() => typesOf(s), [s.army]); // eslint-disable-line react-hooks/exhaustive-deps
+  const allTypes = useMemo(() => marchersOf(s), [s.army]); // eslint-disable-line react-hooks/exhaustive-deps
   const halls = allTowers();
   const noFoes = Array.isArray(s.types) && s.types.length === 0;
   const noHalls = Array.isArray(s.towers) && s.towers.length === 0;
@@ -274,7 +274,7 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
   // a new army keeps only the foe picks it can still field
   const pickArmy = (army) => setS((o) => {
     if (!o.types) return { ...o, army };
-    const ok = typesOf({ ...o, army });
+    const ok = marchersOf({ ...o, army });
     const types = o.types.filter((t) => ok.includes(t));
     return { ...o, army, types: types.length && types.length < ok.length ? types : null };
   });

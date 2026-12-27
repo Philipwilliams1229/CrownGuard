@@ -773,7 +773,7 @@ export default function Crownguard() {
       // Master Builds surfaces once the coffers could cover a full build, and
       // stays surfaced for the rest of the run so it doesn't blink in and out
       if ((g.freeplay || g.victory) && g.gold >= MASTER_MIN) g.masterSeen = true;
-      const masterShow = (g.freeplay || g.victory) && g.masterSeen;
+      const masterShow = (g.freeplay || g.victory) && g.masterSeen && tierOpen(5);   // (every master plan is a final: none where the run caps the halls below)
       const pickKey = g.masterPick ? `${g.masterPick.kind}:${g.masterPick.branch}${g.masterPick.rank4 || ""}` : null;
       const castleKey = g.castle ? `${g.castle.archers}${g.castle.ballista}${g.castle.guards}${g.castle.masons}${g.castle.wizards || 0}${g.castle.militia || 0}` : "";
       const hb = heroBand(g);

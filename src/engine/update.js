@@ -326,6 +326,7 @@ const launchSkiffs = (g, t, st) => {
     t.units.push({ id: nextId(), hp: st.hp, maxHp: st.hp, sd, x, y, face: 1, atkCd: 0, swing: 0, respawn: 0, state: "rally", targetId: null });
   }
   if (t.units.length > n) t.units.length = n;
+  if (t.menAim) { t.units.forEach((u, i) => { u.aim = t.menAim[i] ?? null; }); t.menAim = null; }   // (their orders from before a retry or a resume: actions.js menOf)
   return rt;
 };
 
