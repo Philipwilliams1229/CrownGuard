@@ -99,8 +99,8 @@ const keep = (S, by, tier, I, low) => {
   const t3 = tower(K, 10, -17, 7.5, 58, { z: 84, roof: 32, feat: [win(38, 0, 44, 2.6, 7), win(-30, 0, 44, 2.6, 7)], bands: [0.6] });
   K.box(0, 22.6, 66, 9, 0.5, 19, { mat: "cloth", tail: 4, noshadow: 1 });
   rocks(K, [[-34, 26, 5.5], [-39, 20, 3.4], [2, 30, 4.4], [-8, 31, 2.6], [28, 28, 5], [33, 23, 3]]);
-  I.flags.push([...K.p(10, -17, t3 - 8.5), "standard"], ...(low ? [] : [[...K.p(-23, 20, t1 - 8), "pennant"]])); I.stacks.push(sm); I.perches.push(K.p(-10, 22, h + 9), K.p(22, 20, t2 - 8));
-  if (tier) { K.bite(20, 22, h + 8, 9 + tier * 2); K.bite(-14, 8, h + 34, 6 + tier * 2); } if (tier > 1) { K.bite(-23, 26, 128, 9 + tier * 2); K.bite(8, 14, h + 26, 8 + tier); K.bite(22, 10, 40, 7 + tier); I.burn.push(K.p(4, 14, h + 14)); } if (tier > 2) { K.bite(-20, 22, 74, 10); K.bite(0, -4, h + 46, 14); I.burn.push(K.p(-20, 22, 90)); }
+  I.flags.push([...K.p(10, -17, t3 - 8.5), "standard"], ...(low || tier > 1 ? [] : [[...K.p(-23, 20, t1 - 8), "pennant"]])); I.stacks.push(sm); I.perches.push(K.p(-10, 22, h + 9), K.p(22, 20, t2 - 8));
+  if (tier) { K.bite(20, 22, h + 8, 9 + tier * 2); K.bite(-14, 8, h + 34, 6 + tier * 2); } if (tier > 1) { K.bite(-23, 26, 128, 9 + tier * 2); K.bite(-23, 20, 147, 12); K.bite(8, 14, h + 26, 8 + tier); K.bite(22, 10, 40, 7 + tier); I.burn.push(K.p(4, 14, h + 14)); } if (tier > 2) { K.bite(-20, 22, 74, 10); K.bite(0, -4, h + 46, 16); K.bite(7, -1, h + 52, 8); I.burn.push(K.p(-20, 22, 90)); }
 };
 // the keep's lake tower (a wizard's) and the wall that ties it in
 const lakeTower = (S, by, tier, I, dy) => {

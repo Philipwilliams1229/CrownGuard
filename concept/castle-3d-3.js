@@ -33,6 +33,15 @@ MATS.t3pine = (c) => { const w = 2.1, a = Math.floor(c.u / w), f = Math.abs(mod(
 MATS.t3fall = (c) => { const r = lump(c.u * 2.6, c.z * 0.16, 1.2, 41), e = Math.abs(c.u) / ((c.len || 10) / 2); if (c.n[2] < 0.5 && Math.abs(c.n[0]) > 0.8) return null; if (e > 0.9 + 0.12 * Math.sin(c.z * 0.35 + (c.u > 0 ? 2 : 0))) return null; return ["t3fall", r > 0.6 ? 1 : r < 0.33 ? -1.4 : 0]; };
 MATS.t3pool = (c) => { const g = lump(c.W[0] * 0.6, c.W[1] * 2.2, 7, 52), d = Math.hypot(c.u, c.v) / (c.o.rad || 20); return ["t3pool", (d > 0.86 ? 1.4 : d > 0.7 ? 0.5 : -0.5) + (g > 0.72 ? 1.6 : g < 0.3 ? -0.8 : 0)]; };
 MATS.t3none = () => null;
+// the spires' slates, and what a blow leaves of them: torn slates round a dark hole, brown rafters running up it and laths across; above o.snap (world height) only splintered rafters stand
+const HOLES = []; PAL.t3hole = hx("0d0910 191018 251820 33222a 3f2c33 4a363c 554046 604b50");
+MATS.t3slate = (c) => {
+  let e = 9; for (const b of HOLES) { const q = Math.hypot(c.x - b[0], c.y - b[1], c.z - b[2]) - b[3] * (0.82 + 0.3 * lump(c.x + c.z, c.y * 1.3 + c.z * 0.7, 2.5, 91)); if (q < e) e = q; }
+  const an = Math.atan2(-c.n[0], c.n[1]), R = Math.abs(an) > 0.02 ? Math.abs(c.u / an) : 6, N = Math.round(c.o.rr * 2.1), a = ((an + Math.PI) / (2 * Math.PI)) * N, k = Math.floor(a), sp = (2 * Math.PI * R) / N, x = (a - k - 0.5) * sp, on = Math.abs(x) < Math.max(0.55, Math.min(0.8, sp * 0.24)), snap = c.o.snap ?? 1e9, up = c.z - snap - 1.6 * rnd(Math.floor(c.u / 1.4), 3, c.seed);
+  if (up > 0) e = -2; else if (up > -1.6) e = Math.min(e, 0.5);
+  if (e > 1.4) return MATS.slate(c); if (e > 0) { const r = rnd(Math.floor(c.u / 1.3), Math.floor(c.v / 1.6), 77); return r < 0.4 ? ["wood", -0.5] : ["blue", r > 0.75 ? 1.8 : -1.5]; }
+  if (on) return up > 5 + rnd(k, 9, c.seed) * 9 ? null : ["wood", x < 0 ? 1.4 : 0]; if (up < 4 && mod(c.v, 4.2) < 0.75 && rnd(k, Math.floor(c.v / 4.2), 79) < 0.85) return ["wood", -0.8]; return up > 2 ? null : ["t3hole", mod(c.v, 4.2) > 3.3 ? -1.5 : 0];
+};
 
 // ---- solids of my own: any convex block from its planes [nx, ny, nz, distance, name] in the frame's own axes ----
 const solid = (g, planes, box, o) => { const k = g.K || 1, [x, y, z, w, d, h] = box.map((v) => v * k); if (k !== 1) planes = planes.map((p) => [p[0], p[1], p[2], p[3] * k, p[4]]); const q = (g.raw || g).box(x, y, z, 1, 1, 1, g.K ? { nolight: 1, pal: "t3carv", ...o } : o), W = (a, b, e) => [q.ox + a * q.c - b * q.s, q.oy + a * q.s + b * q.c, q.oz + e]; q.planes = planes; q.ctr = { x, y, z, w, d, h }; q.pts = [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [0, h].map((e) => W(x + (a * w) / 2, y + (b * d) / 2, z + e)))); return q; };
@@ -52,7 +61,7 @@ const wedge = (g, x, y, z, w, d, h, o = {}) => { const k = w / 2 / h, L = Math.h
 
 const pine = (g, x, y, z, h, s = 1) => { const n = Math.max(4, Math.round(h / 4.6)), R = h * 0.27; g.cyl(x, y, z - 1, h * 0.035 + 0.3, h * 0.25, { mat: "wood", notuft: 1 }); for (let i = 0; i < n; i++) { const k = i / n, r = R * (1 - k * 0.86) * (0.92 + 0.16 * rnd(s, i, 4)), q = h * 0.13 + k * h * 0.76, rise = Math.min(h * (1 - (0.13 + k * 0.76)), (h / n) * 2.1); g.cone(x + (rnd(s, i, 5) - 0.5) * 0.5, y, z + q, r, rise, { mat: "t3pine", seed: s * 13 + i, th: 90, notuft: 1 }); } };
 const spire = (g, x, y, z, r, h, up, o = {}) => { // a carved round tower with a blue spire: its shaft, a gold-banded gallery, the slates
-  const e = Math.min(z, 34); g.cyl(x, y, z - e, r, h + e, { mat: "t3wall", pal: "t3carv", sw: r > 14 ? 8 : 5.5, sh: r > 14 ? 4.4 : 3.2, ivy: 0.1, feat: (o.feat || []).map((f) => ({ ...f, v: f.v + e })), top: "flags" }); g.corbels(x, y, z + h - 2, r, { pal: "t3carv" }); g.cyl(x, y, z + h, r + 1.8, 2.6, { mat: "t3carve" }); g.cyl(x, y, z + h + 2.6, r + 1.2, 1, { mat: "gold" }); g.cone(x, y, z + h + 3.6, r + 3, up, { flare: 1, th: r > 14 ? 3 : 2.4 }); g.cyl(x, y, z + h + 3 + up, 0.5, 4, { mat: "gold" }); g.ball(x, y, z + h + 4 + up, 1.2, 1.2, 1.2, { mat: "gold" }); };
+  const e = Math.min(z, 34); g.cyl(x, y, z - e, r, h + e, { mat: "t3wall", pal: "t3carv", sw: r > 14 ? 8 : 5.5, sh: r > 14 ? 4.4 : 3.2, ivy: 0.1, feat: (o.feat || []).map((f) => ({ ...f, v: f.v + e })), top: "flags" }); g.corbels(x, y, z + h - 2, r, { pal: "t3carv" }); g.cyl(x, y, z + h, r + 1.8, 2.6, { mat: "t3carve" }); g.cyl(x, y, z + h + 2.6, r + 1.2, 1, { mat: "gold" }); g.cone(x, y, z + h + 3.6, r + 3, up, { mat: "t3slate", rr: r + 3, whole: 1, snap: o.snap && z + h + 3.6 + o.snap, flare: 1, th: r > 14 ? 3 : 2.4 }); if (!o.snap) { g.cyl(x, y, z + h + 3 + up, 0.5, 4, { mat: "gold" }); g.ball(x, y, z + h + 4 + up, 1.2, 1.2, 1.2, { mat: "gold" }); } };
 const win = (on, u, v, w, h, o = {}) => ({ on, u, v, w, h, kind: "window", arch: "point", deep: 1.4, frame: 0.9, ...o });
 
 // a flat shape stood upright: a convex outline [[x, z], ...] (counter-clockwise from the front) d thick, its front at y
@@ -89,7 +98,7 @@ const bigPine = (S, bx, by, i) => { if (!TREES[i]?.[0]) return; const [c, flip] 
 // ---- the mountain itself ----
 const FALLS = 8;
 const plan = (S, { gy, tier, ya, yb }) => {
-  SEED = 1; const wets = (WETS = []); let wet = []; const G = S.at(782, gy - 3, 36), high = gy < 190, FH = gy < 150 ? 98 : 104, flags = [], torches = [], perches = [], miss = [0, 0.14, 0.3, 0.45][tier];
+  SEED = 1; HOLES.length = 0; const wets = (WETS = []); let wet = []; const G = S.at(782, gy - 3, 36), high = gy < 190, FH = gy < 150 ? 98 : 104, flags = [], torches = [], perches = [], miss = [0, 0.14, 0.3, 0.45][tier];
   // ground: the paved court, two steps
   G.box(0, 24, 0, 44, 20, 1.2, { mat: "t3wall", top: "flags", pal: "t3carv", sw: 7, sh: 5 }); G.box(0, 20, 0, 37, 14, 2.6, { mat: "t3wall", top: "flags", pal: "t3carv" });
   // the carved front
@@ -108,7 +117,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
   rock(G, 55, -12, 0, 13, 104, { lean: 0.05 }); rock(G, 60, -24, 0, 15, 140); rock(G, 73, -22, 0, 17, 122); rock(G, 53, -46, 0, 26, 156); rock(G, 77, -46, 0, 24, 176); rock(G, -30, -70, 0, 26, 110);
   // the citadel on top
   spire(G, 16, -52, 112, 18, 70, 46, { feat: [win(-10, 0, 44, 4.4, 13), win(24, 0, 44, 4.4, 13), win(58, 0, 44, 4.4, 13), win(7, 0, 16, 3, 8), win(42, 0, 20, 3, 8)] });
-  spire(G, -21, -44, 118, 10, 42, 32, { feat: [win(6, 0, 27, 3, 8), win(50, 0, 27, 3, 8), win(28, 0, 10, 2, 5)] }); spire(G, 41, -38, 132, 7.6, 34, 25, { feat: [win(20, 0, 20, 2.6, 7)] }); spire(G, 0, -39, 110, 5.4, 32, 19, { feat: [win(15, 0, 20, 2, 5)] });
+  spire(G, -21, -44, 118, 10, 42, 32, { snap: tier > 2 ? 11 : 0, feat: [win(6, 0, 27, 3, 8), win(50, 0, 27, 3, 8), win(28, 0, 10, 2, 5)] }); spire(G, 41, -38, 132, 7.6, 34, 25, { feat: [win(20, 0, 20, 2.6, 7)] }); spire(G, 0, -39, 110, 5.4, 32, 19, { snap: tier > 1 ? 6 : 0, feat: [win(15, 0, 20, 2, 5)] });
   // the falls: from the high rock to the carved spout, and from its mouth into the pool
   const P = S.at(832, gy + 30, 30); rock(P, -2, -14, 0, 16, 50, { lean: 0.05 }); rock(P, 17, -10, 0, 12, 66, { lean: 0.05 }); rock(P, 2, -30, 0, 15, 118, { lean: 0.04, chips: 0 });
   fall(P, 2, -14.4, 64, 8, 54); P.box(2, -24, 112, 7.6, 20, 6.4, { mat: "t3fall", top: "t3pool", rad: 40, nolight: 1, noline: 1 }); P.box(0, -8, 44, 19, 14, 19, { mat: "t3wall", pal: "t3carv", feat: [{ on: "s", u: 0, v: 2, w: 12, h: 11, kind: "dark", arch: true, deep: 5, frame: 1.8 }] }); P.corbels(0, -8, 61, [19, 14], { pal: "t3carv" }); P.box(0, -8, 63, 22, 17, 2, { mat: "t3carve", top: "flags", pal: "t3carv" }); P.merlons(0, -8, 65, 22, 17, { miss, pal: "t3carv", sides: "swe" });
@@ -121,9 +130,9 @@ const plan = (S, { gy, tier, ya, yb }) => {
   if (tier < 3 && !high) flags.push([...G.p(16, -52, tier > 1 ? 214 : 236), "standard"]); if (tier < 1) flags.push([...G.p(-21, -44, 200), "pennant"]); torches.push(G.p(-14.6, 16.4, 17), G.p(14.6, 16.4, 17), Wl.p(-8.4, Wd / 2 - 1.6, 15));
   for (const [x, y, z, h] of [[-55, -20, 123, 28], [-63, -26, 57, 25], [-66, -42, 91, 32], [-47, -36, 141, 30], [-32, -34, 141, 20], [75, -20, 121, 30], [62, -22, 139, 24], [55, -11, 103, 21], [75, -44, 175, 30], [27, -33, 121, 18]]) pine(G, x, y, z, h, x + 90);
   // the blows it has taken
-  const hurt = []; if (tier > 0) { G.bite(-47, 3, FH + 3, 8); G.bite(-27, -36, 172, 8); G.bite(19, 15, 52, 5); B.bite(12, 9, 36, 7); }
-  if (tier > 1) { G.bite(6, -38, 200, 11); G.bite(-18, -36, 182, 9); G.bite(2, -33, 152, 7); G.bite(12, 4, FH, 6); G.bite(35, 9, 92, 3.4); hurt.push(G.p(6, -38, 198), G.p(-42, -8, FH + 2)); }
-  if (tier > 2) { G.bite(24, -34, 176, 10); G.bite(12, -40, 214, 13); G.bite(-21, -40, 194, 13); G.bite(43, -31, 172, 8); G.bite(-47, 1, FH - 6, 11); G.bite(-4, 2, FH, 7); G.bite(1, -38, 156, 12); G.bite(0, -39, 168, 6); G.bite(-46, 8, 64, 4.5); G.bite(47, 12, 44, 4); B.bite(-10, 12, 32, 8); hurt.push(G.p(-20, -38, 178), B.p(10, 8, 30)); }
+  const hurt = [], blow = (x, y, z, r) => { const c = Math.cos(G.r), q = Math.sin(G.r); G.bite(x, y, z, r); HOLES.push([G.ox + x * c - y * q, G.oy + x * q + y * c, G.z + z, r]); }; if (tier > 0) { blow(-47, 3, FH + 3, 8); blow(-27, -36, 172, 8); blow(19, 15, 52, 5); B.bite(12, 9, 36, 7); }
+  if (tier > 1) { blow(6, -38, 200, 11); blow(-18, -36, 182, 9); blow(12, 4, FH, 6); blow(35, 9, 92, 3.4); hurt.push(G.p(6, -38, 198), G.p(-42, -8, FH + 2)); }
+  if (tier > 2) { blow(24, -34, 176, 10); blow(12, -40, 214, 13); blow(43, -31, 172, 8); blow(-47, 1, FH - 6, 11); blow(-4, 2, FH, 7);  blow(-46, 8, 64, 4.5); blow(47, 12, 44, 4); B.bite(-10, 12, 32, 8); hurt.push(G.p(-20, -38, 178), B.p(10, 8, 30)); }
   // the crags that go on north and south of it
   for (let k = 0; k < 6; k++) { const f = gy + (high ? 238 : 196) + k * 150; if (f - 170 < yb) chunk(S, f, high && !k ? "citadel" : ["gorge", "gallery", "watch"][k % 3], 1000 + k * 97, { flags, torches, perches, tier }); } for (let k = 0; k < 6; k++) { const f = gy - 122 - k * 150; if (f + 50 > ya && f - 170 < yb) chunk(S, f, ["wild", "gorge", "watch", "gallery"][k % 4], 3000 + k * 97, { flags, torches, perches }); }
   // where the sea comes up to the crags: a bank of its own rock, the tide at its foot
