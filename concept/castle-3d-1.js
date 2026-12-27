@@ -29,7 +29,7 @@ MATS.t1flag = (c) => { const h = 4.6, w = 6, row = Math.floor(c.v / h), fv = c.v
 const SN = Math.sin(32 * Math.PI / 180);
 const RUN = { x: 0, y0: 1, y1: 0 };   // where the spring runs down the hill (board units, set by the plan)
 MATS.t1hill = (c) => {
-  { const by = c.y * SN; if (by > RUN.y0 && by < RUN.y1) { const cx = RUN.x + Math.sin(by * 0.33) * 1.6, w = 2.6 + (by - RUN.y0) * 0.09 + (rnd(Math.round(c.z * 1.4), 3, 66) - 0.5) * 1.3, e = Math.abs(c.x - cx); if (e < w) return ["t1fall", c.n[2] < 0.6 ? (e > w - 0.7 ? 0 : 2) : -1]; if (e < w + 0.9) return ["t1rock", e < w + 0.5 ? -1.4 : 0.6]; } }
+  { const by = c.y * SN; if (by > RUN.y0 && by < RUN.y1) { const cx = RUN.x + (by - RUN.y0) * 0.17 + Math.sin((by - RUN.y0) * 0.33) * 1.3, w = 2.6 + (by - RUN.y0) * 0.09 + (rnd(Math.round(c.z * 1.4), 3, 66) - 0.5) * 1.3, e = Math.abs(c.x - cx); if (e < w) return ["t1fall", c.n[2] < 0.6 ? (e > w - 0.7 ? 0 : 2) : -1]; if (e < w + 0.9) return ["t1rock", e < w + 0.5 ? -1.4 : 0.6]; } }
   const a = lump(c.x * 2 + c.z, c.y * 1.1 + c.z * 2, 9, 71), b = lump(c.x * 2.4, c.z * 2.6 + c.y, 3.4, 72), g = c.n[2];
   if (g > 0.66 || (g > 0.42 && a > 0.62)) { const b2 = rnd(c.W[0], c.W[1], 47), q = lump(c.W[0], c.W[1], 13, 46); if (b2 < 0.006) return [b2 < 0.002 ? "gold" : b2 < 0.004 ? "snow" : "rose", 3]; return ["grass", (q > 0.64 ? 0.7 : q < 0.32 ? -0.7 : 0) - 0.7 + (b2 > 0.96 ? 1 : b2 < 0.06 ? -1 : 0)]; }
   if (c.n[0] < -0.45 && c.x < 775) return ["t1rock", (a > 0.66 ? 0.8 : a < 0.3 ? -0.8 : 0) + (Math.abs(b - 0.5) < 0.012 ? -1.4 : 0)];   // west cliffs: broad plain planes
@@ -37,6 +37,7 @@ MATS.t1hill = (c) => {
 };
 MATS.t1gold = (c) => ["gold", lump(c.u * 3, c.v * 3, 2, 57) > 0.7 ? 1 : 0.4];
 MATS.t1trim = (c) => ["t1stone", 0.7];
+MATS.t1spout = () => ["t1fall", 1.4];
 MATS.t1pool = (c) => ["t1fall", -1.6];
 // a stone gable with a round gilt light in it; a royal banner with a plain gold crown
 MATS.t1gable = (c) => { const q = Math.hypot(c.u, c.v - 9); if (q < 2.5) return ["glass", q > 1.1 && q < 1.6 ? -1.5 : 3]; if (q < 3.5) return ["gold", 0.4]; return MATS.t1wall({ ...c, o: { sw: 7.4, sh: 3.8, pal: "t1stone" } }); };
@@ -106,9 +107,9 @@ const keep = (S, A, z) => {
   k.corbels(0, 0, 82, 11, CR); cyl(k, 0, 0, 84, 13.8, 2.6); k.ring(0, 0, 86.6, 13.8, { ...CR, mh: 3.8, t: 1.6, mw: 3, n: 17 }); cyl(k, 0, 0, 86.6, 9, 10, { feat: [10, 60, -40, 110].map((a) => win(a, 2, 2.2, 6)) });
   spire(k, 0, 0, 97, 11.8, 54, { tag: "keep", dorm: [40, -25] });
   for (const [x, y, r, h, rise, gal, on] of [[-18, -14, 5, 74, 30, 0, [30, 0]], [18, -14, 5.6, 62, 30, 1.4, [-30, 20]], [-18, 14, 5.8, 56, 30, 1.4, [40, 0]], [18, 14, 5.4, 40, 26, 0, [30, -30]]]) tower(k, x, y, 0, r, h, { rise, gal, foot: 5, strings: [0.45], wins: on.flatMap((a, i) => [win(a, h * 0.55 + i * 5, 1.9, 4.6)]) });
-  tower(T, -27, 2, -6, 5.2, 52, { rise: 28, foot: 6, strings: [0.4, 0.75], wins: [win(35, 38, 2.2, 5.5), win(-5, 26, 2, 5)] });
+  const lk = S.at(774, A + 1, 0, z - 8); wiz(lk, 7.6, 52);   // the lookout: open-topped, a bowman on its floor
   stair(S, 822, A + 34, A + 9, 0, z);
-  return { k, tip2: T.p(22, -26, 84 + 8.4 + 36 + 4), tip: k.p(0, 0, 97 + 54 + 5) };
+  return { k, lk, tip2: T.p(22, -26, 84 + 8.4 + 36 + 4), tip: k.p(0, 0, 97 + 54 + 5) };
 };
 // THE GREAT HALL: a long steep roof, a rose window over its doors, buttresses down its side, and the queen's tower
 const hall = (S, A, z) => {
@@ -164,7 +165,7 @@ export const plan = (S, { gy, tier, ya, yb }) => {
   ROOFS = []; HURT = tier;
   // ---- the green hill ---- plateaus [x0, y0, x1, y1, height, fall west, south, north]
   const M = [[776, KA - 24, 860, KA + 6, KZ, 34, 26, 40], [782, HA - 22, 860, HA + 4, HZ, 30, 22, 34]];
-  Object.assign(RUN, { x: 804, y0: KA + 6, y1: KA + 34 });
+  Object.assign(RUN, { x: 799.5, y0: KA + 11, y1: KA + 34 });
   const wet = (x, y) => inSea(Math.min(x, 838), y, 5) || onSand(Math.min(x, 838), y) || inRiver(Math.min(x, 838), y, 6);
   const X0 = 734, RES = 2, Y0 = ya - 20, NX = (852 - X0) * RES, NY = Math.ceil((yb + 80 - Y0) * RES), G = new Float32Array(NX * NY);
   const lo = Math.min(KA, HA, gy) - 60, hi = BA + 24;
@@ -185,7 +186,7 @@ export const plan = (S, { gy, tier, ya, yb }) => {
   // curtain from the gate's south tower to the second drum
   { const c = S.at(802, gy + 39, 42); box(c, 0, 0, 0, 38, 7, 26, { moss: 0.1 }); c.corbels(0, 0, 24, [38, 7], CR); box(c, 0, 0, 26, 39, 9, 2); c.merlons(0, 0, 28, 39, 9, { ...CR, sides: "s" }); }
   const dry = ![-14, -4, 4, 12].some((q) => wet(764, gy + 116 + q)), wy = gy + (dry ? 116 : 84), lodge = up || dry;   // a river may run where the tower would stand: it draws in, and the lodge goes
-  const w1 = up ? S.at(757, KA - 32, 0, 5) : S.at(764, wy, 0, 0), w2 = S.at(765, up ? HA + 13 : KA - 2, 0, up ? 1 : 6); wiz(w1, 7.4, up ? 40 : 38); wiz(w2, 7.4, 42);
+  const w1 = up ? S.at(757, KA - 32, 0, 5) : S.at(764, wy, 0, 0), w2 = S.at(up ? 765 : 753, up ? HA + 13 : KA - 2, 0, up ? 1 : 6); wiz(w1, 7.4, up ? 40 : 38); wiz(w2, 7.4, 40);
   if (!up) { const ex = 810, ey = gy + 57, vx = ex - 764, vy = (ey - wy) / S.sn, L = Math.hypot(vx, vy), c = S.at((764 + ex) / 2, (wy + ey) / 2, Math.atan2(vy, vx) * 180 / Math.PI); box(c, 0, 0, 0, L, 7, 20, { moss: 0.12 }); c.corbels(0, 0, 18, [L, 7], CR); box(c, 0, 0, 20, L, 9, 2); c.merlons(0, 0, 22, L, 9, { ...CR, sides: "ns" }); }
   // the gatekeeper's lodge under the curtain wall
   const lo2 = S.at(764, gy + 53, 34); if (lodge) {
@@ -201,8 +202,8 @@ export const plan = (S, { gy, tier, ya, yb }) => {
       tree(S, "pine", n, 832, y0 + 14, ground(832, y0 + 14)); }
     else { const k = r(3) > 0.5 ? "oakA" : "oakB", x = (dir < 0 ? 822 : 808) + r(4) * 12; tree(S, k, n, x, y0 + 6, ground(x, y0 + 6)); tree(S, "pine", n + 2, (dir < 0 ? 766 : 776) + r(5) * 8, y0 - (dir > 0 && !n ? 2 : 16), ground(778, y0 - 16)); } };
   for (let n = 0; n < 9; n++) { chunk(n, 1); chunk(n, -1); }
-  const bow = [S.stand(g, -2, 6, 44.2, 14, 12), S.stand(K.k, -2, 12, 46.4, 16), S.stand(S.at(802, gy + 39, 42), -17, 0.5, 28, 12, 10), S.stand(d2, -12, 3, 36.6, 14, 14)];
-  for (const y of [-20, 0, 20]) S.stand(B.flat, 8, y, 0);
+  const bow = [S.stand(g, -2, 6, 44.2, 14, 12), S.stand(K.lk, 0, 0.5, 54.4, 16), S.stand(S.at(802, gy + 39, 42), -17, 0.5, 28, 12, 10), S.stand(d2, -12, 3, 36.6, 14, 14)];
+  S.stand(B.flat, 8, 34, 0);
   // the hill's far edge melts into the meadow: no line there, tufts over it
   let live = null; const stamps = (c) => { const cv = c.canvas, k = cv.getContext("2d"), I = k.getImageData(0, 0, cv.width, cv.height), d = I.data, w = cv.width, [G1, G2] = worn(PAL.grass), dim = new Set([PAL.grass[0].join(), ...[0, 1, 2].flatMap((i) => [G1[i].join(), G2[i].join()])]), hit = [];
     for (let q = w * 4; q < d.length - w * 4; q += 4) if (d[q + 3] && dim.has(`${d[q]},${d[q + 1]},${d[q + 2]}`) && (!d[q - 1] || !d[q + 7] || !d[q - w * 4 + 3] || !d[q + w * 4 + 3])) hit.push(q);
@@ -220,11 +221,13 @@ export const plan = (S, { gy, tier, ya, yb }) => {
     const kr = ROOFS.find((q) => q.tag === "keep"); kr.f.bite(-7, 7, kr.z + 9, 3 + tier * 1.6); if (tier > 2) topple(kr, 0.45);
     g.bite(-6, 11, 44, 2 + tier * 1.4); g.bite(22, 13, 30, 1 + tier * 1.4); if (tier > 1) g.bite(-31, 8, 30, 1 + tier * 1.5); d2.bite(-10, 13, 34, 2 + tier * 1.8); d1.bite(-12, 10, 32, 2 + tier * 1.5); K.k.bite(4, 15, 45, 2 + tier * 1.8); Hh.k.bite(10, 4, 46, 1 + tier * 2.2); B.k.bite(-14, 31, 27, 2 + tier * 1.9); if (tier > 1) { B.k.bite(31, 10, 24, 6 + tier); K.k.bite(-15, 15, 14, 4); Hh.k.bite(12, 20, 40, 6); } }
   // ---- the fall ---- a spring breaks out under the keep and drops down the ledges to a pool
-  { const px = S.at(RUN.x - 0.5, KA + 34, 0); px.ngon(0, 0, -1, 9.5, 2.4, 9, { mat: "rock", pal: "t1rock", top: "t1rock2" }); px.cyl(0, 0, 0, 7.6, 1.6, { mat: "t1pool", top: "t1pool", noline: true }); }
+  // the spring's mouth: a dark arched drain under the keep, a stone lip, the water over it
+  { const gz = Math.max(...[-4, -2, 0, 2, 4].flatMap((m) => [11.5, 13].map((n) => ground(RUN.x + m, KA + n)))), q = S.at(RUN.x, KA + 11, 0, gz); box(q, 0, -8, -10, 14, 16, 21, { feat: [{ on: "s", u: 0, v: 10, w: 7.4, h: 8.4, kind: "dark", arch: true, deep: 6, frame: 1.5, fpal: "t1frame" }] }); box(q, 0, -8, 11, 15.6, 17.4, 1.5, TR); q.box(0, 0.8, -1.3, 10.4, 2.6, 1.4, TR); q.box(0, 0.4, 0, 5.8, 3.6, 0.7, { mat: "t1spout", top: "t1spout", noline: true }); q.box(0, 2.1, -4, 5.8, 0.6, 4.6, { mat: "t1spout", top: "t1spout", noline: true }); }
+  { const px = S.at(RUN.x + 4, KA + 34, 0); px.ngon(0, 0, -1, 9.5, 2.4, 9, { mat: "rock", pal: "t1rock", top: "t1rock2" }); px.cyl(0, 0, 0, 7.6, 1.6, { mat: "t1pool", top: "t1pool", noline: true }); }
   const over = (c, t) => { if (live) c.drawImage(live.f[Math.floor(t * 8) % 8], live.x, live.y, live.w, live.h); };
   const perches = [g.p(-12, 11, 48.6), g.p(3, 11, 48.6), d2.p(8, 15, 40), d1.p(-9, 13, 38), B.k.p(-10, 31, 32.4), B.k.p(31, 6, 32.4), K.k.p(-6, 15, 50.4)];
   return { stamps, over, perches, smoke: lodge ? lo2.p(6, -3, 27) : null, burn: [K.k.p(4, 12, 50), Hh.k.p(8, 2, 46), g.p(12, 4, 50)], flags: tier < 3 ? [[...K.tip, "standard"], [...K.tip2, "pennant"]] : [], torches: [g.p(-13.4, 11, 13), g.p(13.4, 11, 13)],
-    spots: { bow, ballista: [S.stand(d1, 0, 0, 34.6), S.stand(d2, 2, -2, 36.6, 20)], wizard: [S.stand(w1, 0, 0.5, up ? 42.4 : 40.4), S.stand(w2, 0, 0.5, 44.4)], mason: [[...S.stand(B.flat, -27, 0, 0), 1], [...S.stand(B.flat, 32, -2, 0), -1]], sentry: [808, B.flat.p(0, -22, 0)[1], B.flat.p(0, 33, 0)[1]] } };
+    spots: { bow, ballista: [S.stand(d1, 0, 0, 34.6), S.stand(d2, 2, -2, 36.6, 20)], wizard: [S.stand(w1, 0, 0.5, up ? 42.4 : 40.4), S.stand(w2, 0, 0.5, 42.4)], mason: [[...S.stand(B.flat, -27, 0, 0), 1], [...S.stand(B.flat, 32, -2, 0), -1]], sentry: [808, B.flat.p(0, -22, 0)[1], B.flat.p(0, 33, 0)[1]] } };
 };
 export const ready = Promise.resolve();
 export const { drawCastleGround, drawCastle, drawCastleWorks, bakeCastleRun, resetWorksBakes, resetCastleBakes, piece, blockEdges, finishStone, bakeMs } = makeCastle3({ pitch: PITCH, plan });

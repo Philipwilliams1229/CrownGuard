@@ -31,12 +31,12 @@ def pic(im, q=88): b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=5); re
 O = lambda n: Image.open(S + n).convert('RGB')
 Z = lambda i, z: i.resize((i.width * z, i.height * z), 0)
 def loop(v):
-    fr = [Z(O(f'pxmap_q{v}_live_{i}.png'), 2) for i in range(16)]; b = io.BytesIO(); fr[0].save(b, 'WEBP', save_all=True, append_images=fr[1:], duration=150, loop=0, quality=72, method=3); return u(b.getvalue())
+    fr = [Z(O(f'pxmap_q{v}_live_{i}.png'), 2) for i in range(16)]; b = io.BytesIO(); fr[0].save(b, 'WEBP', save_all=True, append_images=fr[1:], duration=150, loop=0, quality=62, method=4); return u(b.getvalue())
 def build(out):
     W = json.load(open(R + 'art/maps/tools/page_castle_five.json')); N = {}
     for v in V:
         full = O(f'pxmap_q{v}_greenwood_0.png'); gull = O(f'pxmap_q{v}_gullwick_0.png')
-        N[f'm{v}'] = pic(full, 86); N[f'g{v}'] = pic(gull, 82); N[f'l{v}'] = loop(v); N[f's{v}'] = pic(full.crop((1380, 0, 1680, 1120)), 86)
+        N[f'm{v}'] = pic(full, 86); N[f'g{v}'] = pic(gull, 78); N[f'l{v}'] = loop(v); N[f's{v}'] = pic(full.crop((1380, 0, 1680, 1120)), 86)
         if v == 'today': continue
         for s in ('golden', 'sunrise', 'moon'): N[f'{s}{v}'] = pic(O(f'pxmap_q{v}_{s}_0.png'), 84)
         N[f'r{v}'] = pic(O(f'pxmap_q{v}_{RIVER}_0.png').crop((840, 0, 1680, 1120)), 82)
@@ -50,7 +50,7 @@ def build(out):
         w = W[v]
         opts += f'''<section class="opt" id="castle-{v}"><h2>Castle {v}: {w['name']}</h2><p>{w['desc']}</p>
 <h3>The Vale Road (Greenwood 1). Drag to compare with today.</h3>{sl(v, 'm', 'The Vale Road')}
-<h3>Up close, and moving</h3><div class="grid four">{''.join(fig(f'c{v}{i}', c[3]) for i, c in enumerate(w['close']))}{fig('l' + v, 'Moving')}</div>
+<h3>Up close, and moving</h3><div class="grid three">{''.join(fig(f'c{v}{i}', c[3]) for i, c in enumerate(w['close']))}{fig('l' + v, 'Moving')}</div>
 <h3>By the sea: Gullwick Sands (Greenwood 3)</h3>{sl(v, 'g', 'Gullwick Sands')}
 <h3>Other light, and Millrace (Greenwood 4)</h3><div class="grid four">{fig('golden' + v, 'Sunset')}{fig('sunrise' + v, 'Sunrise')}{fig('moon' + v, 'Blood Moon')}{fig('r' + v, 'Millrace')}</div>
 <h3>As you lose hearts</h3><div class="grid three">{fig('d' + v + '1', 'Scratched')}{fig('d' + v + '2', 'Hurt')}{fig('d' + v + '3', 'Nearly lost')}</div>

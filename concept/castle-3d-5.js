@@ -148,19 +148,21 @@ const plan = (S, { gy, tier, ya, yb }) => {
   // ---- THE KEEP ----
   const ky = gy + 98, up = Math.max(-12, Math.min(32, (gy + 69) / 0.9 - 236)), K = S.at(808, ky, 33), a = 20.5, q8 = [0, 1, 7];
   K.box(0, 0, 0, 2 * a + 6, 2 * a + 6, 9, { ...ST, pal: "t5deep" }); K.box(0, 0, 9, 2 * a, 2 * a, 91, { ...ST, sw: 7, sh: 4 });
-  for (const z of [30, 86]) K.box(0, 0, z, 2 * a + 2, 2 * a + 2, 1.6, SM); K.corbels(0, 0, 97, [2 * a, 2 * a], SM); K.box(0, 0, 100, 2 * a + 4, 2 * a + 4, 3, { ...TR, top: "flags" }); K.merlons(0, 0, 103, 2 * a + 4, 2 * a + 4, { ...SM, sides: "sen", mh: 4.4 });
+  for (const z of [30, 86]) K.box(0, 0, z, 2 * a + 2, 2 * a + 2, 1.6, SM); K.corbels(0, 0, 97, [2 * a, 2 * a], SM); K.box(0, 0, 100, 2 * a + 4, 2 * a + 4, 2.8, { ...TR, top: "flags" }); K.box(0, 0, 102.8, 2 * a, 2 * a, 0.2, { mat: "flags", pal: "t5sett", top: "flags", tone: -0.7, noline: 1 }); K.merlons(0, 0, 103, 2 * a + 4, 2 * a + 4, { ...SM, sides: "sen", mh: 3.8 });
   win(K, -0.8, a, 35, 11.8, 48, "dusk"); for (const k of [-1, 1]) { ban(K, k * 10.3 - 0.8, a, 33.5, 7.6, 50); win(K, k * 9, a, 13, 3, 12); }
   // the door and its steps
   K.box(0, a + 1, 9, 11, 3, 17, { ...SM, feat: [{ on: "s", u: 0, v: 0, w: 7, h: 13, kind: "door", arch: "point", deep: 1.6, frame: 1 }] }); K.at(0, a + 1, 26, 90).gable(0, 0, 0, 4, 13, 8, { ...RF, gmat: "t5gabT", pal: "t5roof" }); for (let i = 0; i < 6; i++) K.box(0, a + 4 + i * 2, 0, 12 + i * 0.8, 2.1, 9 - i * 1.5, { ...SM, tone: -0.3 });
   const E = K.at(0, 0, 0, -90); win(E, -7.5, a, 35, 6, 38, "dusk"); win(E, 7.5, a, 35, 6, 38, "dusk"); win(E, -7.5, a, 13, 3, 12); win(E, 7.5, a, 13, 3, 12);
-  for (const [x, y, h, r] of [[-a, a, 116, 36], [a, -a, 114, 34], [-a, -a, 128, 40]]) tower(K, x, y, { r: 5.2, h, rise: r, cut: tier > 1 && x < 0 && y > 0 ? 0.5 : tier > 2 ? 0.7 : 1, turn: 5, set: 0.6, bands: [30, 86, h - 16], win: [...q8.map((i) => [i, h - 13, 2.4, 9]), [0, 44, 1.4, 6], [0, 64, 1.4, 6]] });
+  for (const [x, y, h, r] of [[-a, a, 116, 36], [a, -a, 114, 34], [-a, -a, 106, 24]]) tower(K, x, y, { r: 5.2, h, rise: r, cut: tier > 1 && x < 0 && y > 0 ? 0.5 : tier > 2 ? 0.7 : 1, turn: 5, set: 0.6, bands: [30, 86, h - 16], win: [...q8.map((i) => [i, h - 13, 2.4, 9]), [0, 44, 1.4, 6], [0, 64, 1.4, 6]] });
   { const t = tower(K, a, a, { r: 6.4, h: 104, turn: 5, top: "flat", mer: [0], bands: [30, 82], win: [...q8.map((i) => [i, 86, 2.8, 10, "violet"]), [0, 44, 1.6, 7], [0, 62, 1.6, 7]] }); spots.wizard.push(S.stand(t, 0, 0, 107)); }
-  K.box(0, 0, 103, 26, 26, 42, ST); K.box(0, 0, 143, 28, 28, 1.8, SM);
-  for (const f of [K, E]) { win(f, 0, 13, 109, 9, 28, "violet"); f.at(0, 12, 144.8, 90).gable(0, 0, 0, 3, 18, 17, { ...SM, pal: "t5stone", gmat: "cap" }); win(f, 0, 13.6, 145.4, 4, 9); finial(f, 0, 12, 161.5, 0.6); }
-  for (const [x, y] of [[-13, 13], [13, 13], [13, -13], [-13, -13]]) pin(K, x, y, 103, 5, 43, 17);
-  K.ngon(0, 0, 144.8, 10.6, 24, 8, { ...ST, turn: 5 }); for (const i of [0, 1, 7, 6]) win(K.at(0, 0, 0, 5 + i * 45), 0, 9.8, 151, 4.4, 15); K.ngon(0, 0, 168, 11.8, 1.6, 8, { ...SM, turn: 5 });
-  spire(K, 0, 0, 169.6, 11, 60 + up, { turn: 5, cut: tier > 2 ? 0.42 : 1, crock: 1, f: 1.2 }); for (const i of [0, 7]) luc(K, 0, 0, 176, 8.6, 5 + i * 45); if (tier < 3 && gy >= 150) flags.push([...K.p(0, 0, 236 + up), "standard"]);
-  spots.bow.push(S.stand(K, -10, a - 3.5, 103));
+  // the upper storey stands back from the front, so there is a paved terrace behind the battlements
+  const U = K.at(0, -7.5), UE = U.at(0, 0, 0, -90);
+  U.box(0, 0, 103, 26, 26, 42, ST); U.box(0, 0, 143, 28, 28, 1.8, SM);
+  for (const f of [U, UE]) { win(f, 0, 13, 109, 9, 28, "violet"); f.at(0, 12, 144.8, 90).gable(0, 0, 0, 3, 18, 17, { ...SM, pal: "t5stone", gmat: "cap" }); win(f, 0, 13.6, 145.4, 4, 9); finial(f, 0, 12, 161.5, 0.6); }
+  for (const [x, y] of [[-13, 13], [13, 13], [13, -13], [-13, -13]]) pin(U, x, y, 103, 5, 43, 17);
+  U.ngon(0, 0, 144.8, 10.6, 24, 8, { ...ST, turn: 5 }); for (const i of [0, 1, 7, 6]) win(U.at(0, 0, 0, 5 + i * 45), 0, 9.8, 151, 4.4, 15); U.ngon(0, 0, 168, 11.8, 1.6, 8, { ...SM, turn: 5 });
+  spire(U, 0, 0, 169.6, 11, 60 + up, { turn: 5, cut: tier > 2 ? 0.42 : 1, crock: 1, f: 1.2 }); for (const i of [0, 7]) luc(U, 0, 0, 176, 8.6, 5 + i * 45); if (tier < 3 && gy >= 150) flags.push([...U.p(0, 0, 236 + up), "standard"]);
+  spots.bow.push(S.stand(K, -9.5, a - 4, 103));
   // flying buttresses off its west side
   for (const [dy, h] of [[-4, 50], [-19, 54]]) { const F = S.at(780, ky + dy, 90); if (tier < 2 || dy < -9) flyer(F, 0, 0, 27, 82, 60); flyer(F, 0, 2, 27, 57, 38); pier(F, 0, 30, h); }
 
@@ -194,7 +196,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
   if (tier) H.gable(13.6, 0, 42.6, hl + 1.4, hd + 2.6, 34.4, { mat: "t5raft", gmat: "t5raft", pal: "wood", whole: 1, noshadow: 1 });
   if (tier) { bt(G, 27, 2, 57, 6); bt(G, 12.5, 2, 52, 4); bt(K, a + 2, -8, 106, 6); bt(H, 20, 12, 62, 7); bt(Q, -9, 9, 49, 6); bt(N, -11, 8, 70, 6); bt(B, -45, dp(20), 34, 5); }
   if (tier > 1) { bt(H, 2, 13, 60, 9); bt(H, 12, 6, 74, 6); bt(H, 38, 16, 40, 8); bt(K, a, -a + 12, 60, 8); bt(K, -a + 7, a + 2, 103, 6); bt(G, -27, 2, 60, 6); bt(G, 26, 6, 30, 6); bt(C, -7, 8, 78, 6); bt(T2, 6, 7, 53, 5); burn.push(H.p(4, 10, 58), B.p(28, dp(6), 52)); }
-  if (tier > 2) { bt(K, 14, 13, 143, 9); bt(K, -13, 13, 150, 8); bt(K, 16, a, 40, 8); bt(K, a, 10, 86, 9); bt(H, 26, 8, 70, 9); bt(H, -17, 0, 72, 8); bt(G, 4, 1, 50, 6); bt(G, 24, 4, 46, 7); bt(N, 9, 10, 50, 8); bt(Q, 9, 9, 30, 7); burn.push(K.p(4, 14, 140)); }
+  if (tier > 2) { bt(U, 14, 13, 143, 9); bt(U, -13, 13, 150, 8); bt(K, 16, a, 40, 8); bt(K, a, 10, 86, 9); bt(H, 26, 8, 70, 9); bt(H, -17, 0, 72, 8); bt(G, 4, 1, 50, 6); bt(G, 24, 4, 46, 7); bt(N, 9, 10, 50, 8); bt(Q, 9, 9, 30, 7); burn.push(U.p(4, 14, 140)); }
 
   // ---- light on the stone ----
   const stamps = (c) => {
@@ -205,8 +207,8 @@ const plan = (S, { gy, tier, ya, yb }) => {
     k.putImageData(im, 0, 0);
     if (tier < 2) for (const [x, y, f] of perch) raven(c, x - 1, y - 2.5, 2, f);
   };
-  { const g = K.at(0, 0, 0); perch.push([...g.p(-13, 13, 164.5), 1], [...G.p(9, 0.5, 51.6), 0], [...H.p(16, 0, 78.6), 1], [...H.p(20, 0, 78.6), 0], [...N.p(-13, 4, 71), 0]); }
-  const over = (ctx, time) => { if (tier < 2) for (let i = 0; i < 3; i++) { const t = time * (0.42 + i * 0.05) + i * 2.4, p = K.p(0, 0, 196 + i * 9), x = p[0] - 4 + Math.cos(t) * (26 + i * 7), y = p[1] + Math.sin(t) * 9; if (Math.sin(t) < -0.2 && Math.abs(x - p[0]) < 9) continue; raven(ctx, x - 2.7, y, Math.floor(time * 6 + i * 1.7) % 4 < 2 ? 0 : 1, Math.sin(t) > 0); }
+  { const g = U; perch.push([...g.p(-13, 13, 164.5), 1], [...G.p(9, 0.5, 51.6), 0], [...H.p(16, 0, 78.6), 1], [...H.p(20, 0, 78.6), 0], [...N.p(-13, 4, 71), 0]); }
+  const over = (ctx, time) => { if (tier < 2) for (let i = 0; i < 3; i++) { const t = time * (0.42 + i * 0.05) + i * 2.4, p = U.p(0, 0, 196 + i * 9), x = p[0] - 4 + Math.cos(t) * (26 + i * 7), y = p[1] + Math.sin(t) * 9; if (Math.sin(t) < -0.2 && Math.abs(x - p[0]) < 9) continue; raven(ctx, x - 2.7, y, Math.floor(time * 6 + i * 1.7) % 4 < 2 ? 0 : 1, Math.sin(t) > 0); }
     const F = fireFrames(); fires.forEach(([x, y], i) => ctx.drawImage(F[Math.floor(time * 10 + i * 2.3) % 6], Math.round((x - 3.5) * 2) / 2, Math.round((y - 9.5) * 2) / 2, 7, 11)); };
   return { flags, torches: [], windows: [], burn, perches: [], stamps, over, spots };
 };
