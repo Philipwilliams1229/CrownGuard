@@ -30,6 +30,7 @@ import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
 import { within } from "./near.js";
+import { slowFoe, settleSlow } from "./slow.js";
 import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
@@ -53,7 +54,7 @@ const resolveStrikes = (g, tms) => {
     if (!v) {
       let bd = 24;
       for (const e of g.enemies) {
-        if (e.dead) continue;
+        if (e.dead || isRising(e, tms)) continue;
         const d = Math.hypot(e.x - s.fx.x2, e.y - 6 - s.fx.y2);
         if (d < bd) { bd = d; v = e; }
       }
@@ -61,15 +62,17 @@ const resolveStrikes = (g, tms) => {
     if (!v) continue;
     dealDamage(g, v, s.dmg * (v.flying ? s.air : 1), "phys", false, false, s.src);
     if (!v.dead) {
-      v.markUntil = tms + s.markDur;
-      v.markAmp = Math.max(v.markAmp, s.mark);
-      v.markShredAmt = Math.max(v.markShredAmt, s.markShred);
+      // (a mark that has run out is forgotten; one still running keeps the larger of each, and is never cut short)
+      const live = v.markUntil > tms;
+      v.markAmp = Math.max(live ? v.markAmp : 0, s.mark);
+      v.markShredAmt = Math.max(live ? v.markShredAmt : 0, s.markShred);
+      v.markUntil = Math.max(v.markUntil, tms + s.markDur);
       if (s.diveStun && Math.random() < s.diveStun) v.stunUntil = tms + s.diveStunDur;
     }
     if (s.chain) {
       let nxt = null, nd = Infinity;
       for (const e of g.enemies) {
-        if (e.dead || e === v || s.others.includes(e.id)) continue;
+        if (e.dead || e === v || s.others.includes(e.id) || isRising(e, tms)) continue;
         const dd = Math.hypot(e.x - v.x, e.y - v.y);
         if (dd <= s.chain && dd < nd) { nd = dd; nxt = e; }
       }
@@ -164,13 +167,13 @@ export const passPoint = (ax, ay, dir, ms) => {
   return [ax + dir * (-LANCE + (REACH + LANCE) * q), ay - LOW - (HIGH - LOW) * (1 - Math.cos(q * Math.PI / 2))];
 };
 // the foremost foe on foot in the tower's reach, or the one she's after
-const groundPrey = (g, t, eg, st) => {
+const groundPrey = (g, t, eg, st, tms) => {
   let prey = eg.gTargetId ? g.enemies.find((e) => e.id === eg.gTargetId && !e.dead && !e.flying && !e.swimming) : null;
   if (prey && Math.hypot(prey.x - t.x, prey.y - t.y) > st.range + 20) prey = null;
   if (!prey) {
     let bd = -1;
     for (const e of g.enemies) {
-      if (e.dead || e.flying || e.swimming || e.dist <= bd) continue;
+      if (e.dead || e.flying || e.swimming || e.dist <= bd || isRising(e, tms)) continue;
       if (Math.hypot(e.x - t.x, e.y - t.y) > st.range) continue;
       bd = e.dist; prey = e;
     }
@@ -182,7 +185,7 @@ const groundPrey = (g, t, eg, st) => {
 // Nothing on foot can reach her up there; the first flier in reach calls her
 // back to the duel above (the caller drops the pass).
 const strafe = (g, t, eg, st, tms, sdt) => {
-  const prey = groundPrey(g, t, eg, st);
+  const prey = groundPrey(g, t, eg, st, tms);
   eg.atkCd -= sdt * 1000;
   if (eg.passAt != null) {
     const ms = tms - eg.passAt;
@@ -201,7 +204,7 @@ const strafe = (g, t, eg, st, tms, sdt) => {
       if (!v2) {
         let bd = 20;
         for (const e of g.enemies) {
-          if (e.dead || e.flying || e.swimming) continue;
+          if (e.dead || e.flying || e.swimming || isRising(e, tms)) continue;
           const dd = Math.hypot(e.x - lx, e.y - ly);
           if (dd < bd) { bd = dd; v2 = e; }
         }
@@ -545,7 +548,7 @@ const fragVictim = (g, p, step) => {
 const pierceStrike = (g, p, e, tms) => {
   dealDamage(g, e, p.kind === "frag" ? soak(e, p.dmg) : p.dmg, p.dtype, false, false, p.src);
   p.hitIds.push(e.id);
-  if (!e.dead && p.slow) { e.slowUntil = tms + p.slowDur; e.slowPct = Math.max(e.slowPct, p.slow); }
+  if (!e.dead && p.slow) slowFoe(e, p.slow, tms + p.slowDur, tms);
   // Dragon's Breath's hot shot (and its hot shards) set what they pass through alight
   if (!e.dead && p.burn) {
     if (!(e.burnUntil > tms) || e.burnDps <= p.burn) e.burnSrc = p.src;
@@ -650,7 +653,7 @@ const makeEnemy = (type, mult) => {
     // falconry marks and alchemical shred
     markUntil: 0, markAmp: 0, markShredAmt: 0, shredAura: 0,
     x: PTS[0][0], y: PTS[0][1], face: 1, atkAnim: 0, auraSlow: 0, auraCold: 0, auraDrag: 0,
-    slowUntil: 0, slowPct: 0, burnUntil: 0, burnDps: 0, poisonUntil: 0, poisonDps: 0,
+    slowUntil: 0, slowPct: 0, slow2Until: 0, slow2Pct: 0, burnUntil: 0, burnDps: 0, poisonUntil: 0, poisonDps: 0,
     brittleUntil: 0, brittleAmp: 0, burnSpread: false,
     stunUntil: 0, dead: false, blockedBy: null, engaged: false, meleeCd: 0,
     silencedUntil: 0, noHealUntil: 0, sporeOn: null,
@@ -704,14 +707,14 @@ export const unitHosts = (g) => {
 const splitBeams = (g, t, st, sdt, tms) => {
   const lances = (t.lances || []).filter((l) => {
     const e = g.enemies.find((en) => en.id === l.id && !en.dead);
-    return e && Math.hypot(e.x - t.x, e.y - t.y) <= st.range;
+    return e && !isRising(e, tms) && Math.hypot(e.x - t.x, e.y - t.y) <= st.range;
   });
   const held = new Set(lances.map((l) => l.id));
   const calm = (e) => !!(e.neutral && !e.menacing);
   while (lances.length < st.split) {
     let best = null;
     for (const e of g.enemies) {
-      if (e.dead || held.has(e.id)) continue;
+      if (e.dead || held.has(e.id) || isRising(e, tms)) continue;
       if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e, st.range)) continue;
       if (!best || calm(best) > calm(e) || (calm(best) === calm(e) && e.hp > best.hp)) best = e;
     }
@@ -776,11 +779,11 @@ const NECRO_REACH = 250;
 // fight the dead first (owner, 2026-11-27), so a man holding a necromancer
 // lets him go for one, and the necromancer slips past behind his dead. Not
 // the hero: he is the player's answer to a necromancer.
-const freeRisen = (g, t, st, tms) => {
+const freeRisen = (circle, tms) => {
   let best = null;
-  for (const e of g.enemies) {
+  for (const e of circle) {
     if (!(e.revived || e.conjured) || e.dead || e.blockedBy || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.net) continue;
-    if ((!best || e.dist > best.dist) && within(e.x - t.rally.x, e.y - t.rally.y, st.range * 0.92)) best = e;
+    if (!best || e.dist > best.dist) best = e;
   }
   return best;
 };
@@ -849,6 +852,7 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     u.atkCd -= sdt * 1000;
     u.swing = Math.max(0, u.swing - sdt * 1000);
     u.healGlow = Math.max(0, (u.healGlow || 0) - sdt * 1000);
+    u.shieldCd = Math.max(0, (u.shieldCd || 0) - sdt * 1000);   // (Guardian's Grace: a bowman's ward reforms as a knight's does)
     for (const gr of g.grounds) {
       if (gr.kind !== "plague" || gr.until <= tms) continue;
       if (Math.hypot(u.x - gr.x, u.y - gr.y) <= gr.r) u.hp -= gr.dps * sdt;
@@ -873,6 +877,7 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
         u.targetId = null;
         let bd2 = RANGED_ENGAGE;
         for (const e of g.enemies) {
+          if (Math.abs(e.x - u.x) >= bd2 || Math.abs(e.y - u.y) >= bd2) continue;   // (nearly everyone: asked first)
           if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.crush || e.roadBlock || !(e.atk > 0) || slips(e, st)) continue;
           const dd = Math.hypot(e.x - u.x, e.y - u.y);
           if (dd < bd2) { bd2 = dd; held = e; }
@@ -919,7 +924,8 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     else {
       let top = -1;
       for (const e of g.enemies) {
-        if (e.dead || e.submerged) continue;   // (a serpent under the water: serpent.js)
+        if (Math.abs(e.x - u.x) >= st.range || Math.abs(e.y - u.y) >= st.range) continue;
+        if (e.dead || isRising(e, tms)) continue;   // (a body still climbing out, or a serpent under the water)
         const dd = Math.hypot(e.x - u.x, e.y - u.y);
         if (dd >= st.range) continue;
         const rk = st.hunts ? huntRank(e) : 0;
@@ -960,7 +966,7 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     if (st.split && Math.random() < st.split) {
       let second = null, sd = st.range;
       for (const e of g.enemies) {
-        if (e.dead || e === best) continue;
+        if (e.dead || e === best || isRising(e, tms)) continue;
         const dd = Math.hypot(e.x - u.x, e.y - u.y);
         if (dd < sd) { sd = dd; second = e; }
       }
@@ -1016,7 +1022,8 @@ const barricadePass = (g, e, stunned, sdt, tms) => {
     }
     e.dist = Math.min(e.dist, row.dist - SPIKE_HOLD);
     e.barred = tms;
-    if (stunned) return;
+    // (held by a man, or in the Masons' net, his blows are for them: their code runs the same clock, `meleeCd`)
+    if (stunned || e.net || (e.blockedBy && e.engaged)) return;
     e.meleeCd -= sdt * 1000 * floodFoe(e);
     if (e.meleeCd <= 0) {
       e.meleeCd = e.atkRate;
@@ -1191,7 +1198,8 @@ const trample = (g, host, u, ram, tms) => {
   g.effects.push({ type: "dust", x: u.x, y: u.y + 6, ttl: 420, r: 14 });
   g.shake = Math.max(g.shake, 4);
   sfx.play("hit");
-  releaseEnemy(g, g.enemies.find((x) => x.blockedBy === u.id));
+  for (const x of g.enemies) if (x.blockedBy === u.id) releaseEnemy(g, x);   // (all of them: Captain Hale holds several)
+  if (u.holds) u.holds = [];
   u.targetId = null; u.state = "rally";
   if (u.hp <= 0) { killUnit(g, host, u); return; }
   u.downUntil = tms + RAM_KNOCK_MS;
@@ -1249,7 +1257,19 @@ const runHauls = (g, tms) => {
 // One garrison's (or band's) fighters for one tick: respawn, hold the rally
 // point, seize a passing foe, walk to it, trade blows. Shared by the Knight
 // Garrison, the militia and the melee hero.
+const CIRCLE = [];   // (one list, filled afresh by each band that asks)
 const runMelee = (g, t, st, slots, sdtAll, tms) => {
+      // The foes in the band's circle, gathered once for all its men when the first of them needs one: nobody marches while
+      // the men act, and whoever is raised meanwhile is still climbing out, so the list holds good for all of them. (Every
+      // idle man used to go through the whole horde three times a tick.)
+      let circle = null;
+      const inCircle = () => {
+        if (circle) return circle;
+        const R = st.range * 0.92, { x, y } = t.rally;
+        circle = CIRCLE; circle.length = 0;
+        for (const e of g.enemies) if (within(e.x - x, e.y - y, R)) circle.push(e);
+        return circle;
+      };
       t.units.forEach((u, i) => {
         // (wading in a flooded stretch of road he moves and strikes slower: weather.js)
         const sdt = sdtAll * floodUnit(u);
@@ -1297,16 +1317,16 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         // for a free risen in his circle, and the necromancer walks on
         const fightsDead = t.kind !== "hero";
         if (fightsDead && target && (target.raiseEvery || (target.summonEvery && !target.summonAtStart && !target.boss)) && target.blockedBy === u.id) {
-          const r = freeRisen(g, t, st, tms);
+          const r = freeRisen(inCircle(), tms);
           if (r) { releaseEnemy(g, target); r.blockedBy = u.id; u.targetId = r.id; u.state = "moving"; target = r; }
         }
 
         if (!target) {
-          let best = fightsDead ? freeRisen(g, t, st, tms) : null, bestDist = -1;
-          if (!best) for (const e of g.enemies) {
+          let best = fightsDead ? freeRisen(inCircle(), tms) : null, bestDist = -1;
+          if (!best) for (const e of inCircle()) {
             if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.net || slips(e, st)) continue;
             if (e.crush && u.flankOf === e.id && u.flankUntil > tms) continue;   // the ram that just trampled him: he takes its flank instead (below)
-            if (e.dist > bestDist && within(e.x - t.rally.x, e.y - t.rally.y, st.range * 0.92)) { bestDist = e.dist; best = e; }
+            if (e.dist > bestDist) { bestDist = e.dist; best = e; }
           }
           if (best) { best.blockedBy = u.id; u.targetId = best.id; u.state = "moving"; target = best; }
         }
@@ -1318,9 +1338,9 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         // strikes back only at its holder. Never a ram, a flier or a swimmer.
         if (!target) {
           let best = joined && !joined.dead && joined.blockedBy != null && !isRising(joined, tms) ? joined : null;
-          if (!best) for (const e of g.enemies) {
+          if (!best) for (const e of inCircle()) {
             if (e.dead || e.blockedBy == null || e.blockedBy === u.id || e.crush || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming) continue;
-            if ((!best || e.hp > best.hp) && within(e.x - t.rally.x, e.y - t.rally.y, st.range * 0.92)) best = e;
+            if (!best || e.hp > best.hp) best = e;
           }
           if (best) { u.targetId = best.id; target = best; }
         }
@@ -1861,7 +1881,7 @@ const skyknights = (g, sdt, tms) => {
         eg.targetId = null;
         let best = null;
         for (const e of g.enemies) {
-          if (e.dead || !e.flying) continue;
+          if (e.dead || !e.flying || isRising(e, tms)) continue;
           if (e.blockedBy && e.blockedBy !== eg.id) continue;
           if (Math.hypot(e.x - t.x, e.y - t.y) > st.range + 40) continue;
           if (!best || e.hp > best.hp) best = e;
@@ -1977,7 +1997,7 @@ const springTraps = (g, sdt, tms, egrid) => {
             tr.hit.add(e.id); tr.hitsLeft--; struck++;
             const bane = e.trapBane || 0;
             dealDamage(g, e, st.trapDmg * (bane || 1), "phys", !!bane, false, tr.byTower);
-            if (!e.dead && st.slow) { e.slowUntil = Math.max(e.slowUntil || 0, tms + st.slowDur); e.slowPct = Math.max(e.slowPct || 0, st.slow); }
+            if (!e.dead && st.slow) slowFoe(e, st.slow, tms + st.slowDur, tms);
           }
         }
         if (struck && (tr.hitPlink = (tr.hitPlink || 0) + 1) % 3 === 1) sfx.play("trapSnap");
@@ -2013,18 +2033,55 @@ const springTraps = (g, sdt, tms, egrid) => {
         if (full && st.root && !e.boss) e.stunUntil = Math.max(e.stunUntil, tms + st.root);
         if (st.stunAll) e.stunUntil = Math.max(e.stunUntil, tms + st.stunAll);
         if (st.burn) { e.burnUntil = tms + st.burnDur; e.burnDps = st.burn; e.burnSrc = tr.byTower; }
-        if (st.slow) { e.slowUntil = tms + st.slowDur; e.slowPct = Math.max(e.slowPct, st.slow); }
+        if (st.slow) slowFoe(e, st.slow, tms + st.slowDur, tms);
       }
       if (st.caltrops) g.grounds.push({ src: tr.byTower, x: tr.x, y: tr.y, r: 40, dps: 0, slowPct: st.caltropSlow || 0.35, until: tms + st.caltrops, kind: "caltrops" });
     }
 };
 
+// Fire, poison and burning ground: what they take off one foe this tick. `spread`: the foes not alight, for the fires that
+// leap (burnSpread), gathered when the first such fire is met this tick.
+const smoulder = (g, e, sdt, tms, spread) => {
+  if (e.burnUntil > tms) {
+    // (WX.fire: the storm's rain douses every burn, weather.js)
+    dealDamage(g, e, scorch(e, e.burnDps) * WX.fire * sdt, "magic", false, true, e.burnSrc);
+    // (and goes out faster in the rain: WX.burnOut)
+    if (WX.burnOut > 1) { e.burnUntil -= sdt * 1000 * (WX.burnOut - 1); if (spread.cold && !(e.burnUntil > tms)) spread.cold.push(e); }
+    // Wildheart Pyre / Hellburner: flames leap from burning foes to nearby unburned ones
+    if (e.burnSpread) {
+      const cold = spread.cold ||= [];
+      for (; spread.at < g.enemies.length; spread.at++) { const o = g.enemies[spread.at]; if (!o.dead && !(o.burnUntil > tms)) cold.push(o); }   // (and whoever has risen or been tolled up since)
+      let keep = 0;
+      for (let k = 0; k < cold.length; k++) {
+        const e2 = cold[k];
+        if (e2.dead || e2.burnUntil > tms) continue;
+        if (e2 !== e && within(e2.x - e.x, e2.y - e.y, 40)) {
+          e2.burnUntil = tms + 1300;
+          e2.burnDps = e.burnDps * 0.6;
+          e2.burnSrc = e.burnSrc;          // the hall that lit it keeps the credit
+        } else cold[keep++] = e2;
+      }
+      cold.length = keep;
+    }
+  } else if (e.burnSpread) e.burnSpread = false;   // (the leaping goes out with the fire that had it: a plain burn after it stays put)
+  if (!e.dead && e.poisonUntil > tms) dealDamage(g, e, e.poisonDps * sdt, "magic", false, true, e.poisonSrc, false, g._towerById?.get(e.poisonSrc)?.kind === "assassin");
+  // Lava and burning ground scorch anyone standing in them. Plague
+  // ground is the dead's own filth — it only troubles the living knights.
+  if (e.dead) return;
+  for (const gr of g.grounds) {
+    if (gr.kind === "plague" || (gr.kind === "fire" && e.flying)) continue;
+    if (gr.until <= tms || !within(e.x - gr.x, e.y - gr.y, gr.r)) continue;
+    if (gr.kind === "caltrops") { e.auraSlow = Math.max(e.auraSlow, gr.slowPct || 0.35); e.auraDrag = Math.max(e.auraDrag || 0, gr.slowPct || 0.35); continue; }
+    dealDamage(g, e, (gr.kind === "lava" || gr.kind === "fire" ? scorch(e, gr.dps) * WX.fire : gr.dps) * sdt, "magic", false, true, gr.src);
+  }
+};
+
 const moveFoes = (g, sdt, tms) => {
-    // the foes not alight, for the fires that spread (burnSpread, below): gathered when the first is met this tick
-    let cold = null, coldAt = 0;
+    const spread = { cold: null, at: 0 };
     const hosts = unitHosts(g);   // (who is on the field doesn't change while the foes move)
     for (const e of g.enemies) {
       if (e.dead || e.ship || e.sea) continue;    // (a longship sails by rime.js, a sea monster swims by serpent.js, not the road)
+      settleSlow(e, tms);
       if (e.regen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.regen * sdt);
       // the blood moon mends the undead (engine/weather.js g.moonMend), never while they burn
       if (g.moonMend && e.hp < e.maxHp && !e.neutral && !(e.burnUntil > tms) && (e.revived || e.haunts || ENEMIES[e.type]?.faction === "hollow"))
@@ -2094,10 +2151,11 @@ const moveFoes = (g, sdt, tms) => {
             sfx.play("horn");
           } else {
           // (a toll ahead packs its dead into ~80 of road, so a caller standing
-          // off 100 from your line never raises them behind it)
+          // off 100 from your line never raises them behind it; and never so near
+          // the gate that one costs a life the moment it is made)
           const step = e.summonAhead ? Math.min(7, 64 / Math.max(1, e.summonCount - 1)) : 7;
           for (let i = 0; i < e.summonCount; i++) {
-            const u = spawnAt(g, e.summonType, e.mult * 0.8, e.summonAhead ? Math.min(TOTAL_LEN - 6, e.dist + 16 + i * step) : e.dist - 14 - i * 7, tms);
+            const u = spawnAt(g, e.summonType, e.mult * 0.8, e.summonAhead ? Math.min(TOTAL_LEN - LEAK_BACK - 30, e.dist + 16 + i * step) : e.dist - 14 - i * 7, tms);
             u.bounty = Math.max(1, Math.ceil(u.bounty / 2)); // conjured chaff pays half
             u.conjured = true;   // the dead: your soldiers fight them first (freeRisen)
             g.effects.push({ type: "raise", x: u.x, y: u.y, fy: u.y + u.size * 0.55, ttl: 600, life: 600 });
@@ -2143,39 +2201,7 @@ const moveFoes = (g, sdt, tms) => {
           e.raiseCd = raised ? e.raiseEvery : 0;   // nothing to raise: stay ready
         }
       }
-      if (e.burnUntil > tms) {
-        // (WX.fire: the storm's rain douses every burn, weather.js)
-        dealDamage(g, e, scorch(e, e.burnDps) * WX.fire * sdt, "magic", false, true, e.burnSrc);
-        // (and goes out faster in the rain: WX.burnOut)
-        if (WX.burnOut > 1) { e.burnUntil -= sdt * 1000 * (WX.burnOut - 1); if (cold && !(e.burnUntil > tms)) cold.push(e); }
-        // Wildheart Pyre / Hellburner: flames leap from burning foes to nearby unburned ones
-        if (e.burnSpread) {
-          if (!cold) { cold = []; for (const o of g.enemies) if (!o.dead && !(o.burnUntil > tms)) cold.push(o); coldAt = g.enemies.length; }
-          for (; coldAt < g.enemies.length; coldAt++) cold.push(g.enemies[coldAt]);   // (whoever has risen or been tolled up since)
-          let keep = 0;
-          for (let k = 0; k < cold.length; k++) {
-            const e2 = cold[k];
-            if (e2.dead || e2.burnUntil > tms) continue;
-            if (e2 !== e && within(e2.x - e.x, e2.y - e.y, 40)) {
-              e2.burnUntil = tms + 1300;
-              e2.burnDps = e.burnDps * 0.6;
-              e2.burnSrc = e.burnSrc;          // the hall that lit it keeps the credit
-            } else cold[keep++] = e2;
-          }
-          cold.length = keep;
-        }
-      }
-      if (!e.dead && e.poisonUntil > tms) dealDamage(g, e, e.poisonDps * sdt, "magic", false, true, e.poisonSrc, false, g._towerById?.get(e.poisonSrc)?.kind === "assassin");
-      // Lava and burning ground scorch anyone standing in them. Plague
-      // ground is the dead's own filth — it only troubles the living knights.
-      if (!e.dead) {
-        for (const gr of g.grounds) {
-          if (gr.kind === "plague" || (gr.kind === "fire" && e.flying)) continue;
-          if (gr.until <= tms || !within(e.x - gr.x, e.y - gr.y, gr.r)) continue;
-          if (gr.kind === "caltrops") { e.auraSlow = Math.max(e.auraSlow, gr.slowPct || 0.35); e.auraDrag = Math.max(e.auraDrag || 0, gr.slowPct || 0.35); continue; }
-          dealDamage(g, e, (gr.kind === "lava" || gr.kind === "fire" ? scorch(e, gr.dps) * WX.fire : gr.dps) * sdt, "magic", false, true, gr.src);
-        }
-      }
+      smoulder(g, e, sdt, tms, spread);
       if (e.dead) continue;
       e.atkAnim = Math.max(0, e.atkAnim - sdt * 1000);
       // discipline and dead weight: sergeants and rams shrug off the chill and
@@ -2664,7 +2690,7 @@ const powderWorks = (g, sdt, tms) => {
         if (!spotted && st.flak) {
           const fr = st.fragReach || 40, mode = powderCrew(t)[0].aim || t.aim || "most";
           for (const e of g.enemies) {
-            if (e.dead || !e.flying || e.neutral) continue;
+            if (e.dead || !e.flying || e.neutral || isRising(e, tms)) continue;   // (a wraith still climbing out of a fallen man can't be hurt)
             if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e, st.range)) continue;
             let score;
             if (mode === "most") {
@@ -2683,7 +2709,7 @@ const powderWorks = (g, sdt, tms) => {
           const fr = st.fragReach || 40;
           const mode = powderCrew(t)[0].aim || t.aim || "most";
           for (const e of g.enemies) {
-            if (e.dead || e.flying) continue;
+            if (e.dead || e.flying || isRising(e, tms)) continue;
             if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e, st.range)) continue;
             let score;
             if (mode === "most") {
@@ -2691,6 +2717,7 @@ const powderWorks = (g, sdt, tms) => {
               for (const o of g.enemies) if (!o.dead && !o.flying && inBurst(o, e.x, e.y, fr)) crowd++;
               score = crowd * 1e6 + e.dist;
             } else score = mode === "last" ? -e.dist : mode === "strong" ? e.hp : mode === "weak" ? -e.hp : e.dist;
+            if (e.neutral && !e.menacing) score -= 1e13;   // (a sea monster last, as pickTarget has it)
             if (score > nearScore) { nearScore = score; near = e; }
           }
         }
@@ -2723,7 +2750,7 @@ const powderWorks = (g, sdt, tms) => {
       if (t.mCd <= 0) {
         let far = null, farScore = -Infinity, farCracked = -1;
         for (const e of g.enemies) {
-          if (e.dead) continue;
+          if (e.dead || isRising(e, tms)) continue;
           if (Math.hypot(e.x - t.x, e.y - t.y) > st.mRange || !canSee(t, e, st.mRange)) continue;
           const mode = powderCrew(t)[1].aim || t.aim || "first";   // (his own order, or the hall's)
           let score;
@@ -2732,6 +2759,7 @@ const powderWorks = (g, sdt, tms) => {
             for (const o of g.enemies) if (!o.dead && Math.hypot(o.x - e.x, o.y - e.y) < 40) score++;
             score = score * 1e6 + e.dist;
           } else score = mode === "last" ? -e.dist : mode === "strong" ? e.hp : mode === "weak" ? -e.hp : e.dist;
+          if (e.neutral && !e.menacing) score -= 1e13;
           // the Bombard Yard's musketeer shoots into the cracks first
           // (the Flak Crew's musketeer shoots fliers first, then the cracked)
           const cracked = (st.flak && e.flying ? 2 : 0) + (!!st.crack && e.brittleUntil > tms ? 1 : 0);
@@ -2883,7 +2911,7 @@ const riverWatches = (g, sdt, tms) => {
           if (st.stun && Math.random() < st.stun) e2.stunUntil = tms + st.stunDur;
         }
         if (!mark.dead) {
-          if (st.slow) { mark.slowUntil = tms + st.slowDur; mark.slowPct = Math.max(mark.slowPct, st.slow); }
+          if (st.slow) slowFoe(mark, st.slow, tms + st.slowDur, tms);
           if (st.burn && !st.splash) { mark.burnUntil = tms + st.burnDur; mark.burnDps = st.burn; mark.burnSrc = t.id; }
         }
         if (st.poolDps && !mark.flying) g.grounds.push({ src: t.id, x: mark.x, y: mark.y, r: st.poolR || 30, dps: st.poolDps, until: tms + (st.poolDur || 2600), kind: "lava" });
@@ -3002,11 +3030,11 @@ const fireHalls = (g, sdt, tms) => {
         if (st.split > 1) { splitBeams(g, t, st, sdt, tms); continue; }
         t.lances = null;
         let tgt = t.beamId != null ? g.enemies.find((e) => e.id === t.beamId && !e.dead) : null;
-        if (tgt && Math.hypot(tgt.x - t.x, tgt.y - t.y) > st.range) tgt = null;
+        if (tgt && (isRising(tgt, tms) || Math.hypot(tgt.x - t.x, tgt.y - t.y) > st.range)) tgt = null;
         if (!tgt) {
           let best = null;
           for (const e of g.enemies) {
-            if (e.dead) continue;
+            if (e.dead || isRising(e, tms)) continue;   // (no beam on a body still climbing out, or a monster under the water)
             // (a neutral sea monster only when it holds one of ours, or nothing else is there)
             if (Math.hypot(e.x - t.x, e.y - t.y) <= st.range && canSee(t, e, st.range) && (!best || !!(best.neutral && !best.menacing) > !!(e.neutral && !e.menacing) || (!!(best.neutral && !best.menacing) === !!(e.neutral && !e.menacing) && e.hp > best.hp))) best = e;
           }
@@ -3021,7 +3049,7 @@ const fireHalls = (g, sdt, tms) => {
           t.lastAim = Math.atan2(tgt.y - t.y, tgt.x - t.x);
           dealDamage(g, tgt, st.dps * t.ramp * sdt, "magic", false, true, t.id);
           if (!tgt.dead) {
-            if (st.beamSlow) { tgt.slowUntil = tms + 200; tgt.slowPct = Math.max(tgt.slowPct, atMax && st.wellRoot ? 0.95 : st.beamSlow); }
+            if (st.beamSlow) slowFoe(tgt, atMax && st.wellRoot ? 0.95 : st.beamSlow, tms + 200, tms);
             if (atMax && st.igniteBurn) { tgt.burnUntil = tms + st.igniteDur; tgt.burnDps = st.igniteBurn; tgt.burnSrc = t.id; }
           }
           if (atMax && st.beamSplash) {
@@ -3033,14 +3061,14 @@ const fireHalls = (g, sdt, tms) => {
           if (st.beams > 1) {
             let second = null;
             for (const e of g.enemies) {
-              if (e.dead || e === tgt) continue;
+              if (e.dead || e === tgt || isRising(e, tms)) continue;
               if (Math.hypot(e.x - t.x, e.y - t.y) <= st.range && (!second || e.hp > second.hp)) second = e;
             }
             if (second) {
               dealDamage(g, second, st.dps * Math.max(1, t.ramp * 0.5) * sdt, "magic", false, true, t.id);
               if (!second.dead) {
                 t.beamId2 = second.id;
-                if (st.beamSlow) { second.slowUntil = tms + 200; second.slowPct = Math.max(second.slowPct, st.beamSlow); }
+                if (st.beamSlow) slowFoe(second, st.beamSlow, tms + 200, tms);
               }
             }
           }
@@ -3324,7 +3352,7 @@ const rollLogs = (g, sdt, tms) => {
           g.effects.push({ type: "dust", x: e.x, y: e.y, ttl: 260, r: 16 });
           if (!e.dead) {
             if (lg.stun && !e.immStun) e.stunUntil = Math.max(e.stunUntil, tms + lg.stun);
-            if (lg.slow && !e.immSlow) { e.slowUntil = tms + lg.slowDur; e.slowPct = Math.max(e.slowPct, lg.slow); }
+            if (lg.slow && !e.immSlow) slowFoe(e, lg.slow, tms + lg.slowDur, tms);
             if (lg.burn) { e.burnUntil = tms + lg.burnDur; e.burnDps = lg.burn; e.burnSrc = lg.src; }
           }
           // every body it crushes costs it momentum; spent, it stops dead
@@ -3471,7 +3499,7 @@ const flyShots = (g, sdt, tms) => {
               dealDamage(g, e, (p.burn && p.dtype === "magic" ? e.fireBane || 1 : 1) * (e.id === p.targetId ? 1 : e.blubber || 1) * p.dmg * (1 - 0.55 * (dd / p.splash)), p.dtype, p.pierce, false, p.src);
               if (e.dead) return;
               if (p.burn) { e.burnUntil = tms + p.burnDur; e.burnDps = p.burn; if (p.burnSpreads) e.burnSpread = true; }
-              if (p.slow) { e.slowUntil = tms + p.slowDur; e.slowPct = p.slow; }
+              if (p.slow) slowFoe(e, p.slow, tms + p.slowDur, tms);
               // the Bombard Yard's blast cracks armor open (brittle, as Permafrost's)
               if (p.crack) {
                 e.brittleAmp = Math.max(e.brittleUntil > tms ? e.brittleAmp : 0, p.crack);
@@ -3665,10 +3693,13 @@ export function updateGame(g, dt) {
   // `weather` / `landings` and every army without a freezer.
   tickWeather(g, sdt, tms);
   if (!g.paused) rimeTick(g, sdt, tms);
+  // (once the castle has fallen the field stands still behind the card: these four throw, wail and shake the board on their
+  // own. The first and third stop their men themselves, so a struck hall still comes round and a bomb in the air still lands)
+  const live = !g.paused && g.phase !== "lost";
   if (!g.paused) lieutTick(g, sdt, tms);
-  if (!g.paused) runHauls(g, tms);
+  if (live) runHauls(g, tms);
   if (!g.paused) bombardTick(g, sdt, tms);   // (the Siege Bombardier, bombard.js)
-  if (!g.paused) courtTick(g, sdt, tms);   // (the Bonesetter and the Keening Widow, court.js)
+  if (live) courtTick(g, sdt, tms);   // (the Bonesetter and the Keening Widow, court.js)
   // who owns which id this frame — the damage ledger resolves through this
   g._towerById = new Map(g.towers.map((t) => [t.id, t]));
   if (g.bands) for (const b of g.bands) g._towerById.set(b.id, b);
@@ -3752,11 +3783,13 @@ export function updateGame(g, dt) {
       const st = getStats(t);
       if (!st.kingsight) continue;
       let big = null;
-      for (const e of g.enemies) if (!e.dead && (!big || e.hp > big.hp)) big = e;
+      // (a neutral sea monster only while it holds one of ours, as every hall ranks them)
+      for (const e of g.enemies) if (!e.dead && !(e.neutral && !e.menacing) && (!big || e.hp > big.hp)) big = e;
       if (big) {
+        const live = big.markUntil > tms;
+        big.markAmp = Math.max(live ? big.markAmp : 0, st.mark);
+        big.markShredAmt = Math.max(live ? big.markShredAmt : 0, st.markShred || 0);
         big.markUntil = Math.max(big.markUntil, tms + 400);
-        big.markAmp = Math.max(big.markAmp, st.mark);
-        big.markShredAmt = Math.max(big.markShredAmt, st.markShred || 0);
       }
       break;
     }
@@ -3805,6 +3838,9 @@ export function updateGame(g, dt) {
     // never be declared clear while its last body still owes children.
     buryDead(g, sdt, tms);
     g.enemies = g.enemies.filter((e) => !e.dead);
+    // a longship burns too (`fireBane`): here, past the march and the filter, so one that burns down is still on the list
+    // for its sinking next tick (rime.js), as a ship an arrow sinks is
+    for (const e of g.enemies) if (e.ship) smoulder(g, e, sdt, tms, { cold: null, at: 0 });
 
     for (const t of g.towers) {
       if (t.kind !== "knight" || !fights(t, g)) continue;
