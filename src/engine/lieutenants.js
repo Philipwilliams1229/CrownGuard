@@ -17,7 +17,8 @@ import { sfx } from "../audio/sfx.js";
 
 const hosts = (g) => (seaToolsRef.unitHosts ? seaToolsRef.unitHosts(g) : []);
 const kill = (g, h, u) => seaToolsRef.killUnit?.(g, h, u);
-const busy = (e, tms) => e.stunUntil > tms || e.silencedUntil > tms || e.riseAt !== undefined || e.net;
+const busy = (e, tms) => (e.stunUntil > tms && !e.immStun && !(e.guard > 0)) ||   // (a raised shield shrugs a stun off here too)
+  e.silencedUntil > tms || e.riseAt !== undefined || e.net;
 
 const slam = (g, e, st, ms, tms) => {
   e.slamCd = (e.slamCd ?? st.first ?? st.every * 0.5) - ms;

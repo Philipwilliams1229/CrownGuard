@@ -17,7 +17,7 @@ import { cragBlocks } from "../data/gatecrag.js";
 import { barrowBlocks } from "../data/barrowgate.js";
 import { waveSpec, waveHpMult, victoryWave, CROWD_WEIGHT } from "../data/waves.js";
 import { ENEMIES, RISE_ONLY_IN_MOON } from "../data/enemies.js";
-import { makeTower, syncUnits, getStats, bowPosts, powderCrew, knowHalls } from "./towers.js";
+import { makeTower, syncUnits, getStats, bowPosts, powderCrew, knowHalls, isRising } from "./towers.js";
 import { nextId } from "./ids.js";
 import { recordFavored, favoredFor } from "../data/profile.js";
 import { sfx } from "../audio/sfx.js";
@@ -867,7 +867,7 @@ export const heroAbilityState = (b, a) => {
 export const heartseekerMark = (g, x, y, pick) => {
   let best = null;
   for (const e of g.enemies) {
-    if (e.dead || Math.hypot(e.x - x, e.y - y) > pick) continue;
+    if (e.dead || isRising(e, g.time * 1000) || Math.hypot(e.x - x, e.y - y) > pick) continue;
     if (!best || e.maxHp > best.maxHp || (e.maxHp === best.maxHp && e.hp > best.hp)) best = e;
   }
   return best;
