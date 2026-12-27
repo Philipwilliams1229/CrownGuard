@@ -5,13 +5,13 @@
 // Everything is laid from `gy` and the drum list, over one fixed stretch (Y0..Y1), so the run past the board is the same drawing and meets it. Every piece names its seed for the same reason.
 import { W, H } from "/src/data/constants.js";
 import { inRiver } from "/src/data/terrain.js";
-import { wallDrums, bowmenSpots, wizardSpots, masonSpots } from "/src/data/castle.js";
+import { wallDrums, wallSlots } from "/src/data/castle.js";
 import { makeCastle } from "/concept/castle-td-live.js";
 import { stamp, KEY, ART, TOPS, P, PAL, rnd, lump } from "/concept/castle-td-kit.js";
 
 const Y0 = -230, Y1 = 800;
-const WALK = 9, INNER = 16, TW = 16, GT = 20, GATE = 15, KEEP = 27;            // the heights
-const XW = 741, XT = 738, XI = 790, XC = 821;                                  // outer battlement, towers' west face, inner wall, the green behind
+const WALK = 9, INNER = 16, TW = 19, GT = 23, GATE = 15, KEEP = 27;            // the heights
+const XW = 741, XT = 735, XI = 790, XC = 821;                                  // outer battlement, towers' west face, inner wall, the green behind
 const GH = 46, GD = 40;                                                        // the gate block's half, a gate tower's depth: towers at gy -86..-46 and 46..86
 const TN = 32, TS = 7;                                                         // a wall tower's plan: foot - TN .. foot + TS
 
@@ -33,8 +33,6 @@ const drums = (gy) => {
   while ((a -= 105) > Y0 + 20) out.push(a); while ((b += 105) < Y1) out.push(b);
   return out.sort((p, q) => p - q);
 };
-const isDeck = (gy, y) => wallDrums(gy).some((f) => Math.abs(f - 21 - y) < 0.6);
-
 const plan = (S, { gy, tier }) => {
   const D = drums(gy), info = { flags: [], torches: [], windows: [], burn: [], perches: [], smoke: null }, later = [];
   const miss = [0, 0.14, 0.32, 0.5][tier]; let sd = 1; const seed = () => (sd += 17);
@@ -56,7 +54,7 @@ const plan = (S, { gy, tier }) => {
     for (const k of [-0.45, 0.25]) S.box(x + k * r - 0.7, y - r * 0.8, x + k * r + 0.7, y + r * 0.6, z + 3, { top: "td1char", face: "wood" });
   };
   // ---- the outer wall and its walk ----
-  S.box(739, Y0, 742, Y1, 4, flat({ top: "slab", topBase: -1 }));
+  for (const [a, b] of [[Y0, gy - 30], [gy + 30, Y1]]) S.box(XW - 3, a, XW + 1, b, 4, flat({ top: "slab", topBase: -1 }));   // the battered step along its foot
   S.box(XW, Y0, XI + 1, Y1, WALK, flat({ w: 23, topBase: -1 }));
   // ---- the inner wall, its battlement, its walk; the green behind ----
   S.box(XC, Y0, W + 14, Y1, 1.5, flat({ top: "td1bailey" }));
@@ -96,11 +94,11 @@ const plan = (S, { gy, tier }) => {
     S.box(XT - 1, a, x1, b, h, flat({ w: 19, band: 7 }));
     S.merlons(XT - 1, a, XT + 4.5, b, h, m); S.merlons(XT + 4.5, a, x1, a + 5, h, m); S.merlons(XT + 4.5, b - 5, x1, b, h, m); S.merlons(x1 - 5, a + 5, x1, b - 5, h, m);
     // stair turret: round, at the back corner away from the gate, so the pair mirror
-    const ty = s < 0 ? a + 9 : b - 9; S.disc(788, ty, 9.5, h + 9, flat({ fw: 9 }));
-    if (tier < 3 || s > 0) { S.cone(788, ty, 11.5, h + 9, 5.5, { trim: "gold", sides: 8, seed: 5 }); const p = S.at(788, ty, h + 14.5); if (tier < 3) info.flags.push([p[0], p[1], "pennant"]); if (tier === 2 && s < 0) hole(791, ty + 3, 5.5, h + 5, 4 + s); } else open(788, ty, 9.5, h + 9);
+    const ty = s < 0 ? a + 9 : b - 9; S.disc(791, ty, 8, h + 9, flat({ fw: 9 }));
+    if (tier < 3 || s > 0) { S.cone(791, ty, 9.5, h + 9, 4.5, { trim: "gold", sides: 8, seed: 5 }); const p = S.at(791, ty, h + 13.5); later.push((c) => stamp(c, p[0] - 1.25, p[1] - 1.5, ART.finial, KEY)); if (tier === 2 && s < 0) hole(793, ty + 2.5, 4.5, h + 5, 4 + s); } else open(791, ty, 8, h + 9);
     if (tier < 2 + (s > 0)) S.box(XT - 1.5, (a + b) / 2 - 6, XT + 8, (a + b) / 2 + 6, h + 5.5, { top: "cloth", face: "cloth", x0: XT - 1.5, y0: (a + b) / 2 - 6, x1: XT + 8, y1: (a + b) / 2 + 6 });
-    // the pier at the mouth, its fire
-    const c = gy + s * 33.5; S.box(735.5, c - 5.5, 745, c + 5.5, 17, flat({ top: "slab" })); basket(740.5, c, 17);
+    // the square post at the mouth, its fire basket
+    const c = gy + s * 32; S.box(736, c - 5.5, 747, c + 5.5, 19, flat({ top: "slab", band: 4 })); basket(741.5, c, 19);
   }
   // ---- the keep ---- a long pitched roof inside its battlement running off the board, a great round tower at its head with the standard
   const ka = gy - 36, kb = gy + 36, kx = XI + 3, cx = 811;
@@ -118,7 +116,7 @@ const plan = (S, { gy, tier }) => {
   if (tier) breach(745, gy - 122, 6 + tier * 2.5, tier < 2 ? 5 : 3, WALK, 3, walk);
   if (tier > 1) { breach(744, gy + 100, 8 + tier * 2, 3, WALK, 5, walk); breach(796, gy - 154, 7 + tier * 2, WALK + 1, INNER, 7, [791, Y0, 817, Y1]); }
   if (tier > 2) { breach(741, gy + 62, 9, 8, GT, 9, [742, gy + 51, 785, gy + 80]); breach(745, gy + 178, 12, 3, WALK, 13, walk); breach(797, gy + 35, 9, INNER + 1, KEEP, 11, [798, gy - 30, 838, gy + 31]); }
-  info.burn = tier > 2 ? [S.at(788, gy - GH - GD + 9, GT + 5), S.at(826, gy + 12, KEEP + 2)] : tier > 1 ? [S.at(822, gy + 8, KEEP + 4)] : [];
+  info.burn = tier > 2 ? [S.at(791, gy - GH - GD + 9, GT + 5), S.at(826, gy + 12, KEEP + 2)] : tier > 1 ? [S.at(822, gy + 8, KEEP + 4)] : [];
   // ---- a river running in under the wall ---- a barred mouth at its foot between two low piers
   let wet = null; for (let y = 0; y <= H + 1; y++) { const w = y <= H && Math.abs(y - gy) > 60 && inRiver(740, y, 0); if (w && wet == null) wet = y; else if (!w && wet != null) { S.dig(737, wet, 743, y, 0.5, { top: "td1grate" }); for (const q of [wet - 5, y]) S.box(736, q, 744, q + 5, 8, { top: "slab", seed: 6 }); wet = null; } }
   info.stamps = (c) => { for (const f of later) f(c); };
@@ -141,17 +139,23 @@ const tree = (c, x, y, r) => {
 const DOOR = [".########.", "##acccca##", "#ackkkkca#", "#ckwwwwkc#", "#ckwxxwkc#", "#ckwxxwkc#", "#ckwxxwkc#", "#ckwgxwkc#", "#ckwxxwkc#", "#ckwxxwkc#", "#ckwxxwkc#", "#ckkkkkkc#"];
 
 const spots = (gy) => {
-  const foot = (y, slot) => (isDeck(gy, y) ? y - 3 : slot), B = bowmenSpots(gy, 4).slice(2).map((s) => [772, foot(s + 8, s + 5)]);
-  const d = drums(gy), s0 = gy + 60, s1 = Math.min(H - 14, gy + 190), n1 = gy - 90, n0 = Math.max(34, gy - 210);
-  const M = []; for (const s of masonSpots(gy, 99)) if (M.length < 2 && !M.some((m) => Math.abs(m - s) < 30) && !B.some((b) => Math.abs(b[1] - s) < 34)) M.push(s);
-  for (const s of masonSpots(gy, 99)) if (M.length < 2 && !M.includes(s) && !B.some((b) => Math.abs(b[1] - s) < 20)) M.push(s);
-  // (a river board with every slot taken: the middle of a stretch of walk nobody stands on, his feet clear of the tower south of it)
-  const wz = wizardSpots(gy, 2, 4), all = [gy - 66.5, gy + 45.5, ...wallDrums(gy)].sort((p, q) => p - q);
-  for (let i = 1; i < all.length && M.length < 2; i++) { const y = all[i] - 70; if (!(all[i] > gy && all[i - 1] < gy) && all[i] - all[i - 1] > 80 && all[i] > 90 && ![...M.map((m) => m + 5), ...B.map((b) => b[1]), ...wz.map((w) => w[1])].some((q) => Math.abs(q - y) < 26)) M.push(y); }
+  // today's walk slots, but none against a gate tower: feet clear of it from its top to 14 below its face's foot
+  const near = (a) => (y) => y > gy + a - GT - 5 && y < gy + a + GD - WALK + 14, bad = [near(-GH - GD), near(GH)];
+  const slots = wallSlots(gy).map((s) => wallDrums(gy).reduce((y, f) => (y > f - 64 && y < f - 48 ? f - 64 : y), s + 5)).filter((y) => !bad.some((f) => f(y)));
+  const decks = wallDrums(gy).filter((f) => f >= 60).sort((p, q) => Math.abs(p - gy) - Math.abs(q - gy)).map((f) => f - 28);
+  const n = slots.filter((y) => y < gy), s = slots.filter((y) => y > gy), B = [], Z = [], M = [];
+  for (let i = 0; B.length < 2 && (n.length || s.length); i++) { const q = i % 2 ? s : n; if (q.length) B.push([774, q.shift()]); }
+  while (Z.length < 2 && decks.length) Z.push([763, decks.shift()]);
+  while (B.length < 2 && decks.length) B.push([765, decks.shift()]);                       // a short wall: up on to a tower
+  const free = (y, d) => ![...B, ...Z].some((b) => Math.abs(b[1] - y) < d) && !M.some((m) => Math.abs(m - y) < 26);
+  for (const y of [...slots].reverse()) if (M.length < 2 && free(y, 30)) M.push(y);
+  // (a river board with every slot taken: the middle of a stretch of walk nobody stands on)
+  const all = [gy - 66.5, gy + 45.5, ...wallDrums(gy)].sort((p, q) => p - q);
+  for (let i = 1; i < all.length && M.length < 2; i++) { const y = all[i] - 66; if (!(all[i] > gy && all[i - 1] < gy) && all[i] - all[i - 1] > 80 && all[i] > 90 && !bad.some((f) => f(y)) && free(y, 24)) M.push(y); }
+  while (M.length < 2 && decks.length) M.push(decks.pop());                               // or an empty tower top
+  const s0 = gy + 60, s1 = Math.min(H - 14, gy + 190), n1 = gy - 95, n0 = Math.max(34, gy - 215);
   return {
-    bow: [[776, gy - 38], [776, gy + 12], ...B], ballista: [[765, gy - 78], [765, gy + 54]],
-    wizard: wizardSpots(gy, 2, 4).map(([x, y]) => (isDeck(gy, y) ? [765, y - 3] : [772, y - 3])),
-    mason: M.map((s) => [765, s + 5, 1]),
+    bow: [[776, gy - 38], [776, gy + 12], ...B], ballista: [[763, gy - 82], [763, gy + 50]], wizard: Z, mason: M.map((y) => [765, y, 1]),
     sentry: s1 - s0 > n1 - n0 ? [813, s0, s1] : [813, n0, n1],
   };
 };

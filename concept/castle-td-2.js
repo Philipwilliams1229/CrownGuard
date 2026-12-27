@@ -14,14 +14,16 @@ const GATE = { nose: 736, deck: 760, h: 16, half: 27, cheek: 10 };
 const KEEP = { x0: 790, x1: 858, n: -37, s: 31, h: 27, cx: 821, r: 24 };
 const WARD = 0.5;
 
-// the ward's ground: a trodden yard, darker and lower than the pale walks, a few setts showing through; lawns are kerbed plots laid on it
+// the ward's ground: a trodden yard, darker and lower than the pale walks, a few setts showing through
 TOPS.td2ward = (o, x, y) => {
   // olive-grey earth, never the road's orange
+  // a worn patch of grass under each tree north of the gate, its edge broken up
+  for (const k of [0, 2, 4]) { const u = (x / 2 - 834) / 27, v = (y / 2 - (o.gy - WALL_STEP * k - 97)) / 19, e = Math.hypot(u, v) + (lump(x + 40, y, 15) - 0.5) * 0.42 + (rnd(x >> 1, y >> 1, 23) - 0.5) * 0.16;
+    if (e < 0.86) { const g = lump(x + 90, y, 24), q = rnd(x >> 1, y >> 1, 12); return q > 0.99 ? [P.gold, 6] : [P.grass, e > 0.76 ? 3 : q < 0.04 ? 6 : g > 0.62 ? 5 : 4]; } if (e < 0.93) return [P.floor, 2]; }
   const b = lump(x, y, 30) + (rnd(x >> 1, y >> 1, 4) - 0.5) * 0.07, row = Math.floor(y / 9), q = Math.floor((x + (row & 1) * 6) / 12), set = rnd(q, row, 17) < 0.09 && lump(x, y, 40) > 0.62;
   if (set) { const fx = (x + (row & 1) * 6) % 12, fy = ((y % 9) + 9) % 9; if (fx > 1 && fy > 1) return [P.cobble, fy < 3 ? 6 : 5]; if (fx > 0 && fy > 0) return [P.cobble, 3]; }
   return [P.floor, b > 0.74 ? 4 : 3];
 };
-TOPS.td2lawn = (o, x, y) => { const g = lump(x + 90, y, 24), r = rnd(x >> 1, y >> 1, 12); return r > 0.988 ? [P.gold, 6] : [P.grass, r < 0.03 ? 6 : g > 0.62 ? 5 : 4]; };
 TOPS.td2water = (o, x, y) => [P.roof, rnd(x >> 1, y >> 1, 3) < 0.12 ? 5 : 2];
 // inside a roof broken open: dark, with charred beams across
 TOPS.td2hole = (o, x, y) => { const b = (x + Math.floor(rnd(Math.floor(y / 14), 3) * 5)) % 13, c = (y + 3) % 17; return b < 2 ? [P.wood, b ? 1 : 3] : c < 2 ? [P.wood, c ? 1 : 2] : [P.dark, rnd(x >> 1, y >> 1, 9) < 0.25 ? 3 : 1]; };
@@ -100,8 +102,7 @@ const ward = (S, c, s, odd, k, late, windows, tier) => {
     S.box(822, a + 7, 828, a + 13, 27, { seed: 122, top: "slab" }); S.box(823.5, a + 8.5, 826.5, a + 11.5, 27.2, { top: "td2hole" });
     if (tier >= 2) hole(S, 820, b - 9, 9, 14.5, 4);
     for (const x of [812, 826]) { const p = S.at(x, b, 9); late.push((q) => slit(q, p[0], p[1], tier < 3)); windows.push([p[0] + 1, p[1] + 2]); }
-    { const [f, g] = span(80, 114); S.box(803, f, 862, g, 1.6, { top: "slab", topBase: -1, seed: 140 }); S.box(804.5, f + 1.5, 862, g - 1.5, 1.7, { top: "td2lawn", seed: 141 }); }
-    late.push((q) => tree(q, 822, Y(97) - 3, 15, 7 + k * 3 + s));
+    if (s < 0) late.push((q) => tree(q, 834, Y(97) - 5, 10.5, 7 + k * 3 + s));
   } else {                                                   // the well, and the stable with its hay
     const y = Y(86), x = 826; S.disc(x, y, 8.5, 4, { top: "slab", seed: 130 }); S.disc(x, y, 5.5, 2, { top: "td2water", set: true, face: "plain" }); S.box(x - 10, y - 0.75, x + 10, y + 0.75, 5.5, { top: "planks", face: "wood" }); S.box(x - 1.5, y - 1.5, x + 1.5, y + 1.5, 6, { top: "iron", face: "iron" });
     const [a, b] = span(140, 170); S.box(814, a, 860, b, 9, { face: "wood", seed: 131 + k }); S.gable(812, a - 2, 862, b + 2, 9, 7, "x", { pal: "wood", seed: 132 + k });
