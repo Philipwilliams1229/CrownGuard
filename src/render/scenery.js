@@ -11,7 +11,7 @@
 import { rich } from "./look-c.js";
 import { pixRock, pixMushroom, pixDeadTree, tintRing, baking, pixTowerBody, mirrorBake, mirrorsFor, longShade } from "./scenery-gwpix.js";
 const shadow = (...a) => (longShade() ? undefined : shadow0(...a));
-import { DAY, onDay } from "../data/sun.js";
+import { DAY, onBoard } from "../data/sun.js";
 import { sunRim, columnCast, liftCast, heightCast } from "./sceneryday.js";
 import { castBridges } from "./bridge.js";
 import { ovhOn, ovhFlags, OVH } from "./overhaul/index.js";
@@ -1090,8 +1090,8 @@ const SPRITES = new Map();
 // board's own object). Reset with SPRITES, always: what it holds is released with them
 let SPR_OF = new WeakMap();
 // a new sun (data/sun.js): every piece re-bakes (its lit side, its warm edge, the pix sculpts in it)
-const dropSprites = () => { releaseDeep(SPRITES); SPRITES.clear(); SPR_OF = new WeakMap(); GATE.key = ""; };
-onDay(dropSprites);
+const dropSprites = () => { releaseDeep(SPRITES); SPRITES.clear(); SPR_OF = new WeakMap(); release(GATE.cv); GATE.cv = null; GATE.key = ""; };
+onBoard(dropSprites);
 // how many bakes the scenery holds, and their pixels (for the lab pages)
 export const sceneryBakeStats = () => { let px = 0; for (const sp of SPRITES.values()) px += sp.cv.width * sp.cv.height; return { n: SPRITES.size, mb: +(px * 4 / 1048576).toFixed(1) }; };
 export const resetSceneryBakes = () => { dropSprites(); resetCastleBakes(); };

@@ -17,8 +17,8 @@
 //   cragStats()                       { n, bytes } of the bakes kept
 // Light: every rock is sculpted under the level's WEST twin sun and the baked group is flipped under an eastern sun
 // (decor.js does the same), so the shaded east shoulder always lands on the shaded side. Bakes are kept per sun and
-// dropped on onDay. A frame only blits (plus ~1500 one-pixel fills for the tufts).
-import { DAY, onDay } from "../../../data/sun.js";
+// dropped on onBoard. A frame only blits (plus ~1500 one-pixel fills for the tufts).
+import { DAY, onBoard } from "../../../data/sun.js";
 import { DECOR } from "../../../data/terrain.js";
 import { REALM } from "../../../data/maps.js";
 import { releaseDeep } from "../../release.js";
@@ -37,7 +37,7 @@ export const ownsCrag = (d) => d.t === "ircrag" || d.t === "irheather";
 
 // ---- the bakes ----
 let GROUPS = new Map();
-onDay(() => { releaseDeep(GROUPS); releaseDeep(CACHE); GROUPS = new Map(); CACHE.clear(); });
+onBoard(() => { releaseDeep(GROUPS); releaseDeep(CACHE); GROUPS = new Map(); CACHE.clear(); });
 export const cragStats = () => { let n = 0, bytes = 0; for (const g of GROUPS.values()) { n++; const l = Array.isArray(g) ? g : [g]; for (const q of l) { const c = q.cv || q; bytes += c.width * c.height * 4; } } for (const r of CACHE.values()) { n++; bytes += r.cv.width * r.cv.height * 4; } return { n, bytes }; };
 
 // a piece's own variant (bounded, so the apron's hundreds of pieces share a few bakes) and size bucket

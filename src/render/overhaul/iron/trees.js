@@ -20,7 +20,7 @@ import { DECOR, PONDS, COAST, FOREST, forestDepthAt, inRiver, inSea, onSand } fr
 import { REALM } from "../../../data/maps.js";
 import { PATH_HALF, W, H, WALL_W } from "../../../data/constants.js";
 import { PTS, nearestOnPath } from "../../../engine/path.js";
-import { DAY, onDay } from "../../../data/sun.js";
+import { DAY, onBoard } from "../../../data/sun.js";
 import { releaseDeep, release } from "../../release.js";
 
 const CLAIM_HEATHER = false;             // own the irheather clumps too (draw nothing, lay the shrub carpet in the ground)
@@ -183,7 +183,7 @@ const allPlans = () => {
 // ---- the bakes (dropped on a new sun) ----
 let BASE = new Map(), POSES = new Map(), GHOSTS = new Map();
 const dropBakes = () => { releaseDeep(BASE); releaseDeep(POSES); releaseDeep(GHOSTS); BASE = new Map(); POSES = new Map(); GHOSTS = new Map(); STATS.bytes = 0; };
-onDay(dropBakes);
+onBoard(dropBakes);
 const baseOf = (p) => {
   let s = BASE.get(p.key);
   if (s) return s;

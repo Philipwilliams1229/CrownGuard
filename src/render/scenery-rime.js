@@ -56,7 +56,7 @@ import { turfTones, groundLayer } from "./world.js";
 import { SEA_ICE } from "./coast.js";
 import { Pix, mat, flat, toCanvas } from "./pix/pix.js";
 import { decorSun, sunKey, longShade } from "./scenery-gwpix.js";
-import { onDay, DAY } from "../data/sun.js";
+import { onBoard, DAY } from "../data/sun.js";
 import { release, releaseDeep } from "./release.js";
 
 // ---- the Rimewater's colours -------------------------------------------------
@@ -1027,7 +1027,7 @@ const rmtussock = (ctx, x, y, s, o) => {
 // over each end of the ridge and carved into dragon heads (ochre, teal eyes),
 // a timber door with a teal lintel, a woodpile, smoke from the roof-hole.
 const BODIES = new Map();
-onDay(() => {
+onBoard(() => {
   releaseDeep(BODIES); releaseDeep(FLOE_SP); BODIES.clear(); FLOE_SP.clear();
   dropGate();   // (its posts and shields are sculpted under the level's sun)
   // the ice sheet is as big as the board, and no other chapter needs the last one
@@ -1475,6 +1475,9 @@ const RGB_SNOW = [SNOW_DK, SNOW_SH, SNOW, SNOW_LT].map(hexRGB);
 const RGB_CRACK = hexRGB("#3b5a70"), RGB_RIDGE_SH = hexRGB("#5d82a0");
 const lerp3 = (a, b, t) => [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
 
+// where the sea is iced (SEA_ICE.at, coast.js). Made out here, where it can see `cover` alone: a function made inside iceBake
+// keeps all of the bake's work sheets alive with it, 34 MB of them, and the sea holds on to it until the next coast
+const iceAt = (cover) => (x, y) => x >= 0 && y >= 0 && x < W && y < H && cover[(y | 0) * W + (x | 0)] > 0;
 // where the longships land: a lane of open water is kept through the ice
 const landingSpots = () => {
   const out = [];
@@ -1678,7 +1681,7 @@ const iceBake = () => {
   const box = boxes.filter((b) => b[2] >= b[0]).map((b) => [b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1]);
   ICE_SHEET.B = { cv, cover, cakes, box };
   // coast.js keeps its swell, surf and swash off the fast ice
-  if (seaT) SEA_ICE.at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && cover[(y | 0) * W + (x | 0)] > 0;
+  if (seaT) SEA_ICE.at = iceAt(cover);
   return ICE_SHEET.B;
 };
 // How much fast ice lies on the sea at board point (x, y): 1 under the sheet,

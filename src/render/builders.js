@@ -33,7 +33,7 @@ import * as builderFig from "./pix/fig-builder.js";
 import { crew, crewRec } from "./pix/crews.js";
 import { RIVERS, PONDS, BRIDGES, bridgeLift, seaDepthAt } from "../data/terrain.js";
 import { ovhOn, OVH } from "./overhaul/index.js";
-import { onDay } from "../data/sun.js";
+import { onBoard } from "../data/sun.js";
 import { releaseDeep } from "./release.js";
 
 const ROLES = ["mason", "hod", "setter"];
@@ -51,7 +51,7 @@ const cl = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 // ---- sprites ---------------------------------------------------------------
 const SPR = new Map();                  // the left-facing copies (all its own)
-onDay(() => { releaseDeep(SPR); SPR.clear(); });   // a new sun: the crew is sculpted again from its side, so mirrored again too
+onBoard(() => { releaseDeep(SPR); SPR.clear(); });   // a new sun: the crew is sculpted again from its side, so mirrored again too
 // The three are pix figures (pix/fig-builder.js), baked into the same box (the art is two
 // pixels to a unit, so the canvas is 2x)
 const BUILDER = crew("builder", builderFig);
@@ -102,7 +102,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     const mine = ++turn, step = () => { if (mine !== turn) return; try { if (!warmBuilders(0)) idle(step); } catch (e) { /* baked on demand instead */ } };
     setTimeout(() => idle(step), 2500);
   };
-  soon(); onDay(() => { warmAt = 0; soon(); });
+  soon(); onBoard(() => { warmAt = 0; soon(); });
 }
 
 // small baked bits: the contact shadow, dust at a footfall, spray, the foam

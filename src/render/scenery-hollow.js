@@ -45,7 +45,7 @@ import { vnoise as cnoise } from "../data/gatecrag.js";
 import { gateGeom, fullMound } from "../data/barrowgate.js";
 import { waterLook } from "./waterlook.js";
 import { decorSun, longShade } from "./scenery-gwpix.js";
-import { onDay } from "../data/sun.js";
+import { onBoard } from "../data/sun.js";
 import { release, releaseDeep } from "./release.js";
 
 export const HOLLOW_ART = { decor: {}, live: [], box: {}, dress: {}, spawn: {}, turf: {}, road: {} };
@@ -5194,8 +5194,9 @@ HOLLOW_ART.decor.fenwisp = (ctx, x, y, s, o) => {
 };
 
 // a new sun (Free Play's; the campaign's fen is always noon): what was sculpted under the last one bakes again
-onDay(() => {
-  releaseDeep(BODIES); BODIES.clear(); release(BELL_S); BELL_S = null;
+onBoard(() => {
+  releaseDeep(BODIES); BODIES.clear(); releaseDeep(RELIC_SPR); RELIC_SPR.clear(); release(BELL_S); BELL_S = null;
+  release(GATE.cv); GATE.cv = null; GATE.key = "";
   for (const w of RELICS.weirs) release(w.cv);
   RELICS.weirs = []; RELICS.key = "";
 });

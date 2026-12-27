@@ -11,7 +11,7 @@
 //   ruin     round 5's solid masonry: fall (ruined tower, wall stub, stump), stubs (stub + stump), whole (an aged watchtower
 //            and a whole wall stub). side -1 runs the group west of its anchor.
 // Pieces are sculpted under the sun's WEST twin (the kit's default) and flipped under an eastern sun; baked per sun and dropped
-// on onDay; nothing per pixel in a frame. Board units; (x, y) is each piece's FOOT.
+// on onBoard; nothing per pixel in a frame. Board units; (x, y) is each piece's FOOT.
 //
 // Exports (the lead combines them in iron/wire.js):
 //   ownsPlace(d)                   true for a decor piece a place replaces (it stops drawing)
@@ -21,7 +21,7 @@
 //   placeKey()                     joins the ground's cache key
 //   placeBlocks(id)                ellipses for the realm's `blocks` (every board)
 //   placeStats()                   labs: bakes kept now ({ n, bytes })
-import { DAY, onDay } from "../../../data/sun.js";
+import { DAY, onBoard } from "../../../data/sun.js";
 import { REALM } from "../../../data/maps.js";
 import { prefs } from "../../../data/prefs.js";
 import * as K from "../decor-kit.js";
@@ -137,7 +137,7 @@ const flip = (s) => {
 };
 const mirrorNow = () => DAY.on && DAY.side === 1;
 let BAKE = new Map(), SMOKE = new Map(), GLOW = new Map();
-onDay(() => { releaseDeep(BAKE); releaseDeep(SMOKE); releaseDeep(GLOW); BAKE = new Map(); SMOKE = new Map(); GLOW = new Map(); });
+onBoard(() => { releaseDeep(BAKE); releaseDeep(SMOKE); releaseDeep(GLOW); BAKE = new Map(); SMOKE = new Map(); GLOW = new Map(); });
 const PHASES = 4, phaseOf = (time) => Math.floor(time * 1.6) % PHASES;
 const bakeOf = (p, phase = 0) => {
   const key = p.anim ? `${p.key}|${phase}` : p.key;

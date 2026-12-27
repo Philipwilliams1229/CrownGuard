@@ -11,6 +11,7 @@ import { underBridge } from "../../data/terrain.js";
 import { W, H, WALL_W } from "../../data/constants.js";
 import { groundLayer } from "../world.js";
 import { VIEW, isBoardView, MARGIN_CAP } from "../view.js";
+import { releaseDeep } from "../release.js";
 
 const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 const WA = ["#18384a", "#1f4a5a", "#28606c", "#33787c", "#46908a", "#68aa98", "#96c6ac"].map(hex);
@@ -73,7 +74,7 @@ const inView = (x, y) => x > VIEW.x0 - 6 && y > VIEW.y0 - 6 && x < VIEW.x1 + 6 &
 
 // piers(): every foot of this chapter's bridges that stands in the water ({ x, y, r }), asked at the first live frame
 export function buildLive(F, img, piers) {
-  if (!F) { LIVE = null; return; }
+  if (!F) { releaseDeep(LIVE?.weirs); LIVE = null; return; }
   const lanes = [], feet = [], rings = [], weirs = [];
   const IP = img.data, XR = W - WALL_W;
   const pt = {};

@@ -13,9 +13,9 @@
 //    shadows are stamped into one mask (overlaps never darken twice), tinted DAY.shade, and baked into
 //    the ground layer (world.js groundLayer) once per sun; the apron does the same (apron.js).
 // Nothing here runs at noon (DAY.on false): the board is pixel-identical to before.
-import { DAY, onDay } from "../data/sun.js";
+import { DAY, onBoard } from "../data/sun.js";
 import { PX } from "./paint.js";
-import { release } from "./release.js";
+import { release, releaseDeep } from "./release.js";
 
 // ---- the warm edge ----
 // cv: a baked sprite (art px). sunLeft: the sun stands to the sprite's own left (as baked).
@@ -50,9 +50,10 @@ const hexRgb = (hx) => { const n = parseInt(hx.slice(1), 16); return [(n >> 16) 
 // sp: { cv, hw, top, bot } as scenery.js decorSprite bakes it (the anchor at (hw, top) units).
 // mirror: drawn mirrored. round: spread across the light (trees, rocks) or sheared along x (walls, houses).
 // Returns { cv, x0, y0, foot } in art px: the mask's top-left relative to (anchor x, foot y), and the foot
-// line's offset below the anchor (units). Cached per sprite canvas; cleared on a new sun.
-let SHADOWS = new WeakMap();
-onDay(() => { SHADOWS = new WeakMap(); });
+// line's offset below the anchor (units). Cached per sprite canvas; cleared on a new sun and on another board
+// (CUT: their canvases, since a WeakMap can't be walked to hand them back: 3-7 MB a board).
+let SHADOWS = new WeakMap(), CUT = [];
+onBoard(() => { SHADOWS = new WeakMap(); releaseDeep(CUT); CUT = []; });
 // The shadows are stamped a pixel at a time into a byte mask (w x h, its corner at art px (ox, oy)), then cut to
 // their own tight canvas. Lists of points, as it was, made some 200,000 numbers a tree for the collector to sweep up.
 let BUF = new Uint8Array(0);
@@ -124,6 +125,7 @@ export const castShadow = (sp, mirror, round) => {
     }
   }
   const out = cutMask(m, mw, mh, ox, oy);
+  if (out) CUT.push(out.cv);
   return (per[key] = out && { cv: out.cv, x0: out.x, y0: out.y, foot: (F + 1 - ay) / PX });
 };
 

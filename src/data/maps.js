@@ -11,6 +11,7 @@
 
 import { buildPath } from "../engine/path.js";
 import { regenTerrain } from "./terrain.js";
+import { setPlace } from "./sun.js";
 
 import moreIronRealms from "./realms-iron.js";
 import { IRON_OVH, ironBlocks } from "./iron-places.js";
@@ -628,6 +629,7 @@ export function selectRealm(id) {
   REALM = REALMS[id] || REALMS.greenwood;
   buildPath(REALM.path);
   regenTerrain(REALM);
+  setPlace(REALM.id);   // another board: the last one's pictures go (sun.js onBoard)
   return REALM;
 }
 

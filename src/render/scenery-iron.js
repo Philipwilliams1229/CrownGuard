@@ -51,7 +51,7 @@ import { Pix, mat, flat, toCanvas } from "./pix/pix.js";
 import { decorSun, sunKey, longShade } from "./scenery-gwpix.js";
 // (the short painted ground shadows stand down under a long-shadow sun: sceneryday.js casts them)
 const shadow = (...a) => (longShade() ? undefined : shadow0(...a));
-import { onDay, DAY } from "../data/sun.js";
+import { onBoard, DAY } from "../data/sun.js";
 import { saltPanPix, sluicePix, wreckPix } from "./pix/iron-works.js";
 import { release, releaseDeep } from "./release.js";
 
@@ -76,7 +76,12 @@ const px1 = (c, x, y, w = 0.5, h = 0.5) => c.fillRect(ap(x), ap(y), w, h);
 // A still body baked once (inked), then stamped — for the live pieces, whose
 // cloth or flame is painted over it every frame.
 const BODIES = new Map();
-onDay(() => { releaseDeep(BODIES); releaseDeep(LOW); releaseDeep(sbodies); BODIES.clear(); LOW.clear(); sbodies.clear(); });
+onBoard(() => {
+  releaseDeep(BODIES); releaseDeep(LOW); releaseDeep(sbodies); BODIES.clear(); LOW.clear(); sbodies.clear();
+  release(GATEH.far); release(GATEH.near); GATEH.far = GATEH.near = null; GATEH.key = "";
+  release(CAMP.ground); release(CAMP.build); CAMP.ground = CAMP.build = null; CAMP.key = "";
+  DRIFT.key = ""; DRIFT.fn = DRIFT.grid = null;   // (3.6 MB of numbers)
+});
 const body = (key0, hw, top, bot, paint) => {
   const key = key0 + sunKey();
   let sp = BODIES.get(key);

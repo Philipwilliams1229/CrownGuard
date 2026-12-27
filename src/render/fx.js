@@ -19,6 +19,7 @@ import { canvasFont, typeEpoch } from "../ui/fonts.js";
 import * as PJ from "./pix/proj-sprites.js";
 import { statusBurn, statusPoison, statusSlow, statusDust, statusMist, statusStun, statusCrack } from "./statusfx.js";   // look B
 import { ovhOn, OVH } from "./overhaul/index.js";
+import { shared, asked } from "./release.js";   // (what a whole level never asked for goes back at the next)
 import { FLIGHT, drawFireball, drawStoneFire } from "./flightfire.js";   // fire in flight, Round 20 A
 
 // ---- palette ---------------------------------------------------------
@@ -55,7 +56,7 @@ const grid = (w, h) => {
 
 // Baked sprites: { cv, ax, ay } with the anchor in art pixels. Blasts are the
 // big ones, so they get their own, smaller budget.
-const SMALL = new Map(), BIG = new Map();
+const SMALL = shared(new Map()), BIG = shared(new Map());
 const memo = (key, make, M = SMALL, cap = 1600) => {
   let s = M.get(key);
   if (!s) {
@@ -63,7 +64,7 @@ const memo = (key, make, M = SMALL, cap = 1600) => {
     if (M.size >= cap) { let n = cap >> 2; for (const k of M.keys()) { M.delete(k); if (--n <= 0) break; } }
     s = make(); M.set(key, s);
   }
-  return s;
+  return asked(s);
 };
 
 // stamp a sprite with its anchor on (x, y), snapped to the art grid
@@ -1294,8 +1295,8 @@ const sizeBucket = (s) => Math.max(8, Math.min(40, Math.round((s || 14) / 4) * 4
 
 // numeric keys in their own map (bounded by construction — a few hundred
 // sprites at most), so a crowd's text pops never push them out of SMALL
-const HELD = new Map();
-const hmemo = (k, make) => { let s = HELD.get(k); if (!s) { s = make(); HELD.set(k, s); } return s; };
+const HELD = shared(new Map());
+const hmemo = (k, make) => { let s = HELD.get(k); if (!s) { s = make(); HELD.set(k, s); } return asked(s); };
 
 // SLOW — the dizzy stars. A tilted wheel of four-point stars round the
 // crown, each with a faint wake along the wheel behind it: the near ones big

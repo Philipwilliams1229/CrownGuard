@@ -14,13 +14,13 @@
 // so today's bridge cast is off (OVH.flags.bridgeCast = false); bridgeShadowExtras() is [] for that.
 // ovhBridgePiers(): every foot standing in the water, for the water's painter (as bridge.js bridgePiers).
 //
-// Cost: three spans bake ~0.6 MB (a fresh bake on each sun: onDay drops them); a frame blits ~3
+// Cost: three spans bake ~0.6 MB (a fresh bake on each sun: onBoard drops them); a frame blits ~3
 // canvases a span plus a few pixels for wakes, flames, banners and falls.
 
 import { register, OVH } from "./index.js";
 import { BRIDGES, RIVERS, riverPast } from "../../data/terrain.js";
 import { REALM } from "../../data/maps.js";
-import { DAY, onDay } from "../../data/sun.js";
+import { DAY, onBoard } from "../../data/sun.js";
 import { lampsOn, noteLamp } from "../nightlight.js";
 import { prefs } from "../../data/prefs.js";
 import { planSpan, bakeSpan, LAMP } from "./bridge-bake.js";
@@ -68,7 +68,7 @@ const plans = () => {
 
 // ---- the bakes, one per span and sun ---------------------------------------------------------------
 const SPR = new Map();
-onDay(() => { releaseDeep(SPR); SPR.clear(); });
+onBoard(() => { releaseDeep(SPR); SPR.clear(); });
 const spriteOf = (pl, k) => {
   const key = `${PLAN_KEY}|${k}|${DAY.id}`;
   let s = SPR.get(key);

@@ -13,6 +13,8 @@
 import { INK_LINE, hash, mix, lighten, darken, rgba } from "./paint.js";
 import { inkTint as inkOutline } from "./inktint.js";
 import { REALM } from "../data/maps.js";
+import { releaseDeep } from "./release.js";
+import { onBoard } from "../data/sun.js";
 
 // ---- iron, oak and cloth -------------------------------------------------------
 const STEEL = { hi: "#eef0f4", lt: "#c4c8d0", md: "#8a909c", dk: "#565c68", dp: "#3a3e48" };
@@ -120,6 +122,7 @@ const bake = (w, h, ax, ay, { ground, body, over, ink = true, under = false }) =
 // one bank of sprites per road colour, filled as each look is first needed
 const BANKS = new Map();
 let bank = null, bankKey = null;
+onBoard(() => { releaseDeep(BANKS); BANKS.clear(); bank = bankKey = null; });
 const useBank = () => {
   const k = REALM.PATH_MAIN || "";
   if (k !== bankKey) {

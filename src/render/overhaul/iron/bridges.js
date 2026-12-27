@@ -6,7 +6,7 @@
 // Slots: bridgesBack, bridgeFronts, deckLift, drawnSpans. Export ovhBridgePiers for the live water's foam.
 // Bake: per sun and board, lazily, a whole span at a time (~15-40 ms).
 import { register, ovhFlags } from "../index.js";
-import { DAY, onDay } from "../../../data/sun.js";
+import { DAY, onBoard } from "../../../data/sun.js";
 import { BRIDGES, bridgeLift, endsOver as engineEndsOver } from "../../../data/terrain.js";
 import { REALM } from "../../../data/maps.js";
 import { posAt } from "../../../engine/path.js";
@@ -167,7 +167,7 @@ const spans = () => {
 };
 const SPR = new Map(), CLIP = new Map();   // the baked spans { back, front }; the clipped copies of today's span { cv, x, y, w, h } (small, so the blit is cheap)
 const dropBakes = () => { releaseDeep(SPR); SPR.clear(); releaseDeep(CLIP); CLIP.clear(); };
-onDay(dropBakes);
+onBoard(dropBakes);
 let roadFor = null;
 const sampleRoad = () => {
   const sps = spans(), key = `${PLAN.key}|${DAY.id}`; if (roadFor === key) return; roadFor = key;
