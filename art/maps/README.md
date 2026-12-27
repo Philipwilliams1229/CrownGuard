@@ -107,7 +107,7 @@ Spent: 448 + 125 (castles) + 103 (animals) = 676; 2,701 left.
 - Pictures: `greenwood/round2/castle/raw/` -> `python3 tools/castle_pieces.py` -> the cut pieces + `pieces.json`. `normals/` = PixelLab light maps (the level's sun turns the shading); `damaged/` = a battered drawing of
   14 pieces, swapped in tier by tier (`worn`). Prompts: `tools/jobs/castle_*.json`. An eastern sun throws the pieces' shadows west (`dayGroundShadow`).
 - What made it work: one piece a picture ("filling the whole picture"), the approved halls as the style, and today's layout only as a plan. `/v2/resize` upwards changes the style: ask again bigger instead.
-- See it: `castle-new-lab.html?mod=castle-r3&...`, or `newcastle=r3` in a `tools/shot.mjs` query (the real game). Page: `tools/page_castle_r3.py`.
+- See it: `castle-new-lab.html?mod=castle-r3&...`, or `newcastle=r3` in a `tools/shot.mjs` query (the real game). Page: `tools/page_castle_r3.py`. Its before / after slider moves by pointer events on the whole picture: an invisible range input does not drag on an iPhone (owner: "Slider isn't working on my phone"), so copy this one, not the older pages'.
 - Looked at: Greenwood 1, 3, 4, 9 at noon, sunset (1, 4), sunrise (1), three damage stages, goblins at the gate, a storm on Ironford (Iron 13), the Blood Moon on Bellmarsh (Hollowfen 4), fog at a phone's size. Not on a real phone; no sims.
 - **To do when it goes into `src/`:** foes should walk into the arch (they vanish at x ~736, on the paving); the ballistas stand a little off the engine's bolt starts, the bowmen and wizards moved too; the masons may find
   no spot on some boards; crews turn too orange at sunset / sunrise; the town behind is Greenwood green in every chapter; the crews are the older drawings.
