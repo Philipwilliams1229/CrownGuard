@@ -84,7 +84,8 @@ yield only with the pen as they found it. A `warmOnce` job that answers true is 
 - Never keep the ground canvas across frames: a re-bake releases it (the River Watch's river once stayed black for a whole level).
 - **Big weather sheets go in weatherbake.js `big(slot, ...)`**, which holds one battle's and hands the old ones back; never `memo()`. `warm()` prepares only what the two
   Display switches will draw; painters ask `fxOn()`, which keeps the light picture until a switch thrown in mid-battle has its sheets.
-- Bake ahead with `warmOnce(key, list)` (pixrigs.js) in quiet moments; Safari has no idle callback, so its queue runs on a 30 ms timer and must stay short.
+- Bake ahead with `warmOnce(key, list)` (pixrigs.js) in quiet moments; Safari has no idle callback, so its queue runs on a 30 ms timer and must stay short. Its keys are forgotten with the board (`onBoard`) and at a level's start; a list
+  that keeps its own place (the build crew's, builders.js `coldBuilders`) must start over at both too, or what was dropped is never made ahead again.
 - Body-mark bakes (statusfx.js) paint with `note()` and end with `laid()`, which crops the canvas. Pictures that belong to no level (portraits, the title's people) are made inside `atNoon()` (data/sun.js).
 - A hall painted on any canvas but the board's throws no shadow (sunset.js `noteHall`). A decor piece that paints itself at a fixed place (`rmgate`, `irgate`) goes in `NO_CAST`.
 - `rigCrumble(type, variant, sheet)` (was `rigPixels`): a death's crumble as 13 strips on one canvas.
