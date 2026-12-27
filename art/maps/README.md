@@ -99,9 +99,10 @@ Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (
   A 32 px `create_image_pro` call sends 64 tries for 10 generations and wanders off the subject: the cat call brought a whole farm.
 Spent: 448 + 125 (castles) + 103 (animals) = 676; 2,701 left.
 
-## The castle, built again from pieces (2026-12-27; the current one, awaiting the owner's look)
+## The castle, built again from pieces (2026-12-27; TURNED DOWN)
+- Owner: "Not good. I didn't want you to use PL generations. I wanted you to draw the castle that we have now, from the more top down look but drawn by you." Next: `art/briefs/castle-topdown.md` (a session of its own).
 - Owner, on `castle-new.js` below: "Can you try again? Instead of tracing exactly take some more liberties but keep the general layout. Pay special attention to things like the roofs, which right now
-  just look like flat triangles. Show me your best." So don't show that one again.
+  just look like flat triangles. Show me your best." Lesson: "use as much usage as it takes" did NOT mean generations; ask before spending them. Don't show that one again.
 - **`concept/castle-r3.js`**: PixelLab drew every piece (walls, round towers, turrets with cone roofs, keep, gate, town houses); code cuts and stands them down the right edge for any board: wall stretches between the tower
   feet, the gate on the road's end (`DX`, `GN`, `GS`), towers every 120 or so (`wallDrums`). `standing(gy)` lists every piece in order. It also builds the land past the board (`bakeCastleRun`). Bakes in ~60-120 ms.
 - Pictures: `greenwood/round2/castle/raw/` -> `python3 tools/castle_pieces.py` -> the cut pieces + `pieces.json`. `normals/` = PixelLab light maps (the level's sun turns the shading); `damaged/` = a battered drawing of
