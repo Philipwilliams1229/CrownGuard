@@ -22,7 +22,9 @@
       import { placeTower, upgradeTower, branchTower, buildableAt, startWave } from "/src/engine/actions.js";
       import { draw } from "/src/render/draw.js";
       import { setLevelWeather } from "/src/engine/weather.js";
-      import { setDay } from "/src/data/sun.js";
+      import { setDay, DAY } from "/src/data/sun.js";
+      import { sunRim } from "/src/render/sceneryday.js";
+      import { prefs } from "/src/data/prefs.js";
       import * as I_ from "/src/render/overhaul/index.js";
       import * as W_ from "/src/render/world.js";
       import * as S_ from "/src/render/scenery.js";
@@ -41,6 +43,7 @@
       const PX = q.get("px") !== "0";
       const TAG = q.get("tag") || "x", DT = 1 / 60, BLOOD = !!q.get("blood");
       const status = (s) => (document.getElementById("status").textContent = s);
+      if (q.get("light")) prefs.spellLight = true;   // light=1: Settings > Lighting effects on
       setDay(BLOOD ? "noon" : q.get("sun") || "morning");
       selectRealm(q.get("realm") || "millrace");
       if (q.get("season")) REALM.season = q.get("season");
@@ -64,7 +67,7 @@
         finish(t);
         return t;
       };
-      if (PX) { const { install } = await import("/concept/pixellab-map.js"); await install(I, { realm: REALM.id, water: Number(q.get("water") || 0), at: Number(q.get("at") || 0), q, game: { ...T_, ...P_, treeLift: S_.treeLift } }); }
+      if (PX) { const { install } = await import("/concept/pixellab-map.js"); await install(I, { sun: { DAY, sunRim }, realm: REALM.id, water: Number(q.get("water") || 0), at: Number(q.get("at") || 0), q, game: { ...T_, ...P_, treeLift: S_.treeLift } }); }
       const placed = [];
       // a hall just north of a tree, so the tree's crown stands in front of it
       const behind = q.get("behind") ?? "archer";

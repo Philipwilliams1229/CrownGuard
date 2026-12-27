@@ -36,6 +36,15 @@ The sea was turned down ("let pixel lab have some fresh tries of its own design 
 16 frames each (`greenwood/round1/seas/<Lagoon|River|Free|Rollers>/`, jobs `sea2.json`, `sea2mv.json`, 48 generations): Lagoon recommended (simplest, brightest),
 Rollers weak (its foam goes messy mid-loop). Not laid on a coast yet: do it for the pick only.
 
+## The owner's picks so far, and the sun (2026-12-27)
+- **"Brighter 1 is the vibe very nice! Still a bit too busy though on the road texture."** `tone.py 5` (a quiet road, recommended) / `6` (nearly one colour).
+- **No birches in the Greenwood**; the evergreens were "reading too blue": `tone.py` `green()` turns their teal to green (every tone). `tries/birch` is kept, unused.
+- **Broken towers and castles: "Looks good."** The river: "looks great". Said before the Calm versions (tone 3) were on the page.
+- **Lighting works on these pictures** (asked: sunset on ruins, trees, bridges): in the lab `sun=golden|sunrise...&light=1`. The game's own code does it: `shadowItem` /
+  `shadowExtras` hand sceneryday.js each picture's silhouette for its long shadow, `sunRim` lights the sunward edge, daygrade warms the board; under an eastern
+  sun trees, rocks and ruins are mirrored so their painted light sits on the sun's side (houses and mills are not). The painted shading itself stays put; PixelLab
+  normal maps (as the heroes have) could reshade ruins and trees, not tried. Weak: the wood's shadow over the meadow is heavy at golden hour. Storm, fog unseen.
+
 ## Costs (281 generations this round)
 - Up to 128 px: 10 for 4 candidates (64 px: 16 candidates). 129-170 px: 15. A 512 px ground: 25 for one. A 256 px 16-frame loop: 2.
 - 16 different 64 px props in one call: 10 (`create_1_direction_object` with `item_descriptions`, `tools/small.py`; PNGs from

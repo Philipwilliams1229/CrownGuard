@@ -778,7 +778,8 @@ be references our artists then draw, to save generations: one oak was tried (clo
 **Shadows are darker shades of the same colour, never near-black** (owner, same day: PixelLab's maps were "a lot darker" and lost "some of its whimsy"; "dark fantasy designs with
 lighter and more vibrant colors"): `art/maps/tools/tone.py` recolours them for 0 generations, two strengths on the same page, awaiting the pick.
 **Map art stays simple so the towers stand out** (owner, same day: "too busy ... I liked it on its simpler side"): `tone.py 3 4` are calmer versions; the first sea was turned
-down, four new ones on the page (art/maps/README.md); the river "looks great". Awaiting which version and which sea.
+down, four new ones on the page (art/maps/README.md); the river "looks great". **Picks so far:** "Brighter 1 is the vibe", with a quieter road (`tone.py 5` / `6`); NO birches in the
+Greenwood; evergreens green, not blue; the ruins "looks good". The game's sunset / sunrise lighting works on these pictures (lab `sun=golden&light=1`). Awaiting the road and the sea.
 
 ## The new towers are in the game (2026-12-24, owner: "get everything into the game")
 

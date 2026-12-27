@@ -9,12 +9,15 @@ let T = "/art/maps/greenwood/round1/tries/", B = "/art/maps/greenwood/round1/boa
 const load = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("missing " + u)); i.src = u; });
 const hash = (x, y, s = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
 // a picture cut to its pixels, its foot = the middle of its lowest rows
-const cut = (im) => {
-  const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+const cut = (im, sun, turn) => {
+  const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d", { willReadFrequently: true });
+  if (turn && sun && sun.DAY.side > 0) { x.translate(im.width, 0); x.scale(-1, 1); } x.drawImage(im, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);   // an eastern sun: the painted light must sit on the right
   const d = x.getImageData(0, 0, c.width, c.height).data; let a = 1e9, b = -1, t = 1e9, l = -1, sx = 0, n = 0;
   for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3] > 100) { if (i < a) a = i; if (i > b) b = i; if (j < t) t = j; if (j > l) l = j; }
   for (let j = l - 14; j <= l; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3] > 100) { sx += i; n++; }
-  return { cv: c, l: a, r: b, t, b: l, fx: Math.round(sx / n), hw: 0 };
+  if (sun) sun.sunRim(c, sun.DAY.side < 0);   // the low sun's warm edge, the game's own (src/render/sceneryday.js)
+  const fx = Math.round(sx / n);
+  return { cv: c, l: a, r: b, t, b: l, fx, hw: fx / 2, top: l / 2 };
 };
 const NEED = { oakA: 4, oakB: 4, pine: 4, birch: 4, willow: 4, rocks: 16, small: 16, ruintower: 4, ruincastle: 4, cottage: 4, mill: 4 };
 // pieces set by hand, [kind, index, foot x, foot y] in board units
@@ -29,9 +32,10 @@ const DROP = { millrace: new Set(["rock@700"]), greenwood: new Set(), gullwick: 
 export async function install(I, o) {
   ({ DECOR, forestDepthAt, nearestOnPath, treeLift } = o.game);
   // tone=1|2: the whimsy pass (art/maps/tools/tone.py), shadows as darker shades of the same colour; 3|4: calmer too
-  const tn = Number(o.q.get("tone") || 0), W = tn === 2 ? 0.55 : tn ? 0.72 : 1, FEW = tn === 3 ? 0.5 : tn === 4 ? 0.8 : 0, INK = tn ? "14,74,40" : "18,44,40"; if (tn) { T = `/art/maps/greenwood/round1/tone${tn}/tries/`; B = `/art/maps/greenwood/round1/tone${tn}/boards/`; }
+  const tn = Number(o.q.get("tone") || 0), W = tn === 2 ? 0.55 : tn ? 0.72 : 1, FEW = tn === 3 ? 0.5 : tn === 4 ? 0.8 : tn > 4 ? 0.3 : 0, INK = tn ? "14,74,40" : "18,44,40"; if (tn) { T = `/art/maps/greenwood/round1/tone${tn}/tries/`; B = `/art/maps/greenwood/round1/tone${tn}/boards/`; }
+  const SUN = o.sun, lit = !!(SUN && SUN.DAY.on);
   const S = {};
-  await Promise.all(Object.entries(NEED).flatMap(([k, n]) => Array.from({ length: n }, async (_, i) => { (S[k] = S[k] || [])[i] = cut(await load(`${!tn && ["birch", "oakB", "willow"].includes(k) ? T.replace("tries", "recoloured") : T}${k}/${i}.png`)); })));
+  await Promise.all(Object.entries(NEED).flatMap(([k, n]) => Array.from({ length: n }, async (_, i) => { (S[k] = S[k] || [])[i] = cut(await load(`${!tn && ["birch", "oakB", "willow"].includes(k) ? T.replace("tries", "recoloured") : T}${k}/${i}.png`), lit ? SUN : null, k !== "mill" && k !== "cottage"); })));
   const ground = await load(o.q.get("gnd") || `${B}${o.realm}.png`);
   const wat = []; for (let i = 0; i < o.water; i++) wat.push(await load(`${B}${o.realm}_w${i}.png`));
   const pickOf = (d) => {
@@ -41,7 +45,7 @@ export async function install(I, o) {
     if (d.t === "rock") return S.rocks[at([0, 1, 2, 4, 5, 6, 9, 12, 13, 15])];
     if (d.t === "watermill") return S.mill[0];
     if (d.t === "skeps") return S.small[13]; if (d.t === "haywain") return S.small[11]; if (d.t === "marram") return S.small[3];
-    if (d.t === "tree") return d.forest ? (r < 0.5 ? S.oakA[at([0, 1, 2, 3])] : r < 0.85 ? S.oakB[at([0, 1, 3])] : S.birch[at([0, 2])]) : (r < 0.6 ? S.oakA[at([0, 1, 3])] : r < 0.78 ? S.birch[at([0, 2])] : S.oakB[at([0, 1])]);
+    if (d.t === "tree") return d.forest ? (r < 0.6 ? S.oakA[at([0, 1, 2, 3])] : S.oakB[at([0, 1, 3])]) : (r < 0.72 ? S.oakA[at([0, 1, 3])] : S.oakB[at([0, 1])]);
     return null;
   };
   // a stepped, dithered contact shadow down-right of the foot
@@ -49,7 +53,7 @@ export async function install(I, o) {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const e = ((i - w / 2 + .5) / (w / 2)) ** 2 + ((j - h / 2 + .5) / (h / 2)) ** 2; if (e < 0.72 || (e < 1 && (i + j) % 2)) x.fillRect(i, j, 1, 1); } SH.set(w, c); return c; };
   const WIDE = new Set(["ruincastle", "cottage", "mill"]);
   const stamp = (ctx, s, x, y) => { ctx.drawImage(s.cv, Math.round(x * 2 - s.fx) / 2, Math.round(y * 2 - s.b) / 2, s.cv.width / 2, s.cv.height / 2); };
-  const under = (ctx, s, x, y) => { const c = shade((s.r - s.l) * 0.92); ctx.drawImage(c, Math.round(x * 2 - c.width / 2 + 5) / 2, Math.round(y * 2 - c.height * 0.62) / 2, c.width / 2, c.height / 2); };
+  const under = (ctx, s, x, y) => { if (lit) return; const c = shade((s.r - s.l) * 0.92); ctx.drawImage(c, Math.round(x * 2 - c.width / 2 + 5) / 2, Math.round(y * 2 - c.height * 0.62) / 2, c.width / 2, c.height / 2); };
   // calmer (tone 3, 4): fewer small pieces lying about; the ruins, houses and mills stay
   const P = (PLACES[o.realm] || []).filter(([k, i, x, y]) => k !== "small" || [9, 10, 15].includes(i) || hash(x, y, 11) >= FEW).map(([k, i, x, y]) => ({ s: S[k][i], x, y, k }));
   const mine = new Map(); for (const d of DECOR) { const s = pickOf(d); if (s) mine.set(d, s); }
@@ -58,7 +62,11 @@ export async function install(I, o) {
   for (const [d, s] of mine) if (!d.forest && d.t !== "watermill" && d.t !== "rock" && nearestOnPath(d.x, d.y + 10 - 34).d < 32 + (s.r - s.l) / 4 * 0.8) mine.set(d, d.t === "pine" ? null : S.small[Math.floor(hash(d.x, d.y, 8) * 3)]);
   if (FEW) for (const [d] of mine) if (!d.forest && d.t !== "watermill" && d.t !== "tree" && hash(d.x | 0, d.y | 0, 12) < FEW * 0.8) mine.set(d, null);
   const R = I.register, none = () => {};
-  R("frame", none); R("ground", none); R("groundMarks", none); R("over", none); R("overCastle", none); R("shadowExtras", () => []); R("shadowItem", () => null); R("key", () => "pxl" + Math.random());
+  R("frame", none); R("ground", none); R("groundMarks", none); R("over", none); R("overCastle", none); 
+  // under a low sun the game's own long shadows are cast from these pictures' silhouettes
+  const cast = (s, x, y, k, lift) => ({ sp: s, x, y, lift: lift || 0, mirror: false, round: !WIDE.has(k) });
+  R("shadowExtras", () => P.map((p) => cast(p.s, p.x, p.y, p.k)));
+  R("shadowItem", (d) => { const s = mine.get(d), up = s && d.forest ? treeLift(d) : 0; return s && up >= 0 ? cast(s, d.x - (d.t === "watermill" ? 9 : 0), d.y + foot(d), d.t === "watermill" ? "mill" : "tree", up) : null; }); R("key", () => "pxl" + Math.random());
   R("bakeWater", (ctx) => {
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(ground, 0, 0, 840, 560);
     // the wood's floor: the same meadow in shade, in three hard steps

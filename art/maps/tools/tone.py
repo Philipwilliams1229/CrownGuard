@@ -1,5 +1,5 @@
 """Whimsy pass (owner, 2026-12-27: "shadows ... darker shades of the same color ... lighter and more vibrant colors"): PixelLab's near-black shadows
-become darker shades of the colour round them. Nothing is redrawn, 0 generations. tone.py [1 | 2 brighter, 3 | 4 also calmer] -> greenwood/round1/tone<n>/{tries,boards}."""
+become darker shades of the colour round them. Nothing is redrawn, 0 generations. tone.py [1 | 2 brighter, 3 | 4 also calmer, 5 | 6 = 1 with a quieter road (the owner's pick is 1)] -> greenwood/round1/tone<n>/{tries,boards}."""
 import sys,os,glob; from quilt import *; from concurrent.futures import ProcessPoolExecutor
 M1=np.array([[.4122214708,.5363325363,.0514459929],[.2119034982,.6806995451,.1073969566],[.0883024619,.2817188376,.6299787005]]); M2=np.array([[.2104542553,.793617785,-.0040720468],[1.9779984951,-2.428592205,.4505937099],[.0259040371,.7827717662,-.808675766]])
 I1=np.linalg.inv(M1).T; I2=np.linalg.inv(M2).T
@@ -46,8 +46,23 @@ def palette(a,k):
     return np.unique(rgb(ctr),axis=0)
 LEAF={'oakA','oakB','pine','birch','willow'}
 import tempfile,re
+from scipy.ndimage import distance_transform_edt as edt
+#       owner: "Brighter 1 is the vibe ... still a bit too busy though on the road texture": how much of the dirt's patches stays, the share of stones kept, its tones
+ROAD={5:(.42,.22,6),6:(.16,.1,4)}
+def road(a,n):
+    k,st,nt=ROAD[n]; L=lab(a[...,:3].astype(float)); C=np.hypot(L[...,1],L[...,2]); h=np.degrees(np.arctan2(L[...,2],L[...,1]))%360
+    tan=(h>45)&(h<98)&(C>.05)&(L[...,0]>.52); m=gf(tan.astype(float),4)>.72; l,_=label(m); s=np.bincount(l.ravel()); s[0]=0; m=(s>9000)[l]; d=edt(m); w=gf(m.astype(float),16)+1e-6
+    B=np.stack([mf(L[...,c],9) for c in range(3)],-1); lo=np.stack([gf(B[...,c]*m,16)/w for c in range(3)],-1); mid=np.median(B[m],axis=0); lo=mid+(lo-mid)*(.35+k*.6); out=lo+(B-lo)*k
+    P=palette(np.where((d>4)[...,None],rgb(out),rgb(out)[tuple(np.argwhere(d>4)[0])]),nt); o=a.copy(); q=snap(rgb(out),P)
+    stone=(np.abs(L[...,0]-B[...,0])>.09)&m; sl,c=label(binary_dilation(stone)); keep=np.random.default_rng(4).random(c+1)<st; sz=np.bincount(sl.ravel()); keep&=(sz>14)&(sz<400); keep[0]=False
+    inner=(d>5)|((d>3)&((np.add.outer(np.arange(a.shape[0]),np.arange(a.shape[1]))&1)==0)); x=inner&~keep[sl]; o[x,:3]=q[x]; return o
+def green(a):
+    """Evergreens "reading too blue" (owner): their teal turns to a deep cool green."""
+    L=lab(a[...,:3].astype(float)); C=np.hypot(L[...,1],L[...,2]); h=np.degrees(np.arctan2(L[...,2],L[...,1]))%360; t=(h>140)&(h<290); nh=np.radians(147+(h-200).clip(-50,50)*.16); C=C*1.25+.012
+    L[...,1]=np.where(t,C*np.cos(nh),L[...,1]); L[...,2]=np.where(t,C*np.sin(nh),L[...,2]); o=a.copy(); o[...,:3]=np.where(t[...,None],rgb(L),a[...,:3]); return o
 def boardpal(f,n): return f"{tempfile.gettempdir()}/pal_{n}_{re.sub('_w[0-9]+','',os.path.basename(f)[:-4])}.npy"
 def finish(a,n,f):
+    if n>4: return road(a,n) if '/boards/' in f and '_w' not in f else a
     g='/boards/' in f; b=calm(a,n,g); p=palette(b,{3:44,4:32}[n] if g else {3:18,4:13}[n])
     if g: np.save(boardpal(f,n),p)   # the river's frames use the board's own colours
     return snap(b,p)
@@ -56,8 +71,8 @@ def one(j):
     if '_w' in os.path.basename(f):   # a water frame: only what moves is drawn, so only it is worked out
         ys,xs=np.where(a[...,3]>0); 
         if not len(ys): return
-        s=np.s_[max(0,ys.min()-24):ys.max()+24,max(0,xs.min()-24):xs.max()+24]; b=a.copy(); c=a[s].copy(); m=c[...,3].copy(); c[...,3]=255; c=tone(c,1 if n>2 else n,leaf,vib); c=snap(calm(c,n,1),np.load(boardpal(f,n))) if n>2 else c; c[...,3]=m; b[s]=c; a=b
-    else: a=tone(a,min(n,1) if n>2 else n,leaf,vib); a=finish(a,n,f) if n>2 else a
+        s=np.s_[max(0,ys.min()-24):ys.max()+24,max(0,xs.min()-24):xs.max()+24]; b=a.copy(); c=a[s].copy(); m=c[...,3].copy(); c[...,3]=255; c=tone(c,1 if n>2 else n,leaf,vib); c=snap(calm(c,n,1),np.load(boardpal(f,n))) if n in CALM else c; c[...,3]=m; b[s]=c; a=b
+    else: a=tone(a,min(n,1) if n>2 else n,leaf,vib); a=green(a) if '/pine/' in f else a; a=finish(a,n,f) if n>2 else a
     Image.fromarray(a).save(to)
 if __name__=='__main__':
     J=[]
