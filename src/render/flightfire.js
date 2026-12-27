@@ -11,6 +11,7 @@
 // or, the first time a heading is seen, skips one frame). fx.js drawOrb / the "rock" branch and musketfx.js call in here.
 // FLIGHT.on false draws today's old look again (labs compare the two); FLIGHT counts bakes and their ms.
 import { PX } from "./paint.js";
+import { release } from "./release.js";
 
 export const FLIGHT = { on: true, bakes: 0, bakeMs: 0 };
 // labs: ?oldfire=1 in a page's URL shows today's old look (a before / after in shotlab)
@@ -37,7 +38,7 @@ const bake = (key, make) => {
   winBakes++;
   s = make(); FLIGHT.bakes++; FLIGHT.bakeMs += performance.now() - now;
   CACHE.set(key, s); bytes += sizeOf(s);
-  while (bytes > BUDGET && CACHE.size > 1) { const [k, v] = CACHE.entries().next().value; CACHE.delete(k); bytes -= sizeOf(v); }
+  while (bytes > BUDGET && CACHE.size > 1) { const [k, v] = CACHE.entries().next().value; CACHE.delete(k); bytes -= sizeOf(v); release(v.cv); }
   return s;
 };
 export const flightStats = () => ({ sprites: CACHE.size, mb: +(bytes / 1048576).toFixed(2), bakes: FLIGHT.bakes, bakeMs: +FLIGHT.bakeMs.toFixed(1) });

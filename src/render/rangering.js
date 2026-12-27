@@ -17,6 +17,7 @@
 // slate clear-weather ring) baked another. A ring that lies wholly off the board is
 // now skipped, and the baked rings are held to RING_BUDGET bytes.
 import { W, H } from "../data/constants.js";
+import { release } from "./release.js";
 const RING_BUDGET = 24 * 1024 * 1024;
 let ringBytes = 0;
 const WHOLE_MAP = 500;
@@ -52,7 +53,7 @@ const bake = (rp, color, fill) => {
   // oldest bakes go first once the rings hold more than the budget
   for (const [key0, h0] of CACHE) {
     if (ringBytes + size * size * 4 <= RING_BUDGET || !CACHE.size) break;
-    ringBytes -= h0.cv.width * h0.cv.height * 4; CACHE.delete(key0);
+    ringBytes -= h0.cv.width * h0.cv.height * 4; CACHE.delete(key0); release(h0.cv);
   }
   const cv = document.createElement("canvas");
   cv.width = cv.height = size;

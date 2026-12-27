@@ -277,9 +277,6 @@ export const drawCatapult = (ctx, t, time) => {
   const anim = t.anim || 0;
   const id5 = t.id % 5;
   const form = `${t.level}|${t.branch}|${t.rank4}|${f}`;
-  // the new engineer's clip and frame (null: the old crew, or no crew), and where his fists hold the handle
-  const now = !t.noFolk ? engineerNow(t, time, s, r, anim) : null;
-  const grip = now ? crewMark(ENG, now.clip, now.f, "grip", f, "engineer") : null;
   // ---- the machine (render/pix/hall-catapult.js): its BACK picture
   // here, its FRONT (the near frame and wheels, the ramp's near rail) over the arm or the log. It
   // faces +x; a hall that faces west is baked with flip and drawn mirrored, so the sun stays put.
@@ -292,6 +289,10 @@ export const drawCatapult = (ctx, t, time) => {
   const jolt = anim > 0.72 ? -1 : 0;
   if (H?.isNew && s.roller && (x || y || t._roll != null)) return newRoller(ctx, t, time);   // (a menu's portrait stands at 0, 0: it keeps the one picture)
   if (H?.isNew) { drawHallBack(ctx, H, x, y + jolt, time, { id: t.id, dir: f }); return newCatapult(ctx, t, time, H, x, y, f); }
+  // the engineer's clip and frame (null: no crew), and where his fists hold the handle. (After the new towers' way out: asking
+  // where his fists are SCULPTS him, and they never draw him.)
+  const now = !t.noFolk ? engineerNow(t, time, s, r, anim) : null;
+  const grip = now ? crewMark(ENG, now.clip, now.f, "grip", f, "engineer") : null;
   if (H) {
     if (H.shadow) stampPix(ctx, H.shadow, x, y);
     stampPix(ctx, pic("ground", () => catHall.ground(fo, flip)), x, y, f);

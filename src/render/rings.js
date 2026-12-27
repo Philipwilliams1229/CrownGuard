@@ -24,6 +24,7 @@ import { PX, INK_LINE, hash } from "./paint.js";
 import { inkTint as inkOutline } from "./inktint.js";
 import { ringPx } from "./fx.js";
 import { LOD, RAISE_FULL } from "./lod.js";
+import { release } from "./release.js";
 import { PIX } from "./pix/pixrigs.js";
 import { newHalls } from "./pix/newhalls/on.js";
 
@@ -133,7 +134,9 @@ const PATS = new WeakMap();
 const dither = (ctx, h, dens) => {
   let m = PATS.get(ctx);
   if (!m) PATS.set(ctx, (m = new Map()));
-  const key = h + dens;
+  // only 17 densities look different on a 4 x 4 tile: a fading wash asks for a new one every frame, and must not get a new pattern
+  // each time (they are kept as long as the board's canvas)
+  const n = Math.max(0, Math.min(16, Math.ceil(dens * 16 - 0.5))), key = h + n; dens = n / 16;
   let p = m.get(key);
   if (!p) {
     const G = grid(4, 4);
@@ -1098,7 +1101,7 @@ const hoopAt = (r, fa, fid) => {
   hoopLeft--;
   s = hoopBake(r, r >> 1, fa);
   HOOPS.set(key, s); hoopBytes += s.bytes;
-  for (const [k, v] of HOOPS) { if (hoopBytes <= HOOP_BUDGET) break; HOOPS.delete(k); hoopBytes -= v.bytes; }
+  for (const [k, v] of HOOPS) { if (hoopBytes <= HOOP_BUDGET) break; HOOPS.delete(k); hoopBytes -= v.bytes; release(v.back.cv); release(v.front.cv); }
   return s;
 };
 export const hoopStats = () => ({ n: HOOPS.size, mb: +(hoopBytes / 1e6).toFixed(2) });
