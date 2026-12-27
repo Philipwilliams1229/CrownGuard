@@ -57,7 +57,8 @@ const lob = (g, e, ms, tms) => {
 
 export const bombardTick = (g, sdt, tms) => {
   const ms = sdt * 1000;
-  for (const e of g.enemies) if (!e.dead && ENEMIES[e.type]?.lob) lob(g, e, ms, tms);
+  // (once the castle has fallen he lobs no more; a bomb already in the air still lands, or it would hang there behind the card)
+  if (g.phase !== "lost") for (const e of g.enemies) if (!e.dead && ENEMIES[e.type]?.lob) lob(g, e, ms, tms);
   if (!g.bombs?.length) return;
   const keep = [];
   for (const b of g.bombs) {

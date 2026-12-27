@@ -482,6 +482,7 @@ const armTick = (g, a, ad, ms, tms) => {
 // When the war's own foes are all gone (and none are still to come), every
 // monster leaves at once, so it never holds a wave open (owner, 2026-10-04).
 const clearOut = (g) => {
+  if (g.summonFight) return false;     // (a monster the sandbox called up between waves IS the fight: it ends with it, sandboxTools.js)
   const hostile = g.enemies.some((e) => !e.dead && !e.neutral) || g.spawnQueue.some((s) => !ENEMIES[s.type]?.sea);
   if (hostile) return false;
   g.spawnQueue = g.spawnQueue.filter((s) => !ENEMIES[s.type]?.sea);
@@ -506,6 +507,9 @@ export const seaTick = (g, sdt, tms) => {
   if (!tools.unitHosts) return;
   // foes a monster let go of (it died, sank or left) walk on
   for (const e of g.enemies) if (e.seized && !g.enemies.some((m) => m.id === e.seized && !m.dead && m.hold?.e === e)) e.seized = null;
+  // ...and so do the archers and casters among ours: a monster shot dead is off the field before "a dead monster lets go"
+  // below can see it, and only a man in a melee looks for himself (seaHold)
+  if (g.zoneStats?.grabsFriend) for (const h of tools.unitHosts(g)) for (const u of h.units) if (u.seizedBy && !g.enemies.some((m) => m.id === u.seizedBy && !m.dead && m.hold?.u === u)) u.seizedBy = null;
   if (!g.enemies.some((e) => e.sea && !e.dead)) return;
   if (clearOut(g)) return;
   for (const e of g.enemies) {

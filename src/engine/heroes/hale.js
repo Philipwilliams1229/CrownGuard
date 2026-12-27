@@ -52,6 +52,7 @@ import { isRising, bowPosts } from "../towers.js";
 import { isBuilt } from "../build.js";
 import { nextId } from "../ids.js";
 import { nearestOnPath, lanePos } from "../path.js";
+import { floodFoe } from "../weather.js";
 import { sfx } from "../../audio/sfx.js";
 
 const HOLD_R = 26;        // how close a foe must come to him to be held (a knight closes to 17)
@@ -219,10 +220,12 @@ const heldBlows = (g, b, u, ids, sdt, tms) => {
     e.engaged = true;
     e.face = u.x >= e.x ? 1 : -1;
     if ((e.stunUntil <= tms || e.guard > 0) && e.atk > 0) {
-      e.meleeCd -= sdt * 1000;
+      e.meleeCd -= sdt * 1000 * floodFoe(e);
       if (e.meleeCd <= 0) {
         e.meleeCd = e.atkRate;
         e.atkAnim = 200;
+        // (Guardian's Grace: his ward swallows the blow whole, as any soldier's does)
+        if (u.shield) { u.shield = false; u.shieldCd = 6500; g.effects.push({ type: "flash", x: u.x, y: u.y - 6, ttl: 300 }); continue; }
         // (`fend`: the halberd keeps the ones besides his first at bay, so holding five is not five men's beating)
         u.hp -= hurt(g, b, u, e.atk, e) * (id === u.targetId ? 1 : b.st.fend ?? 1);
         g.effects.push({ type: "hit", x: u.x, y: u.y - 10, ttl: 200 });
