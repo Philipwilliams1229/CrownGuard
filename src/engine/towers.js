@@ -192,10 +192,10 @@ export const PREY_FILTERS = {
 // named class and NOTHING else, and stands idle when none is on the board.
 // Only the Open Contract ascension will touch a common soldier.
 export const ASSASSIN_AIM = [
-  { id: "prey", label: "Support", hint: "ward-casters, frost-seers, banner-lords and war-chanters ONLY" },
+  { id: "prey", label: "Support", hint: "ward-casters, frost-seers, banner-lords, war-chanters and widows ONLY" },
   { id: "healer", label: "Healers", hint: "foes who heal their column ONLY" },
   { id: "raiser", label: "Raisers", hint: "raisers of the dead and callers of more foes ONLY" },
-  { id: "ranged", label: "Ranged", hint: "crossbowmen and archers ONLY" },
+  { id: "ranged", label: "Ranged", hint: "foes who strike from afar ONLY" },
 ];
 
 // what an Open Contract may be told instead: the ordinary orders any tower takes

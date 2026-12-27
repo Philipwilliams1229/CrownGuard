@@ -10,7 +10,7 @@ import { addTowerXp, DUTY_XP, WAGE_SHARE } from "../data/towerxp.js";
 import { workTier, worksBonusHp, bowmenSpots, ballistaSpots, ballistaMuzzle, BOW_X, guardSpots, GUARD_X, wizardSpots } from "../data/castle.js";
 import { MILITIA, heroStats, heroXpFor, HERO_MAX_LEVEL, heroAbilities, HERO_RETINUE, retinueAt, KNIGHT_REGEN, KNIGHT_REST_REGEN, HURT_REST_MS } from "../data/bands.js";
 import { RIVER_ROUTE, riverRouteAt, seaRoute, seaDepthAt, underBridge, routeSpans, clearOfSpans, stationQ, patrolOf } from "../data/terrain.js";
-import { ENEMIES } from "../data/enemies.js";
+import { ENEMIES, RAISE_MOST } from "../data/enemies.js";
 import { victoryWave, waveBonus } from "../data/waves.js";
 import { PTS, posAt, angleAt, lanePos, foePos, airStart, nearestOnPath, TOTAL_LEN } from "./path.js";
 import { nextId } from "./ids.js";
@@ -613,6 +613,10 @@ const soak = (e, dmg) => dmg * (e.blubber || 1);
 // fireship's shot strikes as ever; only the burn it leaves is worse. A standing shield still stops all of it.
 const scorch = (e, dmg) => dmg * (e.fireBane || 1);
 
+// What a foe of a wave this tough (`mult`, waves.js waveHpMult) is worth, before the crowd's share (`pay`, spawnFoes).
+// Exported for the wave preview's card (ui/EnemyTooltip.jsx), which must promise what the kill really pays.
+export const bountyFor = (type, mult) =>
+  Math.max(SANDBOX && SANDBOX.bountyMul === 0 ? 0 : 1, Math.round(ENEMIES[type].bounty * Math.min(3, 1 + Math.max(0, mult - 1) * 0.08) * (SANDBOX ? SANDBOX.bountyMul : 1)));
 const makeEnemy = (type, mult) => {
   const d = ENEMIES[type];
   // some foes field a mixed party: each spawn draws one look (and its pace)
@@ -627,7 +631,7 @@ const makeEnemy = (type, mult) => {
     // ...but only up to three times its wage: deep in the Endless March the
     // meat inflates a hundredfold, and a purse that followed it bought out
     // the board by wave ninety and then piled up with nothing left to buy.
-    bounty: Math.max(SANDBOX && SANDBOX.bountyMul === 0 ? 0 : 1, Math.round(d.bounty * Math.min(3, 1 + Math.max(0, mult - 1) * 0.08) * (SANDBOX ? SANDBOX.bountyMul : 1))),
+    bounty: bountyFor(type, mult),
     boss: !!d.boss, size: d.size, atk: d.atk, atkRate: d.atkRate, castleDmg: d.castleDmg || 1,
     lane: pickLane(d.boss || !!d.roadBlock),
     // Iron Kingdom traits: shields, discipline, charges, volleys, wards, banners
@@ -2122,7 +2126,7 @@ const moveFoes = (g, sdt, tms) => {
           }
           near.sort((a, b) => a[0] - b[0]);
           let raised = 0;
-          for (const [, c] of near.slice(0, 5)) {
+          for (const [, c] of near.slice(0, RAISE_MOST)) {
             g.corpses.splice(g.corpses.indexOf(c), 1);
             raised++;
             const u = makeEnemy(c.type, 1);
@@ -3614,7 +3618,7 @@ const clearWave = (g, sdt, tms) => {
           t.paidTotal = (t.paidTotal || 0) + pay;
           if (g.run) g.run.goldEarned += pay;
           addTowerXp(g, "goldworks", pay * WAGE_SHARE);
-          g.effects.push({ type: "coin", x: t.x, y: t.y - 26, ttl: 1100, text: `+${pay}g` });
+          g.effects.push({ type: "coin", x: t.x, y: t.y - 26, ttl: 1100, text: `+${Math.round(pay)}g` });   // (the purse keeps the fraction; the tray rounds it too)
           sfx.play("payout");
         } else if (st.hoard) {
           g.effects.push({ type: "coin", x: t.x, y: t.y - 26, ttl: 1100, text: "the hoard withholds" });

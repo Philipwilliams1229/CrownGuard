@@ -7,8 +7,11 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { TOWERS } from "../data/towers.js";
-import { ENEMIES, RISE_ONLY_IN_MOON } from "../data/enemies.js";
+import { ENEMIES, RISE_ONLY_IN_MOON, RAISE_MOST } from "../data/enemies.js";
 import { FACTIONS } from "../data/factions.js";
+import { LEVELS } from "../data/campaign.js";
+import { DEFAULTS } from "../data/sandbox.js";
+import { BUILD_TIME, CASTLE_HP, RESPAWN_MS } from "../data/constants.js";
 import { btn, title, FONT } from "./theme.js";
 import TowerPortrait from "./TowerPortrait.jsx";
 import EnemyIcon from "./EnemyIcon.jsx";
@@ -16,29 +19,33 @@ import { useViewport } from "./fit.jsx";
 
 // ---- turning a raw stat block into plain English ----
 
-// Numbers worth spelling out, in reading order.
+// Numbers worth spelling out, in reading order. Each gets the value and the whole stat block, since the same key
+// can mean another thing on another hall (a trap's slow is no aura, a flamethrower's damage is by the second).
+const nth = (n) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th"}`;
 const NUMBERS = [
-  ["count", (v) => `${v} on the field`],
-  ["dmg", (v) => `${v} damage`],
+  ["count", (v, s) => (s.mDmg ? `a crew of ${v}` : `${v} on the field`)],
+  ["dmg", (v, s) => `${v} damage${s.breath ? "/s" : ""}`],
   ["rate", (v) => `${(1000 / v).toFixed(2)} attacks/s`],
   ["hp", (v) => `${v} health each`],
-  ["range", (v) => `${v} range`],
+  ["range", (v) => (v >= 900 ? "reaches the whole map" : `${v} range`)],
+  // (the Crossbow Company: the last two of its `count` are bowmen, with numbers of their own)
+  ["bows", (v, s) => `${v} of them crossbowmen: ${s.bowDmg} damage, ${(1000 / s.bowRate).toFixed(2)} shots/s, ${s.bowHp} health, ${s.bowRange} range`],
   ["minRange", (v) => `blind within ${v}`],
   ["splash", (v) => `${v} splash`],
   ["frags", (v) => `each charge bursts into ${v} shards`],
   ["fragDmg", (v) => `${v} damage a shard`],
   ["fragReach", (v) => `shards fly ${v}`],
-  ["shots", (v) => `${v} stones per volley`],
+  ["shots", (v) => `dives ${v} times as often`],   // (Talon Rain alone has it)
   ["spikes", (v) => `${v} spikes per spin`],
-  ["slow", (v) => `${Math.round(v * 100)}% slow aura`],
+  ["slow", (v, s) => (s.slowDur ? `slows what it hits ${Math.round(v * 100)}%` : `${Math.round(v * 100)}% slow aura`)],
   ["heal", (v) => `mends ${v}/s`],
-  ["burn", (v) => `${v} burn damage`],
-  ["poison", (v) => `${v} poison per stack`],
+  ["burn", (v) => `${v}/s burn`],
+  ["poison", (v) => `${v}/s poison per stack`],
   ["colddps", (v) => `${v} cold damage/s`],
   ["poolDps", (v) => `${v} burning-ground damage/s`],
-  ["poolEvery", (v) => `every ${v}th blast leaves the ground burning`],
+  ["poolEvery", (v) => `every ${nth(v)} blast leaves the ground burning`],
   ["sear", (v) => `${v} searing damage/s`],
-  ["arc", (v) => `lightning leaps ${v}×`],
+  ["arc", (v) => `each bolt strikes ${v} foes`],   // (the first one counts: `arc` 6 is five leaps)
   ["chain", (v) => `ricochets to ${v} more`],
   ["nova", (v) => `${v} nova damage`],
   ["income", (v) => `pays ${v}g per wave held`],
@@ -66,7 +73,7 @@ const NUMBERS = [
   ["mRange", (v) => `musket reaches ${v}`],
   ["mShots", (v) => `${v} balls in a fan`],
   ["trapKind", (v) => `lays ${v === "spike" ? "road spikes" : v === "jaws" ? "bear-iron jaws" : v === "caltrop" ? "caltrop beds" : "pressure mines"}`],
-  ["preyMult", (v) => `×${v} vs the class under contract`],
+  ["preyMult", (v) => `×${v} vs healers, raisers and support`],   // (engine/towers.js isPrey: whatever the order, never the shooters)
   ["venom", (v) => `${v}/s venom`],
   ["silence", (v) => `silences for ${(v / 1000).toFixed(0)}s`],
   ["spores", (v) => `${v}/s spore cloud`],
@@ -78,7 +85,7 @@ const TRAITS = [
   ["pierce", "pierces armor"],
   ["stun", "can stun"],
   ["zapStun", "shocks can stun"],
-  ["crit", "every 3rd shot triples"],
+  ["crit", (s) => `every ${nth(s.crit)} shot lands ×${s.critMult}`],
   ["frenzy", "attacks quicken as it fights"],
   ["lifesteal", "heals from damage dealt"],
   ["shield", "wards knights against one blow"],
@@ -95,9 +102,8 @@ const TRAITS = [
   ["novaFreeze", "novas flash-freeze"],
   ["targeting", "always hunts the mightiest foe"],
   ["hoard", "pays double — or nothing if the castle bled"],
-  ["mend", "restores 1 castle HP per wave — even past full, to 100"],
   ["shredAura", "aura strips armor"],
-  ["midas", "every 12th shot turns a lesser foe to gold"],
+  ["midas", (s) => `every ${nth(s.midas)} shot turns a lesser foe to gold`],
   ["root", "traps hold lesser foes fast"],
   ["execute", "finishes the nearly-dead outright"],
   ["caltrops", "sprung traps leave slowing ground"],
@@ -111,23 +117,25 @@ const TRAITS = [
   ["beamSlow", "the held foe is slowed"],
   ["beamSplash", "at full focus the light spills over"],
   ["skyknight", "a rider on a war-eagle HOLDS one flier at a time — even dragons"],
-  ["balloon", "every 2nd charge RISES — a tethered bomb that answers only to fliers"],
+  ["balloon", (s) => `every ${nth(s.balloon)} charge RISES — a tethered bomb that answers only to fliers`],
   ["cull", "finishes the nearly-dead outright"],
   ["preyAnywhere", "the named class is hunted ANYWHERE on the field"],
   ["venomNoHeal", "the envenomed cannot be healed"],
   ["openContract", "takes ANY foe, on ordinary standing orders"],
-  ["mPierce", "the musket punches through any armor"],
-  ["mCrit", "every 3rd musket ball lands triple"],
+  // (no line for `mPierce`: the ball carries it but its blow, engine/update.js pierceStrike, never uses it: plate stops a musket ball like any arrow)
+  ["mCrit", (s) => `every ${nth(s.mCrit)} musket ball lands triple`],
   ["fragBurn", "red-hot shards set what they strike alight"],
   ["crack", "cracks the armor of all it strikes, and its marksman picks the cracked first"],
   ["spot", "its marksman spots: the thrown charges follow his mark"],
 ];
 
+const SOMETIMES = new Set(["rate", "mRate", "eagleRate", "groundRate", "range", "minRange", "splash", "nova"]);
 export function describe(s) {
-  // a pace or reach of 0 marks a hall that never fires or reaches (the Gold
-  // Works, the traps, the beams): no "Infinity attacks/s" or "0 range" for it
-  const PACES = new Set(["rate", "mRate", "eagleRate", "groundRate", "range"]);
-  const nums = NUMBERS.filter(([k]) => s[k] != null && !(PACES.has(k) && !(s[k] > 0))).map(([k, f]) => f(s[k]));
+  // a pace, reach or blast of 0 marks a hall that has none (the Gold Works, the traps, the beams, the Log
+  // Roller): no "Infinity attacks/s" or "0 range" for it. And `nova` is a number on the Warden Mage but a plain
+  // `true` on the Brazier Wheel, whose ring hits for its `dmg` (true > 0 in JavaScript, so ask what it is)
+  const real = (k) => !SOMETIMES.has(k) || (typeof s[k] === "number" && s[k] > 0);
+  const nums = NUMBERS.filter(([k]) => s[k] != null && real(k)).map(([k, f]) => f(s[k], s));
   const traits = TRAITS.filter(([k]) => s[k]).map(([, t]) => (typeof t === "function" ? t(s) : t));
   return { nums, traits };
 }
@@ -164,7 +172,7 @@ function TowerDetail({ kind }) {
         <div>
           <div style={{ fontWeight: "bold", color: "#e8d47a", fontSize: 15 }}>{def.name}</div>
           <div style={{ fontSize: 11, opacity: 0.6 }}>
-            {def.cost}g to raise · {def.dtype === "magic" ? "magic damage" : "physical damage"}
+            {def.cost}g to raise · {def.dtype === "magic" ? "magic damage" : def.dtype ? "physical damage" : "never fights"}
           </div>
           <div style={{ fontSize: 11, opacity: 0.9, marginTop: 6, lineHeight: 1.55 }}>{def.blurb}</div>
         </div>
@@ -266,7 +274,7 @@ function EnemyDetail({ type }) {
           <Row label="Immune to">{[e.immSlow && "slows", e.immStun && "stuns"].filter(Boolean).join(" & ")}</Row>
         ) : null}
         {e.trample ? <Row label="Tramples">{e.trample} blocker{e.trample > 1 ? "s" : ""}</Row> : null}
-        {e.flying ? <Row label="Flying">knights can't block</Row> : null}
+        {e.flying ? <Row label="Flying">{e.haunts ? "but knights can hold it" : "knights can't block"}</Row> : null}
         {e.crush ? <Row label="Vs. knights">{e.crushDmg ? `tramples for ${e.crushDmg}, throws aside` : "crushes them"}</Row> : e.atk > 0 ? <Row label="Vs. knights">{e.atk} damage</Row> : null}
         {e.haul ? <Row label="Harpoon">drags a soldier {e.haul.pull} toward him, who lets go of whoever he held</Row> : null}
         {e.blubber ? <Row label="Blubber">blasts and shards do {Math.round(e.blubber * 100)}% unless aimed at it</Row> : null}
@@ -276,10 +284,10 @@ function EnemyDetail({ type }) {
         {e.heal ? <Row label="Heals warband">{e.heal} per chant</Row> : null}
         {e.healPct ? <Row label="Heals allies">{Math.round(e.healPct * 100)}% of their health every {(e.healEvery / 1000).toFixed(1)}s, within {e.healRange}</Row> : null}
         {e.wardHits ? <Row label="Wards allies">{e.wardStep ? `+${e.wardStep} shield every ${(e.wardEvery / 1000).toFixed(1)}s, up to ${e.wardHits}, within ${e.wardRange}` : <>{e.wardHits} blow{e.wardHits > 1 ? "s" : ""} each, within {e.wardRange} / {(e.wardEvery / 1000).toFixed(1)}s</>}</Row> : null}
-        {e.bannerRange ? <Row label="Banner">+{Math.round(e.bannerSpeed * 100)}% speed, +{Math.round(e.bannerArmor * 100)}% armor</Row> : null}
-        {e.summonEvery ? <Row label="Summons">{e.summonCount} {ENEMIES[e.summonType]?.name || e.summonType}{e.summonCount > 1 ? "s" : ""} / {(e.summonEvery / 1000).toFixed(1)}s</Row> : null}
-        {e.splitInto ? <Row label="On death">{e.splitDrop ? "drops" : "splits into"} {e.splitInto[1] > 1 ? `${e.splitInto[1]} ` : "its "}{ENEMIES[e.splitInto[0]]?.name || e.splitInto[0]}{e.splitInto[1] > 1 ? "s" : ""}</Row> : null}
-        {e.raiseEvery ? <Row label="Raises">up to 5 of the fallen / {(e.raiseEvery / 1000).toFixed(1)}s, at full health; they drop when it dies</Row> : null}
+        {e.bannerRange ? <Row label="Banner">+{Math.round(e.bannerSpeed * 100)}% speed{e.bannerArmor ? `, +${Math.round(e.bannerArmor * 100)}% armor` : ""}</Row> : null}
+        {e.summonEvery ? <Row label="Summons">{e.summonCount} {ENEMIES[e.summonType]?.name || e.summonType}{e.summonCount > 1 && e.summonType !== "skeleton" ? "s" : ""} / {(e.summonEvery / 1000).toFixed(1)}s</Row> : null}
+        {e.splitInto ? <Row label="On death">{ENEMIES[e.splitInto[0]]?.boss ? "the rider fights on, afoot" : <>{e.splitChance === 0.5 ? "half the time, " : ""}{e.splitDrop ? "drops" : "splits into"} {e.splitInto[1] > 1 ? `${e.splitInto[1]} ` : "its "}{ENEMIES[e.splitInto[0]]?.name || e.splitInto[0]}{e.splitInto[1] > 1 ? "s" : ""}</>}</Row> : null}
+        {e.raiseEvery ? <Row label="Raises">up to {RAISE_MOST} of the fallen / {(e.raiseEvery / 1000).toFixed(1)}s, at full health; they drop when it dies</Row> : null}
         {e.reassemble ? <Row label="On death">{RISE_ONLY_IN_MOON ? "under a blood moon, " : ""}gets back up once at {Math.round(e.reassemble * 100)}% health, unless magic or holy</Row> : null}
         {e.setRange ? <Row label="Sets bones">Risen felled within {e.setRange} get back up once at any hour ({Math.round(e.setMoon * 100)}% health under a blood moon), unless magic or holy</Row> : null}
         {e.lob ? <Row label="Lobs bombs">silences a hall within {e.lob.range} for {(e.lob.shock / 1000).toFixed(1)}s / {(e.lob.every / 1000).toFixed(0)}s</Row> : null}
@@ -302,36 +310,41 @@ function EnemyDetail({ type }) {
 }
 
 // ---- the rules that aren't about any one unit ----
+// (the numbers are the game's own; the armies in the order the campaign meets them. `run`: the settings of the Free Play
+// run being fought, null in a campaign battle and on the title, where the last run's are still lying in SANDBOX)
 
-function Basics() {
+const PCT = (x) => `${Math.round(x * 100)}%`;
+const RUNS = LEVELS.map((l) => l.window?.count).filter(Boolean);
+
+function Basics({ run }) {
   return (
     <div style={{ fontSize: 11.5, lineHeight: 1.7 }}>
       <Heading>THE CASTLE</Heading>
-      Your castle has <b>20 HP</b>, carried between waves. Anything that reaches it takes a bite — small things cost 1, bruisers 2 or 3, and a faction's champion 5. It cracks, smokes, and burns as it weakens.
+      Your castle has <b>{run ? run.lives : CASTLE_HP} HP</b>, carried between waves. Anything that reaches it takes a bite — small things cost 1, bruisers 2 to 4, and a siege ram or a faction's champion 5. It cracks, smokes, and burns as it weakens.
 
       <Heading>WAVES</Heading>
-      Eighteen scripted waves stand between you and each faction's champion — and they open with proper grunt floods, so build for volume early. After each wave the next <b>auto-starts in 30 seconds</b> — sound the horn early and you pocket bonus gold for every second you skip. <b>Rush</b> does that automatically, every time.<br /><br />
-      Slay the champion on wave 18 to save the realm, then <b>March On</b> into the <b>Endless March</b>: ever-larger warbands, the champion returning every 5th wave, and foes that only grow stronger.
+      A campaign level sends <b>{Math.min(...RUNS)} to {Math.max(...RUNS)} waves</b>, and they open with proper grunt floods, so build for volume early. After each wave the next <b>auto-starts in {run ? run.buildTime : BUILD_TIME} seconds</b> — sound the horn early and you pocket bonus gold for every second you skip. <b>Rush</b> does that automatically, every time.<br /><br />
+      Hold them all to win the level; then march on, or stay for the <b>Endless March</b>: ever-larger warbands, and foes that only grow stronger. In <b>Free Play</b> an army marches its {FACTIONS.greenwood.waves.length} waves, then the Endless March, its champion returning every {nth(DEFAULTS.bossEvery)} wave.
 
-      <Heading>THE THREE ARMIES</Heading>
-      <b>The Greenwood Horde</b> is numbers and teeth: swarms, fast wolves, bats over your blockers, and shamans mending the whole warband. <b>The Iron Kingdom</b> is discipline: shields only steel can break, crossbows and gryphons, chaplains who mend the column, battle-mages who march inside the column, siege rams that wall off the whole road. <b>The Hollow Court</b> is the dead in floods — wraiths that only magic can hurt (of the knights, only the Paladin's) and that raise whoever they kill as another wraith, crowned barrow wights behind three shields that drink the life of what they strike, ghasts that burst over your line, necromancers who call the fallen back to their feet, and gravecallers who hide in the flood and whose bells raise ten more at a time. Each army wants a different castle: read the wave preview, and build against what's actually coming.
+      <Heading>THE FOUR ARMIES</Heading>
+      <b>The Greenwood Horde</b> is numbers and teeth: swarms, fast wolves, bats over your blockers, and shamans mending whoever walks near them. <b>The Rime Clans</b> come by road and by sea: thralls in floods, mailed huscarls, wolf-riders, seers who sing your halls into ice, and longships that beach behind your towers. Frost won't slow them, but fire bites deeper. <b>The Hollow Court</b> is the dead in floods — wraiths that only magic can hurt (of the knights, only the Paladin's) and that raise whoever they kill as another wraith, crowned barrow wights behind three shields that drink the life of what they strike, ghasts that burst over your line, necromancers who call the fallen back to their feet, and gravecallers who hide in the flood and whose bells raise ten more at a time. <b>The Iron Kingdom</b> is discipline: shields only steel can break, crossbows and gryphons, chaplains who mend the column, battle-mages who march inside the column, siege rams that wall off the whole road. Each army wants a different castle: read the wave preview, and build against what's actually coming.
 
       <Heading>BUILDING</Heading>
       Towers reach <b>Lv 3</b>, then <b>evolve down one of two paths</b> — and each path can <b>ascend once more</b> into a final form. Both choices are permanent, so read them before you spend.<br /><br />
-      Selling returns <b>70%</b> of everything you put in.
+      Selling returns <b>{PCT((run || DEFAULTS).sellRefund)}</b> of everything you put in.
 
       <Heading>KNIGHTS</Heading>
-      Knights march out and each pin <i>one</i> enemy in melee — the rest push past. Fallen knights respawn in 7 seconds. They muster just south of their hall; select the hall, press Move Rally Flag, then tap where they should stand.
+      Knights march out and each pin <i>one</i> enemy in melee — the rest push past. Fallen knights respawn in {RESPAWN_MS / 1000} seconds. They muster on the nearest stretch of road; select the hall, press Move Rally Flag, then tap where on the road they should stand.
 
       <Heading>STANDING ORDERS</Heading>
       Select any shooting tower and it shows a <b>TARGETS</b> row. <b>First</b> takes whoever is closest to your castle — the default. <b>Last</b> hits the tail of the column, <b>Strong</b> the healthiest foe, <b>Weak</b> the one nearest death. Towers that splash also get <b>Most</b>, which aims wherever the blast will catch the biggest crowd.<br /><br />
       Orders are free and can be changed mid-battle. A few evolutions — the Ballista and the Comet Sling — are sworn to the mightiest foe and can't be re-pointed.
 
       <Heading>DAMAGE TYPES</Heading>
-      <b>Physical</b> damage is reduced by armor — Ironclads shrug off half of it. <b>Magic</b> damage ignores armor entirely, but Goblin Shamans resist most of it. Bring both.
+      <b>Physical</b> damage is reduced by armor — Ironclads shrug off {PCT(ENEMIES.armored.armor)} of it. <b>Magic</b> damage ignores armor entirely, but Goblin Shamans resist {PCT(ENEMIES.shaman.mres)} of it. Bring both.
 
       <Heading>THE VIEW</Heading>
-      Zoom with the <b>-</b> and <b>+</b> buttons, then drag the map to pan around.
+      Pinch to zoom, or turn the mouse wheel, then drag the map to pan around. <b>Reset view</b> brings the whole board back.
     </div>
   );
 }
@@ -352,7 +365,7 @@ const TABS = [
 // the notch sits on a side when the phone lies down; keep clear of it
 const safe = (side, min) => `max(${min}px, env(safe-area-inset-${side}))`;
 
-export default function FieldGuide({ onClose, start = null }) {
+export default function FieldGuide({ onClose, start = null, run = null }) {
   const [tab, setTab] = useState(start?.tab || "towers");
   const [pick, setPick] = useState(start?.pick ?? null); // the entry being read, if any
   const vp = useViewport();
@@ -477,7 +490,7 @@ export default function FieldGuide({ onClose, start = null }) {
             </div>
           ))}
 
-          {!pick && tab === "basics" && <div style={{ marginTop: -16 }}><Basics /></div>}
+          {!pick && tab === "basics" && <div style={{ marginTop: -16 }}><Basics run={run} /></div>}
 
           {!pick && tab !== "basics" && (
             <div style={{ fontSize: 10, opacity: 0.5, textAlign: "center", marginTop: 14 }}>
