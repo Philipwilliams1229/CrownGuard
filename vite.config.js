@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
+import { sheetPacks } from "./scripts/lib/sheet-packs.mjs";
 
 // Dev-only: POST /__shot?name=foo with a base64 PNG body writes .shots/foo.png,
 // so the lab pages (shots.html, scene.html) can hand frames straight to disk.
@@ -48,8 +49,8 @@ const perfSink = {
 // The version shown on the title screen (ui/BuildTag.jsx): the day, a build
 // number that counts the commits made that day (build 1, build 2, ... and
 // back to 1 tomorrow; a * when the tree has uncommitted work on top), a time
-// stamp, the package version and the short hash. A build bakes it in
-// (__BUILD__); the dev server answers GET /__version fresh on every page
+// stamp, the package version and the short hash. A build writes it into its
+// page (__BUILD__, below); the dev server answers GET /__version fresh on every page
 // load, with the time of the newest edit under src/ (or the last commit, if
 // later), so a refresh that picked up new work is visible.
 const git = (cmd) => { try { return execSync(`git ${cmd}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
@@ -84,8 +85,10 @@ const versionSink = {
   },
 };
 
-// The build's stamp, baked into the game (__BUILD__) and written beside it as
-// version.json, which native/fresh.js reads at launch to spot an old cached copy.
+// The build's stamp, written into the built page (window.__BUILD__, read by native/fresh.js, crashlog.js and
+// ui/BuildTag.jsx) and beside it as version.json, which fresh.js reads at launch to spot an old cached copy. Never into
+// the script: its files are named by what is in them, so a push that changes no code must leave every name as it was,
+// or every player fetches the whole game again for a stamp.
 const BUILD = { ...buildInfo(), built: Date.now() };
 const versionFile = {
   name: "version-file",
@@ -93,13 +96,28 @@ const versionFile = {
   generateBundle() {
     this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ built: BUILD.built, hash: BUILD.hash }) });
   },
+  transformIndexHtml: () => [{ tag: "script", children: `window.__BUILD__ = ${JSON.stringify(BUILD)};`, injectTo: "head" }],
 };
 
-// The game's one big script and its stylesheet, asked for by the page itself (built page only). main.jsx imports them,
+// What a push seldom touches, in chunks of their own whose names then stay as they are: React, and the drawings (the
+// sculpted figures and halls, the sheets' numbers, the old sprites, the music). A changed line of the game's own code brings
+// down only the game's own code. A chunk that leaned back on the rest would load in a circle and break the order the stores
+// and painters start in, so a drawing goes only when everything it imports, all the way down, goes with it.
+const DRAWN = /\/src\/(render\/pix\/(fig-|hall-|bird-|proj-|beast|bowlayers|new(heroes|foes|units|halls)\/|sheetdata|pix\.|rig\.)|render\/folk-|sprites\/|audio\/tracks\/|data\/(sun|constants)\.)/;
+const closed = new Map();
+const chunkOf = (id, { getModuleInfo }) => {
+  if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
+  const whole = (m, seen = new Set()) => { if (seen.has(m)) return true; seen.add(m); return DRAWN.test(m) && (getModuleInfo(m)?.importedIds || []).every((x) => whole(x, seen)); };
+  if (!closed.has(id)) closed.set(id, whole(id));
+  return closed.get(id) ? "drawings" : undefined;
+};
+
+// The game's script and its stylesheet, asked for by the page itself (built page only). main.jsx imports them,
 // but only after version.json has answered (up to 2 s), with nothing coming down meanwhile. A preload fetches and never
 // runs, so the save is still put back before any store reads it (keep.js, saveSlots.js); on a page from before a push
 // the missing file fires index.html's rescue a little sooner. At LOW priority: 4 MB asked for as eagerly as the rest
 // holds up version.json, whose 2 s then ran out at 4 Mbit/s, so a stale page was never found out (fresh.js).
+// (The sheets' packs are NOT asked for here: a link that fails under assets/ is index.html's sign of a stale page.)
 const bootPreload = {
   name: "boot-preload",
   apply: "build",
@@ -109,7 +127,8 @@ const bootPreload = {
       const boot = Object.values(bundle || {}).find((c) => c.type === "chunk" && /\/src\/boot\.jsx$/.test(c.facadeModuleId || ""));
       if (!boot) throw new Error("boot-preload: no chunk for src/boot.jsx");
       const link = (attrs, file) => ({ tag: "link", attrs: { ...attrs, crossorigin: true, href: `./${file}` }, injectTo: "head" });
-      return [link({ rel: "modulepreload", fetchpriority: "low" }, boot.fileName), ...[...(boot.viteMetadata?.importedCss || [])].map((f) => link({ rel: "preload", as: "style" }, f))];
+      const scripts = [boot.fileName, ...boot.imports.filter((f) => !bundle[f]?.isEntry)];
+      return [...scripts.map((f) => link({ rel: "modulepreload", fetchpriority: "low" }, f)), ...[...(boot.viteMetadata?.importedCss || [])].map((f) => link({ rel: "preload", as: "style" }, f))];
     },
   },
 };
@@ -190,6 +209,7 @@ const offlineWorker = {
   apply: "build",
   configResolved(c) { outDir = path.resolve(c.root, c.build.outDir); },
   closeBundle() {
+    if (!fs.existsSync(outDir)) return;   // (a build that failed wrote nothing: its own error is the one to show)
     const files = {};
     const stamp = (p) => createHash("sha256").update(fs.readFileSync(p)).digest("hex").slice(0, 16);
     const walk = (dir, rel) => {
@@ -200,6 +220,10 @@ const offlineWorker = {
       }
     };
     walk(outDir, "");
+    // Every file below the pages gets a date made from what is in it. A server that names a file's version by its date and
+    // size (nginx's way, and GitHub Pages' stamps look like it) then says "unchanged" of one a push did not touch, instead
+    // of sending it again because the whole site was unpacked anew. A server that keeps its own dates loses nothing by it.
+    for (const [f, h] of Object.entries(files)) if (f.split("/").length > 2) { const t = 1e9 + parseInt(h.slice(0, 7), 16); fs.utimesSync(path.join(outDir, f), t, t); }
     files["./"] = files["./index.html"];
     fs.writeFileSync(path.join(outDir, "sw.js"), SW(BUILD.built, files));
   },
@@ -213,8 +237,8 @@ export default defineConfig({
   // a second dev server (a worktree with a symlinked node_modules) must keep its own cache, or it
   // rewrites the shared node_modules/.vite under the main one: CG_VITE_CACHE=<dir> npm run dev
   ...(process.env.CG_VITE_CACHE ? { cacheDir: process.env.CG_VITE_CACHE } : {}),
-  plugins: [react(), shotSink, perfSink, versionSink, versionFile, bootPreload, asciiScript, offlineWorker],
-  define: { __BUILD__: JSON.stringify(BUILD) },
+  plugins: [sheetPacks, react(), shotSink, perfSink, versionSink, versionFile, bootPreload, asciiScript, offlineWorker],
+  build: { rollupOptions: { output: { manualChunks: chunkOf } } },
   // lab screenshots land in .shots/; a write there must not reload every page
   server: { watch: { ignored: ["**/.shots/**"] } },
 });

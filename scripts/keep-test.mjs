@@ -129,5 +129,17 @@ ls.setItem("crownguard.campaign", "NEW"); await nap(500); await k.flush();
 check("a fresh install that answers late: kept from then on, no reload", copyOf(n)?.["crownguard.campaign"] === "NEW" && ls.getItem("crownguard.campaign") === "NEW" && ls.getItem(STAMP) != null && !again);
 k.stop();
 
+// the battle's heartbeat (crashlog.js, every 10 s) is no part of the save: no copy for it, none in the copy, none put back
+let sets = 0;
+n = { value: JSON.stringify({ v: 1, keys: { "crownguard.campaign": "FULL", "cg-beat": "OLD", "cg-crash": "LOG" } }), get: async () => n.value, set: async (v) => { sets++; n.value = v; } }; ls = new Store();
+k = await startKeeping(n, ls); await nap(20);
+check("heartbeat: an old one is not put back, the crash log is", ls.getItem("cg-beat") == null && ls.getItem("cg-crash") === "LOG" && ls.getItem("crownguard.campaign") === "FULL");
+sets = 0;
+ls.setItem("cg-beat", "1"); ls.setItem("cg-beat", "2"); ls.removeItem("cg-beat"); await nap(1300);
+check("heartbeat: beating writes no copy", sets === 0);
+ls.setItem("cg-beat", "3"); ls.setItem("crownguard.campaign", "MORE"); await nap(1300);
+check("heartbeat: a real change is copied once, without it", sets === 1 && copyOf(n)["crownguard.campaign"] === "MORE" && !("cg-beat" in copyOf(n)));
+k.stop();
+
 console.log(fails ? `${fails} failed` : "all passed");
 process.exit(fails ? 1 : 0);

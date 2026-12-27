@@ -27,6 +27,7 @@ import { bakeFrame, rimOf } from "./bake.js";
 import { LOD } from "../lod.js";
 import { vertWalk, marchesOnFoot } from "./march.js";
 import { sheetFig } from "./sheetfig.js";
+import { packLost, onPackLost } from "./sheetpacks.js";
 import aldric2 from "./newheroes/aldric.js";
 import wren2 from "./newheroes/wren.js";
 import osric2 from "./newheroes/osric.js";
@@ -481,18 +482,28 @@ import { newUnits } from "./newhalls/on.js";
 const HELP = { sheetFoe, sheetStill, blow, sheetHero };
 const NEW_UNITS = { ...garrisonUnits(HELP), ...covertUnits(HELP), ...waterUnits(HELP) };
 const OLD_UNITS = Object.fromEntries(Object.keys(NEW_UNITS).map((k) => [k, { ...PIX[k] }]));
+// the packs (sheetpacks.js) that carry a foe with no old figure to stand in for him: no battle opens without one (ui/Muster.jsx)
+export const MUST_PACKS = new Set(Object.keys(NEW_HEROES).filter((k) => OLD_HEROES[k].fig === NEW_HEROES[k].fig).map((k) => NEW_HEROES[k].fig.pack));
 const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
-let heroStyle = null, unitStyle = null;
+let heroStyle = null;
+const worn = {};   // key -> the entry it wears
 const styleListeners = new Set();
 export const onHeroStyle = (fn) => { styleListeners.add(fn); return () => styleListeners.delete(fn); };
 export const newHeroesOn = () => heroStyle === true;
 const applyHeroStyle = () => {
   const on = prefs.newHeroes !== false && !forcedOld, units = newUnits();
-  if (on === heroStyle && units === unitStyle) return;
-  const wear = (k, d2) => { const d = PIX[k]; for (const f of Object.keys(d)) delete d[f]; Object.assign(d, d2); };
-  if (on !== heroStyle) for (const k of Object.keys(NEW_HEROES)) wear(k, on ? NEW_HEROES[k] : OLD_HEROES[k]);
-  if (units !== unitStyle) for (const k of Object.keys(NEW_UNITS)) wear(k, units ? NEW_UNITS[k] : OLD_UNITS[k]);
-  heroStyle = on; unitStyle = units;
+  let moved = false;
+  // (a figure whose frames would not come wears the old look until they do: sheetpacks.js goWithout)
+  const wear = (now, k, d1, d2) => {
+    const to = now && !packLost(d1.fig.pack) ? d1 : d2;
+    if (worn[k] === to) return;
+    const d = PIX[k]; for (const f of Object.keys(d)) delete d[f]; Object.assign(d, to);
+    worn[k] = to; moved = true;
+  };
+  for (const k of Object.keys(NEW_HEROES)) wear(on, k, NEW_HEROES[k], OLD_HEROES[k]);
+  for (const k of Object.keys(NEW_UNITS)) wear(units, k, NEW_UNITS[k], OLD_UNITS[k]);
+  heroStyle = on;
+  if (!moved) return;
   ICONS.clear(); warmed.clear();
   for (const fn of styleListeners) fn(on);
 };
@@ -693,4 +704,5 @@ export const pixIcon = (type, warm = false) => {
 };
 
 onPrefs(applyHeroStyle);
+onPackLost(applyHeroStyle);
 applyHeroStyle();

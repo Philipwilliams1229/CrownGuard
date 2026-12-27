@@ -5,17 +5,20 @@
 // and in the Master Builds menu, where every card IS a different final, that
 // made four distinct purchases look like one. So the menu draws the tower.
 
-import { memo, useRef, useState, useEffect } from "react";
+import { memo, useRef, useState, useEffect, useSyncExternalStore } from "react";
 import { drawTowerPortrait } from "../render/towers.js";
+import { hallShows, onHalls } from "../render/pix/newhalls/index.js";
 import PixelIcon from "./PixelIcon.jsx";
 
 // (memo: the picture follows only what it is asked for, and the HUD asks again several times a second)
 export default memo(function TowerPortrait({ kind, branch = null, rank4 = null, size = 44 }) {
   const ref = useRef(null);
   const form = `${kind}|${branch}|${rank4}`, [failed, setFailed] = useState(null);   // the form whose painter threw
+  // (the towers' sheets come in behind the title: an empty tile until they are, never the old hall)
+  const sheet = useSyncExternalStore(onHalls, () => hallShows(kind));
   useEffect(() => {
     const c = ref.current;
-    if (!c) return;
+    if (!c || !sheet) return;
     const ctx = c.getContext("2d");
     // drawn at double density so the new smooth carpentry stays crisp
     const dpr = 2;
@@ -42,7 +45,7 @@ export default memo(function TowerPortrait({ kind, branch = null, rank4 = null, 
       setFailed(form);   // fall back to the flat icon below
     }
     ctx.restore();
-  }, [kind, branch, rank4, size]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [kind, branch, rank4, size, sheet]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (failed === form) return <PixelIcon kind={kind} branch={branch} rank4={rank4} size={size} />;
   return (
