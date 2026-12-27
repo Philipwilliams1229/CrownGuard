@@ -1998,6 +1998,8 @@ export const drawBridges = (ctx, g) => {
 export const bakeBridges = () => {
   for (const b of BRIDGES) spriteOf(b);
 };
+// ...one a step (steps.js), for a board made ready before its level opens (ahead.js)
+export function* bridgeSteps() { for (const b of BRIDGES) { yield; spriteOf(b); } }
 
 // every span's still picture, for its shadow on the water under the level's sun (sceneryday.js liftCast)
 // (the span itself only: its rails, piers and deck, not the baked shade and reflection on the water)

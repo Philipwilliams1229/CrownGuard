@@ -45,12 +45,13 @@ function rockFace(hf, fw, e, X, Y, s, tone, HR) {
   return hf > 0.86 ? lerp(c, WEED, 0.45) : c;
 }
 // (the old slab face, unused)
-export function paintField(Fd) {
+// (a row at a time, and in steps: as ../water.js paintField)
+export function* paintField(Fd) {
   const { w, h, k, D, S, Q, NX, NY, BODY, KIND, KW, FW, SIDE } = Fd;
   const out = new ImageData(w, h), P = out.data, HR = hour(), fall = DAY.fall, slen = DAY.on ? DAY.len || 0 : 0;
   const put = (p, c, a = 1) => { const o = p * 4; P[o] = c[0]; P[o + 1] = c[1]; P[o + 2] = c[2]; P[o + 3] = Math.round(a * 255); };
   const ax0 = Math.round(Fd.x0 * 2), ay0 = Math.round(Fd.y0 * 2);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+  const row = (j) => { for (let i = 0; i < w; i++) {
     const p = j * w + i, bi = BODY[p]; if (bi < 0) continue;
     const nx = NX[p] / 127, ny = NY[p] / 127, kind = KIND[p], isNear = ny > 0.35, s = S[p] * 2;
     const sh = (Fd.bodies[bi].type === "lake" ? 0 : FW[p] / 8) + (kind === KI_LIP ? 2.4 : isNear && kind === KI_CUT ? 1.6 : isNear && kind === KI_QUAY ? 2 : 0);
@@ -109,7 +110,8 @@ export function paintField(Fd) {
     }
     if (shade) c = lerp(mul(c, shade), HR.shadeTint, 0.12);
     put(p, c);
-  }
+  } };
+  for (let j = 0; j < h; j++) { row(j); if (!(j & 7)) yield; }
   return out;
 }
 

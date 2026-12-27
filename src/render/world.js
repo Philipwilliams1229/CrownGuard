@@ -13,8 +13,9 @@ const SW = W - (MXR - MX);
 import { REALM } from "../data/maps.js";
 import { tintRing, mirrorsFor } from "./scenery-gwpix.js";
 import { DAY } from "../data/sun.js";
-import { paintCastShadows } from "./sceneryday.js";
-import { decorShadowItems, decorShadowItem } from "./scenery.js";
+import { castShadowSteps } from "./sceneryday.js";
+import { steps, finish } from "./steps.js";
+import { decorShadowSteps, decorShadowItem } from "./scenery.js";
 import { PTS, nearestOnPath, TOTAL_LEN, posAt, angleAt } from "../engine/path.js";
 import { TUFTS, FLOWERS, SPECKS, PONDS, RIVERS, DECOR, inRiver, FOREST, forestDepthAt, COAST, coastLine, inSea, decorFootprint } from "../data/terrain.js";
 import { lighten, darken, mix, rgb, hash, ball, bakeSprite, part, PX } from "./paint.js";
@@ -173,7 +174,7 @@ export const hillTone = (tn, sn, dt, rl) => {
 
 // Where the grass sits in shade: under lone trees (thrown down-right), along
 // the wood's edge, a little along the road, and less toward the sun.
-function shadeField() {
+function* shadeField() {
   const SC = 4, SW = Math.ceil(W / SC) + 2, SH = Math.ceil(H / SC) + 2;
   const sh = new Float64Array(SW * SH);
   const near = DECOR.filter((d) => !d.forest);
@@ -183,6 +184,7 @@ function shadeField() {
   const coarse = new Float32Array(CW * CH);
   for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) coarse[j * CW + i] = nearestOnPath(i * CC, j * CC).d;
   for (let j = 0; j < SH; j++) {
+    if (!(j & 7)) yield;
     for (let i = 0; i < SW; i++) {
       const x = i * SC, y = j * SC;
       let v = 0.05 - 0.1 * (x / W * 0.55 + y / H * 0.45);
@@ -217,7 +219,7 @@ function shadeField() {
 // ramp or set it outright.
 // `cover`: this board's own ground art lays every pixel of open turf over again (paintTurf), so the ones further than
 // this from the wood and the sand (units) are never seen and are left unpainted; Infinity paints them all.
-function paintToneMap(ctx, look, cover = Infinity) {
+function* paintToneMap(ctx, look, cover = Infinity) {
   const R = REALM, seed = R.seed | 0;
   const L1 = lattice(seed + 11, 70), L2 = lattice(seed + 23, 26), L3 = lattice(seed + 37, 9);
   const Wa = lattice(seed + 41, 110), Wb = lattice(seed + 53, 110);
@@ -225,7 +227,7 @@ function paintToneMap(ctx, look, cover = Infinity) {
   const Ld = lattice(seed + 67, 12), Le = lattice(seed + 71, 5);
   // (2026-11-22) the land's long rise and fall: lights the swells only (reliefOf), never the tones
   const Lh = lattice(seed + 89, HILL_CELL);
-  const shade = shadeField();
+  const shade = yield* shadeField();
   // the fields are sampled every FS world units and eased between (the
   // finest noise is 9 units across, so nothing is lost)
   const FS = 2, FW = Math.ceil(W / FS) + 2, FH = Math.ceil(H / FS) + 2;
@@ -245,7 +247,7 @@ function paintToneMap(ctx, look, cover = Infinity) {
       if (pools) pools[j * FW + i] = noise(Ld, x + wx * 0.35 + y * 0.3, y + wy * 0.35) * 0.8 + noise(Le, x, y) * 0.2;
     }
   };
-  for (let j = 0; j < FH; j++) fieldRow(j);
+  for (let j = 0; j < FH; j++) { fieldRow(j); if (!(j & 7)) yield; }
   // the sun on the swells: a slope facing up-left (the ground rising toward
   // the lower right) is lit, one facing down-right is in its own shade
   const sun = new Float32Array(FW * FH);
@@ -260,6 +262,7 @@ function paintToneMap(ctx, look, cover = Infinity) {
     }
   };
   for (let j = 0; j < FH; j++) sunRow(j);
+  yield;
   const pal = [withTemps(meadowRamp(R), look), withTemps(floorRamp(R), look)];
   const PW = W * RES, PH = H * RES;
   const img = ctx.createImageData(PW, PH);
@@ -331,7 +334,7 @@ function paintToneMap(ctx, look, cover = Infinity) {
       d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
     }
   };
-  for (let py = 0; py < PH; py++) pxRow(py);
+  for (let py = 0; py < PH; py++) { pxRow(py); if (!(py & 7)) yield; }
   // ---- the pixel tools every detail below paints with ----
   const put = (i, c) => { const o = i * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; };
   const G = {
@@ -544,7 +547,7 @@ const mushroom = (G, x, y, big, cols) => {
 // Every detail of the turf, in the pixel buffer: blade flecks in drifts, the
 // odd molehill and scuffed patch, a fairy ring, stones, clover and daisies,
 // leaves under the trees, the wood's litter, tufts and wildflowers.
-function paintDetail(G, look, kind, rng) {
+function* paintDetail(G, look, kind, rng) {
   const R = REALM, seed = R.seed | 0;
   const chapter = !!R.groundArt;
   const burnt = kind === "grass" && R.ambient === "embers";
@@ -561,6 +564,7 @@ function paintDetail(G, look, kind, rng) {
     // into the next
     const tilt = -0.12;
     for (let ry = 0; ry < PH + PW * 0.12; ry += 6) {
+      if (!(ry % 48)) yield;
       let px = Math.floor(hash(ry, seed + 5) * 24) - 12, run = 0;
       while (px < PW) {
         const h0 = hash(px * 3 + 1, ry * 7 + seed), h3 = hash(px + 11, ry + 3), h4 = hash(px + 1, ry + 4);
@@ -584,6 +588,7 @@ function paintDetail(G, look, kind, rng) {
     }
   }
   for (let cy = 0; cy < PH && kind !== "snow"; cy += step) {
+    if (!(cy & 7)) yield;
     for (let cx = 0; cx < PW; cx += step) {
       const h0 = hash(cx * 7 + 3, cy * 13 + seed);
       const px = cx + Math.floor(hash(cx, cy + 71) * step), py = cy + Math.floor(hash(cx + 5, cy + 72) * step);
@@ -609,6 +614,7 @@ function paintDetail(G, look, kind, rng) {
     }
   }
 
+  yield;
   // the Greenwood's grassy boards get their small features; a chapter with
   // its own turf art (Iron, Fen) keeps just the tone map and the scatter
   const feats = !chapter;
@@ -691,6 +697,7 @@ function paintDetail(G, look, kind, rng) {
     }
   }
 
+  yield;
   // ---- the moor: heather in low patches, a few sprigs straying from each
   if (feats && kind === "marsh") {
     // a few low cushions, each laid first as a darker, cooler hump in the
@@ -808,6 +815,7 @@ function paintDetail(G, look, kind, rng) {
     }
   }
 
+  yield;
   // ---- stones: the realm's specks, and a few clusters
   const stoneCol = kind === "snow" ? "#8e98a4" : kind === "ash" || burnt ? "#524846" : mix("#b9ae99", R.GRASS_DK, 0.25);
   const snowCap = kind === "snow" ? [C("#ffffff"), C("#e4ecf4")] : null;
@@ -842,6 +850,7 @@ function paintDetail(G, look, kind, rng) {
     else if (sp.k > 0.45) { G.shift(P(sp.x), P(sp.y), -2); G.shift(P(sp.x) + 1, P(sp.y), -1); G.shift(P(sp.x) + 1, P(sp.y) - 1, 1); }
   }
 
+  yield;
   // ---- what falls under a lone tree: leaves, needles, or twigs and ash
   const LEAF = {
     tree: ["#c8962e", "#b0622c", "#8a8a34", "#d8b44a", "#7a5226"],
@@ -875,6 +884,7 @@ function paintDetail(G, look, kind, rng) {
     }
   }
 
+  yield;
   // ---- the wood's floor: leaf litter, roots, moss and toadstools where the
   // grass gives up (a realm whose edge wood isn't green turns it off)
   if (FOREST && R.wood?.hem !== false) {
@@ -921,6 +931,7 @@ function paintDetail(G, look, kind, rng) {
     }
   }
 
+  yield;
   // ---- grass: the realm's own tufts, then a scatter that gathers where
   // the turf is lush and thins out on the pale, sunny swells
   // (burnt and ash country: dry straw from the realm's own colours, calm on
@@ -983,6 +994,7 @@ function paintDetail(G, look, kind, rng) {
     pixTuft(G, x, y, s * 1.12, i, cols, own ? { n: 5 + (i % 3) } : { n: 4 + (i % 3) });
   });
 
+  yield;
   // ---- wildflowers, each with a few smaller ones of its kind nearby; and
   // on the Greenwood's meadows, the odd patch of daisies
   const stemC = kind === "snow" ? [C("#5a7466"), C("#7a9484"), C("#8aa494")] : [C(darken(R.TUFT, 0.1)), C(mix(R.TUFT, R.GRASS, 0.4)), C(mix(R.GRASS, R.GRASS_LT, 0.3))];
@@ -1010,6 +1022,7 @@ function paintDetail(G, look, kind, rng) {
     if (!FOREST || forestDepthAt(f.x, f.y) < -4) flowerHead(G, f.x, f.y, f.c, i < 3 ? 2 : 1, stemC, centre, i);
   });
 
+  yield;
   // ---- lush margins (2026-11-22 upgrade): taller grass gathers where it would grow, just past the
   // road's trampled verge and along the water's edge, in clumps of two or three with a lit side, the
   // odd flower among them, in runs with gaps (a noise field picks the runs). Its own seeded draw, so
@@ -1062,6 +1075,7 @@ function paintDetail(G, look, kind, rng) {
     });
   }
 
+  yield;
   // ---- meadow life (2026-11-22, second pass): the Greenwood's meadow gathers small things in
   // drifts rather than sowing them: two or three wildflowers a board (by seed; bluebells under the
   // wood's edge), dandelion rosettes, half-sunk stones, twigs under the trees, a worn footpath, and
@@ -1207,6 +1221,7 @@ function paintDetail(G, look, kind, rng) {
     }
   }
 
+  yield;
   // ---- the fen (2026-11-22, second pass): moss hummocks standing out of the wet lows, and a cool
   // sheen of standing damp in the lowest hollows (short streaks catching the sky)
   if (kind === "marsh") {
@@ -1414,17 +1429,21 @@ const fernSprite = (col, sunC, v, size) => {
   return cv;
 };
 
-function paintTurf(ctx) {
+// hem: a list to hold the wood's hem back in (under a long-shadow sun, groundSteps), or null to lay it straight away
+function* paintTurf(ctx, hem) {
   const R = REALM;
   const rng = mulberry32((R.seed ^ 0x5eed5eed) >>> 0);
   const kind = groundKind(R);
   const look = LOOKS[kind] || LOOKS.grass;
   // the overhaul's Greenwood meadow (overhaul/meadow.js) and the Rimewater's snow (scenery-rime.js rimeTurf) repaint all
   // the open turf from nothing: they keep only what lies in and by the wood, the sea and the sand
-  const G = paintToneMap(ctx, look, (ovhOn() ? ovhSet() === "greenwood" : R.groundArt === "rime") ? 48 : Infinity);
-  paintDetail(G, look, kind, rng);
+  const G = yield* paintToneMap(ctx, look, (ovhOn() ? ovhSet() === "greenwood" : R.groundArt === "rime") ? 48 : Infinity);
+  yield* paintDetail(G, look, kind, rng);
+  yield;
   G.flush();
-  if (COAST) paintShore(ctx);
+  yield;
+  if (COAST) yield* paintShore(ctx);
+  yield;
 
   // the wood's hem: bushes and ferns crowding the treeline (a realm whose
   // edge wood isn't green turns it off with wood.hem: false) — staggered in
@@ -1457,13 +1476,13 @@ function paintTurf(ctx) {
     const ok = ([x, y]) => !(nearestOnPath(x, y).d < PATH_HALF + 12 || inPond(x, y, 4) || inRiver(x, y, 6) || x > W - WALL_W - 8 || y > H - 4);
     const snapW = (v) => Math.round(v * PX) / PX;
     const hemMir = mirrorsFor("tree");
-    items.filter(ok).sort((a, b) => a[1] - b[1]).forEach(([x, y, i, isFern, size]) => {
+    for (const [x, y, i, isFern, size] of items.filter(ok).sort((a, b) => a[1] - b[1])) {
       // (under an eastern sun each is laid mirrored about its own middle: its light on the right)
       const lay = (cv, X, Y) => {
         const w = cv.width / PX, h = cv.height / PX;
-        // under a long-shadow sun the hem waits until the cast shadows are laid (groundLayer), so its own
+        // under a long-shadow sun the hem waits until the cast shadows are laid (groundSteps), so its own
         // small shadows fall under it and the scenery's long ones over the turf round it
-        if (HEM) { HEM.push({ cv, X, Y, w, h }); return; }
+        if (hem) { hem.push({ cv, X, Y, w, h }); return; }
         if (!hemMir) { ctx.drawImage(cv, X, Y, w, h); return; }
         ctx.save(); ctx.translate(2 * X + w, 0); ctx.scale(-1, 1); ctx.drawImage(cv, X, Y, w, h); ctx.restore();
       };
@@ -1475,12 +1494,12 @@ function paintTurf(ctx) {
         const bw = BUSH_W[size], bh = cv.height / PX;
         lay(cv, snapW(x - bw * 0.5), snapW(y - bh + 5));
       }
-    });
+      yield;
+    }
   }
 }
 
-// the wood's hem, held back under a long-shadow sun (see paintTurf); null otherwise
-let HEM = null;
+// the wood's hem, held back under a long-shadow sun (see paintTurf)
 const layHem = (ctx, list) => {
   const mir = mirrorsFor("tree");
   for (const { cv, X, Y, w, h } of list) {
@@ -1497,48 +1516,63 @@ export const setEdgeCasters = (key, items) => { if (key !== EDGE.key) EDGE = { k
 
 // The cached ground for the realm currently loaded. Rebuilt whenever the
 // road changes underneath it (a new realm) — and only then.
-export function groundLayer() {
+export function groundLayer() { finish(groundSteps()); return layer; }
+let going = null;   // { key, cv, it }: a ground part way through its bake
+const dropGoing = () => { if (going) { going.it.return(); release(going.cv); } going = null; };
+// its bake, in steps (steps.js): begun, or gone on with from where it was left
+export function* groundSteps() {
   const key = `${REALM.id}|${PTS.length}|${PTS[0]}|${PTS[PTS.length - 1]}|${RES}|${PATH_HALF}|${DAY.on ? DAY.id : ""}|${DAY.on && DAY.len > 0 ? EDGE.key : ""}${ovhOn() ? `|ovh:${OVH.key()}` : ""}`;
-  if (layer && key === layerKey) return layer;
-  release(layer);   // the last board's ground (release.js)
-  layer = document.createElement("canvas");
-  layer.width = W * RES;
-  layer.height = H * RES;
-  const ctx = layer.getContext("2d");
+  if (layer && key === layerKey) return;
+  if (going?.key !== key) {
+    dropGoing();
+    release(layer); layer = null;   // the last board's ground (release.js)
+    const cv = document.createElement("canvas");
+    cv.width = W * RES;
+    cv.height = H * RES;
+    going = { key, cv, it: bakeGround(cv) };
+  }
+  const G = going;
+  try { while (going === G && !G.it.next().done) yield; } catch (err) { if (going === G) dropGoing(); throw err; }   // (never a half-made ground kept as whole)
+  if (going === G) { layer = G.cv; layerKey = key; going = null; }
+}
+function* bakeGround(cv) {
+  const ctx = cv.getContext("2d");
   ctx.scale(RES, RES);
-  const long = DAY.on && DAY.len > 0;
-  HEM = long ? [] : null;
+  const long = DAY.on && DAY.len > 0, hem = long ? [] : null;
   let T0 = performance.now();
-  paintTurf(ctx);
+  yield* paintTurf(ctx, hem);
   GROUND_PROF.turf = performance.now() - T0; T0 = performance.now();
-  const hem = HEM;
-  HEM = null;
   const art = REALM.groundArt, kit = () => ({ clear, rng: mulberry32((REALM.seed ^ 0x6a7d) >>> 0), SW });
-  if (artFor("turf", art)) artFor("turf", art)(ctx, kit());
+  if (artFor("turf", art)) yield* steps(artFor("turf", art)(ctx, kit()));
+  yield;
   GROUND_PROF.turfArt = performance.now() - T0; T0 = performance.now();
-  if (ovhOn()) OVH.ground(ctx, kit());   // the overhaul's meadow, under the road (overhaul/index.js)
-  paintRoad(ctx);
+  if (ovhOn()) yield* steps(OVH.ground(ctx, kit()));   // the overhaul's meadow, under the road (overhaul/index.js)
+  yield;
+  yield* paintRoad(ctx);
   GROUND_PROF.road = performance.now() - T0; T0 = performance.now();
-  if (artFor("road", art)) artFor("road", art)(ctx, kit());
-  if (ovhOn()) OVH.groundMarks(ctx);
-  if (ovhOn()) OVH.bakeWater(ctx); else bakeWater(ctx);
+  if (artFor("road", art)) yield* steps(artFor("road", art)(ctx, kit()));
+  yield;
+  if (ovhOn()) yield* steps(OVH.groundMarks(ctx));
+  yield;
+  yield* steps(ovhOn() ? OVH.bakeWater(ctx) : bakeWater(ctx));
+  yield;
   GROUND_PROF.water = performance.now() - T0; T0 = performance.now();
   // the time of day: every piece of scenery's cast shadow along the level's sun (sceneryday.js), baked
   // into the ground once per sun (nothing at noon)
   if (long) {
-    const items = decorShadowItems();
+    const items = [];
+    try {
+    yield* decorShadowSteps(items);
     if (ovhOn()) items.push(...OVH.shadowExtras());   // the overhaul's own standing things (overhaul/index.js)
     // the hem's bushes and ferns: a small shadow each (anchored at their middle, foot at the sprite's bottom)
     const mir = mirrorsFor("tree");
     for (const { cv, X, Y, w, h } of hem) items.push({ sp: { cv, hw: w / 2, top: 0, bot: h }, x: X + w / 2, y: Y, mirror: mir, round: true });
-    for (const d of EDGE.items) { const it = decorShadowItem(d); if (it) { if (d.lift) it.lift = (it.lift || 0) + d.lift; items.push(it); } }
-    paintCastShadows(ctx, items, 0, 0, W, H);
-    for (const it of items) if (it.once) release(it.pre.cv);   // (whole-spawn shadows: baked for this ground alone)
+    for (const d of EDGE.items) { const it = decorShadowItem(d); if (it) { if (d.lift) it.lift = (it.lift || 0) + d.lift; items.push(it); } yield; }
+    yield* castShadowSteps(ctx, items, 0, 0, W, H);
+    } finally { for (const it of items) if (it.once) release(it.pre.cv); }   // (whole-spawn shadows: baked for this ground alone)
     layHem(ctx, hem);
   }
   GROUND_PROF.shadows = performance.now() - T0;
-  layerKey = key;
-  return layer;
 }
 
 // The living parts of the ground, every frame over the cached layer: the

@@ -249,7 +249,8 @@ const lookOf = (R) => {
 // road leaving by a board edge); o.water: damper earth near rivers and ponds;
 // o.bridges: [{ d0, d1 }] along the road, kept clear of puddles and pebbles;
 // o.roots: roots from the board's trees (the board's own road only).
-export function paintRoadStrip(ctx, pts, o = {}) {
+// (in steps, steps.js: nothing else may touch the canvas between its first and its last)
+export function* paintRoadStrip(ctx, pts, o = {}) {
   if (!pts || pts.length < 2) return;
   const R = REALM, L = lookOf(R);
   const k = o.k ?? RES, x0 = o.x0 ?? 0, y0 = o.y0 ?? 0;
@@ -520,13 +521,16 @@ export function paintRoadStrip(ctx, pts, o = {}) {
     }
     // the fillets reaching into this band
     const FB = FIL.length ? FIL.filter((f) => f.y1 >= y0 + by / k && f.y0 <= y0 + (by + bh) / k) : FIL;
-    if (bx1 >= bx0) for (let py = by; py < by + bh; py++) paintRow(py, (py - by) * PW, bx0, bx1, FB);
+    if (bx1 >= bx0) for (let py = by; py < by + bh; py++) { paintRow(py, (py - by) * PW, bx0, bx1, FB); if (!(py & 15)) yield; }
+    yield;
   }
   if (!paved) {
+    yield;
     const rutOff = (al, side) => side * along(gauge, al) + along(lat, al);
     const rutOn = (al, side) => along(side > 0 ? rutR : rutL, al) > RUT_T + 0.02;
     roadDetail(d, PW, PH, { R, L, M, k, x0, y0, extS, extE, seed, onRoad, bridges: o.bridges || [], roots: !!o.roots,
       wetAt: o.water ? wetAt : () => 0, rutOff, rutOn, bendAt: (al) => along(bend, al), latAt: (al) => along(lat, al) });
+    yield;
   }
   ctx.putImageData(img, 0, 0);
 }
@@ -876,12 +880,12 @@ function roadDetail(d, PW, PH, C) {
 
 // The board's road: PTS, run on 60 past the edge it enters by (the
 // landscape beyond carries it further), into the ground layer.
-export function paintRoad(ctx) {
+export function* paintRoad(ctx) {
   if (!PTS.length) return;
   const [x0, y0] = PTS[0];
   const edgeStart = x0 <= 30 || y0 <= 30 || x0 >= W - 30 || y0 >= H - 30;
   // (paintRoadStrip writes pixels, so it wants the canvas's own grid)
-  paintRoadStrip(ctx, PTS, { k: ctx.canvas.width / W, x0: 0, y0: 0, extStart: edgeStart ? 60 : 0, water: true, bridges: BRIDGES, roots: true });
+  yield* paintRoadStrip(ctx, PTS, { k: ctx.canvas.width / W, x0: 0, y0: 0, extStart: edgeStart ? 60 : 0, water: true, bridges: BRIDGES, roots: true });
 }
 
 // ---- the chevrons -------------------------------------------------------

@@ -7,7 +7,7 @@ import { useRef, useEffect, useLayoutEffect, useState, useCallback, cloneElement
 // The hero tray concept round (2026-12-11, art/briefs/hero-tray.md): herotray-lab.html sets window.__cgFoot to an
 // option's { Foot, Board, hideMenu } before the game loads; dev builds only, the real build never reads it.
 const FOOT_LAB = import.meta.env.DEV && typeof window !== "undefined" ? window.__cgFoot || null : null;
-import { W, H, MY, RES, CASTLE_HP, RALLY_RANGE, ASSASSIN_RALLY_RANGE, BASE_SPEED } from "./data/constants.js";
+import { W, H, RES, CASTLE_HP, RALLY_RANGE, ASSASSIN_RALLY_RANGE, BASE_SPEED } from "./data/constants.js";
 import { REALMS, REALM, selectRealm } from "./data/maps.js";
 import { noteCrash, heartbeat, quietBeat } from "./native/crashlog.js";
 import { bakeStats } from "./render/pix/bake.js";
@@ -60,6 +60,8 @@ import { resetSky } from "./render/weatherfx.js";
 import { dropFigures } from "./render/rigs.js";
 import { dropStatus } from "./render/statusfx.js";
 import { VIEW, setView } from "./render/view.js";
+import { boardReady, dropBoard, prepareBoard, stepBoard } from "./render/ahead.js";
+import { placeBoard, trayOf, viewAhead, viewOf } from "./ui/playcell.js";
 import TowerPortrait from "./ui/TowerPortrait.jsx";
 import EnemyIcon from "./ui/EnemyIcon.jsx";
 import EnemyTooltip from "./ui/EnemyTooltip.jsx";
@@ -299,12 +301,6 @@ export default function Crownguard() {
   // the canvas's css size (w, h), and the visible box it's shown in (vw, vh)
   const [boardCss, setBoardCss] = useState({ w: 720, h: 480, vw: 720, vh: 480, x: 0, y: 0 });
   const boardCssRef = useRef(boardCss);
-  // the view (world units) a board placement shows: the board at (x, y + crop) in the cell, the cell round it
-  const viewOf = (b) => {
-    if (!b.cw) return { x0: 0, y0: 0, x1: W, y1: H };
-    const k = b.w / W, oy = b.y + Math.round((b.vh - b.h) / 2);
-    return { x0: Math.floor(-b.x / k), y0: Math.floor(-oy / k), x1: Math.ceil((b.cw - b.x) / k), y1: Math.ceil((b.ch - oy) / k) };
-  };
   boardCssRef.current = boardCss;
   // The screen, and the whole battle screen's box inside the safe area. When
   // the screen is wider than the 3:2 board (a phone on its side, a desktop),
@@ -349,19 +345,10 @@ export default function Crownguard() {
       const vv = window.visualViewport;
       if (boardCssRef.current.cw && vpRef.current.touch && (vv?.width || window.innerWidth) <= (vv?.height || window.innerHeight)) return;
       const r = el.getBoundingClientRect();
-      // The map comes first: as big as the screen allows at its true shape,
-      // and where the screen is too short for it, only the decorative border
-      // along the top and bottom (MY) is trimmed away — never the field.
-      // The map runs under the notch strip and the home indicator too: in
+      // The map comes first (ui/playcell.js). It runs under the notch strip and the home indicator too: in
       // landscape the camera cutout covers only a sliver mid-edge, and every
-      // button and number keeps clear of both on its own (`inset`). It stands
-      // flush against the tray; the landscape fills whatever is left.
-      const sf = { left: 0, bottom: 0, top: 0 };
-      const aw = r.width - sf.left, ah = r.height - sf.bottom - sf.top;
-      const k = Math.max(0.1, Math.min(aw / W, ah / (H - 2 * MY)));
-      const w = Math.floor(W * k), h = Math.floor(H * k);
-      const vw = Math.min(w, Math.floor(aw)), vh = Math.min(h, Math.floor(ah));
-      setBoardCss({ w, h, vw, vh, x: Math.floor(r.width - vw), y: Math.floor(sf.top + (ah - vh) / 2), cw: Math.floor(r.width), ch: Math.floor(r.height) });
+      // button and number keeps clear of both on its own (`inset`).
+      setBoardCss(placeBoard(r.width, r.height));
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -428,6 +415,7 @@ export default function Crownguard() {
   // starts on its realm with its purse, walls, wave, hero and pace.
   const startSandboxRun = (settings) => {
     const sb = startSandbox(settings);
+    dropBoard(); aheadFor.current = {};   // (one the campaign map left half made)
     setDay(sb.sun || "noon");   // Free Play: midday unless the run names a sun (data/sun.js)
     const id = sb.realm in REALMS ? sb.realm : "greenwood";
     selectRealm(id);
@@ -450,19 +438,35 @@ export default function Crownguard() {
     setScreen("game");
   };
 
+  // the weather a level fights in and the sun that stands over it, [weather, sun]
+  const skyOf = (lv) => {
+    // dev-server knobs for shots (stripped from builds): ?wx=storm:1 | bloodmoon:1:whole | none, ?sun=golden
+    const devQ = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
+    const devWx = devQ?.get("wx"), devSun = devQ?.get("sun");
+    const lvWx = devWx ? (devWx === "none" ? null : (([kind, st, whole]) => ({ kind, strength: Number(st) || 1, ...(whole ? { whole: true } : {}) }))(devWx.split(":"))) : weatherFor(lv);
+    return [lvWx, devSun || (lvWx?.kind === "bloodmoon" ? "noon" : sunFor(lv))];   // the level's fixed sun (data/sun.js); the blood moon brings its own sunset
+  };
+  // The board of the level whose card lies open on the map, painted while it is read: a few ms in a frame of the map's in
+  // which nothing moves (render/ahead.js; CampaignMap calls this).
+  const aheadFor = useRef({});
+  const readyLevel = (lv) => {
+    if (upright) return false;   // (the TURN YOUR DEVICE card covers the map, and a board for this shape would be painted again once turned)
+    const a = aheadFor.current;
+    if (a.lv !== lv || a.vp !== vp) { aheadFor.current = { lv, vp }; prepareBoard(lv.realm, skyOf(lv)[1], viewAhead(vp)); }
+    return stepBoard(8);
+  };
+
   // Ride out on one campaign level: its map, its army, its slice of the wave
   // script, and the war chest it starts you with.
   // `ck` (data/checkpoint.js) picks a battle left unfinished back up between
   // waves: its halls, purse, walls and hero as the wave found them.
   const startLevel = (lv, ck = null) => {
-    selectRealm(lv.realm);
+    const [lvWx, sun] = skyOf(lv);
+    if (!boardReady(lv.realm, sun)) selectRealm(lv.realm);   // (chosen already if the map had its board painted: as much of it as is done stands)
+    dropBoard(); aheadFor.current = {};
     endSandbox(lv.chapter.faction);
     setWaveWindow(lv.window);
-    // dev-server knobs for shots (stripped from builds): ?wx=storm:1 | bloodmoon:1:whole | none, ?sun=golden
-    const devQ = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
-    const devWx = devQ?.get("wx"), devSun = devQ?.get("sun");
-    const lvWx = devWx ? (devWx === "none" ? null : (([kind, st, whole]) => ({ kind, strength: Number(st) || 1, ...(whole ? { whole: true } : {}) }))(devWx.split(":"))) : weatherFor(lv);
-    setDay(devSun || (lvWx?.kind === "bloodmoon" ? "noon" : sunFor(lv)));   // the level's fixed sun (data/sun.js); the blood moon brings its own sunset
+    setDay(sun);
     setLevelWeather(lvWx);   // the chapter's weather, by the level's place in it (data/weather-plan.js)
     setRealmId(lv.realm);
     setFactionId(lv.chapter.faction);
@@ -1322,6 +1326,7 @@ export default function Crownguard() {
           onBack={() => setScreen("home")}
           onWarRoom={() => setRoomOpen(true)}
           hushed={roomOpen}
+          onQuiet={readyLevel}
         />
         {treasuryRoom}
       </>
@@ -1917,14 +1922,7 @@ export default function Crownguard() {
   // what the tray is showing: on a phone the hero's menu takes the grid's place
   const heroTray = compact && !!talentPanel;
   const trayMode = heroTray ? "hero" : masterInfoPanel ? "info" : "build";
-  // iOS pads both long edges in landscape, though the camera cutout is on
-  // only one. The map already runs under the left pad; when the cutout is
-  // on the left too (turn 90), the right pad guards nothing but the rounded
-  // corners, so the tray takes that strip for roomier tower cards and only
-  // its top and bottom rows step in from the corners.
-  const freeRight = compact && inset.right > 0 && inset.left === inset.right && vp.turn === 90;
-  const edge = freeRight ? 6 : inset.right;   // the bare strip left at the screen's right edge, css px
-  const TRAY_D = compact ? Math.min(280, 204 + Math.round((inset.right - edge) / s)) : 252;   // the tray's width, design px
+  const { freeRight, edge, TRAY_D } = trayOf(vp);   // (the bare strip at the screen's right edge, css px, and the tray's width, design px: ui/playcell.js)
   const roomy = TRAY_D >= 240;                // wide enough for full-size cards and one-line names
   const cornerR = freeRight ? 28 / s : 0;     // the head row's step in from the rounded top corner, design px
   const trayW = Math.round(TRAY_D * s) + edge;   // the scaled panel, plus the notch side

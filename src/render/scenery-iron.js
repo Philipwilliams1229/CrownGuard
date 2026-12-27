@@ -1686,8 +1686,9 @@ const driftField = () => {
   return DRIFT.fn;
 };
 
-const driftGround = (ctx) => {
+const driftGround = function* (ctx) {
   driftField();
+  yield;
   const seed = REALM.seed | 0;
   const { gw, h: gH, b: gB } = DRIFT.grid;
   const lerp = (g, x, y) => {
@@ -1733,14 +1734,16 @@ const driftGround = (ctx) => {
       dd[o] += (col[0] - dd[o]) * f; dd[o + 1] += (col[1] - dd[o + 1]) * f; dd[o + 2] += (col[2] - dd[o + 2]) * f;
     }
   };
-  for (let py = 0; py < PH; py++) tintRow(py);
+  for (let py = 0; py < PH; py++) { tintRow(py); if (!(py & 31)) yield; }
   ctx.putImageData(img, 0, 0);
 };
 
-const ironTurf = (ctx, kit) => {
+// (this and ironRoad in steps, steps.js)
+const ironTurf = function* (ctx, kit) {
   const { clear, rng, SW } = kit;
   const seed = REALM.seed | 0;
-  driftGround(ctx);
+  yield* driftGround(ctx);
+  yield;
   const items = [];
   // bedrock slabs, flat in the turf, in loose clusters
   for (let i = 0; i < 40; i++) {
@@ -1750,10 +1753,12 @@ const ironTurf = (ctx, kit) => {
       const x = cx + (rng() - 0.5) * 26, y = cy + (rng() - 0.5) * 14, r = 3 + rng() * (k ? 5 : 9);
       if (clear(x, y, r + 4)) slab(ctx, x, y, r, seed + i * 7 + k);
     }
+    yield;
   }
   // heather in drifts, bracken in its own drifts, cotton grass by the water
   const drift = driftField();
   for (let i = 0; i < 5200; i++) {
+    if (!(i & 255)) yield;
     const x = rng() * SW, y = rng() * H, r = rng(), v = Math.floor(rng() * 12);
     if (!clear(x, y, 5)) continue;
     const { h: hn, b: bn } = drift(x, y);
@@ -1793,7 +1798,7 @@ const ironTurf = (ctx, kit) => {
     }
   }
   items.sort((a, b) => a[1] - b[1]);
-  for (const [x, y, kind, v, sz] of items) stampLow(ctx, kind, v, x, y, sz);
+  for (const [x, y, kind, v, sz] of items) { stampLow(ctx, kind, v, x, y, sz); yield; }
 };
 
 // ---- the road: dressed flags, kerbs, wheel ruts ------------------------------
@@ -1820,7 +1825,7 @@ const ironTurf = (ctx, kit) => {
 // (a shadow, a strip of gravel, worn turf), painted before this. Only the box
 // the road can reach is read, held and written back.
 let ROAD_RT = null;
-const ironRoad = (ctx, kit) => {
+const ironRoad = function* (ctx, kit) {
   if (!SEGS.length) return;
   const rng = kit.rng, seed = REALM.seed | 0;
   const cv = ctx.canvas, PW = cv.width, PH = cv.height, k = PW / W;
@@ -1843,8 +1848,8 @@ const ironRoad = (ctx, kit) => {
   const BW = BX1 - BX0 + 1, BH = BY1 - BY0 + 1, N = BW * BH;
   const best = new Float32Array(N).fill(1e9), along = new Float32Array(N), across = new Float32Array(N);
   const segOf = new Int16Array(N);
-  SEGS.forEach((s, si) => {
-    const { ux, uy, ext, extE, X0, X1, Y0, Y1 } = SB[si];
+  for (let si = 0; si < SEGS.length; si++) {
+    const s = SEGS[si], { ux, uy, ext, extE, X0, X1, Y0, Y1 } = SB[si];
     const vx = s.x2 - s.x1, vy = s.y2 - s.y1, L2 = s.len * s.len;
     const tlo = si === 0 ? -ext / s.len : 0, thi = si === last ? 1 + extE / s.len : 1;
     // (a row at a time in a function of its own, here and in the loops below: the engine takes a good while to compile
@@ -1868,7 +1873,8 @@ const ironRoad = (ctx, kit) => {
       }
     };
     for (let py = Y0; py <= Y1; py++) nearRow(py);
-  });
+    yield;
+  }
   const gx = (i) => BX0 + (i % BW), gy = (i) => BY0 + ((i / BW) | 0);
   // which way is "out" from the road at a pixel, as a dot with the down-right:
   // > 0 where the road's edge faces the camera and the sun's far side
@@ -1986,7 +1992,7 @@ const ironRoad = (ctx, kit) => {
       }
     }
   };
-  for (let py = BY0; py <= BY1; py++) idRow(py);
+  for (let py = BY0; py <= BY1; py++) { idRow(py); if (!(py & 15)) yield; }
   // flag by flag: where it lies (its middle, how near the verge) and what has
   // become of it — 1 gone to earth, 2 sunk, 3 cracked, 4 a darker stone,
   // 6 a sliver at a mitre too small to be a stone (moss and grit)
@@ -2002,6 +2008,7 @@ const ironRoad = (ctx, kit) => {
     }
   };
   for (let ry = 0; ry < BH; ry++) sumRow(ry);
+  yield;
   // The wheels' tracks: on for a stretch of courses, off for the next, and
   // never within 8 of a bend (the wheels spread out to take it).
   const RUT = 11.5, RW = 2.4;
@@ -2171,8 +2178,9 @@ const ironRoad = (ctx, kit) => {
     }
     dd[o] = px[0] < 0 ? 0 : px[0] > 255 ? 255 : px[0]; dd[o + 1] = px[1] < 0 ? 0 : px[1] > 255 ? 255 : px[1]; dd[o + 2] = px[2] < 0 ? 0 : px[2] > 255 ? 255 : px[2]; dd[o + 3] = 255;
   } };
-  for (let ry = 0; ry < BH; ry++) stoneRow(ry);
+  for (let ry = 0; ry < BH; ry++) { stoneRow(ry); if (!(ry & 7)) yield; }
   ctx.putImageData(img, BX0, BY0);
+  yield;
   // grass in the joints near the kerbs (each tuft rooted in a joint, never
   // on a flag's face), tufts in the gaps where a flag is gone, and the
   // verge's grass leaning in over the kerb

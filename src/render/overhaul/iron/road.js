@@ -56,8 +56,9 @@ const straights = (seed, n) => {
   return out;
 };
 // patches of newer flags laid into the old paving: a few rows, uneven, a tone apart, weeds in the joint beside
-const patchRoad = (ctx, seed, n) => {
+const patchRoad = function* (ctx, seed, n) {
   for (const [bx, by, horiz] of straights(seed, n)) {
+    yield;
     const R = rng(Math.round(bx * 7 + by));
     const cols = horiz ? 2 + Math.floor(R() * 2) : 1 + Math.floor(R() * 2), rows = horiz ? 1 + Math.floor(R() * 2) : 2 + Math.floor(R() * 2);
     const px0 = Math.round(bx * 2 + (R() - 0.5) * 20), py0 = Math.round(by * 2 + (R() - 0.5) * 20);
@@ -69,9 +70,10 @@ const patchRoad = (ctx, seed, n) => {
   }
 };
 // the old flags worn: weeds in the joints, tufts at the verge, and a few dark worn hollows (no lanes)
-const wearRoad = (ctx, seed, density = 1.1) => {
+const wearRoad = function* (ctx, seed, density = 1.1) {
   const R = rng(seed);
   for (let k = 0; k < 520 * 4 * density; k++) {
+    if (!(k & 255)) yield;
     const i = Math.floor(R() * 1680), j = Math.floor(R() * 1120), d = dAt(i, j);
     if (d > PATH_HALF * 0.95) continue;
     const edge = d > PATH_HALF * 0.78;
@@ -80,6 +82,7 @@ const wearRoad = (ctx, seed, density = 1.1) => {
     const c = R() > 0.5 ? "#6b7a3a" : R() > 0.5 ? "#566228" : "#7e8c44";
     px1(ctx, i, j, c); if (edge) { px1(ctx, i, j - 1, "#7e8c44"); if (R() > 0.5) px1(ctx, i + 1, j, c); }
   }
+  yield;
   for (let k = 0; k < 14 * 4 * density; k++) {   // worn hollows: a few round-ended smudges where feet land
     const i = Math.floor(R() * 1640 + 20), j = Math.floor(R() * 1080 + 20);
     if (dAt(i, j) > PATH_HALF * 0.55 || inRiver(i / 2, j / 2, 6) || underBridge(i / 2, j / 2, 34) || wet(i / 2, j / 2, 8)) continue;
@@ -89,9 +92,10 @@ const wearRoad = (ctx, seed, density = 1.1) => {
 };
 // loose stones and a few dressed kerbstones of the old road along the verge (baked into the ground, a contact line under each;
 // drawn from a pool of a dozen sculpts so the bake stays cheap)
-const verge = (ctx, seed) => {
+const verge = function* (ctx, seed) {
   const R = rng(seed), mirror = DAY.on && DAY.side === 1, N = Math.round(TOTAL_LEN / 55);
   for (let k = 0; k < N; k++) {
+    yield;
     const dist = R() * TOTAL_LEN, [px, py] = posAt(dist), a = angleAt(dist), side = R() > 0.5 ? 1 : -1, off = PATH_HALF + 2 + R() * 6;
     const x = px + Math.cos(a + Math.PI / 2) * off * side, y = py + Math.sin(a + Math.PI / 2) * off * side;
     if (x < 8 || x > 832 || y < 8 || y > 552) continue;
@@ -105,14 +109,14 @@ const verge = (ctx, seed) => {
   }
 };
 
-// BAKE: the ground layer (world units), after the road's own paving
-export const roadGroundMarks = (ctx) => {
+// BAKE: the ground layer (world units), after the road's own paving (in steps: ../../steps.js)
+export const roadGroundMarks = function* (ctx) {
   if (typeof document === "undefined") return;
   ctx.save();
   ctx.scale(0.5, 0.5);
   ctx.imageSmoothingEnabled = false;
-  patchRoad(ctx, 8, 10);
-  wearRoad(ctx, 9, 1.1);
-  verge(ctx, 140);
+  yield* patchRoad(ctx, 8, 10);
+  yield* wearRoad(ctx, 9, 1.1);
+  yield* verge(ctx, 140);
   ctx.restore();
 };

@@ -196,7 +196,7 @@ let BOARD = null, BOARD_OF = null, OFF_IN = null, JOB = null;
 const FLIP_STEPS = 12;
 const dropJob = () => { releaseDeep(JOB); JOB = null; };   // half-baked, and no longer wanted
 export const dayGradeOff = (g) => { OFF_IN = g; if (BOARD) { releaseDeep(BOARD); BOARD = null; BOARD_OF = null; } dropJob(); };   // (daylight.js: the switch is off, so the three layers' memory goes back)
-const boardLayers = (g) => {
+const boardLayers = (g, rows = 0) => {   // (rows: no more than so many now; null until it is whole)
   const of = `${DAY.v}|${REALM && REALM.id}|${viewKey()}`;
   if (!BOARD || BOARD_OF !== of || BOARD.rivers !== RIVERS || BOARD.ponds !== PONDS || BOARD.coast !== COAST) {
     const t0 = performance.now();
@@ -212,7 +212,7 @@ const boardLayers = (g) => {
       }
       JOB.of = of;
     }
-    BOARD = stepRect(JOB, OFF_IN && OFF_IN === g ? Math.ceil(JOB.ch / FLIP_STEPS) : 1e9);
+    BOARD = stepRect(JOB, rows || (OFF_IN && OFF_IN === g ? Math.ceil(JOB.ch / FLIP_STEPS) : 1e9));
     if (!BOARD) return null;
     JOB = OFF_IN = null;
     GRADE.bakeMs = performance.now() - t0;
@@ -220,6 +220,8 @@ const boardLayers = (g) => {
   }
   return BOARD;
 };
+// ...and a few rows at a time for a board made ready before its level opens (ahead.js; steps.js)
+export function* dayGradeSteps() { if (DAY.warm > 0 && !GRADE.off) while (!boardLayers(null, 16)) yield; }
 let RECT = null;
 onDay(() => { releaseDeep(BOARD); releaseDeep(RECT); BOARD = null; BOARD_OF = null; RECT = null; dropJob(); });
 

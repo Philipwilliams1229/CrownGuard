@@ -99,7 +99,7 @@ const safePad = (t, r, b, l) =>
 // again, so its country stands open and only the camera travels.
 // `hushed`: something opaque lies over the whole map (the War Room), so
 // nothing on it need move.
-export default function CampaignMap({ progress, profile, resume, onResume, onStart, onBack, onWarRoom, arrive, hushed }) {
+export default function CampaignMap({ progress, profile, resume, onResume, onStart, onBack, onWarRoom, arrive, hushed, onQuiet }) {
   const rating = (id) => profile?.stars?.[id] || 0;
   const [selId, setSelId] = useState(() => (arrive && levelById(arrive.to) ? arrive.to : currentLevel(progress).id));
   const [painted, setPainted] = useState(false);
@@ -176,6 +176,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
   }, [mode]);
   const due = useRef(0), hush = useRef(false);
   hush.current = !!hushed;
+  const restAt = useRef(0), quiet = useRef(null);   // when the map last moved, and what to do with a frame once it lies still
   const apply = () => {
     const el = worldRef.current, v = vRef.current, c = cam.current;
     if (!el || !v || !c) return;
@@ -196,9 +197,13 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     // what moves on the map at rest (mapMarks.js paints only when something in view has moved on)
     let beat = requestAnimationFrame(function step(now) {
       beat = requestAnimationFrame(step);
-      if (hush.current) return;
+      if (hush.current) { restAt.current = now; return; }
       // (the road running out to the next stop is on the land's canvas; the paint soaking in redraws that already, as a rule)
       if (lookRef.current?.late && now - lookRef.current.lateAt < 700) schedule(); else marks.current?.tick(now);
+      // The map at rest: this frame has room for a little of the chosen level's board (CrownguardGame.jsx readyLevel). Never
+      // while a finger is down, the camera moves, a tile lands or a won patch soaks in, nor for a third of a second after.
+      if (!paintedRef.current || opening.current || journey.current || anim.current || due.current || ptrs.current.size || document.hidden) restAt.current = now;
+      else if (now - restAt.current > 350) quiet.current?.();
     });
     return () => { cancelAnimationFrame(beat); cancelAnimationFrame(due.current); due.current = 0; land.current?.stop(); marks.current?.stop(); land.current = marks.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -403,6 +408,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
   const clearedCount = LEVELS.filter((l) => progress.cleared[l.id]).length;
 
   const selUnlocked = sel ? isUnlocked(sel.id, progress) : false;
+  quiet.current = selUnlocked && onQuiet ? () => onQuiet(sel) : null;
   const selCleared = sel ? !!progress.cleared[sel.id] : false;
   const selRealm = sel ? REALMS[sel.realm] : null;
   const selBoss = sel ? sel.index === sel.chapter.levels.length - 1 : false;

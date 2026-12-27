@@ -211,6 +211,7 @@ export const ovhBridgePiers = () => spans().flatMap((sp) => {
   return out;
 });
 ovhFlags("iron").bridgeCast = false;   // each span's thrown shadow is baked into its back layer
+register("bridgesReady", function* (ctx) { for (const [i, sp] of spans().entries()) { yield; if (sp.today) drawToday(ctx, sp.today, 0); else sprite(i, "back"); } }, "iron");
 register("bridgesBack", (ctx, g) => { spans().forEach((sp, i) => { if (sp.today) { drawToday(ctx, sp.today, g.time); return; } const s = sprite(i, "back"); ctx.drawImage(s.cv, s.x0, s.y0, s.w, s.h); }); }, "iron");
 register("bridgeFronts", (list, ctx) => {
   spans().forEach((sp, i) => {

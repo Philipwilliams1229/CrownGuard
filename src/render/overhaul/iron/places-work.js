@@ -173,11 +173,13 @@ const contact = (c, b, x, y) => {
   c.fillStyle = "rgba(30,24,30,0.5)";
   for (let u = 0; u < bot.length; u++) { const v = bot[u]; if (v < 0 || v < b.oy - 3 || v > b.oy + 3) continue; c.fillRect(X0 + u, Y - b.oy + v + 1, 1, 1); }
 };
-export const workGroundMarks = (ctx) => {
+export const workGroundMarks = function* (ctx) {   // (in steps: ../../steps.js)
   const L = lay(); if (!L || typeof document === "undefined") return;
   ctx.save(); ctx.scale(0.5, 0.5); ctx.imageSmoothingEnabled = false;
   L.ground(ctx);
-  for (const p of placed(0)) contact(ctx, p.b, snap(p.x), snap(p.y));
+  yield;
+  for (const p of L.pieces) { pieceBake(p); yield; }
+  for (const p of placed(0)) { contact(ctx, p.b, snap(p.x), snap(p.y)); yield; }
   ctx.restore();
 };
 

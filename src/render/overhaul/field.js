@@ -366,7 +366,8 @@ function sideRow(B, bi, y, XS, r, w, D, SEG, S, BODY, SIDE, NX, NY) {
     else { NX[p] = Math.round(-sg.uy * side * 127); NY[p] = Math.round(sg.ux * side * 127); }
   }
 }
-export function buildField(x0, y0, x1, y1, k, only = null) {
+// (in steps, ../steps.js)
+export function* buildField(x0, y0, x1, y1, k, only = null) {
   const L = bodies().filter((B) => !only || only.includes(B));
   const w = Math.max(1, Math.ceil((x1 - x0) * k)), h = Math.max(1, Math.ceil((y1 - y0) * k)), N = w * h;
   const D = new Float32Array(N).fill(99), S = new Float32Array(N), Q = new Float32Array(N);
@@ -374,7 +375,9 @@ export function buildField(x0, y0, x1, y1, k, only = null) {
   const ART = 2;   // D is kept in art px whatever k is
   const Db = new Float32Array(N), SEG = new Uint16Array(N), XS = new Float64Array(w);
   for (let i = 0; i < w; i++) XS[i] = x0 + (i + 0.5) / k;
-  L.forEach((B, bi) => {
+  for (let bi = 0; bi < L.length; bi++) {
+    const B = L[bi];
+    yield;
     Db.fill(99);
     const SQ = B.plan.sq || 0.7;
     if (B.type === "lake") {
@@ -382,7 +385,7 @@ export function buildField(x0, y0, x1, y1, k, only = null) {
       const NO = {}, bx = B.box;
       const ia = Math.max(0, Math.floor((bx[0] - x0) * k)), ib = Math.min(w - 1, Math.ceil((bx[2] - x0) * k));
       const ja = Math.max(0, Math.floor((bx[1] - y0) * k)), jb = Math.min(h - 1, Math.ceil((bx[3] - y0) * k));
-      for (let j = ja; j <= jb; j++) for (let i = ia; i <= ib; i++) {
+      const lakeRow = (j) => { for (let i = ia; i <= ib; i++) {
         const x = x0 + (i + 0.5) / k, y = y0 + (j + 0.5) / k, p = j * w + i;
         const d0 = B.shape(x, y); if (d0 > REACH + 1) continue;
         lakeNear(B, x, y, NO);
@@ -390,27 +393,30 @@ export function buildField(x0, y0, x1, y1, k, only = null) {
         if (d < 0) { const q = clamp(-d / B.deep, 0, 1) * B.qmax; if (q > Q[p]) Q[p] = q; }
         Db[p] = d;
         if (d < D[p]) { S[p] = NO.s; BODY[p] = bi; SIDE[p] = 1; NX[p] = Math.round(NO.nx * 127); NY[p] = Math.round(NO.ny * 127); }
-      }
+      } };
+      for (let j = ja; j <= jb; j++) { lakeRow(j); if (!(j & 7)) yield; }
     }
     // a river: first which segment each pixel is nearest to (SEG, its number + 1) and the depth, then, once a pixel,
     // what that segment says of it
     if (B.segs.length) {
       SEG.fill(0);
-      B.segs.forEach((sg, n) => {
-        const hm = Math.max(sg.hw1, sg.hw2), m = hm + REACH + 1;
+      for (let n = 0; n < B.segs.length; n++) {
+        const sg = B.segs[n], hm = Math.max(sg.hw1, sg.hw2), m = hm + REACH + 1;
         const ia = Math.max(0, Math.floor((Math.min(sg.x1, sg.x2) - m - x0) * k)), ib = Math.min(w - 1, Math.ceil((Math.max(sg.x1, sg.x2) + m - x0) * k));
         const ja = Math.max(0, Math.floor((Math.min(sg.y1, sg.y2) - m - y0) * k)), jb = Math.min(h - 1, Math.ceil((Math.max(sg.y1, sg.y2) + m - y0) * k));
         for (let j = ja; j <= jb; j++) segRow(sg, n + 1, hm, SQ, y0 + (j + 0.5) / k, XS, ia, ib, j * w, Db, SEG, Q);
-      });
-      for (let j = 0; j < h; j++) sideRow(B, bi, y0 + (j + 0.5) / k, XS, j * w, w, D, SEG, S, BODY, SIDE, NX, NY);
+        yield;
+      }
+      for (let j = 0; j < h; j++) { sideRow(B, bi, y0 + (j + 0.5) / k, XS, j * w, w, D, SEG, S, BODY, SIDE, NX, NY); if (!(j & 31)) yield; }
     }
     if (bi === 0) D.set(Db);
     else for (let p = 0; p < N; p++) { const a = D[p], b2 = Db[p]; if (a < 50 && b2 < 50) D[p] = smin(a, b2, SMIN * ART * 2); else if (b2 < a) D[p] = b2; }
-  });
+  }
+  yield;
   // the kind and the face width per pixel (water side), a face only where the land behind it is land
   const KIND = new Uint8Array(N), KW = new Uint8Array(N), FW = new Uint8Array(N);
   const KINDS = ["lip", "cut", "reeds", "quay"], KI = { lip: 0, cut: 1, reeds: 2, quay: 3 };
-  for (let p = 0; p < N; p++) {
+  const kindRow = (row) => { for (let p = row * w, pe = p + w; p < pe; p++) {
     const bi = BODY[p]; if (bi < 0 || D[p] > 24) continue;
     const B = L[bi], nx = NX[p] / 127, ny = NY[p] / 127;
     const kd = kindAt(B, S[p], SIDE[p], bankOf(nx, ny), x0 + ((p % w) + 0.5) / k, y0 + (((p / w) | 0) + 0.5) / k, nx, ny);
@@ -429,6 +435,7 @@ export function buildField(x0, y0, x1, y1, k, only = null) {
       }
       FW[p] = Math.min(255, Math.round(fw * 8));
     }
-  }
+  } };
+  for (let j = 0; j < h; j++) { kindRow(j); if (!(j & 7)) yield; }
   return { x0, y0, k, w, h, D, S, Q, NX, NY, BODY, SIDE, KIND, KW, FW, KINDS, bodies: L };
 }
