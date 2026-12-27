@@ -43,7 +43,7 @@ MATS.t2slate = (c) => {
   return MATS.slate(c);
 };
 MATS.t2raft = (c) => { if (c.n[2] > 0.95) return null; const a = Math.atan2(c.n[0], c.n[1]) * 2.4 + 0.2, i = Math.floor(a), f = a - i; return f < 0.42 && c.v < c.high * (0.25 + 0.35 * rnd(i, 4, 177)) ? ["wood", f < 0.22 ? 1.2 : -0.5] : c.v < 2.2 && f < 0.9 && rnd(i, 5, 178) > 0.4 ? ["wood", -0.8] : null; };
-MATS.t2apron = (c) => { const e = (c.x - 733.5) / 15 + (lump(c.W[0], c.W[1], 9, 181) - 0.5) * 1.1 + (rnd(c.W[0] >> 1, c.W[1], 182) - 0.5) * 0.25; if (c.n[2] > 0.5 && e < 0.42) return ["dirt", lump(c.W[0], c.W[1], 8, 183) > 0.6 ? 0 : -0.5]; const q = MATS.flags({ ...c, o: { pal: "t2stone" } }); return e < 0.7 && q[1] < 0 ? ["dirt", -1.2] : q; };
+MATS.t2apron = (c) => { const e = (c.x - 733.5) / 15 + (lump(c.W[0], c.W[1], 9, 181) - 0.5) * 1.1 + (rnd(c.W[0] >> 1, c.W[1], 182) - 0.5) * 0.25; if (c.n[2] > 0.5 && e < 0.26) return ["dirt", lump(c.W[0], c.W[1], 8, 183) > 0.6 ? 0 : -0.5]; const q = MATS.ashlar({ ...c, o: { pal: "t2pale", sw: 7.5, sh: 6 } }); q[1] = Math.min(0.4, q[1]) - 0.6; return e < 0.45 && q[1] < -1 ? ["dirt", -1.2] : q; };
 MATS.t2dark = () => ["t2hole", -1.4];
 MATS.t2lamp = () => ["glass", 1.5];
 MATS.t2deck = (c) => { const k = Math.floor(c.v / 2.2), f = c.v - k * 2.2, r = rnd(k, c.seed, 5); return [c.o.pal || "t2deck", (f < c.pv ? -2 : 0) + (r < 0.3 ? -0.8 : r > 0.75 ? 0.8 : 0) + (Math.abs(Math.abs(c.u) - 13) < 0.3 && f > 0.9 && f < 1.7 ? -1.6 : 0) + (lump(c.u * 0.8, c.v * 5, 3, 38) > 0.78 ? -0.7 : 0)]; };
@@ -90,9 +90,9 @@ const gate = (S, gy, tier, I) => {
   const y0 = 12.5, y1 = y0 + L, my = (y0 + y1) / 2;
   g.box(0, my, 1.4, w, L, 1.5, { mat: "t2deck", top: "t2deck", pal: "t2deck", seed: 5 }); for (const s of [-1, 1]) { g.box(s * (w / 2), my, 1.2, 1.5, L, 3, { ...WOOD, pal: "t2deck" }); for (const k of [0.32, 0.86]) g.box(s * (w / 2), y0 + L * k, 1.1, 2, 1.6, 3.4, { mat: "iron" }); g.box(s * 11, my, 0.2, 1.6, L, 1.4, WOOD); }
   // the landing: a stone apron as wide as the road, its dirt trodden in, a low kerb along the water and a bollard at each end; every lane comes onto stone
-  const A = S.at(0, gy, 0), dp = 31.5 / SN, AP = { mat: "t2apron", top: "t2apron", pal: "t2pale", noline: 1, notuft: 1 }; g.box(0, y1 + 1, 0, w + 5, 9, 1.4, AP); A.box(743, 0, 0, 19, dp * 2, 1.4, AP);
-  A.box(752, -dp * 0.68, 0, 1.8, dp * 0.64, 3, CAP); A.box(752, dp * 0.79, 0, 1.8, dp * 0.42, 3, CAP); A.box(746, -dp + 0.9, 0, 12, 1.8, 3, CAP); A.box(746, dp - 0.9, 0, 12, 1.8, 3, CAP);
-  for (const k of [-1, 1]) { const bx = k < 0 ? 745 : 751.6; A.box(bx, k * (dp - 1.6), 0, 4.8, 5.4, 7.5, { ...WALL, moss: 0.2 }); A.box(bx, k * (dp - 1.6), 7.5, 5.8, 6.4, 1, CAP); A.ngon(bx, k * (dp - 1.6), 8.5, 3.5, 2.6, 4, { r2: 0.01, mat: "ashlar", pal: "t2pale", turn: 45 }); }
+  const A = S.at(0, gy, 0), dp = 31.5 / SN, AP = { mat: "t2apron", top: "t2apron", pal: "t2pale", noshadow: 1, notuft: 1 }; g.box(0, y1 + 1, 0, w + 5, 9, 1.4, AP); A.box(743, 0, 0, 19, dp * 2, 1.4, AP);
+  A.box(752, -dp * 0.68, 0, 2.4, dp * 0.64, 3.8, CAP); A.box(752, dp * 0.76, 0, 2.4, dp * 0.48, 3.8, CAP); A.box(746, -dp + 1.2, 0, 12, 2.4, 3.8, CAP); A.box(746, dp - 1.2, 0, 13, 2.4, 3.8, CAP);
+  for (const k of [-1, 1]) { const bx = k < 0 ? 745 : 751.6; A.box(bx, k * (dp - 1.6), 0, 4.8, 5.4, 7.5, CAP); A.box(bx, k * (dp - 1.6), 7.5, 5.8, 6.4, 1, CAP); A.ngon(bx, k * (dp - 1.6), 8.5, 3.5, 2.6, 4, { r2: 0.01, mat: "ashlar", pal: "t2pale", turn: 45 }); }
   // the chain house over the arch, and the crown's cloth
   for (const s of [-1, 1]) { g.box(s * 20.8, 13, 33, 3.4, 3, 4.4, CAP); g.box(s * 20.8, 14.6, 34.2, 1.4, 0.6, 1.8, { mat: "iron" }); I.torches.push(g.p(s * 19.4, 14, 20)); }
   g.box(0, 13.4, 37.4, 7, 0.5, 13, { mat: "cloth", tail: 3, noshadow: 1 });
@@ -175,12 +175,12 @@ const beacon = (S, x, y, tier, I) => {
   g.cyl(0, 0, 42, 4.4, 9, { mat: tier > 2 ? "iron" : "glow", nolight: 1 }); for (let i = 0; i < 8; i++) g.at(0, 0, 42, i * 45).box(0, 4.6, 0, 0.9, 0.9, 9, { mat: "iron" }); g.cone(0, 0, 51, 6.6, 11, { ...ROOF, flare: 1 }); finial(g, 0, 0, 62, 0.8); if (tier < 3) I.windows.push(g.p(0, 4, 46), g.p(0, 4, 47)); if (tier > 1) hole(g, -4, 7, 30, 3 + tier);
 };
 // ---- where everything stands ----
-const layout = (gy) => gy < 200 ? { keep: gy + 118, hall: gy + 178, yard: gy + 248, tie: 1, lt: 22 } : gy < 335 ? { keep: gy - 54, hall: gy + 70, yard: gy + 142, lt: 0 } : { hall: gy - 232, keep: gy - 54, yard: gy + 52, tie: 1, lt: 0 };
+const layout = (gy) => gy < 200 ? { keep: gy + 118, hall: gy + 178, yard: gy + 248, tie: 1, lt: 22 } : gy < 335 ? { keep: gy - 54, hall: gy + 77, yard: gy + 149, lt: 0 } : { hall: gy - 232, keep: gy - 54, yard: gy + 52, tie: 1, lt: 0 };
 const spanOf = (gy) => { const l = layout(gy), n = Math.min(gy, l.keep ?? 1e9, l.hall ?? 1e9), s = Math.max(gy + 20, l.keep ?? 0, l.hall ?? 0, l.yard ?? 0); return [n - 150, s + 130]; };
 // ---- the lake ---- > 0 = water, about how far (units) from its shore. Never into the sea's sand
 const lakeAt = (gy, isles) => { const [n, s0] = spanOf(gy), sea = COAST && COAST.edge === "bottom"; return (x, y) => {
   let s = s0; if (sea) { s = 2000; if (inSea(Math.min(x, 746), y, 1)) return 60; }
-  const near = Math.max(0, 1 - Math.abs(y - gy) / 40), w = (lump(x, y, 21, 101) - 0.5) * 9 + (lump(x, y, 8, 102) - 0.5) * 4, far = Math.max(0, Math.min(1, Math.max(n + 110 - y, y - s0 + 100) / 50)), cove = (lump(y, 7, 38, 104) - 0.35) * 34 * far, bay = Math.max(-4, Math.min(4.5, (lump(y, 9, 17, 105) - 0.5) * 17 + (lump(y, 5, 7, 106) - 0.5) * 5)), xs = 743 + (w * 0.5 + bay + cove) * (1 - near), a = x - xs, b = y - n - (840 - x) * 0.32 + 16 + w * 1.4, c = s - y - (840 - x) * 0.3 + 14 + w * 1.4; const R = 34, q = (d) => Math.max(0, R - d);
+  const near = Math.max(0, 1 - Math.abs(y - gy) / 40), w = (lump(x, y, 21, 101) - 0.5) * 9 + (lump(x, y, 8, 102) - 0.5) * 4, far = Math.max(0, Math.min(1, Math.max(n + 110 - y, y - s0 + 100) / 50)), cove = (lump(y, 7, 38, 104) - 0.35) * 34 * far, bay = Math.max(-5, Math.min(5.5, (lump(y, 9, 17, 105) - 0.5) * 26 + (lump(y, 5, 7, 106) - 0.5) * 5)), xs = 743 + (w * 0.5 + bay + cove) * (1 - near), a = x - xs, b = y - n - (840 - x) * 0.32 + 16 + w * 1.4, c = s - y - (840 - x) * 0.3 + 14 + w * 1.4; const R = 34, q = (d) => Math.max(0, R - d);
   let f = Math.min(a, b, c, R - Math.hypot(q(a), q(b)), R - Math.hypot(q(a), q(c))); for (const [ix, iy, r] of isles) f = Math.min(f, Math.hypot((x - ix), (y - iy) / 0.62) - r + w * 0.4); return f; }; };
 
 // the wood where the lake ends, trees on the islet and along the shore
@@ -219,7 +219,10 @@ const finish = (c, me) => {
   const cv = c.canvas, { I, S, ya, yb, f, gy } = me, h = Math.round((yb - ya) * 2), ox = (X0 - 640) * 2;
   // the deck and the landing go down to the ground pass
   const gd = document.createElement("canvas"); gd.width = cv.width; gd.height = cv.height; const g = gd.getContext("2d"), raw = new Path2D(); for (const P of [I.deck, I.land, I.land2]) { P.forEach((p, i) => raw[i ? "lineTo" : "moveTo"](...p)); raw.closePath(); }
-  g.save(); g.scale(2, 2); g.translate(-640, -ya); g.clip(raw); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv, 0, 0); g.restore(); g.save(); g.globalCompositeOperation = "destination-over"; g.scale(2, 2); g.translate(-640, -ya); g.fillStyle = "rgba(16,52,28,0.42)"; g.beginPath(); for (const [x, y, r] of I.trees) { g.moveTo(x + r * 0.72, y - 1); g.ellipse(x, y - 1, r * 0.72, r * 0.26, 0, 0, 7); } g.fill(); g.restore(); me.under = gd;
+  g.save(); g.scale(2, 2); g.translate(-640, -ya); g.clip(raw); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv, 0, 0); g.restore();
+  // the trodden dirt melts into the road's own
+  for (let y = Math.round((gy - 32 - ya) * 2); y < (gy + 34 - ya) * 2; y++) for (let x = 185; x < 201; x++) { const e = (x - 187) / 12 + (lump(x, y, 5, 184) - 0.5) * 0.9; if (x < 188 || e < 0.35 || y > (gy + 30.5 - ya) * 2) { const q = g.getImageData(x, y, 1, 1).data; if (x < 189 || q[0] > q[2] + 40 || (y > (gy + 30.5 - ya) * 2 && q[0] + q[1] + q[2] < 190)) g.clearRect(x, y, 1, 1); } }
+  g.save(); g.globalCompositeOperation = "destination-over"; g.scale(2, 2); g.translate(-640, -ya); g.fillStyle = "rgba(16,52,28,0.42)"; g.beginPath(); for (const [x, y, r] of I.trees) { g.moveTo(x + r * 0.72, y - 1); g.ellipse(x, y - 1, r * 0.72, r * 0.26, 0, 0, 7); } g.fill(); g.restore(); me.under = gd;
   const pic0 = cv.getContext("2d", { willReadFrequently: true }).getImageData(ox, 0, Math.min(W0, cv.width - ox), h);
   c.save(); c.globalCompositeOperation = "destination-out"; c.fill(raw); c.restore();
   // the chains: links in turn, a little slack

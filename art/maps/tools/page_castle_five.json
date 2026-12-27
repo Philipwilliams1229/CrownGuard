@@ -1,5 +1,5 @@
 {
-"intro": "You parked the last three, so here are five totally new castles. All five used 0 PixelLab generations: every stone and roof is drawn by our own code, with real depth, so towers stand up beside your halls and trees. None is in your game yet. Slide each one against today's castle, then pick under the one you like.",
+"intro": "You parked the last three, so here are five totally new castles. All five used 0 PixelLab generations: every stone and roof is drawn by our own code, with real depth, so towers stand up beside your halls and trees. None is in your game yet. Slide each one against today's castle, then pick under the one you like. My pick is Castle 1: it is the easiest to read from far away, and it leaves your towers the stars of the map.",
 "all": [
 "Foes still vanish just before the archway. I would move that point into the gate when a castle goes in.",
 "The archers, wizards and guards on the walls are the older drawings, and at sunset and sunrise they turn too orange.",
@@ -11,7 +11,7 @@
 ],
 "1": {
 "short": "Crown Citadel",
-"name": "the Crown Citadel",
+"name": "the Crown Citadel (my pick)",
 "desc": "The fairy-tale one. Cream stone and tall blue spires on a green hill, with a stained-glass keep, a waterfall under it, a great hall, and a garden terrace with a compass star.",
 "close": [
 [
@@ -51,7 +51,7 @@
 ]
 ],
 "weak": [
-"The drawbridge is narrower than the road, so foes have to squeeze together at the end.",
+"The drawbridge is still a bit narrower than the road, so foes gather on a stone landing before they cross.",
 "On Gullwick Sands (Greenwood 3) the open sea beside the castle is plainer than the painted sea it joins.",
 "The banks are painted for grass, so other chapters need their own."
 ]
@@ -123,7 +123,7 @@
 ]
 ],
 "weak": [
-"The gate itself is crowded: two archers, a big crossbow and a corner of the Keep all meet there.",
+"The gate is crowded: two archers, a big crossbow and a corner of the Keep all meet there.",
 "On Gullwick Sands (Greenwood 3) the back wall is off the top of the map and one mason is partly cut.",
 "On Wolfrun Ford (Greenwood 9) the river just passes behind the hall."
 ]
