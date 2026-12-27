@@ -67,7 +67,7 @@ const resolveStrikes = (g, tms) => {
       v.markAmp = Math.max(live ? v.markAmp : 0, s.mark);
       v.markShredAmt = Math.max(live ? v.markShredAmt : 0, s.markShred);
       v.markUntil = Math.max(v.markUntil, tms + s.markDur);
-      if (s.diveStun && Math.random() < s.diveStun) v.stunUntil = tms + s.diveStunDur;
+      if (s.diveStun && Math.random() < s.diveStun) v.stunUntil = Math.max(v.stunUntil || 0, tms + s.diveStunDur);   // (never cutting a longer stun short, here as everywhere)
     }
     if (s.chain) {
       let nxt = null, nd = Infinity;
@@ -481,7 +481,7 @@ const burstCharge = (g, p, target, tms) => {
   if (!mark) {
     let nd = Infinity;
     for (const e of g.enemies) {
-      if (e.dead || !!e.flying !== !!p.air) continue;
+      if (e.dead || !!e.flying !== !!p.air || isRising(e, tms)) continue;
       const dd = Math.hypot(e.x - p.tx, e.y - p.ty);
       if (dd <= (e.size || 14) * 0.6 + 4 && dd < nd) { nd = dd; mark = e; }
     }
@@ -533,7 +533,7 @@ const fragVictim = (g, p, step) => {
   const ux = Math.cos(p.angle), uy = Math.sin(p.angle);
   let best = null, bestAlong = Infinity;
   for (const e of g.enemies) {
-    if (e.dead || p.hitIds.includes(e.id)) continue;
+    if (e.dead || p.hitIds.includes(e.id) || isRising(e, g.time * 1000)) continue;
     if (p.air ? !e.flying : e.flying && !lowShield(e)) continue;   // (an air burst's shards strike only fliers)
     const r = (e.size || 14) * 0.5 + 2;
     const ex = e.x - p.x, ey = e.y - p.y;
@@ -593,7 +593,7 @@ const breathe = (g, t, sdt, tms) => {
   const cosA = Math.cos(b.ang), sinA = Math.sin(b.ang), cone = st.cone || 0.42;
   const hit = [];
   for (const e of g.enemies) {
-    if (e.dead) continue;
+    if (e.dead || isRising(e, tms)) continue;
     const dx = e.x - t.x, dy = e.y - t.y, dd = Math.hypot(dx, dy);
     if (dd > st.range + (e.size || 14) * 0.4) continue;
     // inside the cone, with a little grace for a big body at the edge
@@ -645,7 +645,7 @@ const makeEnemy = (type, mult) => {
     airAtk: d.airAtk || 0, airReach: d.airReach || 0, airFight: null, airOx: 0, airOy: 0,
     heavy: !!d.heavy, blubber: d.blubber || 0, haul: d.haul || 0,
     immSlow: !!d.immSlow, immStun: !!d.immStun, crush: !!d.crush, crushDmg: d.crushDmg || 0, heroCrush: d.heroCrush || 0, mounted: !!d.mounted,
-    trampleLeft: d.trample || 0, trampleMax: d.trample || 0, trampleEvery: d.trampleEvery || 0, trampleCd: null,
+    trampleLeft: d.trample || 0, trampleMax: d.trample || 0, trampleEvery: d.trampleEvery || 0, trampleCd: null, bogBy: null, bogUntil: 0,
     rangedAtk: d.rangedAtk || 0, rangedRange: d.rangedRange || 0, rangedRate: d.rangedRate || 0, rangedCd: 0,
     wardEvery: d.wardEvery || 0, wardHits: d.wardHits || 0, wardStep: d.wardStep || 0, wardRange: d.wardRange || 0, wardCd: null, wardFx: d.wardFx || null, wardSelf: d.wardSelf !== false,
     bannerRange: d.bannerRange || 0, bannerSpeedAmt: d.bannerSpeed || 0, bannerArmorAmt: d.bannerArmor || 0,
@@ -835,10 +835,13 @@ const RANGED_ENGAGE = 22;
 // such man can hold it again: Sir Aldric's sword could never hurt one, its claws could never outpace his mending, and the two
 // stood there for ever, the wave never over (2026-12-22, found by the headless player). The claws' own 22 s limit (`clawLeft`),
 // for the held. Holy men and magic hold on as before, and nothing slips while its shield still stands.
+// But from a caster (Ysolde, her apprentices) it is the shield that slips: magic never breaks one, and an Aegis Magister, who
+// raises his own again, stood before her for ever (2026-12-27). A holy knight's blade is steel to a shield, so he holds on.
 const SLIP_MS = 22000;
-const slips = (e, st) => !!e.holyOnly && !(e.guard > 0) && !st.magic && e.slipLeft <= 0;
-const slipping = (e, st, ms) => {
-  if (!e.holyOnly || e.guard > 0 || st.magic) return false;
+const futile = (e, st, caster) => (e.guard > 0 ? !!caster && !!st.magic : !!e.holyOnly && !st.magic);
+const slips = (e, st, caster) => e.slipLeft <= 0 && futile(e, st, caster);
+const slipping = (e, st, ms, caster) => {
+  if (!futile(e, st, caster)) return false;
   e.slipLeft = (e.slipLeft ?? SLIP_MS) - ms;
   return e.slipLeft <= 0;
 };
@@ -877,13 +880,13 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     {   // (every ranged band: a foe that walks up to a bowman fights him, as it would any soldier)
       let held = u.targetId ? g.enemies.find((e) => e.id === u.targetId && !e.dead && e.blockedBy === u.id) : null;
       if (held && Math.hypot(held.x - u.x, held.y - u.y) > RANGED_ENGAGE + 10) { releaseEnemy(g, held); held = null; }
-      if (held && slipping(held, st, sdtAll * 1000)) { releaseEnemy(g, held); held = null; }
+      if (held && slipping(held, st, sdtAll * 1000, true)) { releaseEnemy(g, held); held = null; }
       if (!held) {
         u.targetId = null;
         let bd2 = RANGED_ENGAGE;
         for (const e of g.enemies) {
           if (Math.abs(e.x - u.x) >= bd2 || Math.abs(e.y - u.y) >= bd2) continue;   // (nearly everyone: asked first)
-          if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.crush || e.roadBlock || !(e.atk > 0) || slips(e, st)) continue;
+          if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.crush || e.roadBlock || !(e.atk > 0) || slips(e, st, true)) continue;
           const dd = Math.hypot(e.x - u.x, e.y - u.y);
           if (dd < bd2) { bd2 = dd; held = e; }
         }
@@ -1064,6 +1067,9 @@ const syncGateGuard = (g) => {
   b.st = st;
   b.rally.x = GUARD_X; b.rally.y = gy;
   b.slots = guardSpots(gy, st.count);
+  // (every work refunded and only the first tier bought back while the clock stood still, on the victory card say: a third man
+  // with no post stopped every tick after it with a fault. Whoever he held is let go as any dead man's hold is)
+  if (b.units.length > st.count) b.units.length = st.count;
   while (b.units.length < st.count) {
     const [x, y] = b.slots[b.units.length];
     b.units.push({ id: nextId(), hp: st.hp, maxHp: st.hp, x, y, face: -1, atkCd: 0, swing: 0, respawn: 0, state: "rally", targetId: null });
@@ -1397,7 +1403,12 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
             target.engaged = true;
             // Cavalier: the charge rides its first blocker down and gallops on.
             // Whoever steps up second is the one who actually holds him.
-            if (holds && target.trampleLeft > 0 && !(WX.noCharge > 0 && Math.random() < WX.noCharge)) {   // (a storm's mud bogs the charge down — more often as the rain builds, weather.js)
+            // (a storm's mud bogs the charge down — more often as the rain builds, weather.js. One throw of the dice as he meets
+            // the man, not one every tick until it fails: that let nearly every charge through on half-soaked ground. A chief
+            // who gathers himself again, `trampleEvery`, is thrown for again then)
+            let charges = holds && target.trampleLeft > 0 && !(target.bogBy === u.id && tms < target.bogUntil);
+            if (charges && WX.noCharge > 0 && Math.random() < WX.noCharge) { charges = false; target.bogBy = u.id; target.bogUntil = tms + (target.trampleEvery || 1e12); }
+            if (charges) {
               target.trampleLeft -= 1;
               u.hp -= target.atk * 2 * (1 - (st.armor || 0));
               // braced (the Gate Guard's tier 3 on: castle.js guards `brace`): the charge breaks on the
@@ -1439,7 +1450,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
               // standing shield, armour that turns it), none healed
               if (st.lifesteal && done > 0 && u.hp < u.maxHp) { u.hp = Math.min(u.maxHp, u.hp + done * st.lifesteal); u.healGlow = 200; }
               g.effects.push({ type: "spark", x: target.x, y: target.y - 6, ttl: 160, gold: !!st.magic || u.atkBuff > 0 });
-              if (st.stun && Math.random() < st.stun) target.stunUntil = tms + st.stunDur;
+              if (st.stun && Math.random() < st.stun) target.stunUntil = Math.max(target.stunUntil || 0, tms + st.stunDur);
               if (t.kind === "hero") heroHook(t.hero)?.strike?.(g, t, u, target, dealt, tms);
               if (target.dead) { u.targetId = null; u.state = "rally"; }
             }
@@ -1811,7 +1822,7 @@ const supportAuras = (g, sdt, tms) => {
         // it charges on its clock, then holds the charge until a foe is in the aura (owner,
         // 2026-11-18: a nova only when it has someone to freeze)
         t.novaCd = Math.max(0, (t.novaCd ?? st.novaEvery * 0.5) - sdt * 1000);
-        if (t.novaCd <= 0 && g.enemies.some((e) => !e.dead && !e.neutral && !e.submerged && Math.hypot(e.x - t.x, e.y - t.y) <= st.range)) {
+        if (t.novaCd <= 0 && g.enemies.some((e) => !e.dead && !e.neutral && !isRising(e, tms) && Math.hypot(e.x - t.x, e.y - t.y) <= st.range)) {
           t.novaCd = st.novaEvery;
           g.effects.push({ type: "frostnova", x: t.x, y: t.y, ttl: 800, life: 800, r: st.range });
           sfx.play("nova");
@@ -1882,11 +1893,13 @@ const skyknights = (g, sdt, tms) => {
       // the painter plays its fight): a fresh one winds up before its lance
       if (gangOnEagle(g, eg, tms, sdt)) { eagleFalls(g, eg, st); continue; }
       let target = eg.targetId ? g.enemies.find((e) => e.id === eg.targetId && !e.dead) : null;
+      // (a wraith slips her talons as it does a man's grip, and for good: they pass through it, and with a healer by her she held it for ever)
+      if (target && target.blockedBy === eg.id && slipping(target, st, sdt * 1000)) { releaseEnemy(g, target); target = null; }
       if (!target) {
         eg.targetId = null;
         let best = null;
         for (const e of g.enemies) {
-          if (e.dead || !e.flying || isRising(e, tms)) continue;
+          if (e.dead || !e.flying || isRising(e, tms) || slips(e, st)) continue;
           if (e.blockedBy && e.blockedBy !== eg.id) continue;
           if (Math.hypot(e.x - t.x, e.y - t.y) > st.range + 40) continue;
           if (!best || e.hp > best.hp) best = e;
@@ -1971,7 +1984,7 @@ const springTraps = (g, sdt, tms, egrid) => {
         const bane = prey.trapBane || 0;
         dealDamage(g, prey, st.trapDmg * (bane || 1), "phys", !!bane, false, tr.byTower);
         if (prey.dead) { tr.rearmAt = tms + 300; continue; }
-        if (st.execute && !prey.boss && prey.hp / prey.maxHp <= st.execute) {
+        if (st.execute && !prey.boss && !(prey.guard > 0) && prey.hp / prey.maxHp <= st.execute) {   // (a shield still up would swallow the finishing blow, and the jaw be spent on nothing)
           dealDamage(g, prey, prey.hp + 9999, "phys", true, false, tr.byTower);
           g.traps.splice(ti, 1);
           g.effects.push({ type: "dust", x: tr.x, y: tr.y, ttl: 340, r: 22 });
@@ -2019,7 +2032,7 @@ const springTraps = (g, sdt, tms, egrid) => {
       // a trap's blast bites like any other: the nearest SPLASH_CAP bodies
       const caught = [];
       for (const e of g.enemies) {
-        if (e.dead || (wantsFly ? !e.flying : e.flying)) continue;
+        if (e.dead || (wantsFly ? !e.flying : e.flying) || isRising(e, tms)) continue;
         const dd = Math.hypot(e.x - tr.x, e.y - tr.y);
         if (dd <= (st.splash || 34)) caught.push([dd, e]);
       }
@@ -2689,7 +2702,7 @@ const powderWorks = (g, sdt, tms) => {
         // spotted: the musketeer's last mark, out to the musket's reach, while
         // it is fresh (his last shot, and a little over his reload)
         const spotted = st.spot && t.spotId != null && tms < t.spotUntil
-          ? g.enemies.find((e) => e.id === t.spotId && !e.dead && !e.flying && Math.hypot(e.x - t.x, e.y - t.y) <= st.mRange) : null;
+          ? g.enemies.find((e) => e.id === t.spotId && !e.dead && !e.flying && !isRising(e, tms) && Math.hypot(e.x - t.x, e.y - t.y) <= st.mRange) : null;
         // the Flak Crew (`flak`) fuses its charges to burst in the AIR: a flier in reach comes first
         // ("Most" there = where the most fliers are within the shard reach). Since 2026-12-03 (owner) he is a
         // mortar man on the ground and throws ONLY at fliers: with none in reach he waits
@@ -2769,7 +2782,7 @@ const powderWorks = (g, sdt, tms) => {
           if (e.neutral && !e.menacing) score -= 1e13;
           // the Bombard Yard's musketeer shoots into the cracks first
           // (the Flak Crew's musketeer shoots fliers first, then the cracked)
-          const cracked = (st.flak && e.flying ? 2 : 0) + (!!st.crack && e.brittleUntil > tms ? 1 : 0);
+          const cracked = (st.flak && e.flying ? 2 : 0) + (!!st.crack && e.brittleUntil > tms && !(e.neutral && !e.menacing) ? 1 : 0);
           if (cracked !== farCracked ? cracked > farCracked : score > farScore) { farScore = score; far = e; farCracked = cracked; }
         }
         if (far) {
@@ -2854,11 +2867,13 @@ const riverWatches = (g, sdt, tms) => {
         u.maxHp = st.hp;
         if (u.state === "dead") {
           u.respawn -= sdt * 1000;
-          if (u.respawn <= 0) { u.state = "rally"; u.hp = st.hp; u.sd = (rt.total * (i + 1)) / (n + 1); u.targetId = null; }
+          if (u.respawn <= 0) { u.state = "rally"; u.hp = st.hp; u.sd = (rt.total * (i + 1)) / (n + 1); u.targetId = null; u.shieldCd = 0; }
           return;
         }
         u.atkCd -= sdt * 1000;
         u.swing = Math.max(0, u.swing - sdt * 1000);
+        u.healGlow = Math.max(0, (u.healGlow || 0) - sdt * 1000);
+        u.shieldCd = Math.max(0, (u.shieldCd || 0) - sdt * 1000);   // (Guardian's Grace: a boat's ward reforms as a knight's does)
         if (u.hp <= 0) { killUnit(g, t, u); return; }
 
         // pick the foe furthest along the road that a boat can actually reach
@@ -2915,7 +2930,7 @@ const riverWatches = (g, sdt, tms) => {
           const dd = Math.hypot(e2.x - mark.x, e2.y - mark.y);
           if (dd > (st.splash || 1)) continue;
           if (st.burn) { e2.burnUntil = tms + st.burnDur; e2.burnDps = st.burn; e2.burnSrc = t.id; }
-          if (st.stun && Math.random() < st.stun) e2.stunUntil = tms + st.stunDur;
+          if (st.stun && Math.random() < st.stun) e2.stunUntil = Math.max(e2.stunUntil || 0, tms + st.stunDur);
         }
         if (!mark.dead) {
           if (st.slow) slowFoe(mark, st.slow, tms + st.slowDur, tms);
@@ -2938,11 +2953,13 @@ const coverts = (g, sdt, tms) => {
       t.units.forEach((u, i) => {
         if (u.state === "dead") {
           u.respawn -= sdt * 1000;
-          if (u.respawn <= 0) { u.state = "rally"; u.hp = st.hp; u.x = slots[i][0]; u.y = slots[i][1]; u.targetId = null; }
+          if (u.respawn <= 0) { u.state = "rally"; u.hp = st.hp; u.x = slots[i][0]; u.y = slots[i][1]; u.targetId = null; u.shieldCd = 0; }
           return;
         }
         u.atkCd -= sdt * 1000;
         u.swing = Math.max(0, u.swing - sdt * 1000);
+        u.healGlow = Math.max(0, (u.healGlow || 0) - sdt * 1000);
+        u.shieldCd = Math.max(0, (u.shieldCd || 0) - sdt * 1000);   // (Guardian's Grace: a blade's ward reforms as a knight's does)
         for (const gr of g.grounds) {
           if (gr.kind !== "plague" || gr.until <= tms) continue;
           if (Math.hypot(u.x - gr.x, u.y - gr.y) <= gr.r) u.hp -= gr.dps * sdt;
@@ -3069,7 +3086,9 @@ const fireHalls = (g, sdt, tms) => {
             let second = null;
             for (const e of g.enemies) {
               if (e.dead || e === tgt || isRising(e, tms)) continue;
-              if (Math.hypot(e.x - t.x, e.y - t.y) <= st.range && (!second || e.hp > second.hp)) second = e;
+              if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e, st.range)) continue;
+              const calm = !!(e.neutral && !e.menacing), was = !!second && !!(second.neutral && !second.menacing);   // (a sea monster last, as the first beam has it)
+              if (!second || was > calm || (was === calm && e.hp > second.hp)) second = e;
             }
             if (second) {
               dealDamage(g, second, st.dps * Math.max(1, t.ramp * 0.5) * sdt, "magic", false, true, t.id);
@@ -3213,7 +3232,7 @@ const fireHalls = (g, sdt, tms) => {
           // ring always puts one spike straight down the thickest line
           let near = null, nd = Infinity;
           for (const e of g.enemies) {
-            if (e.dead || e.flying) continue;
+            if (e.dead || e.flying || isRising(e, tms)) continue;
             const d = (e.x - t.x) ** 2 + (e.y - t.y) ** 2;
             if (d < nd) { nd = d; near = e; }
           }
@@ -3269,14 +3288,14 @@ const fireHalls = (g, sdt, tms) => {
         const pts = [staffFrom(t)];   // the bolt leaves the head of the mage's staff
         for (let j = 0; j < st.arc && cur; j++) {
           dealDamage(g, cur, st.dmg * mult, "magic", false, false, t.id);
-          if (st.zapStun && !cur.dead && Math.random() < st.zapStun) cur.stunUntil = tms + (st.zapStunDur || 600);
+          if (st.zapStun && !cur.dead && Math.random() < st.zapStun) cur.stunUntil = Math.max(cur.stunUntil || 0, tms + (st.zapStunDur || 600));
           hitIds.add(cur.id);
           pts.push([cur.x, cur.y - 6]);
           g.effects.push({ type: "spark", x: cur.x, y: cur.y - 6, ttl: 200, gold: true });
           mult *= st.arcFall ?? 0.7;
           let nxt = null, nd = Infinity;
           for (const e of g.enemies) {
-            if (e.dead || hitIds.has(e.id)) continue;
+            if (e.dead || hitIds.has(e.id) || isRising(e, tms)) continue;   // (a leap at a body still climbing out was lost, and the bolt went on from it)
             const dd = Math.hypot(e.x - cur.x, e.y - cur.y);
             if (dd <= (st.arcRange || 90) && dd < nd) { nd = dd; nxt = e; }
           }
@@ -3341,7 +3360,7 @@ const rollLogs = (g, sdt, tms) => {
           if (along < ramAlong) { ram = e; ramAlong = along; }
         }
         for (const e of g.enemies) {
-          if (e.dead || e.flying || e.roadBlock || e.heavy || lg.hitIds.includes(e.id)) continue;
+          if (e.dead || e.flying || e.roadBlock || e.heavy || lg.hitIds.includes(e.id) || isRising(e, tms)) continue;   // (it rolls over a body still in the ground)
           // distance from the enemy to the log's axle line, across its width.
           // The log reaches the whole road, all three lanes, however narrow it
           // is drawn: it takes its bearing from the centreline, and a foe in
@@ -3417,8 +3436,8 @@ const trackAims = (g, sdt, tms) => {
         });
       } else if (t.mAim != null) {
         let mk = t.trackId ? g.enemies.find((e) => e.id === t.trackId && !e.dead) : null;
-        if (mk && Math.hypot(mk.x - t.x, mk.y - t.y) > st.mRange) mk = null;
-        if (!mk) for (const e of g.enemies) if (!e.dead && Math.hypot(e.x - t.x, e.y - t.y) <= st.mRange && (!mk || e.dist > mk.dist)) mk = e;
+        if (mk && (isRising(mk, tms) || Math.hypot(mk.x - t.x, mk.y - t.y) > st.mRange)) mk = null;
+        if (!mk) for (const e of g.enemies) if (!e.dead && !isRising(e, tms) && Math.hypot(e.x - t.x, e.y - t.y) <= st.mRange && (!mk || e.dist > mk.dist)) mk = e;
         t.trackId = mk ? mk.id : null;
         if (!mk) continue;
         t.mAim = Math.atan2(mk.y - t.y, mk.x - t.x);
@@ -3428,6 +3447,7 @@ const trackAims = (g, sdt, tms) => {
     }
 };
 
+const SKEWER_STEP = 0.0145;   // seconds of battle (0.8 of a 60th is 0.0133)
 const flyShots = (g, sdt, tms) => {
     if (!g.projectiles.length) return;
     let byId = null;   // who is who this tick, made when the first shot asks
@@ -3450,6 +3470,7 @@ const flyShots = (g, sdt, tms) => {
         }
       }
       if (p.delay > 0) { p.delay -= sdt * 1000; continue; }
+      let looks = 1;
       // spikes, musket balls and the Powder Works' shards skewer whatever
       // they pass through (no homing, no arrival hit), `hitsLeft` bodies
       if (p.kind === "spike" || p.kind === "ball" || p.kind === "frag") {
@@ -3460,10 +3481,20 @@ const flyShots = (g, sdt, tms) => {
             g.effects.push({ type: "spark", x: e.x, y: e.y - 5, ttl: 180, gold: p.hot });
           }
         } else {
-          for (const e of g.enemies) {
-            if (e.dead || !within(e.x - p.x, e.y - p.y, (e.size || 14) * 0.7 + 3)) continue;
-            if (p.hitIds.includes(e.id) || (p.ground && e.flying && !(p.dtype === "phys" && lowShield(e)))) continue;
-            { pierceStrike(g, p, e, tms); if (p.done) break; }
+          // (looked at every SKEWER_STEP of its flight, the game's own step at 1x and 60 frames: at 2x and 4x it leapt twice as
+          // far between looks, and the last leap, never looked at, cut a Bladewheel's reach short)
+          looks = Math.max(1, Math.ceil(sdt / SKEWER_STEP));
+          const leap = p.speed * WX.shotSpeed * sdt, near = looks > 1 ? g.enemies.filter((e) => within(e.x - p.x, e.y - p.y, (e.size || 14) * 0.7 + 3 + leap)) : g.enemies;   // (whoever this tick can bring it to: the field asked once, not once a look)
+          for (let k = 1; ; k++) {
+            for (const e of near) {
+              if (e.dead || !within(e.x - p.x, e.y - p.y, (e.size || 14) * 0.7 + 3)) continue;
+              if (p.hitIds.includes(e.id) || (p.ground && e.flying && !(p.dtype === "phys" && lowShield(e))) || isRising(e, tms)) continue;
+              { pierceStrike(g, p, e, tms); if (p.done) break; }
+            }
+            if (p.done || k >= looks) break;
+            const rx = p.tx - p.x, ry = p.ty - p.y, r = Math.hypot(rx, ry), s = leap / looks;
+            if (r <= s + 4) { p.done = true; break; }
+            p.x += (rx / r) * s; p.y += (ry / r) * s;
           }
         }
         if (p.done) continue;
@@ -3473,7 +3504,7 @@ const flyShots = (g, sdt, tms) => {
       if (target && !p.straight) { p.tx = target.x; p.ty = target.y; }   // (a straight shot flies on to the point it was aimed at)
       const dx = p.tx - p.x, dy = p.ty - p.y;
       const d = Math.hypot(dx, dy);
-      const stepLen = p.speed * WX.shotSpeed * sdt;   // (WX.shotSpeed: a squall slows every shot, weather.js)
+      const stepLen = (p.speed * WX.shotSpeed * sdt) / looks;   // (WX.shotSpeed: a squall slows every shot, weather.js)
       if (d <= stepLen + 4) {
         p.done = true;
         // the Powder Works' charge: a tight blast on its mark, then the shrapnel
@@ -3495,7 +3526,7 @@ const flyShots = (g, sdt, tms) => {
           const cap = p.splashCap || SPLASH_CAP;
           const hit = [];
           for (const e of g.enemies) {
-            if (e.dead || (p.ground && e.flying && !(p.dtype === "phys" && lowShield(e)))) continue;
+            if (e.dead || (p.ground && e.flying && !(p.dtype === "phys" && lowShield(e))) || isRising(e, tms)) continue;   // (a body still in the ground takes no place in the cap)
             const dd = Math.hypot(e.x - p.tx, e.y - p.ty);
             if (dd <= p.splash) hit.push([dd, e]);
           }
@@ -3534,7 +3565,9 @@ const flyShots = (g, sdt, tms) => {
             }
           }
         } else if (target) {
-          if (p.midas && !target.boss) {
+          // (a raised shield turns the gilded shot as it turns any magic: it glances off like the others, or the foe would only
+          // be worth three times as much, and three times again the next time)
+          if (p.midas && !target.boss && !(target.guard > 0) && !isRising(target, tms)) {
             // turned to gold where it stood: killed outright, worth triple
             target.bounty = target.bounty * 3;
             g.effects.push({ type: "midas", x: p.tx, y: p.ty, ttl: 650, life: 650 });
@@ -3593,7 +3626,7 @@ const flyShots = (g, sdt, tms) => {
           if (p.chain > 0) {
             let next = null, nd = Infinity;
             for (const e of g.enemies) {
-              if (e.dead || e.id === p.targetId) continue;
+              if (e.dead || e.id === p.targetId || isRising(e, tms)) continue;
               const dd = Math.hypot(e.x - p.tx, e.y - p.ty);
               if (dd <= p.chainRange && dd < nd) { nd = dd; next = e; }
             }
@@ -3843,7 +3876,7 @@ export function updateGame(g, dt) {
     // The armed road: any foot on a trap springs it. Foes are bucketed in
     // 30px cells once, so each trap asks only its own neighbourhood.
     const egrid = new Map();
-    if (g.traps.length) for (const e of g.enemies) { if (e.dead || e.swimming) continue; const k = ((e.x / 30) | 0) * 1000 + ((e.y / 30) | 0); (egrid.get(k) || egrid.set(k, []).get(k)).push(e); }
+    if (g.traps.length) for (const e of g.enemies) { if (e.dead || e.swimming || isRising(e, tms)) continue;   /* (nobody treads on one from under the ground) */ const k = ((e.x / 30) | 0) * 1000 + ((e.y / 30) | 0); (egrid.get(k) || egrid.set(k, []).get(k)).push(e); }
     springTraps(g, sdt, tms, egrid);
     // A siege ram is a wall across all three lanes: nothing behind it gets
     // past while it lives. Each frame, work out how far along the road every

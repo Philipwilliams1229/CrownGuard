@@ -610,6 +610,7 @@ const landStrikes = (g, w, def, tms) => {
         let nxt = null, nd = def.boltArcR || 70;
         for (const e of g.enemies) {
           if (e.dead || e.ship || e.swimming || e.flying || struck.has(e) || (e.mres || 0) > 0 || e.guard > 0) continue;
+          if (e.riseAt !== undefined && tms - e.riseAt < e.riseMs) continue;     // (still climbing out of the ground: a leap at him is lost)
           if (Math.hypot(e.x - m.x, e.y - m.y) <= m.r && j === 0) continue;      // the stroke itself had him
           const dd = Math.hypot(e.x - fx0, e.y - fy0);
           if (dd < nd) { nd = dd; nxt = e; }
