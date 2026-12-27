@@ -67,7 +67,20 @@ road needs an opening wider than that, checked with a full wave walking through,
 - **Black shadows:** `tone.py 7` = 5 with each picture's darkest few percent taken down to near-black (about 10-20% of a piece, against 0 in tone 5). The ground stays as tone 5.
 - **Light maps:** `normals.py`, one picture a call (0.1 each; "lite" looked the same as "pro"; submitted too fast they fail with "wait longer", the script asks again). The lab's `relight`
   (concept/pixellab-map.js) is the heroes' recipe, stronger, in hard steps; the warm edge is 0.3 on leaves (at 0.8 the wood turned to autumn), 0.8 on stone. `relight=0` turns it off.
-Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (light maps) = 412; 2,965 left.
+Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (light maps) + 36 (waves on the rocks) = 448; 2,929 left.
+
+## Fourth round of notes (2026-12-27): waves on the sea rocks
+- **No rings round rocks** (owner: "The circle ripples on the rocks look unnatural ... looks like the rocks being dropped in", they want "waves hitting"). The word "rings" in our own prompt made them, but
+  PixelLab closes foam into a ring round anything standing in water even when told not to; whole-sea retries (`seas/rocks/rkA|rkB|rkC`) were too wild. What works: the sea WITHOUT its rocks
+  (`tools/searocks_cut.py` lifts them out; `seas/River2`, 16 frames), and each rock animated alone on transparency at 64 px (`seas/rocks/<rock><take>.png`, 13 takes, 2 generations each,
+  `tools/jobs/searocks.json`). `tools/searocks.py` wipes the spent foam on the seaward side so only what runs on to the beach stays, lays a good wave on other rocks of the same size, and stands
+  the rocks along the shore, struck at different moments. `coast.py <realm> low|splash`: two strengths, awaiting the owner's pick (low recommended).
+- The sample joins itself along a least-difference seam now (`ring()` in coast.py) instead of being turned about: mirrored stones looked like faces. Rocks only stand where the shore runs across the
+  screen (the waves are drawn coming from below).
+- **The wide entrances are dropped** ("Let's drop them for now"; "Close tree is off the ground"): plain dense forest on every Greenwood map. `wood=5|6|7` and `tries/gate/` are kept, unused.
+- **Approved:** light maps ("GAH DAM those light maps look good"), black in the darkest shadows ("Very nice"), all four maps together ("Looking real good"). **To do when it goes in the game:** the cast
+  shadows on the ground ("Our shadow artist will need some updating"): sunset.js / dayshadows.js / sceneryday.js cast for today's sprites.
+- Show the owner EVERY variant PixelLab sends back, the unused ones too ("Sure show me all the variants you get back").
 
 ## Costs (281 generations this round)
 - Up to 128 px: 10 for 4 candidates (64 px: 16 candidates). 129-170 px: 15. A 512 px ground: 25 for one. A 256 px 16-frame loop: 2.
