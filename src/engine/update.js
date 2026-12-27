@@ -1715,7 +1715,7 @@ const bandsAndBarricades = (g, sdt, tms) => {
             : st.trapHits ? { hitsLeft: st.trapHits, hitsMax: st.trapHits, hit: new Set() }
             : st.trapCatches ? { catchLeft: st.trapCatches, catchMax: st.trapCatches, hit: new Set(), holdId: null, holdUntil: 0, rearmAt: 0 }
             : null;
-          g.traps.push({ x: best[0], y: best[1], a: best[2], byTower: t.id, branch: t.branch, rank4: t.rank4,
+          g.traps.push({ x: best[0], y: best[1], a: best[2], byTower: t.id, branch: t.branch, rank4: t.rank4, st0: st,
             kind: floats ? "balloon" : (st.trapKind || "spike"), sky: floats, ...strip });
           laid++;
           g.effects.push({ type: "dust", x: best[0], y: best[1], ttl: 300, r: 14 });
@@ -1913,7 +1913,9 @@ const springTraps = (g, sdt, tms, egrid) => {
     for (let ti = g.traps.length - 1; ti >= 0; ti--) {
       const tr = g.traps[ti];
       const owner = g._towerById.get(tr.byTower);
-      const st = owner ? getStats(owner) : { trapDmg: 60, splash: 34, slow: 0.3, slowDur: 1400 };
+      // a trap stays what it was laid as (`st0`): a smith who has since taken a path or a final, or been sold, does not
+      // turn his old strips into ten bombs each. While his form is the same his levels, skills and the Band reach it.
+      const st = owner && owner.branch === tr.branch && owner.rank4 === tr.rank4 ? getStats(owner) : tr.st0;
       const wantsFly = !!tr.sky || tr.kind === "balloon";
       // Jaws (`trapCatches`: Springworks, Guillotine Gate) bite ONE foe and
       // hold it `root` ms, then spring open and re-set, until they have made
@@ -2476,12 +2478,12 @@ const castleWorks = (g, sdt, tms) => {
           for (const e of g.enemies) { if (e.dead || e.neutral || e.submerged || isRising(e, tms)) continue; const d = steps(e); if (d < bal.range && e.hp > bh) { bh = e.hp; best = e; } }
           if (best) {
             cd.ballista = bal.rate / (bal.twin ? 2 : 1);
-            cd.shot = (cd.shot + 1) % 2;
+            cd.bow = ((cd.bow ?? 0) + 1) % 2;   // (whose turn: a count of the ballistae's own, not the bowmen's `shot`)
             // the bolt leaves the ballista drawn on the gate tower's open top
-            const [bx, by] = ballistaMuzzle(ballistaSpots(gy, bal.twin)[bal.twin ? cd.shot : 0]);
+            const [bx, by] = ballistaMuzzle(ballistaSpots(gy, bal.twin)[bal.twin ? cd.bow : 0]);
             // aimed straight at where the foe will be; `cd.balAim[slot]` is the world angle of its line (castle.js)
             const [lax, lay2] = leadPoint(best, bx, by, 560, tms);
-            const bk = bal.twin ? cd.shot : 0, ar2 = cd._ar || (cd._ar = {});
+            const bk = bal.twin ? cd.bow : 0, ar2 = cd._ar || (cd._ar = {});
             if (ar2["b" + bk] == null) ar2["b" + bk] = Math.atan2(lay2 - by, lax - bx) * 180 / Math.PI;
             (cd.balAim || (cd.balAim = []))[bk] = ar2["b" + bk] * Math.PI / 180;
             g.projectiles.push({ id: nextId(), x: bx, y: by, straight: true, targetId: best.id, tx: lax, ty: lay2, speed: 560, delay: 0, dmg: bal.dmg, dtype: "phys", pierce: true, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0, kind: "arrow", src: null, big: true, pin: harpoon(cd, bal, best), breaker: bal.breaker || null, ox: bx, oy: by });   // (the harpoon: every third bolt, owner)
@@ -2990,7 +2992,7 @@ const coverts = (g, sdt, tms) => {
 const fireHalls = (g, sdt, tms) => {
     for (const t of g.towers) {
       if (!shocked(t)) t.anim = Math.max(0, t.anim - sdt * 4);   // (a stunned hall's picture holds still)
-      if (!fights(t, g)) continue;
+      if (!fights(t, g)) { if (t.breath?.on > 0 && !shocked(t)) t.breath.on = Math.max(0, t.breath.on - sdt * 3); continue; }   // (a Dragonbreath shut in ice gutters out; only a struck hall holds its picture)
       if (t.kind === "knight" || t.kind === "support" || t.kind === "trapsmith" || t.kind === "assassin" || t.kind === "riverwatch" || t.kind === "gunpowder" || t.kind === "band") continue;   // (the King's Band never fires)
       if (t.kind === "goldworks" && !t.branch) continue;   // the mint pulls no trigger
       // The Sunforge holds its beam instead of firing: same target, growing
@@ -3101,7 +3103,7 @@ const fireHalls = (g, sdt, tms) => {
           t.critIdx = ((t.critIdx || 0) + 1) % st.crit;
           if (t.critIdx === 0) dmgMul = st.critMult || 3;
         }
-        const per = t.branch ? st.dmg : Math.round(st.dmg / offs.length);
+        const per = t.branch ? st.dmg : st.dmg / offs.length;   // (never rounded: a +5% rank on 15 a shot would be lost)
         // each arrow leaves its own archer's bow hand (the Ballista's bolt,
         // its nose): muzzles.js arrowFrom
         offs.forEach((spot, i) => {
@@ -3109,14 +3111,14 @@ const fireHalls = (g, sdt, tms) => {
           // aimed: each bowman holds his own angle (`t.bowAim[spot]`, archer.js draws it) and the
           // shot flies straight to where the foe will be; the Ballista's bolt keeps its nose
           const spd = st.bolt ? 560 : 460;
-          const sk = archerLayout(t).spots.indexOf(spot), hold = t._ar?.["b" + sk];
+          const sk = lay.spots.indexOf(spot), hold = t._ar?.["b" + sk];   // (`lay`, the very list `spot` came from: archerLayout makes a new one each call)
           const P = planShot(target, tms, bowFeet(t, spot), facing(t), bowKey(t), [ax, ay], spd, undefined, hold);
           (t._ar || (t._ar = {}))["b" + sk] ??= P.deg;
           (t.bowAim || (t.bowAim = []))[sk] = quantAim(t._ar["b" + sk]);
           g.projectiles.push({
             id: nextId(), x: P.mx, y: P.my, targetId: target.id, straight: true,
             tx: P.ax, ty: P.ay, speed: spd, delay: i * 90,
-            dmg: Math.round(per * dmgMul), dtype: st.dtype, pierce: !!st.pierce, splash: 0,
+            dmg: per * dmgMul, dtype: st.dtype, pierce: !!st.pierce, splash: 0,
             burn: 0, burnDur: 0, slow: 0, slowDur: 0, kind: "arrow", src: t.id,
             big: !!st.bolt || dmgMul > 1,
             poison: st.poison || 0, poisonDur: st.poisonDur || 0, poisonCap: st.poisonCap || 0,
@@ -3166,7 +3168,7 @@ const fireHalls = (g, sdt, tms) => {
             dealDamage(g, e, scorch(e, soak(e, st.dmg)), st.dtype, false, false, t.id);
             if (!e.dead && st.burn) {
               e.burnUntil = tms + st.burnDur;
-              e.burnDps = st.burn;
+              e.burnDps = st.burn; e.burnSrc = t.id;   // (whoever lights a burn signs it: the burn tick pays the kill, and the hall's XP, to burnSrc)
               if (st.burnSpread) e.burnSpread = true;
             }
           }
@@ -3366,7 +3368,7 @@ const rollLogs = (g, sdt, tms) => {
 
 const trackAims = (g, sdt, tms) => {
     for (const t of g.towers) {
-      if ((t.kind !== "archer" && t.kind !== "gunpowder") || !isBuilt(t, g)) continue;
+      if ((t.kind !== "archer" && t.kind !== "gunpowder") || !fights(t, g)) continue;   // (a struck or frozen hall's picture holds still)
       const st = getStats(t), ar = t._ar || (t._ar = {});
       if (t.kind === "archer") {
         if (!t.bowAim) continue;
@@ -3394,6 +3396,7 @@ const trackAims = (g, sdt, tms) => {
 };
 
 const flyShots = (g, sdt, tms) => {
+    if (!g.projectiles.length) return;
     let byId = null;   // who is who this tick, made when the first shot asks
     const mark = (id) => { if (!byId) { byId = new Map(); for (const e of g.enemies) byId.set(e.id, e); } const e = byId.get(id); return e && !e.dead ? e : undefined; };
     for (const p of g.projectiles) {
@@ -3470,7 +3473,7 @@ const flyShots = (g, sdt, tms) => {
               const tms = g.time * 1000;
               dealDamage(g, e, (p.burn && p.dtype === "magic" ? e.fireBane || 1 : 1) * (e.id === p.targetId ? 1 : e.blubber || 1) * p.dmg * (1 - 0.55 * (dd / p.splash)), p.dtype, p.pierce, false, p.src);
               if (e.dead) return;
-              if (p.burn) { e.burnUntil = tms + p.burnDur; e.burnDps = p.burn; if (p.burnSpreads) e.burnSpread = true; }
+              if (p.burn) { e.burnUntil = tms + p.burnDur; e.burnDps = p.burn; e.burnSrc = p.src; if (p.burnSpreads) e.burnSpread = true; }
               if (p.slow) { e.slowUntil = tms + p.slowDur; e.slowPct = p.slow; }
               // the Bombard Yard's blast cracks armor open (brittle, as Permafrost's)
               if (p.crack) {
@@ -3480,7 +3483,7 @@ const flyShots = (g, sdt, tms) => {
             });
           }
           // Inferno Throne / Hellburner: the blast leaves the ground burning
-          if (p.poolDps) g.grounds.push({ src: p.src, x: p.tx, y: p.ty, r: p.poolR || 32, dps: p.poolDps, until: tms + (p.poolDur || 3000), born: tms, kind: p.poolKind || "lava" });
+          if (p.poolDps && g.phase === "combat") g.grounds.push({ src: p.src, x: p.tx, y: p.ty, r: p.poolR || 32, dps: p.poolDps, until: tms + (p.poolDur || 3000), born: tms, kind: p.poolKind || "lava" });
           // Grapeshot: the stone bursts into a spray of shrapnel
           if (p.frag) {
             g.effects.push({ type: "shrapnel", x: p.tx, y: p.ty, ttl: 420, life: 420 });
@@ -3590,6 +3593,37 @@ const flyShots = (g, sdt, tms) => {
         p.angle = Math.atan2(dy, dx);
       }
     }
+    // landed or lost: hand back what each spent shot had reserved
+    // (part of this pass, not its caller's: a spent shot left in the list would land again every tick)
+    for (const p of g.projectiles) if (p.done && p.pend && p.markRef) { p.markRef.incoming -= p.pend; p.pend = 0; }
+    g.projectiles = g.projectiles.filter((p) => !p.done);
+};
+
+// Between waves, and behind the victory card, nobody fights, but what the last foe left hanging still has to come to rest: every
+// picture clock that only a battle runs down (a cast, a musket's smoke, Dragonbreath's jet), the shots in the air and the logs on the
+// road (they land on nobody and are gone, so the main loop can see that nothing moves and draw less often), and the crews out on the
+// field: the war-eagle to her roost, the boats to their stations, the blades to their tent, the fallen back on their feet, as a
+// Knight Hall's men and the hero always were. With no foe on the board none of it can harm or pay.
+const settle = (g, sdt, tms) => {
+    const ms = sdt * 1000;
+    for (const t of g.towers) {
+      if (t.anim > 0) t.anim = Math.max(0, t.anim - sdt * 4);
+      if (t.mAnim > 0) t.mAnim = Math.max(0, t.mAnim - sdt * 3.2);
+      if (t.breath?.on > 0) t.breath.on = Math.max(0, t.breath.on - sdt * 3);
+      // the crews finish the reload they were in (owner, 2026-12-27: whatever was mid progress stopped dead, "for like every tower").
+      // Spent, never below 0: a hall waits for the next horn loaded, as it already did by the time a wave's first foe reached it.
+      if (!fights(t, g)) continue;
+      if (t.cd > 0) t.cd = Math.max(0, t.cd - ms);
+      if (t.mCd > 0) t.mCd = Math.max(0, t.mCd - ms);
+      if (t.birds) for (const b of t.birds) if (b.cd > 0) b.cd = Math.max(0, b.cd - ms);
+    }
+    if (g.castleCd?.ballista > 0) g.castleCd.ballista = Math.max(0, g.castleCd.ballista - ms);   // (and the gate's ballistae their strings)
+    skyknights(g, sdt, tms);
+    riverWatches(g, sdt, tms);
+    coverts(g, sdt, tms);
+    resolveStrikes(g, tms);
+    rollLogs(g, sdt, tms);
+    flyShots(g, sdt, tms);
 };
 
 const clearWave = (g, sdt, tms) => {
@@ -3614,7 +3648,7 @@ const clearWave = (g, sdt, tms) => {
           t.paidTotal = (t.paidTotal || 0) + pay;
           if (g.run) g.run.goldEarned += pay;
           addTowerXp(g, "goldworks", pay * WAGE_SHARE);
-          g.effects.push({ type: "coin", x: t.x, y: t.y - 26, ttl: 1100, text: `+${pay}g` });
+          g.effects.push({ type: "coin", x: t.x, y: t.y - 26, ttl: 1100, text: `+${Math.round(pay)}g` });   // (the purse keeps the fraction; the tray rounds it too)
           sfx.play("payout");
         } else if (st.hoard) {
           g.effects.push({ type: "coin", x: t.x, y: t.y - 26, ttl: 1100, text: "the hoard withholds" });
@@ -3680,11 +3714,13 @@ export function updateGame(g, dt) {
     // reach (around its rally flag for halls that fight there) count, and
     // it starts over with every upgrade (formDmg / formTime, actions.js)
     if ((t.readyAt || 0) > g.time || !g.enemies.length) continue;
-    const r = getStats(t).range;
+    // (the furthest any of its crew shoots: the Powder Works' musket and the Crossbow Company's bows outreach `range`)
+    const st = getStats(t), r = Math.max(st.range || 0, st.mRange || 0, st.bowRange || 0);
     if (!r) continue;
-    const c = t.kind === "knight" && t.rally ? t.rally : t;
+    const c = t.kind === "knight" && t.rally ? t.rally : t, boats = t.kind === "riverwatch" && t.units?.length ? t.units : null;   // (a River Watch reaches from its boats still afloat, not its dock)
+    const near = (e, o) => { const rr = r + (e.size || 14) * 0.4, dx = e.x - o.x, dy = e.y - o.y; return dx * dx + dy * dy <= rr * rr; };
     // (the foe that answered last tick usually still does: ask it before the whole field)
-    const inHere = (e) => { const rr = r + (e.size || 14) * 0.4, dx = e.x - c.x, dy = e.y - c.y; return !e.dead && dx * dx + dy * dy <= rr * rr; };
+    const inHere = (e) => !e.dead && (boats ? boats.some((u) => u.state !== "dead" && near(e, u)) : near(e, c));
     if (!(t._near && inHere(t._near))) { t._near = null; for (const e of g.enemies) if (inHere(e)) { t._near = e; break; } }
     if (t._near) t.formTime = (t.formTime || 0) + sdt;
   }
@@ -3769,7 +3805,7 @@ export function updateGame(g, dt) {
     // The armed road: any foot on a trap springs it. Foes are bucketed in
     // 30px cells once, so each trap asks only its own neighbourhood.
     const egrid = new Map();
-    if (g.traps.length) for (const e of g.enemies) { if (e.dead) continue; const k = ((e.x / 30) | 0) * 1000 + ((e.y / 30) | 0); (egrid.get(k) || egrid.set(k, []).get(k)).push(e); }
+    if (g.traps.length) for (const e of g.enemies) { if (e.dead || e.swimming) continue; const k = ((e.x / 30) | 0) * 1000 + ((e.y / 30) | 0); (egrid.get(k) || egrid.set(k, []).get(k)).push(e); }
     springTraps(g, sdt, tms, egrid);
     // A siege ram is a wall across all three lanes: nothing behind it gets
     // past while it lives. Each frame, work out how far along the road every
@@ -3862,9 +3898,6 @@ export function updateGame(g, dt) {
     trackAims(g, sdt, tms);
 
     flyShots(g, sdt, tms);
-    // landed or lost: hand back what each spent shot had reserved
-    for (const p of g.projectiles) if (p.done && p.pend && p.markRef) { p.markRef.incoming -= p.pend; p.pend = 0; }
-    g.projectiles = g.projectiles.filter((p) => !p.done);
 
     // a fight the sandbox called up between waves (sandboxSpawn) is no wave:
     // when its foes are gone the build phase simply resumes — no bonus, no
@@ -3876,7 +3909,7 @@ export function updateGame(g, dt) {
       g.buildUntil = g.time + (SANDBOX ? SANDBOX.buildTime : BUILD_TIME);
     }
     clearWave(g, sdt, tms);
-  }
+  } else if (!g.paused && (g.phase === "build" || g.phase === "won")) settle(g, sdt, tms);   // (`else`: never in the tick that ended the wave)
 
   // rush mode sounds the horn the moment the build phase opens, banking the
   // full early-start bonus; otherwise the horn waits out the 30s timer

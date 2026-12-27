@@ -33,6 +33,10 @@ const withPerks = (kind, st) => {
   // the Powder Works' shrapnel is most of its damage: "more powder in the
   // charge" drives the shards as hard as the charge
   if (mods.dmg && st.fragDmg != null) st.fragDmg *= mods.dmg;
+  // a node's words are kept under the names these two halls use: "+5% damage where it deals any" (Deep Frost) is the
+  // Warden's nova and Absolute Zero's cold, "+5% aura reach" (Longer Ledgers) the Transmuter's aura
+  if (kind === "support" && mods.dmg) { if (st.nova) st.nova *= mods.dmg; if (st.colddps) st.colddps *= mods.dmg; }
+  if (kind === "goldworks" && mods.range && st.auraRange) st.auraRange *= mods.range;
   // the Crossbow Company's bowmen are soldiers of the hall: the same perks
   // (damage, health, reach, pace) reach their numbers too
   for (const [bk, k] of BOW_PERK) if (mods[k] != null && st[bk] != null) st[bk] = st[bk] * mods[k];

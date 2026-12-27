@@ -21,7 +21,7 @@ import { groundLayer, drawRoadLive } from "./world.js";
 import { ball as pip, glow as glowFx, shadow as softShadow, cylinder } from "./paint.js";
 import { TOWERS } from "../data/towers.js";
 import { getStats, getStatsClear } from "../engine/towers.js";
-import { isBuilt, shocked } from "../engine/build.js";
+import { isBuilt, shocked, fights } from "../engine/build.js";
 import { buildableAt } from "../engine/actions.js";
 import { SPRITES, UNDEAD_PALS } from "../sprites/sprites.js";
 import { hasRig, rigPixels, drawRig, rigDef } from "./rigs.js";
@@ -510,7 +510,7 @@ export function draw(g, canvas, bufRef) {
   // the Sunforge's held light: drawn over the fray so the line of the beam
   // is never lost, its width and fury growing with the focus
   for (const t of g.towers) {
-    if (t.kind !== "sunforge" || t.beamId == null) continue;
+    if (t.kind !== "sunforge" || t.beamId == null || !(fights(t, g) || shocked(t))) continue;   // (shut in ice it burns no one: no beam)
     const st = getStats(t);
     const heatAll = ((t.ramp || 1) - 1) / Math.max(1, (st.rampMax || 3) - 1);
     const moon = t.branch === "b";
