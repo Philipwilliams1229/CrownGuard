@@ -99,7 +99,17 @@ Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (
   A 32 px `create_image_pro` call sends 64 tries for 10 generations and wanders off the subject: the cat call brought a whole farm.
 Spent: 448 + 125 (castles) + 103 (animals) = 676; 2,701 left.
 
+## The castle: today's layout, redrawn by us (2026-12-27, after both PixelLab rounds were turned down)
+- Owner: "I honestly was happy with the older layout we had. Maybe you could try redrawing it in the new style". Don't offer castles A-H again. Awaiting their look.
+- **`concept/castle-new.js`** is a copy of `src/render/castle.js` with the SAME geometry (walls, towers, gate, keep, crew spots, damage tiers, `bakeCastleRun`, the day's light): only the painters changed. If picked, it is copied over
+  `src/render/castle.js` (put its imports back to relative ones and drop the `?roof=` knob). 0 generations.
+- **What makes the look:** every tone snaps to a hard ramp read off the approved ruins (`ST`, `tone`), sandy limestone floors (`SAND`), one near-black line, stones you can count laid by the face's own height (`stoneAt`: on a west face the joints lean
+  as its corners do), chunky merlons (`block`), leaf-by-leaf ivy in a few clumps, taller tiled roofs, crown banners beside the gate, no dithered washes or speckled moss. The ground at its foot takes the new meadow's greens.
+- See it: `castle-new-lab.html?realm=&hp=&works=1&y=&h=&z=&tag=` (today | redrawn, `only=1`), or in the real game with `newcastle=1` in any `tools/shot.mjs` query (it serves the file in castle.js's place; `roof=red` for red roofs). Page: `tools/page_castle_redrawn.py`.
+- Checked: The Vale Road (Greenwood 1), Millrace (4), Gullwick Sands (3), sunset, sunrise, all damage tiers. NOT checked: storm, fog, Blood Moon, a phone, other chapters' ground. The wall's crews and ballistae are still the older drawings. Bake ~20% slower.
+
 ## The castle started over; villagers and dogs (2026-12-27)
+- **The five castles below are turned down too** (owner: "Yeah I don't really like that").
 - **Castles A, B and C are turned down** (owner: "Castles are bad and need a while fresh round"). Diagnosis: they were drawn nearly from overhead to fit today's layout, a floor plan beside towers, trees and
   cottages that all show their fronts. Don't offer them again. `castle.py`, `castle_run.py`, `drums.mjs` belong to them.
 - **Five new ones, awaiting the pick** (`tries/castle2/D|G|H|E|F` = Castle 1 twin gate towers | 2 timber gate (recommended) | 3 great keep | 4 white castle | 5 hill castle; `jobs/castle3.json`, 25 generations each, right almost first time).
