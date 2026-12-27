@@ -43,7 +43,7 @@ const run = async () => {
   for (let round = 0; round < 2; round++) KINDS.forEach((k, i) => { for (let n = 0; n < 900; n++) { const d = Math.random() * P.TOTAL_LEN * 0.9, [rx, ry] = P.posAt(d), x = rx + (Math.random() - 0.5) * 170, y = ry + (Math.random() - 0.5) * 170, was = g.towers.length;
     if (!A.buildableAt(g, x, y, k)) continue; A.placeTower(g, k, x, y); if (g.towers.length === was) continue;
     const t = g.towers[was], [lv, br, r4] = FORMS[(i * 2 + round * 5 + n0) % 9]; t.level = lv; t.branch = br || null; t.rank4 = r4 || null; t.readyAt = 0; t.raised = null; put++; break; } });
-  try { A.fieldHero?.(g, hero); } catch (e) { console.log("hero", e.message); }
+  try { A.fieldHero?.(g, hero, 8, ...P.posAt(P.TOTAL_LEN * 0.55)); } catch (e) { console.log("hero", e.message); }
   const hash = (d) => { let h = 0x811c9dc5; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d[i], 0x01000193); return (h >>> 0).toString(16).padStart(8, "0"); };
   const state = () => { let s = `${g.gold}|${g.lives}|${g.time}|${g.wave}|${g.phase}|${g.effects.length}|`; const f = (v) => (typeof v === "number" ? v.toString(36) : v);
     for (const e of g.enemies) s += `${e.id},${e.type},${f(e.x)},${f(e.y)},${f(e.hp)},${f(e.dist)};`; for (const t of g.towers) s += `${t.id},${f(t.cd)},${t.kills | 0},${f(t.dmgOut || 0)};`; for (const p of g.projectiles) s += `${p.kind},${f(p.x)},${f(p.y)};`; for (const b of g.bands) for (const u of b.units) s += `${f(u.x)},${f(u.y)},${f(u.hp)};`;
