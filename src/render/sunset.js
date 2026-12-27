@@ -108,7 +108,7 @@ export const drawLongShadows = (ctx, g, len, a, o = null) => {
 // each hall's OWN silhouette as its shadow, sheared along the ground from its base line (the anchor
 // row: rows below it are the base's near face and cast nothing), and the hall stamps a burning amber
 // line on its sunward edge (hallRim). Both baked once per hall form and facing.
-export const SUN = { t: -1, amber: 0, len: 1, shadow: 0, list: [], P: null, day: -1, board: null };   // board: the board's own context while it is being drawn, false between frames (draw.js); null: no board here (a lab)
+export const SUN = { t: -1, amber: 0, len: 1, shadow: 0, list: [], P: null, day: -1, board: null, due: null };   // board: the board's own context while it is being drawn, false between frames (draw.js); null: no board here (a lab)
 // bloodmoonGround (or any sunset painter) arms it for this frame
 export const sunFrame = (time, c) => { SUN.t = time; SUN.amber = c.amber; SUN.len = c.len; SUN.shadow = c.shadow; SUN.P = null; SUN.day = -1; };
 // the time of day (render/dayshadows.js) arms it with its own sun P (see dayParams there): while that sun
@@ -226,9 +226,11 @@ const layBox = (ctx, cv, H, x, y, dir) => {
   if (dir >= 0) { ctx.drawImage(cv, x - B.ox / 2, y - B.oy / 2, B.w / 2, B.h / 2); return; }
   ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(cv, -B.ox / 2, -B.oy / 2, B.w / 2, B.h / 2); ctx.restore();
 };
+// (SUN.due, warm.js: the sun sets in a wave or less, and every hall's edge and shadow is made ready as it is seen; all in one frame they took 50 ms)
+export const hallDusk = (H, dir) => { bakeHallSun(H, dir); };
 // pix/halls.js, right after the building (side "back") and its front piece (side "front")
 export const hallRim = (ctx, H, x, y, dir, side, time) => {
-  if (!armed(time) || SUN.amber < 0.02) return;
+  if (!armed(time) || SUN.amber < 0.02) { if (SUN.due && ctx === SUN.board) SUN.due(H, dir < 0 ? -1 : 1); return; }   // (on the board only: a menu's portrait sees no sunset)
   const s = bakeHallSun(H, dir < 0 ? -1 : 1, SUN.P), pa = ctx.globalAlpha;
   ctx.globalAlpha = pa * Math.min(1, SUN.amber * 1.15);
   layBox(ctx, s[side], H, x, y, dir);

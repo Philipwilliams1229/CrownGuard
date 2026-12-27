@@ -60,36 +60,36 @@ const bake = (rp, color, fill) => {
   const cx = cv.getContext("2d");
   const img = cx.createImageData(size, size), d = img.data;
   const bw = Math.max(6, Math.min(22, Math.round(rp * 0.22)));
-  const put = (x, y, rgb, a) => {
-    const i = (y * size + x) * 4;
-    d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = a;
-  };
-  const line = [];
+  // (a pixel written as one number: a hall picked up, chosen or about to be raised asks for a ring of a new size in that very frame)
+  const D32 = new Uint32Array(d.buffer), px4 = new Uint8ClampedArray(4), one = new Uint32Array(px4.buffer);
+  const tone = (rgb, a) => { px4[0] = rgb[0]; px4[1] = rgb[1]; px4[2] = rgb[2]; px4[3] = a; return one[0]; };
+  const LINE = [tone(k.lite, 255), tone(k.base, 255), tone(k.dark, 255)], RIM = [tone(k.rim, 235), tone(k.rim, 150)], EDGE = [tone(k.lite, 130), tone(k.base, 70)], FILL = tone(k.base, 150);
+  const line = [], inner = fill > 0 ? -bw : -1.5;
   // only the band round the line is ever painted: walk each row's two spans of it, not the whole square
   const rOut = rp + 2, rIn = rp - (fill > 0 ? bw : 0) - 2;
-  for (let y = 0; y < size; y++) {
-    const dy0 = y - c0;
-    if (Math.abs(dy0) > rOut) continue;
-    const xo = Math.floor(Math.sqrt(rOut * rOut - dy0 * dy0));
-    const xi = rIn > Math.abs(dy0) ? Math.max(0, Math.ceil(Math.sqrt(rIn * rIn - dy0 * dy0)) - 1) : -1;
-    for (let x = Math.max(0, c0 - xo); x <= Math.min(size - 1, c0 + xo); x++) {
-    if (xi >= 0 && Math.abs(x - c0) < xi) { x = c0 + xi - 1; continue; }
-    const dx = x - c0, dy = dy0, dist = Math.sqrt(dx * dx + dy * dy), dd = dist - rp;
-    const lit = dist > 0 ? -(dx + dy) / (dist * 1.4142) : 0;     // +1 upper left
-    if (Math.abs(dd) <= 0.5) {
-      put(x, y, lit > 0.35 ? k.lite : lit < -0.35 ? k.dark : k.base, 255);
-      line.push([x, y, Math.atan2(dy, dx), dx, dy]);
-    } else if (dd > 0.5 && dd <= 1.5) {
-      put(x, y, k.rim, lit < -0.2 ? 235 : 150);                    // the tinted shade line, heavier lower right
-    } else if (dd < -0.5 && dd >= -1.5) {
-      if (lit > 0.45) put(x, y, k.lite, 130);                     // the lit edge, upper left
-      else put(x, y, k.base, 70);
-    } else if (fill > 0 && dd < -1.5 && -dd <= bw) {
-      const f = 1 - (-dd - 1.5) / bw;                             // 1 at the line, 0 inward
-      if (f * f * 0.85 * fill > (BAYER[((y & 3) << 2) | (x & 3)] + 0.5) / 16) put(x, y, k.base, 150);
+  const row = (y) => {
+    const dy = y - c0;
+    if (Math.abs(dy) > rOut) return;
+    const xo = Math.floor(Math.sqrt(rOut * rOut - dy * dy));
+    const xi = rIn > Math.abs(dy) ? Math.max(0, Math.ceil(Math.sqrt(rIn * rIn - dy * dy)) - 1) : -1;
+    for (let x = Math.max(0, c0 - xo), end = Math.min(size - 1, c0 + xo); x <= end; x++) {
+      if (xi >= 0 && Math.abs(x - c0) < xi) { x = c0 + xi - 1; continue; }
+      const dx = x - c0, dist = Math.sqrt(dx * dx + dy * dy), dd = dist - rp;
+      if (dd > 1.5 || dd < inner) continue;
+      if (dd < -1.5) {
+        const f = 1 - (-dd - 1.5) / bw;                             // 1 at the line, 0 inward
+        if (f * f * 0.85 * fill > (BAYER[((y & 3) << 2) | (x & 3)] + 0.5) / 16) D32[y * size + x] = FILL;
+        continue;
+      }
+      const lit = dist > 0 ? -(dx + dy) / (dist * 1.4142) : 0;     // +1 upper left
+      if (Math.abs(dd) <= 0.5) {
+        D32[y * size + x] = LINE[lit > 0.35 ? 0 : lit < -0.35 ? 2 : 1];
+        line.push([x, y, Math.atan2(dy, dx), dx, dy]);
+      } else D32[y * size + x] = dd > 0.5 ? RIM[lit < -0.2 ? 0 : 1]        // the tinted shade line, heavier lower right
+        : EDGE[lit > 0.45 ? 0 : 1];                                         // the lit edge, upper left
     }
-    }
-  }
+  };
+  for (let y = 0; y < size; y++) row(y);
   cx.putImageData(img, 0, 0);
   line.sort((a, b) => a[2] - b[2]);
   hit = { cv, c0, line, n: line.length, rp };

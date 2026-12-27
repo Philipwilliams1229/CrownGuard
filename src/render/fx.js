@@ -12,7 +12,7 @@
 
 import { PX, INK_LINE, inkOutline, hash } from "./paint.js";
 import { inkTint } from "./inktint.js";
-import { drawFireGround, drawLavaFlames } from "./flames.js";
+import { drawFireGround, drawLavaFlames, lavaFlameJob } from "./flames.js";
 import { hasRig, rigFrame } from "./rigs.js";
 import { onHeroStyle } from "./pix/pixrigs.js";
 import { canvasFont, typeEpoch } from "../ui/fonts.js";
@@ -88,6 +88,18 @@ const vnoise = (x, y, cell, seed) => {
   const h = (i, j) => hash(gx + i + s, gy + j);
   return (h(0, 0) * (1 - fx) + h(1, 0) * fx) * (1 - fy) + (h(0, 1) * (1 - fx) + h(1, 1) * fx) * fy;
 };
+// the same noise for a whole painting: each lattice point is asked for dozens of times, so it is worked out once.
+// (x, y) must stay within x0..x1, y0..y1
+const noiseOver = (x0, y0, x1, y1, cell, seed) => {
+  const ax = Math.floor(x0 / cell), ay = Math.floor(y0 / cell), W = Math.floor(x1 / cell) - ax + 2, H = Math.floor(y1 / cell) - ay + 2, s = Math.floor(seed * 977), L = new Float64Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) L[j * W + i] = hash(ax + i + s, ay + j);
+  return (x, y) => {
+    const gx = Math.floor(x / cell), gy = Math.floor(y / cell), k = (gy - ay) * W + gx - ax;
+    let fx = x / cell - gx, fy = y / cell - gy;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    return (L[k] * (1 - fx) + L[k + 1] * fx) * (1 - fy) + (L[k + W] * (1 - fx) + L[k + W + 1] * fx) * fy;
+  };
+};
 const easeOut = (t) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 2;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 // the life an effect started with (the engine only counts ttl down)
@@ -103,11 +115,12 @@ const ball = (G, cx, cy, r, tones, seed, dens = 1, wk = 0.5, wl = 0.5) => {
   if (r < 0.8) return;
   const x0 = Math.floor(cx - r * 1.15), x1 = Math.ceil(cx + r * 1.15);
   const y0 = Math.floor(cy - r * 1.15), y1 = Math.ceil(cy + r * 1.15);
-  const n = tones.length, cell = Math.max(2, r * 0.5);
+  const n = tones.length, lumps = noiseOver(x0, y0, x1, y1, Math.max(2, r * 0.5), seed);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r;
     const d = Math.sqrt(dx * dx + dy * dy);
-    const edge = 0.8 + 0.32 * vnoise(x, y, cell, seed);
+    if (d > 1.13) continue;                           // (past the biggest lump)
+    const edge = 0.8 + 0.32 * lumps(x, y);
     if (d > edge) continue;
     if (dens < 1 && bay(x & 1023, y & 1023) >= dens) continue;
     const k = d / edge, l = -(dx * 0.55 + dy * 0.64);
@@ -170,11 +183,13 @@ const cloud = (G, puffs, tones, seed, o = {}) => {
     const cell = Math.max(2, r * 0.45);
     const bx0 = Math.max(x0, Math.floor(px - r * 1.14)), bx1 = Math.min(x1, Math.ceil(px + r * 1.14));
     const by0 = Math.max(y0, Math.floor(py - r * 1.14)), by1 = Math.min(y1, Math.ceil(py + r * 1.14));
+    if (bx1 < bx0 || by1 < by0) continue;
+    const lumps = noiseOver(bx0, by0, bx1, by1, cell, seed + i);
     for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
       const d = Math.hypot(x + 0.5 - px, y + 0.5 - py) / r;
       const j = (y - y0) * w + (x - x0);
       if (d > 1.14 || 1.14 - d <= depth[j]) continue;       // can't beat what's there
-      const v = 0.84 + 0.3 * vnoise(x, y, cell, seed + i) - d;
+      const v = 0.84 + 0.3 * lumps(x, y) - d;
       if (v > depth[j]) { depth[j] = v; owner[j] = i; }
     }
   }
@@ -1426,10 +1441,16 @@ const topAt = (u) => {
 };
 // a shard jutting from a flank: [side, height (0..1), half-height, reach]
 const SHELL_SHARDS = [[-1, 0.46, 0.1, 0.2], [1, 0.68, 0.08, 0.16], [1, 0.2, 0.06, 0.1]];
+// (the ice itself stands still while the glint runs over it: each size's pixels are kept, [alpha, tone] a pixel, and its other
+// steps lay them again. Forty foes frozen at one stroke baked twenty shells in that frame)
+const ICED = new Map();
 const iceShell = (wb, hb, f) => hmemo(((wb * 64 + hb) * 8 + f) * 8 + 4, () => {
   const thaw = f === FRZ_N, w = wb * PX, h = hb * PX, rx = w / 2, ry = Math.max(3, rx * 0.34);
   const G = grid(w * 1.3 + 6, h * 1.05 + ry + 8), cx = G.W / 2, base = G.H - Math.ceil(ry * 0.6) - 3;
   const sh = thaw ? 0.9 : 1;
+  const old = thaw ? null : ICED.get(wb * 64 + hb), still = thaw || old ? null : new Uint16Array(G.W * G.H), lay = (x, y, k, a) => { G.set(x, y, k, a); if (still) still[y * G.W + x] = a * 8 + ICE.indexOf(k) + 1; };
+  if (old) for (let i = 0; i < old.length; i++) { if (old[i]) G.set(i % G.W, (i / G.W) | 0, ICE[(old[i] & 7) - 1], old[i] >> 3); }
+  else {
   // the flanks, row by row: a little ragged, with the shards
   const flank = (y, side) => {
     const v = (base - y) / h;
@@ -1437,13 +1458,11 @@ const iceShell = (wb, hb, f) => hmemo(((wb * 64 + hb) * 8 + f) * 8 + 4, () => {
     for (const [sd, vh, hh, reach] of SHELL_SHARDS) if (sd === side && Math.abs(v - vh) < hh) u = Math.max(u, 1 + reach * (1 - Math.abs(v - vh) / hh));
     return u;
   };
-  const inside = (x, y) => {
-    const u = (x + 0.5 - cx) / rx;
-    if (u < -flank(y, -1) || u > flank(y, 1)) return false;
-    const uc = Math.max(-1, Math.min(1, u));
-    const bot = base + ry * 0.6 * Math.sqrt(1 - uc * uc), top = base - h * topAt(uc) * sh;
-    return y + 0.5 >= top && y + 0.5 <= bot;
-  };
+  // (which pixels are ice, worked out once: every pixel asks for its neighbours too, and a foe's first freezing took 80 ms)
+  const MW = G.W + 2, ice = new Uint8Array(MW * (G.H + 2)), inside = (x, y) => ice[(y + 1) * MW + x + 1] === 1;
+  const span = []; for (let x = -1; x <= G.W; x++) { const u = (x + 0.5 - cx) / rx, uc = Math.max(-1, Math.min(1, u)); span.push([u, base - h * topAt(uc) * sh, base + ry * 0.6 * Math.sqrt(1 - uc * uc)]); }
+  for (let y = -1; y <= G.H; y++) { const l = -flank(y, -1), r = flank(y, 1); for (let x = -1; x <= G.W; x++) { const [u, top, bot] = span[x + 1]; if (u >= l && u <= r && y + 0.5 >= top && y + 0.5 <= bot) ice[(y + 1) * MW + x + 1] = 1; } }
+  const rimeN = noiseOver(0, 0, G.W, G.H, 5, wb + hb);
   for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) {
     if (!inside(x, y)) continue;
     const u = (x + 0.5 - cx) / rx, v = (base - y) / h, b = bay(x, y);
@@ -1457,7 +1476,7 @@ const iceShell = (wb, hb, f) => hmemo(((wb * 64 + hb) * 8 + f) * 8 + 4, () => {
     else if (Math.abs(u - seamR) * rx < 0.6) { k = ICE[2]; a = 200; }
     else {
       // rime clouds the ice toward the ground and the rims; the heart is clear
-      const rime = 0.12 + (1 - v) * 0.42 + Math.max(0, Math.abs(u) - 0.55) * 0.9 + (vnoise(x, y, 5, wb + hb) - 0.5) * 0.5;
+      const rime = 0.12 + (1 - v) * 0.42 + Math.max(0, Math.abs(u) - 0.55) * 0.9 + (rimeN(x, y) - 0.5) * 0.5;
       const face = u < seamL ? 0 : u > seamR ? 2 : 1;
       if (b < rime) { k = face === 2 ? ICE[1] : ICE[0]; a = face === 2 ? 170 : 185; }
       else { k = face === 0 ? ICE[1] : face === 1 ? ICE[2] : ICE[3]; a = face === 1 ? 95 : 125; }
@@ -1466,12 +1485,14 @@ const iceShell = (wb, hb, f) => hmemo(((wb * 64 + hb) * 8 + f) * 8 + 4, () => {
     const st = (x - cx) + (base - y) * 0.45;
     if (!edgeL && !edgeR && v > 0.35 && ((st > -rx * 0.62 && st < -rx * 0.62 + 2) || (st > -rx * 0.2 && st < -rx * 0.2 + 1))) { k = ICE[0]; a = 220; }
     if (thaw && b >= 0.5) a = Math.round(a * 0.45);
-    G.set(x, y, k, a);
+    lay(x, y, k, a);
   }
   // a deep blue rim round the whole shell
   for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) {
     if (inside(x, y)) continue;
-    if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) G.set(x, y, ICE[4], 230);
+    if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) lay(x, y, ICE[4], 230);
+  }
+  if (still) { if (ICED.size > 47) ICED.delete(ICED.keys().next().value); ICED.set(wb * 64 + hb, still); }
   }
   if (thaw) {
     // cracks running down from the crown as it lets go
@@ -1611,15 +1632,22 @@ const groundSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
 // edge breathes and bubbles of many sizes swell and pop. Six looping frames.
 const POOL_F = 6;
 const LAVA_F = 16;           // = flames.js LAVA_STEPS (a literal: no top-level read across the import); the lava pool: 16 steps at 10 a second, the loop its flames run on (Effects Round 20 B, flames.js drawLavaFlames)
-const vor = (x, y, s, seed) => {
-  const gx = Math.floor(x / s), gy = Math.floor(y / s);
-  let d1 = 1e9, d2 = 1e9, id = 0, cx = 0, cy = 0;
-  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-    const ix = gx + i, iy = gy + j;
-    const px = (ix + 0.15 + 0.7 * hash(ix, iy + seed)) * s, py = (iy + 0.15 + 0.7 * hash(ix + 9, iy + seed)) * s, d = Math.hypot(x - px, y - py);
-    if (d < d1) { d2 = d1; d1 = d; id = ix * 57 + iy * 13; cx = px; cy = py; } else if (d < d2) d2 = d;
-  }
-  return { d1, d2, id, cx, cy };
+// broken plates: the nearest seed point to (x, y) and how far the next one is. The seeds of the whole painting are worked
+// out first (each pixel asks for nine), and one answer is written over the last
+const vorOver = (x0, y0, x1, y1, s, seed) => {
+  const ax = Math.floor(x0 / s) - 1, ay = Math.floor(y0 / s) - 1, W = Math.floor(x1 / s) - ax + 2, H = Math.floor(y1 / s) - ay + 2, PXS = new Float64Array(W * H), PYS = new Float64Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const ix = ax + i, iy = ay + j; PXS[j * W + i] = (ix + 0.15 + 0.7 * hash(ix, iy + seed)) * s; PYS[j * W + i] = (iy + 0.15 + 0.7 * hash(ix + 9, iy + seed)) * s; }
+  const V = { d1: 0, d2: 0, id: 0, cx: 0, cy: 0 };
+  return (x, y) => {
+    const gx = Math.floor(x / s), gy = Math.floor(y / s);
+    let d1 = 1e18, d2 = 1e18, at = 0, at2 = 0, id = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const ix = gx + i, iy = gy + j, k = (iy - ay) * W + ix - ax, dx = x - PXS[k], dy = y - PYS[k], d = dx * dx + dy * dy;
+      if (d < d1) { d2 = d1; at2 = at; d1 = d; id = ix * 57 + iy * 13; at = k; } else if (d < d2) { d2 = d; at2 = k; }
+    }
+    V.d1 = Math.hypot(x - PXS[at], y - PYS[at]); V.d2 = Math.hypot(x - PXS[at2], y - PYS[at2]); V.id = id; V.cx = PXS[at]; V.cy = PYS[at];
+    return V;
+  };
 };
 const poolBubble = (G, x, y, ph, rm, K, big) => {
   if (ph < 0.72) {
@@ -1637,11 +1665,12 @@ const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
   const R = rb * PX, ry = R * 0.62, seed = kind === "lava" ? 3 : kind === "plague" ? 8 : 4, t = f / (kind === "lava" ? LAVA_F : POOL_F), TOP = 18;
   const G = grid(2 * R + 14, 2 * ry + 10 + TOP), cx = G.W >> 1, cy = Math.round(ry + 5 + TOP);
   const ox = Math.cos(t * 6.283) * 2.6, oy = Math.sin(t * 6.283) * 2.6;
+  const mx = Math.ceil(R + 5), my = Math.ceil(ry + 5), jx = Math.cos(t * 6.283) * 4, jy = Math.sin(t * 6.283) * 4;
+  const noise = (cell, sd) => noiseOver(-mx - 8, -my - 8, mx + 8, my + 8, cell, sd), edgeN = noise(6, seed);
   const edgeOf = (x, y, breath) => {
-    const nx = (x + 0.5) / R, ny = (y + 0.5) / ry, jx = Math.cos(t * 6.283) * 4, jy = Math.sin(t * 6.283) * 4;
-    return Math.sqrt(nx * nx + ny * ny) + (vnoise(x + jx, y + jy, 6, seed) - 0.5) * 0.42 + breath * Math.sin(t * 6.283 + Math.atan2(ny, nx) * 2 + seed);
+    const nx = (x + 0.5) / R, ny = (y + 0.5) / ry, away = Math.sqrt(nx * nx + ny * ny) + (edgeN(x + jx, y + jy) - 0.5) * 0.42;
+    return away - Math.abs(breath) > 1.05 ? 2 : away + breath * Math.sin(t * 6.283 + Math.atan2(ny, nx) * 2 + seed);   // (well outside it: no need to ask how it breathes)
   };
-  const mx = Math.ceil(R + 5), my = Math.ceil(ry + 5);
   if (kind === "spores") {
     for (let y = -my - 2; y <= my + 2; y++) for (let x = -mx - 2; x <= mx + 2; x++) {
       const ed = edgeOf(x, y, 0.06); if (ed > 1.05) continue;
@@ -1658,13 +1687,13 @@ const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
     for (let k = 0; k < 3; k++) poolBubble(G, Math.round(cx + (hash(k, 51) - 0.5) * R), Math.round(cy + (hash(k, 52) - 0.5) * ry), (t + k / 3) % 1, 2 + (k % 2), SPORE, true);
     return { cv: G.done(), ax: cx, ay: cy };
   }
-  const K = kind === "lava" ? LAVA : ROT, cell = kind === "lava" ? 9.5 : 7.5;
+  const K = kind === "lava" ? LAVA : ROT, cell = kind === "lava" ? 9.5 : 7.5, churn = noise(4, kind === "lava" ? 17 : 13), plates = vorOver(-mx - 3 + 50, -my - 3 + 50, mx + 3 + 50, my + 3 + 50, cell, kind === "lava" ? 4 : 6);
   for (let y = -my; y <= my; y++) for (let x = -mx; x <= mx; x++) {
     const edge = edgeOf(x, y, 0.05); if (edge > 1) continue;
     const X = cx + x, Y = cy + y, up = x + y < 0, b = bay(x & 1023, y & 1023);
     if (kind === "lava") {
       if (edge > 0.9) { G.set(X, Y, up ? LAVA[4] : LAVA[5], 235); continue; }
-      const V = vor(x + ox + 50, y + oy + 50, cell, 4), crack = V.d2 - V.d1, ch = vnoise(x + ox * 2, y + oy * 2, 4, 17), plate = hash(V.id, 2) < 0.8;
+      const V = plates(x + ox + 50, y + oy + 50), crack = V.d2 - V.d1, ch = churn(x + ox * 2, y + oy * 2), plate = hash(V.id, 2) < 0.8;
       if (!plate || crack < 0.9) G.set(X, Y, crack < 0.9 && plate ? (ch > 0.6 ? LAVA[1] : LAVA[2]) : (ch > 0.7 ? LAVA[1] : ch > 0.45 ? LAVA[2] : LAVA[3]));
       else if (crack < 1.8) G.set(X, Y, up ? LAVA[3] : LAVA[4], 245);
       else {
@@ -1673,7 +1702,7 @@ const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
       }
     } else {
       if (edge > 0.88) { if (b < 0.55) G.set(X, Y, ROT[4], 190); continue; }
-      const V = vor(x + ox + 50, y + oy + 50, cell, 6), crack = V.d2 - V.d1, scum = hash(V.id, 5) < 0.62, ch = vnoise(x + ox * 2, y + oy * 2, 4, 13);
+      const V = plates(x + ox + 50, y + oy + 50), crack = V.d2 - V.d1, scum = hash(V.id, 5) < 0.62, ch = churn(x + ox * 2, y + oy * 2);
       if (!scum) G.set(X, Y, ch > 0.55 ? ROT[3] : ROT[4], 200);
       else if (crack < 1.1) G.set(X, Y, ROT[4], 200);
       else G.set(X, Y, up && crack < 2.4 ? ROT[0] : ch > 0.6 ? ROT[1] : ROT[2], 205);
@@ -1687,6 +1716,8 @@ const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
   return { cv: G.done(), ax: cx, ay: cy };
 });
 
+// a lava pool of radius r, every step of its loop with its flames, as jobs (warm.js: while Ysolde's Sunfall is still growing over her staff)
+export const lavaJobs = (r) => { const rb = r <= 24 ? Math.round(r / 4) * 4 : Math.round(r / 6) * 6; return Array.from({ length: LAVA_F * 2 }, (_, i) => (i & 1 ? lavaFlameJob(rb, i >> 1) : () => { poolSprite("lava", rb, i >> 1); })); };
 export const drawGround = (ctx, gr, time, tms) => {
   if (gr.kind === "fire") return drawFireGround(ctx, gr, time, tms);   // flames.js
   const r = Math.max(8, gr.r || 30);

@@ -42,6 +42,7 @@ const VOLLEY_SHAFTS = 6;
 import { drawStoop } from "./birds.js";
 import { drawMusketShot } from "./musketfx.js";
 import { drawRingFx } from "./rings.js";
+import { warmEffects } from "./warm.js";
 import { drawRangeRing } from "./rangering.js";
 import { collectRings } from "./ringflash.js";
 import { drawBreath, drawFireFront } from "./flames.js";
@@ -863,5 +864,6 @@ export function draw(g, canvas, bufRef) {
     sc.fillText("* PAUSED *", W / 2, H / 2);
     sc.restore();
   }
+  warmEffects(g);   // what this battle will ask for soon, painted in the quiet moments (warm.js)
   torn = null; SUN.board = false;   // (not kept: it would hold the whole canvas in memory after the battle is left)
 }
