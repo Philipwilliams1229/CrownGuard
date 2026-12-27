@@ -68,6 +68,9 @@ On main since 13:01 UTC the same day ("Map works great btw"); the changes below 
 **Housekeeping**
 24. The old fallback figures stay for now. 25. CLAUDE.md is split: a short main file and `notes/`.
 
+**Did the answers move the difficulty?** Practice players (8 of them, first tries won of 120), before the answers -> after: Greenwood 116 -> 118, Hollowfen 109 -> 112 (gave up on a level 1 -> 0),
+Iron Marches 110 -> 105 (gave up 2 -> 2). All within the dice. The Rimewater was not replayed. A robot played the built game at 874x402 and 1180x820: no faults.
+
 ## Not checked
 A real iPhone or iPad, Safari, the iOS app, sound, heat. After the first push: does GitHub Pages compress `figures-*.json`, and does an unchanged file keep its cached copy?
 Going back to the version before keeps every save; only a battle kept in mid-level loses its weather clock.

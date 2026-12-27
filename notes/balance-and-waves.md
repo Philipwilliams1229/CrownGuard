@@ -9,6 +9,7 @@ Split out of CLAUDE.md on 2026-12-27, word for word. How to measure the campaign
 - **Agreed with the owner:** an ordinary player wins most levels first try with 3-4 stars; no replays needed; real hordes, not a few tough foes; a change to stats outside the waves goes to the owner first.
 - Never send a wraith before about wave 9 of a level that teaches it. A Bombardier is never in a last wave.
 - After a hall's combat numbers change, rerun `bench-table.mjs`.
+- After the owner's rule answers of 2026-12-27 (fires stack, early horn 50...): Greenwood 118, Hollowfen 112, Iron 105 first tries won of 120, all within the dice of the runs before (116, 109, 110).
 
 **See also:** `art/briefs/balance-campaign.md` and `balance-<rime|hollow|iron>.md` (each chapter's report), `foes.md` and `foes-hollow-and-rime.md` (a foe's own numbers: orcs, bats, the necromancer, the new foes), `towers.md` (prices, each hall), `campaign-and-map.md` (gold, gifts, unlocks), `CODE-RULES.md` "Tests to run".
 
