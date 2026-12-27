@@ -162,10 +162,18 @@ ground, water, ruins and buildings (not tested by hand).
 - Dark scraps near an edge get repeated everywhere: clean the sample, not the boards.
 - A lab must import the game's modules statically, or it registers painters on a second copy and shows today's art.
 
-## The castle from above, three variations (2026-12-27; AWAITING THE OWNER'S PICK; 0 generations)
+## The castle from above, three variations (2026-12-27; PARKED: "I don't like any of them"; 0 generations)
 - Brief `art/briefs/castle-topdown.md`. Private Artifact "Three castles from above" (https://claude.ai/artifact/3Gm3nAk6Z6u2mVsKaTXJTw, comment boxes): 1 today's castle fixed, 2 looser (recommended), 3 a small gate fort in the wood.
 - **`concept/castle-td-kit.js`** is a height map seen from one camera (tops in plan, a south face as tall as the thing is high, a thin west band): roofs, walls, damage and the level's sun shadows all come from the heights, so
   no piece can show a front view. `concept/castle-td-live.js` `makeCastle({ plan, spots })` adds crews, flags, torches and the game's exports; `castle-td-1|2|3.js` are the drawings; `castle-td-tile.html` the tile test.
 - In the real game: `newcastle=td-1|td-2|td-3` in a `tools/shot.mjs` query (two queries a call; more time out). Page: `python3 art/maps/tools/page_castle_td.py shoot`, then `build <out> art/maps/tools/page_castle_td.json`, then `scripts/page-comments.py`.
 - Lessons: a hip roof seen from above reads as an envelope (use cones, or a gable whose ridge runs off the board with a stone gable end); kerbed square lawns read as hedge boxes; the yard must not be the road's colour.
 - If picked: some crews' feet move (each file's `spots`), so `src/data/castle.js` and the shots' starts follow; first bake 0.8-1.8 s in headless Chromium, to be cut; other chapters need their own ground; not seen in a battle, a storm or on a phone.
+
+## Five new castles in the round (2026-12-27; AWAITING THE OWNER'S PICK; 0 generations)
+- Owner: "Park it for now I don't like any of them. Actually give me five totally new takes. Make them so crazy good and detailed and perfect make no mistakes. Do whatever you want with the perspective." Brief `art/briefs/castle-five.md`; one Opus artist a castle.
+- **`concept/castle-3d-kit.js`** is a small 3D pixel renderer (its header is the manual): real solids seen from a slanted camera, painted in hard tones, with a shadow map from the level's sun, openings with depth, battlements over the men's legs, damage bitten out of the solids. `makeCastle3({ pitch, plan })` returns the game's own castle exports, so `newcastle=3d-<n>` in a `tools/shot.mjs` query shows one in the real game.
+- 1 Crown Citadel (cream, blue spires, waterfall) | 2 Lake Castle (drawbridge, copper roofs) | 3 Mountain Gate (cliffs, two stone knights) | 4 Walled Town | 5 Black Keep (gothic, violet windows): `concept/castle-3d-<1..5>.js`.
+- Page: `python3 art/maps/tools/page_castle_five.py shoot [castles] [pictures]`, then `build <out>` (words in `page_castle_five.json`), then `scripts/page-comments.py`.
+- Lessons: the flat plans failed because everything else on the maps stands up; stone people with faces do not read at board size (helms do); a low sun's long shadow must thin out before the painting's edge; keep crews 13 units apart (a man's merlons can cover his neighbour).
+- If one is picked: crew spots move (muzzles follow), the 1-3 s bake must be spread or done ahead, foes should vanish inside the arch (x ~736 today), other chapters need their own ground.

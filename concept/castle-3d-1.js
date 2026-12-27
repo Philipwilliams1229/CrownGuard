@@ -141,7 +141,8 @@ await Promise.all(["oakA", "oakB", "pine"].flatMap((k) => [0, 1, 2, 3].map(async
 // a tree standing at (bx, by) on ground z high: its picture gets that much empty foot, so it sorts by where it stands; a hidden ball throws its shadow
 const tree = (S, kind, i, bx, by, z) => {
   const im = IMG[kind]?.[i % 4]; if (!im) return; const p = Math.round(z * S.cs * 2), c = document.createElement("canvas"); c.width = im.width; c.height = im.height + p; const x = c.getContext("2d"); x.drawImage(im, 0, 0); S.sprite(c, bx, by, { flip: rnd(i, Math.round(by), 3) > 0.5, sink: 10 });
-  const f = S.at(bx, by, 0, z); f.ball(0, 0, 40, kind === "pine" ? 12 : 22, kind === "pine" ? 12 : 20, 18, { mat: "t1void" });
+  const f = S.at(bx, by, 0, z), V = { mat: "t1void", top: "t1void", notuft: true }; if (DAY.on && DAY.elev < 0.5) { kind === "pine" ? f.cyl(0, 0, 0, 13, 54, { ...V, r2: 1 }) : (f.cyl(0, 0, 0, 3, 26, V), f.ball(0, 0, 36, 20, 18, 15, V)); return; }   // a low sun: the whole tree throws it, from the foot up
+  f.ball(0, 0, 40, kind === "pine" ? 12 : 22, kind === "pine" ? 12 : 20, 18, { mat: "t1void" });
 };
 
 // a palette as the kit lays it under this hour's sun: [in the light, in shade]
@@ -154,9 +155,12 @@ const flow = (I) => {
   return { f, x: 640 + a / 2, y: 0, w: (x1 - a + 1) / 2, h: (y1 - b + 1) / 2, top: b / 2 };
 };
 
+const bay = (x, y) => [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][((y & 3) << 2) | (x & 3)] / 16;
 export const PITCH = 32;
 export const plan = (S, { gy, tier, ya, yb }) => {
   const up = gy >= 225, KA = up ? gy - 62 : gy + 216, KZ = 34, HA = up ? gy + 132 : gy - 58, HZ = up ? 20 : 16, BA = (up ? HA : KA) + 64;
+  // under a low sun its shadow thins out over the field in dithered steps instead of being cut at the painting's edge
+  let RR = null; const draw0 = S.render; S.render = () => { const R = RR = draw0(), c = R.shade.getContext("2d"), w = R.shade.width, im = c.getImageData(0, 0, w, R.shade.height), d = im.data; for (let k = 3, i = 0; k < d.length; k += 4, i++) if (d[k]) { const x = i % w, f = (R.x0 + x / 2 - 650) / 78; if (f < 1) d[k] = Math.max(0, Math.round((Math.floor(Math.max(0, f) * 5 + bay(x, Math.floor(i / w))) / 5) * d[k])); } c.putImageData(im, 0, 0); return R; };
   ROOFS = []; HURT = tier;
   // ---- the green hill ---- plateaus [x0, y0, x1, y1, height, fall west, south, north]
   const M = [[776, KA - 24, 860, KA + 6, KZ, 34, 26, 40], [782, HA - 22, 860, HA + 4, HZ, 30, 22, 34]];
@@ -203,9 +207,9 @@ export const plan = (S, { gy, tier, ya, yb }) => {
   let live = null; const stamps = (c) => { const cv = c.canvas, k = cv.getContext("2d"), I = k.getImageData(0, 0, cv.width, cv.height), d = I.data, w = cv.width, [G1, G2] = worn(PAL.grass), dim = new Set([PAL.grass[0].join(), ...[0, 1, 2].flatMap((i) => [G1[i].join(), G2[i].join()])]), hit = [];
     for (let q = w * 4; q < d.length - w * 4; q += 4) if (d[q + 3] && dim.has(`${d[q]},${d[q + 1]},${d[q + 2]}`) && (!d[q - 1] || !d[q + 7] || !d[q - w * 4 + 3] || !d[q + w * 4 + 3])) hit.push(q);
     // the hill's outer grass thins into the meadow, pixel by pixel
-    { const N = 26, far = new Uint8Array(w * cv.height).fill(255), Gs = new Set([...G1, ...G2].map((q) => q.join())), hh = cv.height; let ring = []; for (let k2 = 0; k2 < far.length; k2++) if (!d[k2 * 4 + 3]) { far[k2] = 0; ring.push(k2); }
+    { const N = 26, far = new Uint8Array(w * cv.height).fill(255), G3 = new Set(G2.map((q) => q.join())), warm = DAY.on ? DAY.warm : 0, sd = warm ? RR.shade.getContext("2d").getImageData(0, 0, w, cv.height) : null, Gs = new Set([...G1, ...G2, ...PAL.grass].map((q) => q.join())), hh = cv.height; let ring = []; for (let k2 = 0; k2 < far.length; k2++) if (!d[k2 * 4 + 3]) { far[k2] = 0; ring.push(k2); }
       for (let n = 1; n <= N && ring.length; n++) { const nx = []; for (const k2 of ring) for (const m of [k2 - 1, k2 + 1, k2 - w, k2 + w]) if (m >= 0 && m < far.length && far[m] === 255) { const x = m % w; if (x === 0 || x === w - 1) continue; if (!Gs.has(`${d[m * 4]},${d[m * 4 + 1]},${d[m * 4 + 2]}`)) continue; far[m] = n; nx.push(m); } ring = nx; }
-      for (let k2 = 0; k2 < far.length; k2++) { const n = far[k2]; if (!n || n === 255) continue; const x = k2 % w, y = (k2 - x) / w; if (inSea(738, ya + y / 2, 0)) continue; const v = lump(x, y, 9, 33) * 0.55 + rnd(x >> 1, y, 34) * 0.45; if (v > (n / N) * 1.05) d[k2 * 4 + 3] = 0; } }
+      for (let k2 = 0; k2 < far.length; k2++) { const n = far[k2]; if (!n || n === 255) continue; const x = k2 % w, y = (k2 - x) / w; if (inSea(738, ya + y / 2, 0)) continue; const v = lump(x, y, 9, 33) * 0.55 + rnd(x >> 1, y, 34) * 0.45; if (v > (n / N) * 1.05) { const q = k2 * 4; if (sd && !sd.data[q + 3] && G3.has(`${d[q]},${d[q + 1]},${d[q + 2]}`)) { sd.data[q] = 14 + DAY.shade[0] * 0.3 * warm; sd.data[q + 1] = 34; sd.data[q + 2] = 26 + DAY.shade[2] * 0.4 * warm; sd.data[q + 3] = 92 + 26 * warm; } d[q + 3] = 0; } } if (sd) RR.shade.getContext("2d").putImageData(sd, 0, 0); }
     // surf at the headland's foot
     for (let y = 1; y < cv.height - 1; y++) if (inSea(738, ya + y / 2, 0) && ya + y / 2 < 720) { let x = 170; while (x < w && !d[(y * w + x) * 4 + 3]) x++; const n = 1 + Math.floor(lump(3, y, 5, 28) * 7); for (let i = 1; i <= n; i++) { const q = (y * w + x - i) * 4, t = PAL.t1fall[i === n ? 5 : rnd(x - i, y, 29) > 0.35 ? 7 : 6]; if (i < 3 || rnd(i, y, 30) > 0.4) { d[q] = t[0]; d[q + 1] = t[1]; d[q + 2] = t[2]; d[q + 3] = 255; } } }
     for (const q of hit) if (!inSea(738, ya + q / 4 / w / 2, 0)) { d[q] = G1[4][0]; d[q + 1] = G1[4][1]; d[q + 2] = G1[4][2]; } k.putImageData(I, 0, 0); live = flow(I); if (live) live.y = ya + live.top; };
