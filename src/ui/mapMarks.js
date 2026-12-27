@@ -16,8 +16,8 @@ import { LEVELS as PLACED, ROADS, labelBox, LABEL_FONT, BANNER_AT } from "./worl
 import { CHAPTERS, isUnlocked } from "../data/campaign.js";
 import { MAX_STARS } from "../data/profile.js";
 import { inSight } from "./mapVeil.js";
-import { starPixels } from "./starArt.js";
-import { flagPixels, shieldPixels, FLAG_FRAMES } from "./markerArt.js";
+import { starPixels, MAP_STAR as STAR_N } from "./starArt.js";
+import { flagPixels, shieldPixels, FLAG_FRAMES, FLAG_STYLE, SHIELD_STYLE } from "./markerArt.js";
 import { crestPixels, CHAPTER_COL } from "./chapterArt.js";
 import { canvasFont, typeEpoch } from "./fonts.js";
 import { release } from "../render/release.js";
@@ -26,9 +26,9 @@ const LINE = "#241a26", GOLDL = "#f2cf4a";
 // the crown's ribbons: Sir Aldric's royal blue and gold (owner, 2026-12-21; they were red)
 const OPEN_CLOTH = { cloth: "#2b4c8e", lt: "#3f6abb", dk: "#1f396b", fold: "#101a35", gold: "#d8b34a", ink: "#f6e2a0" };
 const SHUT_CLOTH = { cloth: "#5c5c6c", lt: "#74748a", dk: "#44444f", fold: "#2e2e38", gold: "#8a8a98", ink: "#c8c8d4" };
-// The markers (owner's picks, 2026-11-26: the waving flag, the studded shields) and the small star of the War Room.
-const FLAG_STYLE = 2, SHIELD_STYLE = 3, FLAG_MS = 160;
-const STAR_N = 15, STAR_W = 6.2, STAR_STEP = 5.7;
+// the waving flags' pace, and the small star of the War Room
+const FLAG_MS = 160;
+const STAR_W = 6.2, STAR_STEP = 5.7;
 // where the fen's lights wander: [x, y, delay]
 const WISPS = [[1220, 1168, 0], [1172, 1222, 0.7], [1110, 1240, 1.3], [1066, 1302, 0.4], [990, 1306, 1.8], [905, 1268, 1.1], [815, 1306, 2.2],
   [722, 1272, 0.9], [706, 1214, 1.6], [790, 1186, 2.5], [872, 1172, 0.2]];
@@ -215,11 +215,11 @@ export function makeMarks(canvas) {
       sel: PLACED.find((lv) => lv.id === sel && lv.id !== hidden) || null,
     };
     L.chevron = !!L.front && !far && labelBox(L.front).y > L.front.pos[1] - 25;
-    epoch = typeEpoch();
+    if (epoch !== typeEpoch()) { for (const b of TAGS.values()) release(b.cv); TAGS.clear(); epoch = typeEpoch(); }   // (new faces: every ribbon is lettered afresh)
   };
   const paint = (now) => {
     const { z, ox, oy, cw, ch } = C, t = now / 1000, settled = now - moved > SETTLE;
-    let busy = false, soon = false, fresh = 0;   // busy: something in view moves; soon: a ribbon wants baking afresh
+    let busy = false, soon = false, spent = 0;   // busy: something in view moves; soon: a ribbon wants baking afresh; spent: ms this frame has gone on baking
     const X = (x) => ox + x * z, Y = (y) => oy + y * z;
     const inView = (o, m = 0) => X(o.x + o.w + m) > 0 && X(o.x - m) < cw && Y(o.y + o.h + m) > 0 && Y(o.y - m) < ch;
     const put = (im, o, sx) => {   // on whole px, so a still picture never shimmers
@@ -236,12 +236,11 @@ export function makeMarks(canvas) {
     const tagged = (o) => {
       let b = TAGS.get(o.key);
       const s = z * (o.big || 1);
-      if (b && Math.abs(b.s - s) > 1e-4) { if ((settled || b.s < s * 0.6 || b.s > s * 2) && fresh < 8) { release(b.cv); b = null; } else soon = true; }
+      if (b && Math.abs(b.s - s) > 1e-4) { if ((settled || b.s < s * 0.6 || b.s > s * 2) && spent < 6) { release(b.cv); b = null; } else soon = true; }   // (6 ms of baking a frame: the rest, stretched meanwhile, on the next)
       if (!b) {
-        fresh++;
-        const cv = document.createElement("canvas"), k = o.big || 1; cv.width = Math.max(1, Math.round((o.w / k) * s)); cv.height = Math.max(1, Math.round((o.h / k) * s));
+        const t0 = performance.now(), cv = document.createElement("canvas"), k = o.big || 1; cv.width = Math.max(1, Math.round((o.w / k) * s)); cv.height = Math.max(1, Math.round((o.h / k) * s));
         const c = cv.getContext("2d"); o.draw(pen(c, s, o.x0 ?? o.x, o.y0 ?? o.y), c, s);
-        TAGS.set(o.key, b = { cv, s });
+        TAGS.set(o.key, b = { cv, s }); spent += performance.now() - t0;
       }
       b.at = now;
       put(b.cv, o, Math.abs(b.s - s) > 1e-4);
@@ -313,7 +312,7 @@ export function makeMarks(canvas) {
     // called every frame the browser gives: paints only when something in view has moved on
     tick(now) {
       if (!C || !L || now - last < 1000 / TICK - 3) return;
-      if (epoch !== typeEpoch()) { for (const b of TAGS.values()) release(b.cv); TAGS.clear(); lay(); paint(now); }
+      if (epoch !== typeEpoch()) { lay(); paint(now); }
       else if (L.busy || (L.soon && now - moved > SETTLE)) paint(now);
     },
     stop() { for (const b of TAGS.values()) release(b.cv); TAGS.clear(); release(canvas); C = null; },

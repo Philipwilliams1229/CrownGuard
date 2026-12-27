@@ -17,10 +17,10 @@ await Promise.all(Array.from({ length: N }, async (_, k) => {
     const M = await import("/src/ui/worldMap.js"), { LEVELS } = await import("/src/data/campaign.js"), res = [];
     for (const c of cases) {
       const cv = document.createElement("canvas"), v = { w: 700, h: 500 }, progress = { cleared: Object.fromEntries(LEVELS.slice(0, c.won).map((l) => [l.id, true])) };
-      let want = true; const land = M.makeLand(cv, () => { want = true; });
+      let want = true, up = false; const land = M.makeLand(cv, () => { want = true; });
       const last = LEVELS[c.won - 1], cam = c.ms == null ? c : { x: last.pos[0], y: last.pos[1], z: 2.4 }, opening = c.ms == null ? null : { id: last.id, ms: c.ms };
-      const t0 = performance.now(); let still = 0;   // until nothing new has landed for a while
-      while (performance.now() - t0 < 25000 && still < 12) { if (want) { want = false; still = land.draw(v, cam, progress, opening) ? 0 : 0; } else still = land.busy?.() ? 0 : still + 1; await new Promise((q) => setTimeout(q, 25)); }
+      const t0 = performance.now(); let still = 0;   // until nothing new has landed for a while (and not before there is anything to see: on a busy machine the first case of each page was hashed as bare sea)
+      while (performance.now() - t0 < 40000 && still < 30) { if (want) { want = false; up = land.draw(v, cam, progress, opening) || up; still = 0; } else still = !up || land.busy?.() ? 0 : still + 1; await new Promise((q) => setTimeout(q, 25)); }
       const d = cv.getContext("2d").getImageData(0, 0, 700, 500).data; let h = 2166136261; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d[i], 16777619);
       res.push([JSON.stringify(c), (h >>> 0).toString(16)]); land.stop();
     }

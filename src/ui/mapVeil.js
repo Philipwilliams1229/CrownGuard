@@ -58,6 +58,10 @@ function local() {
   pump();
 }
 const QUIET = 8000;
+// gone quiet: a sum still waited for, and not a word from the worker for all of QUIET. (A phone put away stops the worker too, and on
+// waking the page may look before the worker has had a turn: a wait that ran far over its time is waited again, or every later sum of
+// this launch would run on the page)
+const watch = (n) => { const t0 = performance.now(); setTimeout(() => { if (!WORK || !WAITING.has(n)) return; if (HEARD >= t0 || performance.now() - t0 > QUIET + 1500) watch(n); else local(); }, QUIET); };
 const answered = (n, out) => { const w = WAITING.get(n); if (!w) return; WAITING.delete(n); w.then(out); };
 function pump() {
   if (LOCAL.on || !LOCAL.queue.length) return;
@@ -67,6 +71,7 @@ function pump() {
     if (m?.t === "warm") core.warm();
     else if (m && WAITING.has(m.n)) {
       if (m.t === "tile") answered(m.n, core.tile(m.spec, m.px, m.c, m.r));
+      else if (m.t === "rose") answered(m.n, core.rose(m.px));
       else {
         const it = (m.it ??= core.soak(m.spec0, m.spec1, m.i, m.px)), t0 = performance.now(); let s;
         do s = it.next(); while (!s.done && performance.now() - t0 < 8);
@@ -79,7 +84,7 @@ function pump() {
 function tell(m) { if (LOCAL) { if (m.t === "drop") core.drop(); else { LOCAL.queue.push(m); pump(); } } else WORK?.postMessage(m); }
 function ask(m, then) {
   const n = m.n = ++SERIAL; WAITING.set(n, { m, then }); tell(m);
-  if (WORK) { const t0 = performance.now(); setTimeout(() => { if (WORK && WAITING.has(n) && HEARD < t0) local(); }, QUIET); }
+  if (WORK) watch(n);
   return n;
 }
 
@@ -102,7 +107,7 @@ function make(id, progress, px) {
       const c = cv.getContext("2d"), im = c.createImageData(o.RW, o.RH), out = new Uint32Array(im.data.buffer);
       for (let k = 0; k < out.length; k++) out[k] = o.SOAK[k] ? o.old[k] : o.now[k];
       c.putImageData(im, 0, 0);
-      JOB = { id, ...o, damp: DAMP[STOPS[i].chapter.id] || DAMP.greenwood, cv, c, im, out, was: 0 };
+      JOB = { id, ...o, damp: DAMP[STOPS[i].chapter.id] || DAMP.greenwood, cv, c, im, out, turn: 0 };
     }
     news();
   });
@@ -127,11 +132,16 @@ const DAMP = { greenwood: [104, 136, 78], rime: [134, 164, 190], hollow: [112, 1
 const GONE = new Uint16Array(DRY + 1), TINT = new Uint16Array(DRY + 1);
 for (let i = 0; i <= DRY; i++) { const k = i / DRY, e = k * k * (3 - 2 * k); GONE[i] = Math.round(e * 16) * 16; TINT[i] = Math.round(Math.min(1, k / 0.14) * (1 - 0.75 * k) * 10) * 13; }
 const JIT = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v * 5 - 38);   // (the steps are dithered into each other)
+// half the rows of blocks a frame, turn about: a spot changes tone every 40 ms or so, so a row a frame behind shows nowhere, and it is
+// the map's dearest moment (the camera on the move over it). After a jump, every one
 function soakTo(J, ms) {
-  const { RW, RH, old, now, SOAK, wet, out, damp } = J, back = ms < J.was;
-  for (const [bx, by, lo, hi] of J.blocks) {
-    if (!back && (ms < lo || J.was > hi + DRY + 40)) continue;
-    const x1 = Math.min(RW, bx + BLOCK), y1 = Math.min(RH, by + BLOCK);
+  const { RW, RH, old, now, SOAK, wet, out, damp } = J; J.turn ^= 1;
+  let rx = -1, ry = 0, rx1 = 0, ry1 = 0;   // the run of neighbouring blocks waiting to be laid down in one go
+  const lay = () => { if (rx >= 0) J.c.putImageData(J.im, 0, 0, rx, ry, rx1 - rx, ry1 - ry); };
+  for (const B of J.blocks) {
+    const bx = B[0], by = B[1], was = B[4] || 0;   // (was: the moment it was last brought up to)
+    if (ms === was || (ms > was && (ms < B[2] || was > B[3] + DRY + 40 || (((by / BLOCK) & 1) === J.turn && ms - was < 30)))) continue;
+    const x1 = Math.min(RW, bx + BLOCK), y1 = Math.min(RH, by + BLOCK); B[4] = ms;
     for (let y = by; y < y1; y++) for (let x = bx, o = y * RW + bx; x < x1; x++, o++) {
       const t = SOAK[o]; if (!t) continue;
       const age = ms - t;
@@ -146,9 +156,10 @@ function soakTo(J, ms) {
       const ca = c >>> 24;
       out[o] = (((ca + (((na - ca) * k) >> 8)) << 24) | (b << 16) | (G << 8) | r) >>> 0;
     }
-    J.c.putImageData(J.im, 0, 0, bx, by, x1 - bx, y1 - by);
+    if (rx < 0 || by !== ry || bx !== rx1) { lay(); rx = bx; ry = by; ry1 = y1; }
+    rx1 = x1;
   }
-  J.was = ms;
+  lay();
 }
 
 // ---- the tiles ----
@@ -173,8 +184,11 @@ function fetchNext(spec) {
 }
 const asked = (k) => { for (const n of FLIGHT) { const m = WAITING.get(n)?.m; if (m && `${m.px}|${m.c}|${m.r}` === k) return true; } return false; };
 const coarseAll = () => { const o = []; for (let r = 0; r < rows(1); r++) for (let c = 0; c < cols(1); c++) if (!TILES.has(`1|${c}|${r}`) && !asked(`1|${c}|${r}`)) o.push([1, c, r]); return o; };
-// the whole continent coarse, ahead of time
-function prime(progress) { const spec = specNow(progress); rekey(spec); WANTED = coarseAll(); fetchNext(spec); }
+// the whole continent coarse, ahead of time: first the country the map will open on (the next stop's)
+function prime(progress) {
+  const spec = specNow(progress), at = STOPS[spec.ahead.indexOf(true)]?.pos || STOPS[0].pos, off = ([, c, r]) => Math.hypot((c + 0.5) * TS - at[0], (r + 0.5) * TS - at[1]);
+  rekey(spec); WANTED = coarseAll().sort((a, b) => off(a) - off(b)); fetchNext(spec);
+}
 // the slow sums, done ahead (the title screen, once lands.png is in)
 export function warmVeil(lands, progress) {
   start(lands); tell({ t: "warm" });
@@ -218,7 +232,21 @@ export function drawVeil(g, { z, ox, oy, cw, ch, best }, { lands, progress, open
   fetchNext(spec);
   let fine = 0; for (const t of TILES.values()) if (t.px > 1) fine++;
   for (const [k, t] of TILES) { if (fine <= KEEP) break; if (t.px > 1 && !seen.has(k)) { if (t.cv) release(t.cv); TILES.delete(k); fine--; } }
+  if (!FLIGHT.size && !MAKING && !WANTED.length) roseAt(best, true);
   return ok;
 }
+// ---- the compass rose in paint (mapChart.js drawRose) ----
+// asked for once it is in view, or as soon as nothing else is wanted (drawVeil's last line), so that it is there before that; another
+// sharpness stands in while the right one is on its way
+const ROSES = new Map();   // px -> its picture (null: on its way)
+export function roseAt(px, inView) {
+  const r = ROSES.get(px); if (r) return r;
+  if (r === undefined && (WORK || LOCAL) && inView) {
+    ROSES.set(px, null);
+    ask({ t: "rose", px }, (q) => { const cv = document.createElement("canvas"); cv.width = q.W; cv.height = q.H; cv.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(q.o.buffer), q.W, q.H), 0, 0); ROSES.set(px, { ...q, o: null, cv }); news(); });
+  }
+  let near = null; for (const q of ROSES.values()) if (q && (!near || q.px > near.px)) near = q;
+  return near;
+}
 // something still to come
-export const veilBusy = () => FLIGHT.size > 0 || !!MAKING || WANTED.length > 0;
+export const veilBusy = () => FLIGHT.size > 0 || !!MAKING || WANTED.length > 0 || [...ROSES.values()].includes(null);

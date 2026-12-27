@@ -1,4 +1,4 @@
-// Does the campaign map still behave? Taps, drags, keyboard, zoom, the march after a win, leaving and coming back. Exit 1 on a failure.
+// Does the campaign map still behave? Taps, drags, keyboard, zoom, the march after a win, leaving and coming back, a turned device, a poor signal, a battle started over. Exit 1 on a failure.
 //   node scripts/map-check.mjs        (CG_DEV= the dev server, default http://127.0.0.1:5173)
 import { createRequire } from "node:module";
 const { chromium } = createRequire("/opt/node22/lib/node_modules/")("playwright");
@@ -38,5 +38,23 @@ await Promise.all([(async () => {
   const p = await page({ width: 844, height: 390 }, 5);
   const seen = async (ms) => { await p.evaluate((t) => window.__cgOpening({ id: "foxmere", ms: t }), ms); await p.waitForTimeout(250); return inked(p); };
   ok("a patch being painted in draws at every stage", (await Promise.all([await seen(0), await seen(1200), await seen(2700)])).every((v) => v > 50));
+  // a turned device keeps its pictures: not one frame of bare chart paper (#ddc293) over the held country (once it is all in)
+  await p.evaluate(() => { window.__cgOpening(null); window.__cgLook(330, 1190, 4);
+    const t = document.createElement("canvas"), g = t.getContext("2d", { willReadFrequently: true }); t.width = 40; t.height = 30; g.imageSmoothingEnabled = false;
+    window.__bare = () => { const l = [...document.querySelectorAll("canvas[aria-hidden]")].pop()?.previousElementSibling; if (!(l?.width > 1)) return 0; g.drawImage(l, 0, 0, 40, 30); const d = g.getImageData(0, 0, 40, 30).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 0xdd && d[i + 1] === 0xc2 && d[i + 2] === 0x93) n++; return Math.round(n / 12); }; });
+  await p.waitForFunction(() => window.__bare() === 0, null, { timeout: 30000 }); await p.waitForTimeout(500);
+  const bare = p.evaluate(() => new Promise((res) => { const t0 = performance.now(); let worst = 0; const f = () => { worst = Math.max(worst, window.__bare()); performance.now() - t0 < 2500 ? requestAnimationFrame(f) : res(worst); }; f(); }));
+  await p.setViewportSize({ width: 1024, height: 700 }); ok("a turned device shows no bare paper", (await bare) < 5, `${await bare}% at worst`);
+})(), (async () => {
+  // a poor signal: lands.png (whose land is whose) fails three times; the map comes up by itself all the same
+  const p = await (await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2 })).newPage(); let n = 0; await p.route(/lands\.png/, (r) => (n++ < 3 ? r.abort() : r.continue()));
+  await p.goto(BASE); await p.waitForFunction(() => window.__cg, null, { timeout: 60000 }); await p.waitForTimeout(2500); await p.evaluate(() => window.__cg.openMap()); await p.waitForTimeout(300);
+  ok("the map comes up by itself after a poor signal", await p.waitForFunction(() => !document.body.innerText.toUpperCase().includes("UNROLLING"), null, { timeout: 25000 }).then(() => true, () => false));
+  // a battle kept on this level: Start Over arms on the first tap, a tap elsewhere calls it off, two taps start it afresh
+  const over = () => p.evaluate(() => [...document.querySelectorAll("button")].find((x) => /start over|tap again/i.test(x.textContent))?.textContent), tap = () => p.click("button[data-arm=over]");
+  await p.evaluate(() => { const c = window.__cg; c.startLevel(c.levelById("gw1")); }); await p.waitForTimeout(600); await p.evaluate(() => { window.__cg.G.current.wave = 5; }); await p.waitForTimeout(400); await p.evaluate(() => window.__cg.openMap()); await p.waitForTimeout(1200);
+  const a0 = await over(); await tap(); await p.waitForTimeout(150); const a1 = await over(); await p.click("text=THE CAMPAIGN"); await p.waitForTimeout(150); const a2 = await over();
+  await tap(); await p.waitForTimeout(150); await tap(); await p.waitForTimeout(600); const g = await p.evaluate(() => [window.__cg.screen, window.__cg.G.current?.wave]);
+  ok("Start Over takes two taps", /start over/i.test(a0) && /tap again/i.test(a1) && /start over/i.test(a2) && g[0] === "game" && g[1] === 0, [a0, a1, a2, ...g].join(" | "));
 })()]);
 await b.close(); process.exit(bad ? 1 : 0);

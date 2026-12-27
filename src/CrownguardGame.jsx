@@ -541,7 +541,7 @@ export default function Crownguard() {
   const marchOn = (nxt) => {
     const from = level;
     openMap();
-    if (from && nxt) setArrive({ from: from.id, to: nxt.id });
+    if (from && nxt) setArrive({ from: from.id, to: nxt.id, first: award ? !!award.first : true });   // (only a first win paints its country in)
   };
   // The experience the halls earned in a campaign battle goes into the
   // profile when the battle ends or is left (data/towerxp.js). The ledger is
@@ -1307,6 +1307,7 @@ export default function Crownguard() {
           arrive={arrive}
           onBack={() => setScreen("home")}
           onWarRoom={() => setRoomOpen(true)}
+          hushed={roomOpen}
         />
         {treasuryRoom}
       </>

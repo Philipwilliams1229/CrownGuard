@@ -37,6 +37,7 @@ import { REALMS } from "../data/maps.js";
 import { W, H } from "../data/constants.js";
 import { coastOutline } from "../data/terrain.js";
 import WeatherBrief from "./WeatherBrief.jsx";
+import { useArm, ARMED } from "./HeroTalents.jsx";
 import { sunFor, SUN_POS } from "../data/sun.js";
 import { weatherFor } from "../data/weather-plan.js";
 import { Star } from "./Glyphs.jsx";
@@ -92,13 +93,17 @@ const safePad = (t, r, b, l) =>
 // phone the row hid the weather): he is changed in the battle before the
 // first horn (the hero's menu, "Change hero"). `onWarRoom` opens the War Room
 // (the game lays it over the map).
-// `arrive` ({ from, to } level ids): a level was just won — the map opens on
+// `arrive` ({ from, to } level ids, first): a level was just won — the map opens on
 // the site just left, the camera travels the road to the next, and its card
-// is there to choose from again.
-export default function CampaignMap({ progress, profile, resume, onResume, onStart, onBack, onWarRoom, arrive }) {
+// is there to choose from again. `first` false: a level already held was won
+// again, so its country stands open and only the camera travels.
+// `hushed`: something opaque lies over the whole map (the War Room), so
+// nothing on it need move.
+export default function CampaignMap({ progress, profile, resume, onResume, onStart, onBack, onWarRoom, arrive, hushed }) {
   const rating = (id) => profile?.stars?.[id] || 0;
   const [selId, setSelId] = useState(() => (arrive && levelById(arrive.to) ? arrive.to : currentLevel(progress).id));
   const [painted, setPainted] = useState(false);
+  const arm = useArm(3000);
   const sel = levelById(selId);
   // the open card's realm sets the music; March runs it on into the level
   const selFactionId = sel?.chapter.faction;
@@ -147,11 +152,11 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
   // what stands on it (mapMarks.js): `lookRef` is the campaign as it is drawn, a new object whenever it changes
   const marksRef = useRef(null), marks = useRef(null), lookRef = useRef(null);
   // the patch of the level just won, still shut when the map opens on it (mapVeil.js)
-  const opening = useRef(arrive && progress.cleared[arrive.from] ? { id: arrive.from, ms: 0 } : null);
+  const opening = useRef(arrive && arrive.first !== false && progress.cleared[arrive.from] ? { id: arrive.from, ms: 0 } : null);
   const wasOpening = useRef(!!opening.current);
-  // the next stop keeps back until the paint has reached it, then its road runs out to it and it pops up
+  // the next stop keeps back until the paint has reached it, then its road runs out to it and it pops up (one already held has stood there all along)
   const [nextIn, setNextIn] = useState(!opening.current);
-  const late = wasOpening.current ? arrive.to : null, hidden = nextIn ? null : late;
+  const late = wasOpening.current && !progress.cleared[arrive.to] ? arrive.to : null, hidden = nextIn ? null : late;
   progRef.current = progress;
 
   // ---- the camera over the continent ----
@@ -169,10 +174,12 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     ro.observe(el);
     return () => { ro.disconnect(); cancelAnimationFrame(raf); };
   }, [mode]);
-  const due = useRef(0);
+  const due = useRef(0), hush = useRef(false);
+  hush.current = !!hushed;
   const apply = () => {
     const el = worldRef.current, v = vRef.current, c = cam.current;
     if (!el || !v || !c) return;
+    if (due.current) { cancelAnimationFrame(due.current); due.current = 0; }   // (this draw is the one that was asked for: never two in a frame)
     const tx = Math.round(v.w / 2 - (c.x - MAP.x) * c.z), ty = Math.round(v.h / 2 - (c.y - MAP.y) * c.z);
     el.style.transform = `translate(${tx}px, ${ty}px) scale(${c.z})`;
     const now = performance.now(), st = lookRef.current;
@@ -182,18 +189,18 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
   // the land's canvas (a new one with each layout); a tile landing redraws it on the next frame
   useLayoutEffect(() => {
     if (!landRef.current) return;
-    let raf = 0;
-    land.current = makeLand(landRef.current, () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(apply); });
+    land.current = makeLand(landRef.current, () => schedule());
     marks.current = makeMarks(marksRef.current);
     if (lookRef.current) marks.current.set(lookRef.current);
     apply();
     // what moves on the map at rest (mapMarks.js paints only when something in view has moved on)
     let beat = requestAnimationFrame(function step(now) {
       beat = requestAnimationFrame(step);
+      if (hush.current) return;
       // (the road running out to the next stop is on the land's canvas; the paint soaking in redraws that already, as a rule)
       if (lookRef.current?.late && now - lookRef.current.lateAt < 700) schedule(); else marks.current?.tick(now);
     });
-    return () => { cancelAnimationFrame(raf); cancelAnimationFrame(beat); cancelAnimationFrame(due.current); due.current = 0; land.current?.stop(); marks.current?.stop(); land.current = marks.current = null; };
+    return () => { cancelAnimationFrame(beat); cancelAnimationFrame(due.current); due.current = 0; land.current?.stop(); marks.current?.stop(); land.current = marks.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
   const farRef = useRef(false);
@@ -231,7 +238,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     vRef.current = view;
     if (!cam.current) {
       const fromLv = arrive ? levelById(arrive.from) : null, toLv = arrive ? levelById(arrive.to) : null;
-      const z = closeZ(view), prev = fromLv ? posOf(fromLv) : LAST_FRONT && LAST_FRONT !== upTo.id ? posOf(levelById(LAST_FRONT)) : null;
+      const z = closeZ(view), prev = fromLv ? posOf(fromLv) : LAST_FRONT && LAST_FRONT !== upTo.id && progress.cleared[LAST_FRONT] ? posOf(levelById(LAST_FRONT)) : null;   // (a front not held is an older campaign's, started over since)
       const dest = toLv ? posOf(toLv) : frontPos;
       const at = prev || dest;
       cam.current = clampCam({ x: at[0], y: at[1], z }, view);
@@ -504,7 +511,9 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
   // a battle left unfinished on this level (data/checkpoint.js): picked back up
   // at its wave, or (the lesser button) started over from wave 1
   const resumeHere = !!(resume && sel && selUnlocked && resume.levelId === sel.id);
-  const marchLabel = resumeHere ? "Start Over" : selUnlocked ? (selCleared ? `Ride Out Again` : `March on ${sel.short || sel.name}`) : <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><LockIcon size={14} /> Sealed</span>;
+  const startOver = resumeHere && arm.is("over");   // (two taps, as every button that throws a battle away)
+  const start = () => (resumeHere ? arm.tap("over", () => onStart(sel)) : onStart(sel));
+  const marchLabel = startOver ? "Tap again to restart" : resumeHere ? "Start Over" : selUnlocked ? (selCleared ? `Ride Out Again` : `March on ${sel.short || sel.name}`) : <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><LockIcon size={14} /> Sealed</span>;
 
   // The frame and its studs stand still; only the facts between them scroll
   // (inside the gold bead, never over it), and the March button stays at
@@ -540,7 +549,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
       </div>
       <div style={{ flexShrink: 0, padding: "0 8px 8px", display: "flex", flexDirection: "column", gap: 8 }}>
         {resumeHere && <button style={marchStyle} onClick={onResume}>Resume at wave {resume.wave}</button>}
-        <button style={resumeHere ? { ...woodBtn, width: "100%", minHeight: 40, fontSize: 12, textAlign: "center" } : marchStyle} disabled={!selUnlocked} onClick={() => onStart(sel)}>{marchLabel}</button>
+        <button data-arm="over" style={resumeHere ? { ...woodBtn, width: "100%", minHeight: 40, fontSize: 12, textAlign: "center", ...(startOver ? ARMED : null) } : marchStyle} disabled={!selUnlocked} onClick={start}>{marchLabel}</button>
       </div>
     </div>
   );
@@ -577,7 +586,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
       </div>
       <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
         {resumeHere && <button style={{ ...marchStyle, flex: 2, padding: "10px 8px", fontSize: 13, minHeight: 48 }} onClick={onResume}>Resume at wave {resume.wave}</button>}
-        <button style={resumeHere ? { ...woodBtn, flex: 1, minHeight: 48, fontSize: 12, textAlign: "center" } : { ...marchStyle, flex: 1, padding: "10px 8px", fontSize: 13, minHeight: 48 }} disabled={!selUnlocked} onClick={() => onStart(sel)}>{marchLabel}</button>
+        <button data-arm="over" style={resumeHere ? { ...woodBtn, flex: 1, minHeight: 48, fontSize: 12, textAlign: "center", ...(startOver ? { ...ARMED, padding: "0 6px", lineHeight: 1.2 } : null) } : { ...marchStyle, flex: 1, padding: "10px 8px", fontSize: 13, minHeight: 48 }} disabled={!selUnlocked} onClick={start}>{marchLabel}</button>
       </div>
     </div>
   );

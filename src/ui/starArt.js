@@ -36,17 +36,19 @@ function inPoly(x, y, v) {
   return c;
 }
 function edgeDist(x, y, v) {
-  let d = 1e9;
+  let d = 1e18;   // (squared: hypot is slow)
   for (let i = 0; i < v.length; i++) {
     const [ax, ay] = v[i], [bx, by] = v[(i + 1) % v.length];
     const dx = bx - ax, dy = by - ay;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-    d = Math.min(d, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+    const ex = x - ax - t * dx, ey = y - ay - t * dy, q = ex * ex + ey * ey;
+    if (q < d) d = q;
   }
-  return d;
+  return Math.sqrt(d);
 }
 
 const CACHE = new Map();
+export const MAP_STAR = 15;   // the map's own size
 // n: the star's width in art pixels (odd reads best); the grid is n + 2 square with its outline.
 // socket: what an unearned star is sunk into, "slate" (dark panels) or "parch" (the map's card)
 export function starPixels(n, lit = true, socket = "slate") {
