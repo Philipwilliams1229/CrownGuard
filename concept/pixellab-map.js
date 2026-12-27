@@ -5,7 +5,7 @@
 
 
 let DECOR, forestDepthAt, nearestOnPath, treeLift;   // (handed in: the copies the game itself loaded)
-const T = "/art/maps/greenwood/round1/tries/", B = "/art/maps/greenwood/round1/boards/";
+let T = "/art/maps/greenwood/round1/tries/", B = "/art/maps/greenwood/round1/boards/";
 const load = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("missing " + u)); i.src = u; });
 const hash = (x, y, s = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
 // a picture cut to its pixels, its foot = the middle of its lowest rows
@@ -28,8 +28,10 @@ const PLACES = {
 const DROP = { millrace: new Set(["rock@700"]), greenwood: new Set(), gullwick: new Set() };
 export async function install(I, o) {
   ({ DECOR, forestDepthAt, nearestOnPath, treeLift } = o.game);
+  // tone=1|2: the whimsy pass (art/maps/tools/tone.py), shadows as darker shades of the same colour
+  const tn = Number(o.q.get("tone") || 0), W = tn === 2 ? 0.55 : tn ? 0.72 : 1, INK = tn ? "14,74,40" : "18,44,40"; if (tn) { T = `/art/maps/greenwood/round1/tone${tn}/tries/`; B = `/art/maps/greenwood/round1/tone${tn}/boards/`; }
   const S = {};
-  await Promise.all(Object.entries(NEED).flatMap(([k, n]) => Array.from({ length: n }, async (_, i) => { (S[k] = S[k] || [])[i] = cut(await load(`${["birch", "oakB", "willow"].includes(k) ? T.replace("tries", "recoloured") : T}${k}/${i}.png`)); })));
+  await Promise.all(Object.entries(NEED).flatMap(([k, n]) => Array.from({ length: n }, async (_, i) => { (S[k] = S[k] || [])[i] = cut(await load(`${!tn && ["birch", "oakB", "willow"].includes(k) ? T.replace("tries", "recoloured") : T}${k}/${i}.png`)); })));
   const ground = await load(o.q.get("gnd") || `${B}${o.realm}.png`);
   const wat = []; for (let i = 0; i < o.water; i++) wat.push(await load(`${B}${o.realm}_w${i}.png`));
   const pickOf = (d) => {
@@ -43,7 +45,7 @@ export async function install(I, o) {
     return null;
   };
   // a stepped, dithered contact shadow down-right of the foot
-  const SH = new Map(), shade = (w) => { w = Math.max(10, Math.round(w / 4) * 4); let c = SH.get(w); if (c) return c; const h = Math.round(w * 0.36); c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.fillStyle = "rgba(24,40,34,0.36)";
+  const SH = new Map(), shade = (w) => { w = Math.max(10, Math.round(w / 4) * 4); let c = SH.get(w); if (c) return c; const h = Math.round(w * 0.36); c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.fillStyle = tn ? `rgba(14,70,34,${0.36 * (0.5 + W / 2)})` : "rgba(24,40,34,0.36)";
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const e = ((i - w / 2 + .5) / (w / 2)) ** 2 + ((j - h / 2 + .5) / (h / 2)) ** 2; if (e < 0.72 || (e < 1 && (i + j) % 2)) x.fillRect(i, j, 1, 1); } SH.set(w, c); return c; };
   const WIDE = new Set(["ruincastle", "cottage", "mill"]);
   const stamp = (ctx, s, x, y) => { ctx.drawImage(s.cv, Math.round(x * 2 - s.fx) / 2, Math.round(y * 2 - s.b) / 2, s.cv.width / 2, s.cv.height / 2); };
@@ -59,7 +61,7 @@ export async function install(I, o) {
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(ground, 0, 0, 840, 560);
     // the wood's floor: the same meadow in shade, in three hard steps
     const c = document.createElement("canvas"); c.width = 840; c.height = 560; const x = c.getContext("2d");
-    for (let j = 0; j < 560; j += 1) for (let i = 0; i < 260; i += 1) { const f = forestDepthAt(i, j) + (hash(i >> 1, j >> 1, 5) - .5) * 7; if (f <= -4) continue; const n = nearestOnPath; const a = f > 26 ? 0.62 : f > 9 ? 0.46 : 0.24; x.fillStyle = `rgba(18,44,40,${a})`; if (f > 60 || i % 2 === 0 || true) x.fillRect(i, j, 1, 1); }
+    for (let j = 0; j < 560; j += 1) for (let i = 0; i < 260; i += 1) { const f = forestDepthAt(i, j) + (hash(i >> 1, j >> 1, 5) - .5) * 7; if (f <= -4) continue; const n = nearestOnPath; const a = f > 26 ? 0.62 : f > 9 ? 0.46 : 0.24; x.fillStyle = `rgba(${INK},${a * W})`; if (f > 60 || i % 2 === 0 || true) x.fillRect(i, j, 1, 1); }
     ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 1;
     // never over the road
     ctx.globalCompositeOperation = "source-over"; const road = x; road.globalCompositeOperation = "destination-out"; for (let j = 0; j < 560; j += 2) for (let i = 0; i < 260; i += 2) if (nearestOnPath(i, j).d < 32) road.fillRect(i, j, 2, 2);

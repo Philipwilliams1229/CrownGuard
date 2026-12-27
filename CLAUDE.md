@@ -775,6 +775,8 @@ river, meadow; beach, sea) and our script lays pieces of it along any board's re
 changes to the map layouts here soon"); PixelLab animates the river; trees, ruins, houses and props are sprites. Seen in the real game through `pxl-map-lab.html` on The Vale Road
 (Greenwood 1), Gullwick Sands (3), Millrace (4) and Wolfrun Ford (9). 281 generations. Bridges, cave and castle wall are still today's. The owner asked whether PixelLab's pictures could
 be references our artists then draw, to save generations: one oak was tried (close, bark a step behind). Private Artifact "Greenwood maps by PixelLab" (slug 4f62794f-34c1-4673-a4bd-5922c7b17e79).
+**Shadows are darker shades of the same colour, never near-black** (owner, same day: PixelLab's maps were "a lot darker" and lost "some of its whimsy"; "dark fantasy designs with
+lighter and more vibrant colors"): `art/maps/tools/tone.py` recolours them for 0 generations, two strengths on the same page, awaiting the pick.
 
 ## The new towers are in the game (2026-12-24, owner: "get everything into the game")
 

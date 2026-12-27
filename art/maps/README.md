@@ -20,6 +20,13 @@ Water frames (`boards/*_w<n>.png`, ~0.8 MB each) are git-ignored: rebuild them. 
 Look: `pxl-map-lab.html?realm=<id>&water=16&towers=...&behind=0` (its header lists the rest; `water=0` without frames; `px=0` = today), painters in
 `concept/pixellab-map.js` (hand-placed `PLACES` for the first three boards). `tools/shot.mjs "<query>" ...` shoots several at once.
 
+## The colours: shadows are darker shades of the same colour (owner, 2026-12-27)
+Owner: "Pixel lab is a lot darker. On our side the shadows are conveyed with darker shades of the same color, but in pixel lab they are dark dark
+shadows ... loses some of its whimsy. Remember the idea was like dark fantasy designs with lighter and more vibrant colors." **This is the rule for
+every map picture, and for prompts** (say it when asking PixelLab). `tools/tone.py 1 2` (~12 s, 0 generations) gives each near-black pixel the hue of the
+lit colour near it and lifts it, leaves most, into `greenwood/round1/tone<n>/` (git-ignored: rerun it); the lab shows it with `tone=1|2`.
+Pixels darker than 0.35 (OKLab lightness): today's game ~6%, as painted ~12%, strength 1 ~5%, strength 2 ~2-3%. Strength 1 recommended; awaiting the pick.
+
 ## Costs (281 generations this round)
 - Up to 128 px: 10 for 4 candidates (64 px: 16 candidates). 129-170 px: 15. A 512 px ground: 25 for one. A 256 px 16-frame loop: 2.
 - 16 different 64 px props in one call: 10 (`create_1_direction_object` with `item_descriptions`, `tools/small.py`; PNGs from
