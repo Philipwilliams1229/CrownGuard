@@ -57,6 +57,7 @@ import { updateGame } from "./engine/update.js";
 import { draw } from "./render/draw.js";
 import { resetSky } from "./render/weatherfx.js";
 import { dropFigures } from "./render/rigs.js";
+import { coldBuilders } from "./render/builders.js";
 import { dropStatus } from "./render/statusfx.js";
 import { VIEW, setView } from "./render/view.js";
 import { boardReady, dropBoard, prepareBoard, stepBoard } from "./render/ahead.js";
@@ -111,7 +112,7 @@ function waveComposition(waveNum) {
 // handed back before the new board is drawn, or a session piles up chapter on chapter. The same level started over, a wave
 // retried and the Endless March keep them: they would only be read again.
 let figuresOf = null;
-const freshFigures = (key) => { if (figuresOf !== key) { if (figuresOf) { dropStatus(); dropFigures(); } figuresOf = key; } };
+const freshFigures = (key) => { if (figuresOf !== key) { if (figuresOf) { dropStatus(); dropFigures(); coldBuilders(); } figuresOf = key; } };
 
 // ---- a campaign battle kept between waves (data/checkpoint.js) ----
 // g.ckLevel names the level a campaign battle is keeping; Free Play, the

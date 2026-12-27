@@ -597,11 +597,11 @@ export const pixRec = (type, sheet, frame, left = false, aim = 0, warm = true) =
 // few milliseconds at a time. Only the figures this battle actually shows: warming
 // every figure's walk up front held ~460 MB on a phone (2026-11-18 crash).
 // A sculpted figure's walk from the front and behind goes with it (the road's first turn asks for it), and a boss's blow.
-import { onDay } from "../../data/sun.js";
+import { onBoard } from "../../data/sun.js";
 const warmed = new Set(), jobs = [];
 let warmRunning = false;
 export const coldFigures = () => { warmed.clear(); jobs.length = 0; };   // the bakes are gone: warm each type again as it comes on
-onDay(coldFigures);
+onBoard(coldFigures);   // (another board under the same sun too: the effects' own shelves are emptied for it, and an old key would keep them from being warmed again)
 const later = (fn) => (typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 60));
 const warmStep = () => {
   const t0 = performance.now();

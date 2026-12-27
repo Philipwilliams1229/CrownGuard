@@ -85,7 +85,10 @@ WARM.push(["mason", "stand", 0], ["mason", "climb", 0], ["mason", "climb", 1], [
 for (let f = 0; f < 4; f++) WARM.push(["hod", "hand", f], ["setter", "pick", f]);
 WARM.push(["mason", "cheer", 0], ["mason", "cheer", 1], ["mason", "jump", 0], ["mason", "jump", 1], ["mason", "jump", 2], ["mason", "land", 0], ["mason", "land", 1]);
 for (const look of ROLES) for (let f = 0; f < 6; f++) WARM.push([look, "run", f, false]);
-let warmAt = 0;
+let warmAt = 0, soon = () => {};
+// a new level's start hands every figure's picture back (rigs.js dropFigures), the crew's with them, though their board may
+// have been laid, and this list gone through, on the map: so it is gone through again
+export const coldBuilders = () => { warmAt = 0; soon(); };
 export const warmBuilders = (ms = 2) => {
   if (warmAt >= WARM.length || typeof document === "undefined") return true;
   const t0 = performance.now();
@@ -98,11 +101,11 @@ export const warmBuilders = (ms = 2) => {
 if (typeof window !== "undefined" && typeof document !== "undefined") {
   const idle = window.requestIdleCallback ? (fn) => window.requestIdleCallback(fn, { timeout: 400 }) : (fn) => setTimeout(fn, 40);
   let turn = 0;
-  const soon = () => {
+  soon = () => {
     const mine = ++turn, step = () => { if (mine !== turn) return; try { if (!warmBuilders(0)) idle(step); } catch (e) { /* baked on demand instead */ } };
     setTimeout(() => idle(step), 2500);
   };
-  soon(); onBoard(() => { warmAt = 0; soon(); });
+  soon(); onBoard(coldBuilders);
 }
 
 // small baked bits: the contact shadow, dust at a footfall, spray, the foam
