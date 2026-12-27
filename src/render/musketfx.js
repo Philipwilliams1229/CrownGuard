@@ -13,6 +13,7 @@
 // knock). draw.js calls drawMusketShot(ctx, fx, a) in the effects pass.
 
 import { PX, INK_LINE, inkOutline, hash } from "./paint.js";
+import { shared, asked } from "./release.js";   // (what a whole level never asked for goes back at the next)
 import { FLIGHT, drawPotShot, drawPotFlash, drawPotBurst } from "./flightfire.js";   // the fire pot, Round 20 A
 
 export const MUSKET_LIFE = 900;          // ms: the smoke's life; everything else is quicker
@@ -55,11 +56,11 @@ const grid = (w, h) => {
   const done = (ink = null) => { c.putImageData(img, 0, 0); if (ink) inkOutline(cv, ink, 1); return cv; };
   return { cv, W, H, set, done };
 };
-const CACHE = new Map();
+const CACHE = shared(new Map());
 const memo = (key, make) => {
   let s = CACHE.get(key);
   if (!s) { s = make(); CACHE.set(key, s); }
-  return s;
+  return asked(s);
 };
 // stamp with the anchor on (x, y), snapped to the art grid
 const put = (ctx, s, x, y) => {

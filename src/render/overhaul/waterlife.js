@@ -5,6 +5,7 @@
 import { hs, clamp } from "./field.js";
 import { underBridge } from "../../data/terrain.js";
 import { W, H, WALL_W } from "../../data/constants.js";
+import { releaseDeep } from "../release.js";
 
 const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 const pal = (...a) => a.map(hex);
@@ -83,7 +84,7 @@ function birdSprite(map, flip, heron) {
 
 let LIFE = null;
 export function buildLife(F) {
-  if (!F) { LIFE = null; return; }
+  if (!F) { releaseDeep(LIFE); LIFE = null; return; }   // (asked with nothing before every bake: the last board's go back)
   if (F.k !== 2) return;
   const { w, h, D, KIND, NX, NY, BODY, FW } = F, ax0 = Math.round(F.x0 * 2), ay0 = Math.round(F.y0 * 2), XR = (W - WALL_W) * 2;
   const reeds = [], lilies = [], seen = new Set();

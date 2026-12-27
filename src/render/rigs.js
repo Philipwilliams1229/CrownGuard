@@ -11,7 +11,9 @@ import { RIMEBEAST_RIGS, RIMEBEAST_PAINTERS } from "./rigs-rimebeasts.js";
 import "./rigs-eagle.js";   // registers the eagle in PIX (pix/pixrigs.js)
 import { PIX, hasPix, pixBox, pixRec, lightAt, pixRim, isViewSheet, onHeroStyle, coldFigures } from "./pix/pixrigs.js";
 import { dropSheets } from "./pix/sheetfig.js";
-import { release } from "./release.js";
+import { dropCuts } from "./pix/newhalls/index.js";
+import { release, sweepShared } from "./release.js";
+import { clearBakes } from "./pix/bake.js";
 import { prefs } from "../data/prefs.js";
 import { onDay } from "../data/sun.js";
 
@@ -278,6 +280,7 @@ export const rigCrumble = (type, variant = "", sheet = "walk") => {
 onHeroStyle(() => { for (const k of [...CRUMBS.keys()]) dropCrumb(k); });
 onDay(() => { for (const k of [...CRUMBS.keys()]) if (!PIX[k.split("|")[0]]?.fig.sheet) dropCrumb(k); });
 
-// A level's start (the lead calls it from startLevel, before the new level is drawn): every ready-drawn figure's frames and
-// every crumble go back, so a session no longer piles up chapter on chapter. The new level's own come in as they are first drawn.
-export const dropFigures = () => { dropSheets(); coldFigures(); for (const k of [...CRUMBS.keys()]) dropCrumb(k); };
+// A level's start (CrownguardGame.jsx freshFigures, before the new level is drawn): every figure's frames, ready-drawn or sculpted,
+// the halls' crews and moving parts, every crumble, and the shared effects the last level never asked for (release.js) go back,
+// so a session no longer piles up level on level. The new level's own come in as they are first drawn.
+export const dropFigures = () => { dropSheets(); dropCuts(); clearBakes(); coldFigures(); for (const k of [...CRUMBS.keys()]) dropCrumb(k); sweepShared(); };

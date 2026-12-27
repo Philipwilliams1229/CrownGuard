@@ -21,7 +21,7 @@ import { stampTorch, torchLate } from "../torchflame.js";
 const per7 = (v) => ((v % 7) + 7) % 7;
 import { noteHall, hallRim } from "../sunset.js";
 import { toCanvas } from "./pix.js";
-import { onDay, DAY } from "../../data/sun.js";
+import { onBoard, DAY } from "../../data/sun.js";
 import { bakeHall, groundShadow, pennantFrames, flameFrames, sparkFrames, orbFrames, bookFrames } from "./hall-kit.js";
 import { release, releaseDeep } from "../release.js";
 import { ovhOn, OVH } from "../overhaul/index.js";
@@ -37,7 +37,7 @@ const isWarm = (col) => {
   return w;
 };
 export const resetHallBakes = () => { releaseDeep(BAKES); releaseDeep(FRAMES); BAKES.clear(); FRAMES.clear(); };
-onDay(resetHallBakes);   // a new sun: every hall is sculpted again from its side
+onBoard(resetHallBakes);   // a new sun: every hall is sculpted again from its side (another board: only the forms built on it)
 const sprite = (img) => ({ cv: toCanvas(img), ox: img.ox, oy: img.oy });
 const framesOf = (key, make) => { let f = FRAMES.get(key); if (!f) FRAMES.set(key, (f = make().map(sprite))); return f; };
 // the shadow a hall lays on the turf: rows of whole pixels, in a small picture of its own

@@ -25,7 +25,7 @@ import { REALM } from "../../data/maps.js";
 import { PATH_HALF, W, H, WALL_W } from "../../data/constants.js";
 import { sunCurves, SUN_DIR, SUN_SHEAR } from "../sunset.js";
 import { PTS, nearestOnPath } from "../../engine/path.js";
-import { DAY, onDay } from "../../data/sun.js";
+import { DAY, onBoard } from "../../data/sun.js";
 import * as SCN from "../scenery.js";
 import { release, releaseDeep } from "../release.js";
 
@@ -102,7 +102,7 @@ export const ownsTree = (d) => { const p = planOf(d); return !!p && !p.none; };
 // ---- the bakes (dropped on a new sun) ----
 let BASE = new Map(), POSES = new Map(), budget = BAKES_A_FRAME, FRAMES = 0, AFTER_GROUND = false;
 const dropBakes = () => { releaseDeep(BASE); releaseDeep(POSES); BASE = new Map(); POSES = new Map(); STATS.bytes = 0; LIFE_KEY = ""; };
-onDay(dropBakes);
+onBoard(dropBakes);
 const bake = (p, lean) => {
   const t0 = performance.now();
   SWAY.at = lean ? () => lean : null;

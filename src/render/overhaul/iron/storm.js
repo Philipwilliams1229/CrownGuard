@@ -25,7 +25,8 @@ import { puddles, bridgePools, onDeck } from "../../../engine/puddles.js";
 import { PTS, TOTAL_LEN } from "../../../engine/path.js";
 import { REALM } from "../../../data/maps.js";
 import { W, H as BH, PATH_HALF } from "../../../data/constants.js";
-import { release } from "../../release.js";
+import { release, releaseDeep } from "../../release.js";
+import { onBoard } from "../../../data/sun.js";
 import { edgeRing, paintSparks, boltPlan, paintBolt, paintFoot, paintLitPool, paintLitLobe, wetPixel, h2 } from "./storm-art.js";
 
 const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
@@ -215,6 +216,12 @@ const litLobe = (li) => {
 };
 const SEEN = new WeakSet();
 let STRUCK = [];
+// another board, or another sun: the sparks go (up to SPARK_BUDGET of them, and no storm but this one draws them), and with
+// them the struck water and the halls noted where the last board's stood
+onBoard(() => {
+  for (const m of [SPARKS, BOLTS, LITS]) { releaseDeep(m); m.clear(); }
+  sparkBytes = 0; NOTES.clear(); STRUCK = [];
+});
 // weatherfx.js stormGround, in place of the scorch's dark blot and its afterglow (the cracks may stay): draws the lit
 // water of every recent puddle strike, under the bodies standing in it. Returns true (today's blot is not drawn).
 export const stormGround = (ctx, g) => {

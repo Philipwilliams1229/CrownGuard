@@ -8,6 +8,7 @@
 // Every picture is cut out of the sheet the first time it is asked for.
 import { HALL_DATA, LOADED, newHalls, formKey } from "./on.js";
 export { HALL_DATA, newHalls, formKey, formOf } from "./on.js";
+import { releaseDeep } from "../../release.js";
 const URLS = typeof document === "undefined" ? {} : import.meta.glob("./*.webp", { eager: true, query: "?url", import: "default" });
 let wait = null;
 export const loadHalls = () => (wait ||= Promise.all(Object.entries(URLS).map(([path, src]) => new Promise((ok) => {
@@ -35,7 +36,9 @@ const glowOn = (cv, F, lt) => {
   }
   c.putImageData(im, 0, 0); return out;
 };
-const lazy = (o, key, make) => { let v; Object.defineProperty(o, key, { get: () => (v === undefined ? (v = make()) : v), enumerable: true }); return o; };
+// (made when first asked for, and hidden from a `for in` until then: handing a hall's pictures back, release.js, must not bake
+// the light of every lamp nobody saw lit)
+const lazy = (o, key, make) => Object.defineProperty(o, key, { configurable: true, get: () => { const v = make(); Object.defineProperty(o, key, { value: v, enumerable: true }); return v; } });
 export const newHallPix = (kind, form) => {
   if (!newHalls(kind)) return null;
   const F = HALL_DATA[kind].forms[formKey(form)];
@@ -53,11 +56,14 @@ export const clipFrameOf = (kind, clip, f) => {
   if (!r) CUTS.set(key, (r = { cv: cut(kind, C.pics[C.frames[i]], C.w, C.h), ox: C.ox, oy: C.oy }));
   return r;
 };
-const FIGS = new Map();
+const FIGS = new Map(), RECS = [];
+// a new level (rigs.js dropFigures): every cut frame goes back, or each hall and crew once seen is kept for the session
+// (14 MB after four battles). A frame is cut again as it is asked for, a stamp off the sheet.
+export const dropCuts = () => { for (const m of RECS) { releaseDeep(m); m.clear(); } releaseDeep(CUTS); CUTS.clear(); };
 export const newFig = (kind, who) => {
   const key = kind + "|" + who;
   let fig = FIGS.get(key); if (fig) return fig;
-  const CLIPS = {}, all = HALL_DATA[kind].clips, recs = new Map();
+  const CLIPS = {}, all = HALL_DATA[kind].clips, recs = new Map(); RECS.push(recs);
   for (const [name, c] of Object.entries(all)) if (name.startsWith(who + ".")) CLIPS[name.slice(who.length + 1)] = { n: c.frames.length, ms: c.ms, loop: !!c.loop, hit: c.hit, src: name };
   const rec = (name, f) => {
     const k = name + "|" + f; let r = recs.get(k);

@@ -27,6 +27,8 @@ import { LOD, RAISE_FULL } from "./lod.js";
 import { release } from "./release.js";
 import { PIX } from "./pix/pixrigs.js";
 import { newHalls } from "./pix/newhalls/on.js";
+import { shared, asked, releaseDeep as giveBack } from "./release.js";
+import { onBoard } from "../data/sun.js";
 
 // ---- palette -------------------------------------------------------------
 const ICE = ["#ffffff", "#d4f2fa", "#9fd4e8", "#62a4cc", "#3a6a98"];
@@ -85,11 +87,11 @@ const bm = (G, rows, map, ox, oy, shear = 0) => {
   });
 };
 
-const SPR = new Map();
+const SPR = shared(new Map());
 const memo = (key, make) => {
   let s = SPR.get(key);
   if (!s) { if (SPR.size > 900) SPR.clear(); s = make(); SPR.set(key, s); }
-  return s;
+  return asked(s);
 };
 // stamp a sprite with its anchor on (x, y), snapped to the art grid
 const put = (ctx, s, x, y, flip = false) => {
@@ -1012,6 +1014,7 @@ const HOOP_COL = [[255, 251, 224], [255, 226, 122], [255, 176, 48], [242, 106, 2
 const HOOP_SQ = 0.55, HOOP_BUDGET = 12e6, HOOP_PER_FRAME = 1;
 const HOOPS = new Map();
 let hoopBytes = 0, hoopFid = null, hoopLeft = HOOP_PER_FRAME;
+onBoard(() => { giveBack(HOOPS); HOOPS.clear(); hoopBytes = 0; giveBack(GB_CACHE); GB_CACHE.clear(); });   // (the wheel and the ghasts are the last level's)
 const hH = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 const hPer = (a, n) => ((a % n) + n) % n;
 const hSm = (u) => u * u * (3 - 2 * u);

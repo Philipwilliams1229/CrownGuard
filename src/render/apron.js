@@ -37,9 +37,9 @@ import { DECOR, RIVERS, FOREST, COAST, forestDepthAt, seaDepthAt } from "../data
 import { drawTree, drawRiver, decorShadowItem } from "./scenery.js";
 import { ovhOn, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
 ovhDefaults({ apronRiver: (ctx, rv) => drawRiver(ctx, rv, 0, REALM.water) });
-import { DAY, onDay } from "../data/sun.js";
+import { DAY, onBoard } from "../data/sun.js";
 import { VIEW as V, isBoardView, viewKey } from "./view.js";
-import { release } from "./release.js";
+import { release, releaseDeep } from "./release.js";
 import { paintCastShadows } from "./sceneryday.js";
 import { IRON_ART } from "./scenery-iron.js";
 import { HOLLOW_ART } from "./scenery-hollow.js";
@@ -1114,7 +1114,7 @@ function paveOut(g, lx0, ly0, lw, lh, k, road) {
 const RUNS = { key: "", top: null, bot: null };
 // a new sun: the castle runs (castle.js bakes the sun into them) bake again
 const dropRuns = (key = "") => { release(RUNS.top?.cv); release(RUNS.bot?.cv); Object.assign(RUNS, { key, top: null, bot: null }); };
-onDay(() => dropRuns());
+onBoard(() => { dropRuns(); releaseDeep(LOWS); LOWS.clear(); });   // (the tufts' key carries the board)
 function paintWallOut(ctx, vy0, vy1) {
   if (!PTS.length) return;
   const [gx, gy] = PTS[PTS.length - 1];

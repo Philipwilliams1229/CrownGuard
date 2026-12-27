@@ -13,6 +13,8 @@
 import { W, H } from "../data/constants.js";
 import { VIEW, isBoardView } from "./view.js";
 import { LOD } from "./lod.js";
+import { releaseDeep } from "./release.js";
+import { onBoard } from "../data/sun.js";
 
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -33,6 +35,7 @@ export const SUN_RIM = 1.8;      // k > 1: past 1 the OUTER LINE alone is stampe
 // ---- the long shadows: baked per length and width, art-pixel stepped, dithered at the tip ----
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const SHS = new Map();
+onBoard(() => { releaseDeep(SHS); SHS.clear(); });   // (cut along the level's own fall)
 const DIR = [0.93, 0.37];          // down-right, away from a sun low at the left (the blood moon's sunset)
 export const SUN_DIR = DIR;
 const BM_RGB = [22, 10, 26];       // the sunset's shadow colour
@@ -120,14 +123,12 @@ export const sunOn = (time) => SUN.t === time;
 // (a hall painted on another canvas, to be measured, cut up, frozen over or shown in a menu, stands nowhere: it throws no shadow)
 export const noteHall = (H, x, y, dir, time, a = 1, ctx = null) => { if (ctx && SUN.board !== null && ctx !== SUN.board) return; if (armed(time) && SUN.list.length < 80) SUN.list.push({ H, x, y, dir, a }); };
 
-const HSIL = new WeakMap();
 const opaqueOf = (cv) => { const c = cv.getContext("2d"), d = c.getImageData(0, 0, cv.width, cv.height).data, n = cv.width * cv.height, o = new Uint8Array(n); for (let k = 0; k < n; k++) o[k] = d[k * 4 + 3] > 40 ? 1 : 0; return o; };
 // P: the time of day's sun (null: the blood moon's sunset, low in the west, amber, shadows down-right).
 // P.side: the sun's side on the board; P.F: the fall as seen in the WEST-sun frame (an eastern sun's shadow is
 // baked as its mirror image and laid mirrored, so the owner-approved rule for a shadow falling right is kept)
 const bakeHallSun = (H, dir, P = null) => {
-  let per = HSIL.get(H);
-  if (!per) HSIL.set(H, (per = {}));
+  const per = (H.sun ||= {});   // (kept on the hall's record, so pix/halls.js hands them back with it)
   const pk = dir + "|" + SHADOW_TUNE.v + (P ? "|" + P.key : "");
   if (per[pk]) return per[pk];
   const w = H.back.width, h = H.back.height, B = H.box;

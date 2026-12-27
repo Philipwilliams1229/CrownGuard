@@ -31,7 +31,7 @@ import {
 } from "./paint.js";
 import { REALM } from "../data/maps.js";
 import { RES } from "../data/constants.js";
-import { onDay } from "../data/sun.js";
+import { onBoard } from "../data/sun.js";
 import { Pix, mat, toCanvas } from "./pix/pix.js";
 import { decorSun, sunKey } from "./scenery-gwpix.js";
 import { tintRing, tintedPart, baking } from "./scenery-gwpix.js";
@@ -76,7 +76,7 @@ const sluiceAt = (wx, wy, s, side) => {
 const FOAM = ["#f4f8f4", "#d8ecee", "#b0d0dc"];
 const WHEEL_N = 12;
 const WHEELS = new Map();
-onDay(() => { releaseDeep(WHEELS); WHEELS.clear(); });
+onBoard(() => { releaseDeep(WHEELS); WHEELS.clear(); });
 const wheelFrames = (s, v) => {
   const k = `${s}|${v}${sunKey()}`;
   let F = WHEELS.get(k);
@@ -186,7 +186,7 @@ const COT = { hw: 12.5, wall: 9, apex: 8.5, D: 13 };
 // peat smoke: puffs climbing from the chimney, drifting east, swelling and thinning. Each puff is a baked
 // pixel cluster (lit top-left, a shaded underside, a ragged rim: never a soft disc) in five sizes.
 const PUFFS = [];
-onDay(() => { PUFFS.length = 0; });
+onBoard(() => { releaseDeep(PUFFS); PUFFS.length = 0; });
 const puff = (i) => {
   if (PUFFS[i]) return PUFFS[i];
   const r = 3 + i * 1.6, n = Math.ceil(r * 2 + 4), cv = document.createElement("canvas");

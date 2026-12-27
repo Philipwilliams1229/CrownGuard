@@ -16,7 +16,7 @@ import { AIM_STEP, AIM_MAX } from "../engine/aim.js";
 import { ballistaPix, PITCHES } from "./pix/castle-ballista.js";
 import { pixSprite, stampPix } from "./pix/halls.js";
 import { SUN, SUN_DIR, SUN_SHEAR } from "./sunset.js";
-import { DAY } from "../data/sun.js";
+import { DAY, onBoard } from "../data/sun.js";
 import { lightingOn } from "../data/prefs.js";
 import { nightOn } from "./nightlight.js";
 import { stampTorch, torchLate } from "./torchflame.js";
@@ -2056,7 +2056,9 @@ const liveStamp = (ctx, key, x, y, ax, ay, w, h, paint) => {
   }
   ctx.drawImage(cv, X - ax, Y - ay, w, h);
 };
-const dropLive = () => { releaseDeep(LIVE); LIVE.clear(); FRACS.length = 0; };
+const dropLive = () => { releaseDeep(LIVE); LIVE.clear(); FRACS.length = 0; releaseDeep(BANNERS); BANNERS.clear(); };   // (and the keep's banners: their key carries the board, so every level left a dozen)
+// What the light laid on the last level's castle (SUNC, DAYC, DAYG, below): a noon or a western sun, a level with no sunset, bakes none of its own to take its place
+onBoard(() => { release(SUNC.cv); release(DAYC.cv); releaseDeep(DAYG.s); SUNC = { key: "", cv: null }; DAYC = { key: "", cv: null }; DAYG = { key: "", s: null }; });
 // a wave's shape as one number: each column's push in half units (-3..3, both flags), seven to a place
 const waveKey = (L, turn, step, k, a, da) => { let n = 0; for (let i = 0; i < L; i++) n = n * 7 + Math.round(Math.sin(turn - i * step + k) * (a + i * da) * 2) + 3; return n; };
 const livePennant = (ctx, x, y, time, k) => liveStamp(ctx, waveKey(10, time * 6, 0.8, k, 0.5, 0.12), x, y, 12, 18, 14, 19, (c, X, Y) => pennant(c, X, Y, time, k, BANNER));

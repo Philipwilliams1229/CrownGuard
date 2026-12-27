@@ -17,6 +17,7 @@ import { PX, INK_LINE } from "./paint.js";
 import { inkTint } from "./inktint.js";
 import { rigSil } from "./rigs.js";
 import { isViewSheet } from "./pix/pixrigs.js";
+import { shared, asked } from "./release.js";   // (what a whole level never asked for goes back at the next)
 import { release } from "./release.js";
 
 const FIRE = ["#fff3d2", "#f8d868", "#f0a040", "#d8683a", "#9a3a30", "#5a2430"];
@@ -87,7 +88,7 @@ const jag = (c, pts, frac, col, col2) => {
 const stamp = (c, rows, map, x, y) => rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== "." && map[ch]) px(c, x + i, y + j, map[ch]); }));
 
 // ---- the sprite cache -------------------------------------------------------------------
-const CACHE = new Map();
+const CACHE = shared(new Map());
 const CAP = 900;
 const memo = (key, make) => {
   let s = CACHE.get(key);
@@ -95,7 +96,7 @@ const memo = (key, make) => {
     if (CACHE.size >= CAP) { let n = CAP >> 2; for (const k of CACHE.keys()) { CACHE.delete(k); if (--n <= 0) break; } }
     s = make(); CACHE.set(key, s);
   }
-  return s;
+  return asked(s);
 };
 // sizes in art pixels, bucketed: half-width by 3, height by 6
 export const bucketHW = (worldSize) => Math.max(6, Math.min(30, Math.round((worldSize * 0.45 * PX) / 3) * 3));

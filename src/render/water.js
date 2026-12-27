@@ -46,10 +46,10 @@ import { W, H, RES, WALL_W, PATH_HALF } from "../data/constants.js";
 import { nearestOnPath } from "../engine/path.js";
 import { lighten, darken, mix, rgb, hash, PX } from "./paint.js";
 import { lookOf, depthStep, BAYER4, DEPTH_N, waterPal } from "./waterlook.js";
-import { DAY } from "../data/sun.js";
+import { DAY, onBoard } from "../data/sun.js";
 import { VIEW, isBoardView } from "./view.js";
 import { riverOut, RUN_NEED } from "./riverout.js";
-import { release } from "./release.js";
+import { release, releaseDeep } from "./release.js";
 
 const DEFAULT_WATER = { deep: "#3a6a86", edge: "#5590a8", shine: "#a8d8e8" };
 const SWAMP_WATER = { deep: "#2c4a3c", edge: "#3d5c44", shine: "#7aa078" };
@@ -1997,6 +1997,9 @@ const overlaps = (A, B) => {
   }
   return false;
 };
+// (a board the overhaul's water paints never comes through bakeWater, which hands the last one's back: up to 6 MB of a
+// Rimewater board's ice stood through the Iron Marches)
+onBoard(() => { releaseDeep(POND_BODIES); releaseDeep(GROUP_BODIES); POND_BODIES.clear(); GROUP_BODIES.clear(); });
 // the board's loose ponds in groups (a lone pond is a group of one)
 const pondGroups = () => {
   const loose = PONDS.filter((p) => !pondBody(p).joined);

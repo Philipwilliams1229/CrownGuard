@@ -7,6 +7,7 @@
 // strike (update.js burstCharge, p.air); fx.js draws nothing for an air shard.
 //   g.effects.push({ type: "flakburst", x, y (the flier's body), ttl: FLAK_MS, life: FLAK_MS })
 import { PX } from "./paint.js";
+import { shared, asked } from "./release.js";
 
 export const FLAK_MS = 640;
 const FRAME_MS = 40, NF = FLAK_MS / FRAME_MS, SHADOW_DY = 30;
@@ -186,7 +187,7 @@ const groundLight = (c, R, t) => {
 
 // the baked frames, per reach (art px), the burst's heart at (ox, oy); the stars fly to R and droop ~25 px,
 // the ground light lies SHADOW_DY below
-const BAKES = new Map();
+const BAKES = shared(new Map());
 const bakeFrame = (R, i) => {
   const cw = 2 * R + 40, ox = cw >> 1, oy = Math.round(R * SQ) + 24, ch = oy + Math.round(R * SQ) + 56;
   const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; cv.ox = ox; cv.oy = oy;
@@ -203,6 +204,7 @@ export const drawFlakBurst = (ctx, fx) => {
   const R = Math.max(20, Math.round(((fx.r || 60) * PX) / 4) * 4);
   let set = BAKES.get(R);
   if (!set) { set = []; BAKES.set(R, set); if (BAKES.size > 6) BAKES.delete(BAKES.keys().next().value); }
+  asked(set);
   const cv = set[i] || (set[i] = bakeFrame(R, i));
   const x = Math.round(fx.x * PX) / PX, y = Math.round(fx.y * PX) / PX;
   ctx.drawImage(cv, x - cv.ox / PX, y - cv.oy / PX, cv.width / PX, cv.height / PX);

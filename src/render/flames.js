@@ -21,7 +21,8 @@
 
 import { breathMouth } from "./halls/wizard.js";
 import { PX, hash } from "./paint.js";
-import { release } from "./release.js";
+import { release, releaseDeep, shared, asked } from "./release.js";
+import { onBoard } from "../data/sun.js";
 
 // ---- palette -------------------------------------------------------------
 const KC = {};
@@ -53,11 +54,11 @@ const grid = (w, h) => {
   const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : d[(Math.floor(y) * W + Math.floor(x)) * 4 + 3]);
   return { cv, W, H, set, done, img, d, at };
 };
-const SPR = new Map();
+const SPR = shared(new Map());
 const memo = (key, make) => {
   let s = SPR.get(key);
   if (!s) { if (SPR.size > 1500) SPR.clear(); s = make(); SPR.set(key, s); }
-  return s;
+  return asked(s);
 };
 const put = (ctx, s, x, y) => {
   ctx.drawImage(s.cv, sn(x) - s.ax / PX, sn(y) - s.ay / PX, s.cv.width / PX, s.cv.height / PX);
@@ -125,6 +126,7 @@ const jper = (i, n) => ((i % n) + n) % n;
 const jcell = (a, b, n) => JH(jper(a, n), b);
 const JETS = new Map();
 let jetBytes = 0, jetBakes = 0, jetStamp = -1;
+onBoard(() => { releaseDeep(JETS); JETS.clear(); jetBytes = 0; });   // (another level: its Dragonbreath is not raised yet)
 export const breathStats = () => ({ sprites: JETS.size, mb: +(jetBytes / 1048576).toFixed(1) });
 
 // bake one jet: art pixels, origin at the hall's foot; M the mouth, ang the aim, L the reach (art px), i the frame

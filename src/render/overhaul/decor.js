@@ -12,10 +12,10 @@
 // Light: every piece is sculpted under the level's sun; under an eastern sun it is sculpted under the
 // sun's WEST twin and the baked canvas is mirrored (the concept's painted details assume a western light),
 // except fence runs (sculpted under the true sun, never mirrored). Bakes are kept per sun and dropped on
-// onDay; a house has a lit twin, baked the first time it is asked for. Nothing per pixel in a frame.
+// onBoard; a house has a lit twin, baked the first time it is asked for. Nothing per pixel in a frame.
 //
 // Slots: the lead wires them (overhaul/wire.js) from the exports below; decorKey() joins the ground's cache key.
-import { DAY, onDay } from "../../data/sun.js";
+import { DAY, onBoard } from "../../data/sun.js";
 import * as K from "./decor-kit.js";
 import { FARM_BLOCKS, LAYOUTS } from "./decor-layout.js";
 import { REALM } from "../../data/maps.js";
@@ -109,7 +109,7 @@ const pieces = () => {
 
 // ---- the bakes (per sun; a house's lit twin on demand; live pieces one sprite a frame) ----
 let BAKE = new Map();
-onDay(() => { releaseDeep(BAKE); releaseDeep(K.ROCKS); BAKE = new Map(); K.ROCKS.clear(); });
+onBoard(() => { releaseDeep(BAKE); releaseDeep(K.ROCKS); BAKE = new Map(); K.ROCKS.clear(); });
 const bakeOf = (it, lit = false, f = 0) => {
   const key = `${it.idx}|${lit && it.lit ? 1 : 0}|${f}`;
   let b = BAKE.get(key);

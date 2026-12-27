@@ -21,6 +21,8 @@ import { REALM } from "../data/maps.js";
 import { TOWERS } from "../data/towers.js";
 import { bakeSprite, PX, hash, mix, lighten, darken } from "./paint.js";
 import { punchCols } from "./look-c.js";
+import { releaseDeep } from "./release.js";
+import { onBoard } from "../data/sun.js";
 
 const FEET = {
   wide: { dy: 3, rx: 18, ry: 13 },
@@ -218,6 +220,7 @@ const paintPatch = (c, F, kind, variant, front) => {
 };
 
 const cache = new Map();
+onBoard(() => { releaseDeep(cache); cache.clear(); });   // (its key carries the board)
 const patch = (fp, variant, front) => {
   const kind = groundKind();
   const key = `${REALM.id}|${kind}|${fp}|${variant}|${front ? "f" : "b"}|${PX}`;

@@ -11,6 +11,7 @@
 // Sizes, anchors and colour families are the old ones (so the engine's reach for each kind and
 // the trail / spark meanings in fx.js are unchanged). Keep shots STRAIGHT: the aim contract
 // (art/briefs/aim-contract.md) draws arrows along their line, which is what the heading is.
+import { shared, asked } from "../release.js";   // (what a whole level never asked for goes back at the next)
 
 const PXS = 2;                                       // art pixels to a world unit (render/paint.js PX)
 const DIRS = 32;
@@ -50,8 +51,8 @@ const toCv = (b) => {
   const c = cv.getContext("2d"); const img = c.createImageData(b.w, b.h); img.data.set(b.d); c.putImageData(img, 0, 0);
   return cv;
 };
-const CACHE = new Map();
-const memo = (k, make) => { let s = CACHE.get(k); if (!s) { s = make(); CACHE.set(k, s); } return s; };
+const CACHE = shared(new Map());
+const memo = (k, make) => { let s = CACHE.get(k); if (!s) { s = make(); CACHE.set(k, s); } return asked(s); };
 
 // ---- rotating shots: a shape in its own frame (head at the origin, flying +x), sampled per heading ----
 // shape(lx, ly, sy) -> { c: [r,g,b], o: 1 outlined | 0 plain } or null; sy = +1 when the +ly flank

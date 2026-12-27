@@ -17,7 +17,8 @@
 // slate clear-weather ring) baked another. A ring that lies wholly off the board is
 // now skipped, and the baked rings are held to RING_BUDGET bytes.
 import { W, H } from "../data/constants.js";
-import { release } from "./release.js";
+import { release, releaseDeep } from "./release.js";
+import { onBoard } from "../data/sun.js";
 const RING_BUDGET = 24 * 1024 * 1024;
 let ringBytes = 0;
 const WHOLE_MAP = 500;
@@ -44,6 +45,7 @@ const kindOf = (color) => {
 };
 
 const CACHE = new Map();
+onBoard(() => { releaseDeep(CACHE); CACHE.clear(); ringBytes = 0; });
 const bake = (rp, color, fill) => {
   const key = rp + "|" + color + "|" + fill;
   let hit = CACHE.get(key);
