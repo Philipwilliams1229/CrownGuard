@@ -96,6 +96,8 @@ export function saveProfile(p) {
   const xp = { ...(p.towerXp || {}) };
   for (const [k, n] of Object.entries(TOWER_XP)) xp[k] = Math.max(xp[k] || 0, n);
   p.towerXp = xp;
+  // ...nor what recordFavored has written meanwhile: only it ever sets a path, so storage's are the newer
+  try { const f = JSON.parse(localStorage.getItem(KEY) || "null")?.favored; if (f && typeof f === "object") p.favored = { ...(p.favored || {}), ...f }; } catch { /* keep p's */ }
   try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private mode — play on */ }
   recomputePerks(p);
   TOWER_XP = xp;
@@ -104,6 +106,7 @@ export function saveProfile(p) {
 
 export function resetProfile() {
   TOWER_XP = {};
+  try { localStorage.removeItem(KEY); } catch { /* */ }   // (or saveProfile would hand the old paths on)
   return saveProfile(EMPTY());
 }
 
@@ -232,11 +235,12 @@ export const xpFor = (level, waves, stars) =>
 
 // ---- banking a finished level ----
 // Returns { stars, newStars, xp, rating } so the victory screen can show what
-// was just won. `run` is the g.run counter block from the engine.
+// was just won. `run` is the g.run counter block from the engine; `held`, how
+// many of `waves` no earlier end of this battle has counted (a wave retried).
 
-export function bankLevel(p, level, { livesLeft, maxLives, waves, run, won }) {
+export function bankLevel(p, level, { livesLeft, maxLives, waves, held = waves, run, won }) {
   const s = p.stats;
-  s.wavesCleared += waves;
+  s.wavesCleared += held;
   if (run) {
     s.kills += run.kills || 0;
     s.goldEarned += Math.round(run.goldEarned || 0);

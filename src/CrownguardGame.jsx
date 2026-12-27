@@ -3,18 +3,18 @@
 // animation loop (update + draw each frame), mirrors a small snapshot into
 // React state for the panels, handles mouse input, and renders the UI.
 
-import { useRef, useEffect, useState, useCallback, cloneElement } from "react";
+import { useRef, useEffect, useLayoutEffect, useState, useCallback, cloneElement } from "react";
 // The hero tray concept round (2026-12-11, art/briefs/hero-tray.md): herotray-lab.html sets window.__cgFoot to an
 // option's { Foot, Board, hideMenu } before the game loads; dev builds only, the real build never reads it.
 const FOOT_LAB = import.meta.env.DEV && typeof window !== "undefined" ? window.__cgFoot || null : null;
-import { W, H, MY, RES, CASTLE_HP, RALLY_RANGE, ASSASSIN_RALLY_RANGE } from "./data/constants.js";
+import { W, H, MY, RES, CASTLE_HP, RALLY_RANGE, ASSASSIN_RALLY_RANGE, BASE_SPEED } from "./data/constants.js";
 import { REALMS, REALM, selectRealm } from "./data/maps.js";
 import { noteCrash, heartbeat, quietBeat } from "./native/crashlog.js";
 import { bakeStats } from "./render/pix/bake.js";
 import { perfFrame, PERF } from "./render/perfmark.js";
 import { TIDY } from "./audio/tidy.js";
 import { canvasStats } from "./dev/canvaswatch.js";
-import { RELEASED } from "./render/release.js";
+import { RELEASED, release } from "./render/release.js";
 import { prefs } from "./data/prefs.js";
 import { sfx } from "./audio/sfx.js";
 import SettingsPanel from "./ui/SettingsPanel.jsx";
@@ -39,6 +39,7 @@ import { MILITIA, militiaStats, militiaBlurb, HEROES, heroXpFor, HERO_MAX_LEVEL,
 import { PTS, onRoad, onRoadNear } from "./engine/path.js";
 import { coastOutline } from "./data/terrain.js";
 import { loadCheckpoint, saveCheckpoint, clearCheckpoint } from "./data/checkpoint.js";
+import { readSlots, SLOTS } from "./data/saveSlots.js";
 import { tickWeather } from "./engine/weather.js";
 import { loadProfile, bankLevel, bankFreeRun, heroRecord, bankHeroStars, bankTowerXp, bankedTowerXp, MAX_STARS } from "./data/profile.js";
 import { tierGate, TIER_XP, HARM_XP } from "./data/towerxp.js";
@@ -134,15 +135,23 @@ const parkBattle = (g, leaving = true) => {
   if (g.snapshot) g.snapshot.towerXp = {};
   g.ckLevel = null;
 };
+// The castle of a campaign battle is the crown's, paid from the treasury, so a wave put back never rewinds it:
+// the snapshot takes the works as they stand NOW, and the lives a thicker gate has added (or taken with it)
+// since. In the snapshot itself, so every later retry of it agrees, and a second call changes nothing.
+const crownWorks = (snap, scope) => {
+  const works = { ...loadCastle(scope) };
+  snap.lives = Math.max(1, snap.lives + worksBonusHp(works) - worksBonusHp(snap.castle || works));
+  snap.castle = works;
+};
 // Put a kept battle back on a freshly started level: the retry-wave machinery
 // (actions.js restartWave) lays out the snapshot; the castle is the crown's
 // as it stands now, the hero wears the talents bought since.
 const resumeBattle = (g, ck, scope) => {
   const snap = JSON.parse(JSON.stringify(ck.snap));
   for (const h of snapHeroes(snap)) h.talents = heroRecord(loadProfile(), h.key).talents;
+  crownWorks(snap, scope);
   g.snapshot = snap;
   restartWave(g);
-  g.castle = { ...loadCastle(scope) };
   if (ck.run) g.run = { ...g.run, ...ck.run };
   tickWeather(g, 0, 0);   // the level's weather, then its clock where it stood
   if (g.weather && ck.weather) {
@@ -261,6 +270,10 @@ export default function Crownguard() {
   // the main loop runs on every screen; only the battlefield's frames choose the music
   const screenRef = useRef(screen);
   screenRef.current = screen;
+  // Free Play's setup screen covers the battle whole: nothing is painted under it (the title's first FREE PLAY
+  // baked and ran a board nobody saw)
+  const coverRef = useRef(false);
+  coverRef.current = realmOpen;
   const uiRef = useRef(ui);
   uiRef.current = ui;
 
@@ -273,6 +286,9 @@ export default function Crownguard() {
   // the canvas behind the map that paints the realm's landscape beyond it,
   // and the tower being dragged out of the tray
   const tileDrag = useRef(null);
+  // when a tile was last tapped with a finger that slid (startTileDrag answers that tap itself, not the click after it)
+  const slidAt = useRef(0);
+  const slidTap = () => { const was = performance.now() - slidAt.current < 400; slidAt.current = 0; return was; };
   // the tower picture that follows a finger dragging it out of the tray,
   // and whether a phone's tray shows its locked halls
   const [dragGhost, setDragGhost] = useState(null);
@@ -320,10 +336,19 @@ export default function Crownguard() {
     window.addEventListener("orientationchange", onResize);
     return () => { window.removeEventListener("resize", onResize); window.removeEventListener("orientationchange", onResize); };
   }, []);
-  useEffect(() => {
+  // the phone held upright: the TURN YOUR DEVICE card covers everything (ui/TurnDevice.jsx)
+  const upright = vp.touch && !vp.landscape;
+  // (layout effects, both of these: the board's box and then the VIEW are set before the first frame is painted. As
+  // plain effects they came a frame late, and a launch's first battle baked its whole ground twice, 1-2 s each)
+  useLayoutEffect(() => {
     const el = boardCellRef.current;
     if (!el) return;
     const fit = () => {
+      // nobody sees the board while the phone is upright: keep it as it was, or the ground, the land round it and the
+      // light are all baked again for a tall screen and once more on the way back. (Read off the screen itself: this
+      // can run before React has heard of the turn. Turned back, `upright` runs the effect again.)
+      const vv = window.visualViewport;
+      if (boardCssRef.current.cw && vpRef.current.touch && (vv?.width || window.innerWidth) <= (vv?.height || window.innerHeight)) return;
       const r = el.getBoundingClientRect();
       // The map comes first: as big as the screen allows at its true shape,
       // and where the screen is too short for it, only the decorative border
@@ -344,11 +369,11 @@ export default function Crownguard() {
     ro.observe(el);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, wide]);
+  }, [screen, wide, upright]);
 
   // the world rect the battle canvas shows: the board and the land past it, as far as the play cell
   // runs (render/view.js; owner 2026-12-11: "extend the drawn map, but not the playable area")
-  useEffect(() => { if (boardCss.cw) setView(viewOf(boardCss)); }, [boardCss]);
+  useLayoutEffect(() => { if (boardCss.cw) setView(viewOf(boardCss)); }, [boardCss]);
 
   // opts (the Free Play sandbox): { lives, wave, rush, hero: false, heroKey, heroLevel }
   const initGame = useCallback((startGold = 250, freeplay = true, castle = emptyWorks(), opts = {}) => {
@@ -361,8 +386,9 @@ export default function Crownguard() {
     const devGold = import.meta.env.DEV ? Math.max(0, Number(new URLSearchParams(window.location.search).get("gold")) || 0) : 0;
     const START_GOLD = startGold + devGold;
     G.current = {
-      // tallies for the profile — banked when the level ends
-      run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 },
+      // tallies for the profile — banked when the level ends (`held`: how many of its waves are already banked,
+      // so a wave retried, or marched on from, counts once; a Free Play run may start further in)
+      run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0, held: opts.wave ?? 0 },
       // what each hall type learned this battle (data/towerxp.js); banked when it ends
       towerXp: {},
       gold: START_GOLD, lives: (opts.lives ?? CASTLE_HP) + worksBonusHp(castle), wave: opts.wave ?? 0, phase: "build",
@@ -418,6 +444,7 @@ export default function Crownguard() {
       ...(sb.heroMore?.length ? { heroKeys: [sb.heroKey && HEROES[sb.heroKey] ? sb.heroKey : heroKey, ...sb.heroMore] } : {}),
     });
     setRealmOpen(false);
+    setMenuOpen(false);   // (the pause menu it was opened from, or one the game being left brought up behind it)
     setSandboxPanel(false);
     setScreen("game");
   };
@@ -452,7 +479,16 @@ export default function Crownguard() {
     const g = G.current;
     g.ckLevel = lv.id;
     if (ck && ck.levelId === lv.id) resumeBattle(g, ck, castleScope.current);
-    else if (loadCheckpoint()?.levelId === lv.id) clearCheckpoint();   // the level started over
+    else {
+      // A battle still kept is let go here (the level started over) or by this one's first horn (another level: there
+      // is one record). An app closed mid-level left what its halls learned unbanked in it: bank that first, once.
+      const old = loadCheckpoint();
+      if (old) {
+        const xp = old.snap.towerXp || {};
+        if (Object.keys(xp).length) { bankTowerXp(xp); old.snap.towerXp = {}; }
+        if (old.levelId === lv.id) clearCheckpoint(); else saveCheckpoint(old);
+      }
+    }
     setRealmOpen(false);
     setMenuOpen(false);
     setScreen("game");
@@ -497,6 +533,17 @@ export default function Crownguard() {
     if (mode === "campaign") setProgress(bankTreasury(sum)); else g.gold += sum;
     sfx.play("sell");
     if (castleScope.current) saveCastle(castleScope.current, g.castle);
+  };
+
+  // The wave put back as the horn found it (the pause menu's and the defeat card's buttons). A Free Play castle is
+  // paid from the purse, which goes back with the wave, so the castle kept for the next runs goes back too;
+  // the crown's never does (crownWorks).
+  const retryWave = () => {
+    const g = G.current;
+    if (!g?.snapshot) return;
+    if (mode === "campaign") crownWorks(g.snapshot, castleScope.current);
+    restartWave(g);
+    if (mode !== "campaign" && castleScope.current) saveCastle(castleScope.current, g.castle);
   };
 
   // A level won, the road on: back to the map, the camera travels to the next
@@ -567,11 +614,29 @@ export default function Crownguard() {
   const awayRef = useRef(null);
   awayRef.current = () => {
     const g = G.current;
+    dropFingers();   // a finger down as the game goes may never be heard lifting
     // the game may be closed from here: halls bought since the wave was cleared are kept
     if (screen === "game") parkBattle(g, false);
     if (screen === "game" && g && !g.paused && g.phase !== "won" && g.phase !== "lost") openMenu();
   };
   useEffect(() => onAway(() => awayRef.current()), []);
+  // ...and so does turning the phone upright: the card over the field says the war waits for it
+  useEffect(() => { if (upright) awayRef.current(); }, [upright]);
+  // Another tab may put a different save file in use (data/saveSlots.js). This one still holds the old file's profile
+  // and battle, and would write them over the new one's, so it starts afresh: as it is come back to, or at once if both
+  // windows stand side by side.
+  useEffect(() => {
+    const file = readSlots().active;
+    const back = () => {
+      if (document.hidden || readSlots().active === file) return;
+      if (G.current) G.current.ckLevel = null;   // (a reload hides the page, and that would keep the battle: parkBattle)
+      location.reload();
+    };
+    const swapped = (e) => { if (e.key === SLOTS) back(); };
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("storage", swapped);
+    return () => { document.removeEventListener("visibilitychange", back); window.removeEventListener("storage", swapped); };
+  }, []);
   const goHome = () => {
     leaveBattle();
     setMenuOpen(false);
@@ -579,7 +644,8 @@ export default function Crownguard() {
     setScreen("home");
   };
   // Open realm select, remembering whether cancelling means "back to the
-  // title screen" or "back to the battle already in progress".
+  // title screen" or "back to the battle already in progress". A battle is still
+  // held by the pause menu it was opened from, which waits under it for the way back.
   const openRealmSelect = (from) => { setRealmReturn(from); setRealmOpen(true); };
   const closeRealmSelect = () => (realmReturn === "home" ? goHome() : setRealmOpen(false));
 
@@ -606,8 +672,10 @@ export default function Crownguard() {
     const g = G.current;
     // A won map pays the hero's level at the end of its scripted waves as
     // that hero's stars — once per win, never for the Endless March after.
-    // It runs AFTER bankLevel / bankFreeRun (they save the profile they were
-    // handed) and reads storage fresh, so neither overwrites the other.
+    // It runs AFTER bankLevel / bankFreeRun (they save the profile they are
+    // handed) and reads storage fresh, so neither overwrites the other. They are
+    // handed a fresh one too, never React's `profile`: that is as old as the page,
+    // and saving it took back what the battle (recordFavored) or another tab had written since.
     const payHero = () => {
       if (ui.result !== "won" || !g || g.heroPaid) return;
       // a sandbox run made easier than Classic pays no stars
@@ -620,10 +688,14 @@ export default function Crownguard() {
       setHeroAward(hbs.map((hb) => ({ key: hb.hero, name: hb.name, ...bankHeroStars(hb.hero, where, hb.level) })));
       setProfile(loadProfile());
     };
+    // of the waves held so far, the ones no earlier end of this battle has banked (a retry, the Endless March)
+    const newlyHeld = (n) => Math.max(0, n - (g?.run?.held || 0));
+    const emptyRun = (n) => { if (g) g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0, held: Math.max(n, g.run?.held || 0) }; };
     // a Free Play run has no level to rate, but its tallies still count
     if (mode !== "campaign" || !levelId) {
-      if (runHonest()) setProfile({ ...bankFreeRun(profile, { waves: Math.max(0, ui.wave - (ui.result === "won" ? 0 : 1)), run: g?.run }) });
-      if (g) g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 };
+      const n = Math.max(0, ui.wave - (ui.result === "won" ? 0 : 1));
+      if (runHonest()) setProfile({ ...bankFreeRun(loadProfile(), { waves: newlyHeld(n), run: g?.run }) });
+      emptyRun(n);
       payHero();
       return;
     }
@@ -634,18 +706,19 @@ export default function Crownguard() {
     // a fall AFTER the level was already won is the Endless March ending,
     // not the level being lost — bank the extra waves like a free run's tail
     if (!won && g?.victory) {
-      setProfile({ ...bankFreeRun(profile, { waves: Math.max(0, ui.wave - 1 - lv.window.count), run: g.run }) });
-      g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 };
+      setProfile({ ...bankFreeRun(loadProfile(), { waves: newlyHeld(ui.wave - 1), run: g.run }) });
+      emptyRun(ui.wave - 1);
       return;
     }
     // a replay of a level already held opens no new hall
     const first = won && !loadProgress().cleared[levelId];
-    setAward({ ...bankLevel(profile, lv, {
+    const waves = won ? lv.window.count : Math.max(0, ui.wave - 1);
+    setAward({ ...bankLevel(loadProfile(), lv, {
       livesLeft: ui.lives, maxLives: CASTLE_HP,
-      waves: won ? lv.window.count : Math.max(0, ui.wave - 1),
+      waves, held: newlyHeld(waves),   // (the XP is for the whole level, the tally only for what is new)
       run: g?.run, won,
     }), first });
-    if (g) g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 };
+    emptyRun(waves);
     setProfile(loadProfile());
     if (won) markCleared(levelId);
     if (first) readyWin(levelId, loadProgress());   // the map's painting of it, ahead of time
@@ -657,8 +730,10 @@ export default function Crownguard() {
       const bonus = firstWinGift(levelId, first);
       setBanked(carried); setLeftBehind(Math.max(0, Math.floor(g.gold) - carried)); setGift(bonus); setProgress(bankTreasury(carried + bonus));
     } else setGift(0);
+    // (the result alone: Free Play picked on the title changes mode and level with the last battle's result still up,
+    // and banked it a second time)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ui.result, mode, levelId]);
+  }, [ui.result]);
 
   // ============ MAIN LOOP ============
   useEffect(() => {
@@ -718,7 +793,12 @@ export default function Crownguard() {
       // an engine fault must cost one tick, never the picture: log it once
       // per message and carry on drawing
       const tUpd = performance.now();
-      try { updateGame(g, dt); }
+      // The engine tests a spike or a musket ball only where each tick leaves it, and a hall's clock drops what a tick
+      // runs over, so one long tick (4x, or 2x with Power saver) flew shots over foes: a Bladewheel dealt half. Such a
+      // frame is played in even steps of about a 2x tick, four at most so a struggling phone isn't handed more
+      // than it can run. A change of phase ends the frame, so tickCheckpoint sees each one.
+      const steps = g.paused ? 1 : Math.min(4, Math.max(1, Math.ceil((dt * g.speed * BASE_SPEED) / 0.034))), was = g.phase;
+      try { for (let i = 0; i < steps && g.phase === was; i++) updateGame(g, dt / steps); }
       catch (err) { const k = String(err?.message); if (!step.seen?.has(k)) { (step.seen ||= new Set()).add(k); console.error("updateGame failed", err); noteCrash("update", err); } }
       const updMs = performance.now() - tUpd;
       try { tickCheckpoint(g); } catch (err) { console.error("checkpoint failed", err); }
@@ -738,25 +818,35 @@ export default function Crownguard() {
       // nothing on the move (owner, 2026-11-30: "drop to 30 when non movement"): no foe on the field, no shot
       // in the air, no log rolling, in a build phase OR a wave (its first foes still in the wood, a gap between
       // groups, the last one down): the picture is only torches, crews at rest and weather, so 30 a second
-      const still = !g.enemies.length && !g.projectiles.length && !g.logs?.length;
+      // (and a lost battle: its foes still stand there, but nothing marches or fires any more)
+      const still = g.phase === "lost" || (!g.enemies.length && !g.projectiles.length && !g.logs?.length);
       const wait = !calm ? 0 : g.paused ? STILL : still ? SAVER - SLACK : 0;
-      const paint = now - shown >= wait;
+      const paint = !coverRef.current && now - shown >= wait;
       if (paint) shown = now;
-      { const on = prefs.showFps && screenRef.current === "game" && !!canvasRef.current;
+      { const on = prefs.showFps && screenRef.current === "game" && !!canvasRef.current && !coverRef.current;
         if (on !== meterOn) { meterOn = on; meter.style.display = on ? "block" : "none"; painted = 0; meterAt = now; }
         if (on) { if (paint) painted++; if (now - meterAt >= 1000) { const pf = Math.round((painted * 1000) / (now - meterAt)), pn = (perfG === g) && lastPerf;
           // the frame rate, then (once a second's numbers are in) the ms of the game's own code a frame
           meter.textContent = pn ? `${pf} · ${pn.js} ms` : String(pf); painted = 0; meterAt = now; } } }
       const tDraw = performance.now();
-      try { if (paint) draw(g, canvasRef.current, bufRef); }
-      catch (err) { const k = "draw:" + String(err?.message); if (!step.seen?.has(k)) { (step.seen ||= new Set()).add(k); console.error("draw failed", err); noteCrash("draw", err); } }
+      try {
+        if (paint) {
+          // a painter that threw left its clips and saved states on the canvas, and every later frame would paint
+          // inside them: wiped here, not in the catch, so a fault on every frame still shows what was painted before it
+          if (step.torn) { step.torn = false; const cv = canvasRef.current; if (cv) cv.width = cv.width; }
+          draw(g, canvasRef.current, bufRef);
+        }
+      }
+      catch (err) { step.torn = true; const k = "draw:" + String(err?.message); if (!step.seen?.has(k)) { (step.seen ||= new Set()).add(k); console.error("draw failed", err); noteCrash("draw", err); } }
       const drawMs = performance.now() - tDraw;
       // the crash recorder's heartbeat (native/crashlog.js): only while a battle is on screen
       if (screenRef.current === "game" && g.phase !== "lost") { const b = bakeStats(); heartbeat(now, { realm: REALM.id, faction: FACTION.id, wave: g.wave, phase: g.phase, bakeMB: Math.round(b.bytes / 1048576), clips: b.clips }); }
       else quietBeat();
-      if (screenRef.current === "game") music.play(battleScore(g, FACTION.id));
+      // (a battle already left has none: behind Free Play's setup it rang its victory or defeat again. A sandbox army's
+      // own id is "sandbox"; its music is the chosen army's)
+      if (screenRef.current === "game" && !g.left) music.play(battleScore(g, SANDBOX ? SANDBOX.army : FACTION.id));
       // the storm's rain, heard: loudness with the downpour, hushed under the pause menu
-      { const w = g.weather, rain = screenRef.current === "game" && w && w.paint === "storm" && g.phase !== "won" && g.phase !== "lost" ? w.k : 0;
+      { const w = g.weather, rain = screenRef.current === "game" && !g.left && w && w.paint === "storm" && g.phase !== "won" && g.phase !== "lost" ? w.k : 0;
         sfx.bed("rain", g.paused ? rain * 0.4 : rain); }
 
       // mirror a snapshot of state into React so the panels update
@@ -775,7 +865,7 @@ export default function Crownguard() {
       if ((g.freeplay || g.victory) && g.gold >= MASTER_MIN) g.masterSeen = true;
       const masterShow = (g.freeplay || g.victory) && g.masterSeen;
       const pickKey = g.masterPick ? `${g.masterPick.kind}:${g.masterPick.branch}${g.masterPick.rank4 || ""}` : null;
-      const castleKey = g.castle ? `${g.castle.archers}${g.castle.ballista}${g.castle.guards}${g.castle.masons}${g.castle.wizards || 0}${g.castle.militia || 0}` : "";
+      const castleKey = g.castle ? `${g.castle.archers}${g.castle.ballista}${g.castle.guards}${g.castle.masons}${g.castle.wizards || 0}${g.castle.militia || 0}${g.castleRanks ? "|" + Object.entries(g.castleRanks).map(([k, n]) => k + n).join() : ""}` : "";
       const hb = heroBand(g);
       const hu = hb?.units[0];
       // the hero's two abilities, as the menu shows them
@@ -810,11 +900,11 @@ export default function Crownguard() {
       }
       // this frame's timings (render/perfmark.js) and, in a battle, the crash log's samples
       // (a battle counts once it is on screen: the idle game made at launch is not one)
-      if (g !== perfG && screenRef.current === "game") { perfG = g; battleNo++; combatS = 0; slowS = 0; perfLogged = false; slowLogged = false; stillLogged = false; lastPerf = null; }
+      if (g !== perfG && screenRef.current === "game" && !coverRef.current) { perfG = g; battleNo++; combatS = 0; slowS = 0; perfLogged = false; slowLogged = false; stillLogged = false; lastPerf = null; }
       const pn = perfFrame(now, { painted: paint, upd: updMs, draw: paint ? drawMs : 0, js: performance.now() - tStep, gap });
       if (pn) {
         lastPerf = pn;
-        const live = perfG === g && screenRef.current === "game" && !g.paused && g.phase !== "won" && g.phase !== "lost";
+        const live = perfG === g && screenRef.current === "game" && !coverRef.current && !g.paused && g.phase !== "won" && g.phase !== "lost";
         if (live && g.phase === "combat") combatS++;
         slowS = live && pn.fps < 20 ? slowS + 1 : 0;
         try {
@@ -1014,6 +1104,22 @@ export default function Crownguard() {
   // pinch to zoom about the point between them and drag to pan.
   const ptrs = useRef(new Map());
   const pinchRef = useRef(null);
+  // Forget every finger. A finger still down when the board goes (the battle left, the app put away) is never heard
+  // lifting, and one left in `ptrs` turned every later tap into half a pinch: a dead board until the next launch.
+  // (a hall on its way out of the tray stays in hand, as a tapped one does: its picture would hang on the screen, and no menu scroll)
+  const dropFingers = () => {
+    ptrs.current.clear(); pinchRef.current = null; dragRef.current = { down: false, panned: false, sx: 0, sy: 0, cx: 0, cy: 0 };
+    if (tileDrag.current) { tileDrag.current.off(); tileDrag.current = null; setDragGhost(null); }
+  };
+  // the board's canvas coming and going with the battle screen: as it goes it gives its pixels back (render/release.js)
+  const boardRef = useCallback((el) => {
+    if (!el) { release(canvasRef.current); dropFingers(); }
+    canvasRef.current = el;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // a finger that has lifted leaves no hover behind it: after a pan or a pinch the next hall picked showed its ghost
+  // where the finger had last been
+  const dropHover = (ev) => { const g = G.current; if (g && ev.pointerType !== "mouse" && !g.buildMode) g.hover = null; };
   const clampCamTo = (g, z) => {
     g.cam.zoom = z;
     g.cam.x = Math.min(Math.max(0, g.cam.x), W - W / z);
@@ -1035,6 +1141,8 @@ export default function Crownguard() {
       dragRef.current.down = false;
       return;
     }
+    // a hall is on its way out of the tray under another finger: this one is a stray, not a tap
+    if (tileDrag.current?.mode === "drag" && !ev.isPrimary) { dragRef.current.down = false; return; }
     dragRef.current = { down: true, panned: false, sx: px, sy: py, cx: g.cam.x, cy: g.cam.y };
     // a parked hall: the finger nudges it from where it stands
     const nudge = g.buildMode && ev.pointerType !== "mouse" && parkRef.current === g.buildMode && g.hover;
@@ -1070,6 +1178,8 @@ export default function Crownguard() {
       }
       return;
     }
+    // a finger that is no tap (it came down while another carries a hall, or is left over from a pinch) leaves the ghost be
+    if (ev.pointerType === "touch" && !d.down) return;
     g.hover = boardPos(ev);
     if (d.down && !g.buildMode && g.cam.zoom > 1) {
       const [px, py] = screenPos(ev);
@@ -1084,6 +1194,7 @@ export default function Crownguard() {
   const onCanvasUp = (ev) => {
     const g = G.current;
     ptrs.current.delete(ev.pointerId);
+    dropHover(ev);
     if (pinchRef.current) {
       // the pinch ends when the second finger lifts; neither lifting is a tap
       if (ptrs.current.size < 2) pinchRef.current = null;
@@ -1108,6 +1219,7 @@ export default function Crownguard() {
   };
   const onCanvasCancel = (ev) => {
     ptrs.current.delete(ev.pointerId);
+    dropHover(ev);
     if (ptrs.current.size < 2) pinchRef.current = null;
     dragRef.current.down = false;
     dragRef.current.nudge = null;
@@ -1663,7 +1775,7 @@ export default function Crownguard() {
       <button data-arm={armId("sell")} className={cls("cg-btn cg-btn--red", upArm.is(armId("sell")) && "is-on")}
         style={{ flexShrink: 0, ...(slim ? { width: 72, flexDirection: "column", gap: 2, padding: "0 4px" } : { width: "100%", justifyContent: "space-between" }), ...(upArm.is(armId("sell")) ? { boxShadow: "inset 0 0 0 2px var(--gold)" } : {}) }}
         onClick={() => upArm.tap(armId("sell"), withT((tt) => sellTower(G.current, tt)))}>
-        <span>{upArm.is(armId("sell")) ? (slim ? "Confirm" : "Confirm sale") : "Sell"}</span>{price(`+${Math.floor(sel.invested * 0.7)}`, true, slim ? 11 : 13)}
+        <span>{upArm.is(armId("sell")) ? (slim ? "Confirm" : "Confirm sale") : "Sell"}</span>{price(`+${Math.floor(sel.invested * (SANDBOX ? SANDBOX.sellRefund : 0.7))}`, true, slim ? 11 : 13)}
       </button>
     );
     const info = (
@@ -1726,8 +1838,17 @@ export default function Crownguard() {
   // up-or-down drag and sends pointercancel, while a sideways one stays ours.
   // Only a mouse (no native drag-scroll) scrolls the list by hand. --
   const startTileDrag = (ev, kind, pick = null) => {
-    const list = ev.currentTarget.closest(".cg-scroll");
-    tileDrag.current = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, kind, pick, mode: null, list, top0: list ? list.scrollTop : 0 };
+    const id = ev.pointerId, tile = ev.currentTarget, list = tile.closest(".cg-scroll");
+    slidAt.current = 0;   // (a click that comes after this press is this press's own)
+    // this very tile already in hand as the finger comes down (a tap on it puts it back)
+    const g0 = G.current, held = g0?.buildMode === kind && (!pick || (g0.masterPick?.branch === pick.branch && g0.masterPick?.rank4 === pick.rank4));
+    const off = () => {
+      window.removeEventListener("touchmove", hold);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+    tileDrag.current = { id, sx: ev.clientX, sy: ev.clientY, kind, pick, mode: null, list, top0: list ? list.scrollTop : 0, off };
     const toWorld = (e) => {
       const cv = canvasRef.current, g = G.current;
       if (!cv || !g) return null;
@@ -1745,8 +1866,9 @@ export default function Crownguard() {
         if (Math.abs(dy) > Math.abs(dx) * 1.3 && d.list) d.mode = "scroll";
         else {
           d.mode = "drag";
-          g.buildMode = d.kind; g.masterPick = d.pick; g.selectedId = null;
+          g.buildMode = d.kind; g.masterPick = d.pick; g.selectedId = null; g.rallyFor = null;   // (an armed horn, barricade, flag or ability is called off, or it took the drop: handleTap)
           setTalentsOpen(false);   // a tower picked up folds the hero's menu away
+          dragRef.current.down = false;   // a finger already resting on the board is no tap: lifting, it would buy the hall there
         }
       }
       if (d.mode === "scroll" && e.pointerType !== "touch") d.list.scrollTop = d.top0 - dy;
@@ -1758,14 +1880,20 @@ export default function Crownguard() {
     // once a tower is picked up, no late scroll may take the finger over
     const hold = (e) => { if (tileDrag.current?.mode === "drag" && e.cancelable) e.preventDefault(); };
     const up = (e) => {
+      if (e.pointerId !== id) return;   // another finger lifting (the horn, the speed) builds nothing under itself
       const d = tileDrag.current;
-      window.removeEventListener("touchmove", hold);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
+      off();
+      if (d && d.id !== id) return;   // a second tile was pressed meanwhile: the drag is that finger's now
       tileDrag.current = null;
       setDragGhost(null);
       if (!d || d.mode !== "drag" || e.type === "pointercancel") return;
+      // a thumb that slid a little and lifted on the tile it pressed was only a tap: in hand, or put back. The browser
+      // may still send its click, which would turn it round again (slidTap)
+      if (tile.contains(document.elementFromPoint(e.clientX, e.clientY))) {
+        if (held && G.current) { G.current.buildMode = null; G.current.masterPick = null; }
+        slidAt.current = performance.now();
+        return;
+      }
       const at = toWorld(e);
       if (at) handleTap(at[0], at[1]);
       // dropped where it can't stand, it stays there (red) to be nudged;
@@ -1803,7 +1931,7 @@ export default function Crownguard() {
       // at the right; everything keeps clear of the notch and home indicator
       position: "relative", height: "100%", background: REALMS[realmId].GRASS_DK || "#17111b", boxSizing: "border-box", overflow: "hidden",
     }}>
-        {menuOpen && (() => {
+        {menuOpen && !realmOpen && (() => {
           // on a phone on its side the menu lies in two columns, so it fits at full size
           const two = vp.short && vp.landscape;
           const head = (
@@ -1850,7 +1978,7 @@ export default function Crownguard() {
             <>
               {/* two taps, as the level's (owner, 2026-11-09): it throws the wave's fighting away */}
               <button data-arm="restart-wave" className={cls("cg-btn", upArm.is("restart-wave") && "is-on")} disabled={!ui.canRestart}
-                onClick={() => upArm.tap("restart-wave", () => { restartWave(G.current); closeMenu(); })}>
+                onClick={() => upArm.tap("restart-wave", () => { retryWave(); closeMenu(); })}>
                 {upArm.is("restart-wave") ? "Tap again to restart" : "Restart Wave"}
               </button>
               {/* the whole level from the first horn: two taps, since it throws the run away */}
@@ -1863,7 +1991,7 @@ export default function Crownguard() {
               {mode === "campaign" ? (
                 <button className="cg-btn" onClick={openMap}>Campaign Map</button>
               ) : (
-                <button className="cg-btn" onClick={() => { openRealmSelect("game"); closeMenu(); }}>Choose Realm...</button>
+                <button className="cg-btn" onClick={() => openRealmSelect("game")}>Choose Realm...</button>
               )}
               <button className="cg-btn cg-btn--slate" onClick={goHome}>Main Menu</button>
             </>
@@ -1903,6 +2031,9 @@ export default function Crownguard() {
         {/* over the pause menu, outside its <Fit> (a fixed box inside a transform pins to it) */}
         {menuOpen && settingsOpen && (
           <SettingsPanel inBattle onClose={() => setSettingsOpen(false)}
+            // the save is wiped, replaced or started over: this battle must not be kept into the new one (parkBattle,
+            // which leaving for the map runs, and so does the reload after a Restore or an Erase)
+            onForget={() => { if (G.current) G.current.ckLevel = null; }}
             // a campaign started over leaves its battle for the map; Free Play plays on
             onCampaignReset={(p) => { setProgress(p); if (mode === "campaign") openMap(); }} />
         )}
@@ -1918,7 +2049,7 @@ export default function Crownguard() {
         onPointerDown={(e) => { if (e.target === e.currentTarget) trayHome(); }}>
         {/* the battle: the board and the land past it, one canvas over the whole play cell (render/view.js) */}
         <canvas
-          ref={canvasRef}
+          ref={boardRef}
           onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasCancel}
           onPointerLeave={(ev) => { if (ev.pointerType === "mouse" && G.current) G.current.hover = null; }}
           onContextMenu={(ev) => ev.preventDefault()}
@@ -2105,7 +2236,7 @@ export default function Crownguard() {
                     )}
                     {!won && ui.canRestart && (
                       <button data-arm="retry-wave" className={cls("cg-btn cg-btn--gold", upArm.is("retry-wave") && "is-on")} style={big}
-                        onClick={() => upArm.tap("retry-wave", () => restartWave(G.current))}>
+                        onClick={() => upArm.tap("retry-wave", retryWave)}>
                         {upArm.is("retry-wave") ? "Tap again to retry" : `Retry Wave ${ui.wave}`}
                       </button>
                     )}
@@ -2174,7 +2305,7 @@ export default function Crownguard() {
                   <WeatherForecast g={G.current} wave={nextWave} compact />
                   {!fighting && ui.cdSec != null && (
                     <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", lineHeight: 1.1, paddingLeft: 2 }}>
-                      <span className="cg-num" style={{ display: "flex", alignItems: "center", gap: 2, fontSize: 11, textShadow: "none" }}>+{Math.min(45, Math.ceil(ui.cdSec * 1.5))}<CoinIcon size={11} /></span>
+                      <span className="cg-num" style={{ display: "flex", alignItems: "center", gap: 2, fontSize: 11, textShadow: "none" }}>+{Math.min(25, ui.cdSec) /* what startWave pays (engine/actions.js) */}<CoinIcon size={11} /></span>
                       <span className="cg-num" style={{ fontSize: 9, opacity: 0.8, textShadow: "none" }}>{ui.cdSec}s</span>
                     </span>
                   )}
@@ -2296,10 +2427,10 @@ export default function Crownguard() {
                             onPointerDown={(e) => { if (can) startTileDrag(e, key, { kind: key, branch: plan.branch, rank4: plan.rank4, name: plan.name }); }}
                             onClick={() => {
                               const gg = G.current;
-                              if (!gg) return;
+                              if (!gg || slidTap()) return;
                               gg.buildMode = active ? null : key;
                               gg.masterPick = active ? null : { kind: key, branch: plan.branch, rank4: plan.rank4, name: plan.name };
-                              gg.selectedId = null;
+                              gg.selectedId = null; gg.rallyFor = null;
                               if (!active) setBuildOpen(false);
                               setTalentsOpen(false);
                             }}
@@ -2338,7 +2469,7 @@ export default function Crownguard() {
                     className={cls("cg-btn cg-btn--slate", active && "is-on", open && !can && "is-poor", !open && "is-off")}
                     style={{ width: "100%", flexDirection: "column", gap: 3, padding: "6px 3px 6px", minHeight: compact && !roomy ? 88 : 100, touchAction: "pan-y" }}
                     onPointerDown={(e) => { if (can) startTileDrag(e, key); }}
-                    onClick={() => { const gg = G.current; if (!gg) return; gg.buildMode = active ? null : key; gg.masterPick = null; gg.selectedId = null; setBuildOpen(false); setTalentsOpen(false); }}
+                    onClick={() => { const gg = G.current; if (!gg || slidTap()) return; gg.buildMode = active ? null : key; gg.masterPick = null; gg.selectedId = null; gg.rallyFor = null; setBuildOpen(false); setTalentsOpen(false); }}
                     disabled={!can}>
                     <span className="cg-well cg-dim" style={{ width: roomy && compact ? 74 : compact ? 56 : 60, height: roomy && compact ? 64 : compact ? 50 : 54, display: "flex", alignItems: "center", justifyContent: "center" }}>
                       <TowerPortrait kind={key} size={roomy && compact ? 60 : compact ? 48 : 50} />
