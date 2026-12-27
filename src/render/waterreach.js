@@ -52,6 +52,8 @@ import { pondAt } from "../engine/actions.js";
 import { getStats } from "../engine/towers.js";
 import { hash, PX } from "./paint.js";
 import { drawBridges } from "./bridge.js";
+import { OVH, ovhOn } from "./overhaul/index.js";
+import { release } from "./release.js";
 import { skiffBob } from "./rigs-skiff.js";
 
 // ---- the water's edge, as water.js paints it ----------------------------------
@@ -320,6 +322,13 @@ let MASK = null;
 let STEP = "";   // (the phase in hand, for the warm-up's longest slice)
 
 // The bake, a slice at a time: each yield is a few ms of work.
+// an overhaul board's spans, whole, as draw.js lays them (a time far from any battle's: no lamp is noted for it)
+const drawOvhSpans = (c) => {
+  const near = [];
+  OVH.bridgesBack(c, { time: -1e6 });
+  OVH.bridgeFronts(near, c);
+  near.sort((a, b) => a.y - b.y).forEach((q) => q.fn());
+};
 function* bakeSteps(M) {
   if (!LATTICE) { LATTICE = new Float32Array(65536); for (let i = 0; i < 65536; i++) LATTICE[i] = hash(i, 911); }
   const r = M.px, mw = M.mw, mh = M.mh, lab = M.lab, ms = M.ms;
@@ -380,6 +389,8 @@ function* bakeSteps(M) {
   }
   STEP = "m-bridges";
   // what the bridges cover: each span drawn on its own and read back
+  // (the bridges the board shows: an overhaul board's own spans, back and near sides. Until 2026-12-27 it was
+  // always the old painter's, which had to bake a set nobody ever saw and cut the light round their shapes)
   if (BRIDGES.length && typeof document !== "undefined") {
     for (const b of BRIDGES) {
       const R = (b.d1 - b.d0) / 2 + BRIDGE_HALF + 16;
@@ -392,7 +403,7 @@ function* bakeSteps(M) {
       c.imageSmoothingEnabled = false;
       c.translate(-i0, -j0);
       c.scale(r, r);
-      drawBridges(c, { time: 0 });
+      if (ovhOn()) drawOvhSpans(c); else drawBridges(c, { time: 0 });
       const d = c.getImageData(0, 0, cv.width, cv.height).data;
       for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
         const k = j * mw + i;
@@ -426,8 +437,11 @@ function* bakeSteps(M) {
 // the mask for the board in play (a new one when the realm changes; its bake
 // may still be under way — waterMask() finishes it, maskJob() does not)
 const current = () => MASK && MASK.realm === REALM && MASK.rivers === RIVERS && MASK.ponds === PONDS && MASK.coast === COAST && MASK.bridges === BRIDGES && MASK.px === PX;
+// (a board's lit water goes back at once: release.js)
+const dropMask = () => { if (MASK) for (const B of MASK.bodies.values()) for (const k in B.tints) release(B.tints[k].cv); MASK = null; };
 const maskJob = () => {
   if (current()) return MASK;
+  dropMask();
   const has = !!(RIVERS.length || PONDS.length || COAST), mw = W * PX, mh = H * PX;
   MASK = { realm: REALM, rivers: RIVERS, ponds: PONDS, coast: COAST, bridges: BRIDGES, px: PX, mw, mh,
     lab: has ? new Uint8Array(mw * mh) : null, box: null, bodies: new Map(), clips: new Map(), ms: {}, done: !has, job: null };
@@ -906,7 +920,9 @@ const readGround = (ground, x, y, w, h) => {
   const c = SCRATCH.getContext("2d", { willReadFrequently: true });
   c.clearRect(0, 0, w, h);
   c.drawImage(ground, x, y, w, h, 0, 0, w, h);
-  return c.getImageData(0, 0, w, h).data;
+  const d = c.getImageData(0, 0, w, h).data;
+  release(SCRATCH);   // (it is as big as the body: kept only while it is read)
+  return d;
 };
 
 // The tint for one body and tone, baked once from the board's baked ground
@@ -961,7 +977,9 @@ function* tintSteps(B, tone, ground, out) {
 const tintEntry = (B, tone, ground) => {
   const key = ground ? tone + "|lit" : tone;
   let t = B.tints[key];
-  if (!t) { t = { ready: false }; t.job = tintSteps(B, tone, ground, t); B.tints[key] = t; }
+  // (lit from a ground that has been baked again since, as a turned phone does: lit again from the new one)
+  if (t && t.src !== ground) { release(t.cv); t = null; }
+  if (!t) { t = { ready: false, src: ground }; t.job = tintSteps(B, tone, ground, t); B.tints[key] = t; }
   return t;
 };
 const stepTint = (t) => { if (!t.ready && t.job.next().done) { t.ready = true; t.job = null; } return t.ready; };
@@ -972,28 +990,34 @@ const tintOf = (B, tone, ground) => { const t = tintEntry(B, tone, ground); whil
 // green tints — a few ms a slice (Safari has no requestIdleCallback), so
 // the first skiff, the first tap on a hall and the first ghost pay nothing.
 let WARM = null;
-function* warmSteps(M, ground) {
+// The board's ground NOW, handed in every frame. Never keep the one a job began with: when the ground is baked
+// again the old canvas is released (1 x 1), and water lit from it came out black for the whole level.
+let GROUND = null;
+function* warmSteps(M) {
   while (!stepMask(M)) yield;
   if (!M.lab) return;
   const list = watchBodies();
   for (const w of list) { const B = bodyEntry(M, w); while (!stepBody(B)) yield; yield; }
-  if (!ground) return;
   for (const tone of ["sel", "ok"]) for (const w of list) {
     const B = bodyOf(M, w);
     if (B.empty) continue;
-    const t = tintEntry(B, tone, ground);
+    if (!GROUND) return;
+    const t = tintEntry(B, tone, GROUND);
     while (!stepTint(t)) yield;
     yield;
   }
 }
-export const warmWaterReach = (ground = null) => {
-  if (WARM && WARM.realm === REALM && WARM.rivers === RIVERS && WARM.mask === MASK) return;
-  if (!(RIVERS.length || PONDS.length || COAST)) { WARM = null; return; }   // stops the last board's pump
+// `wanted` false: nobody here can build the hall yet (draw.js), so nothing is made ready.
+export const warmWaterReach = (ground = null, wanted = true) => {
+  GROUND = ground && ground.width === W * PX ? ground : null;
+  if (WARM && WARM.mask === MASK && current()) return;
+  if (!wanted || !(RIVERS.length || PONDS.length || COAST)) { WARM = null; if (!current()) dropMask(); return; }   // (and the last board's water goes)
   const M = maskJob();
-  const job = { realm: REALM, rivers: RIVERS, mask: M, steps: warmSteps(M, ground && ground.width === W * PX ? ground : null), done: false };
+  const job = { realm: REALM, rivers: RIVERS, mask: M, steps: warmSteps(M), done: false };
   WARM = job;
   const pump = () => {
-    if (WARM !== job || job.done) return;
+    // (nor once its board is left: the steps read the board in play, and one still going threw, or worked on for nothing)
+    if (WARM !== job || job.done || job.mask !== MASK || !current()) return;
     const t0 = performance.now();
     let fin = false;
     do { if (job.steps.next().done) { fin = true; break; } } while (performance.now() - t0 < 5);
@@ -1218,7 +1242,7 @@ waterMask.parts = () => { const m = MASK && MASK.ms; return m && Object.fromEntr
 // (the lab's look at a body: its box and waterline runs)
 waterMask.body = (x, y) => { const M = waterMask(), w = M.lab && watchWater(x, y); return w ? bodyOf(M, w) : null; };
 // (the lab's hand on the tones while they're tuned: waterMask.tune("sel", {...}))
-waterMask.tune = (tone, o) => { Object.assign(TONES[tone], o); if (MASK) for (const B of MASK.bodies.values()) if (B.tints) B.tints = {}; };
+waterMask.tune = (tone, o) => { Object.assign(TONES[tone], o); if (MASK) for (const B of MASK.bodies.values()) if (B.tints) { for (const k in B.tints) release(B.tints[k].cv); B.tints = {}; } };
 // (the lab: is the idle warm-up done, and how did it go: slices, ms of work, the longest slice)
 waterMask.warmed = () => !!(WARM && WARM.done);
 waterMask.warmStats = () => WARM && { done: WARM.done, slices: WARM.slices || 0, work: +(WARM.work || 0).toFixed(1), maxSlice: +(WARM.maxSlice || 0).toFixed(1), in: WARM.maxStep };

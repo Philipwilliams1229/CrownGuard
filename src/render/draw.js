@@ -176,7 +176,7 @@ export function draw(g, canvas, bufRef) {
   // dotted edge over the water's live marks (waterreach.js) — laid with the
   // water, so the bridges and everything afloat pass over it. The build
   // ghost shows the water it would moor in, green (or red: no gold).
-  warmWaterReach(ground);
+  warmWaterReach(ground, !g.noWatch || !!g.victory);   // (no use before the hall is learned; the win that teaches it marches on with it)
   let watch = null;
   {
     const selW = g.selectedId != null && g.towers.find((t) => t.id === g.selectedId);

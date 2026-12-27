@@ -53,7 +53,7 @@ import { decorSun, sunKey, longShade } from "./scenery-gwpix.js";
 const shadow = (...a) => (longShade() ? undefined : shadow0(...a));
 import { onDay, DAY } from "../data/sun.js";
 import { saltPanPix, sluicePix, wreckPix } from "./pix/iron-works.js";
-import { releaseDeep } from "./release.js";
+import { release, releaseDeep } from "./release.js";
 
 // ---- the Kingdom's colours and the country's -------------------------------
 const INK = "#241a26";
@@ -1003,6 +1003,7 @@ const GATEH = { key: "", near: null, far: null, x0: 0, y0: 0, w: 0, h: 0, G: nul
 const bakeGatehouse = () => {
   const key = `${REALM.id}|${PTS[0]}|${PTS[1]}|${DAY.v}`;
   if (GATEH.key === key) return GATEH;
+  release(GATEH.far); release(GATEH.near); GATEH.far = GATEH.near = null;
   GATEH.key = key;
   const G = plan(), { F, A, N, hw, D, ZG, P, T1, T2 } = G;
   GATEH.G = G;
@@ -1132,6 +1133,7 @@ const PALE = (c, x, gy, hh, k) => {
 const bakeCamp = () => {
   const key = `${REALM.id}|${PTS[0]}|${PTS[1]}|${DAY.v}`;
   if (CAMP.key === key) return CAMP;
+  release(CAMP.ground); release(CAMP.build); CAMP.ground = CAMP.build = null;
   CAMP.key = key;
   const G = bakeGatehouse().G, { S: [sx, sy], u: [ux, uy], F, A, N, O, hw, D, T1, T2 } = G;
   // (the ground keeps to the gate; what stands runs on into the pines)
@@ -1705,7 +1707,7 @@ const driftGround = (ctx) => {
   const heath = hexRGB(mix("#8a6882", REALM.GRASS, 0.08)), heathLt = hexRGB(mix("#98788e", REALM.GRASS_LT, 0.1));
   const brack = hexRGB(mix("#86644a", REALM.GRASS_DK, 0.45));
   const limit = Math.min(PW, Math.ceil((W - 104) * k));
-  for (let py = 0; py < PH; py += 1) {
+  const tintRow = (py) => {
     const y = py / k, gj = Math.min(GH - 1, Math.round(y / C));
     for (let pxx = 0; pxx < limit; pxx += 1) {
       const x = pxx / k, gi = Math.min(GW - 1, Math.round(x / C));
@@ -1730,7 +1732,8 @@ const driftGround = (ctx) => {
       const o = (py * PW + pxx) * 4;
       dd[o] += (col[0] - dd[o]) * f; dd[o + 1] += (col[1] - dd[o + 1]) * f; dd[o + 2] += (col[2] - dd[o + 2]) * f;
     }
-  }
+  };
+  for (let py = 0; py < PH; py++) tintRow(py);
   ctx.putImageData(img, 0, 0);
 };
 
@@ -1844,7 +1847,9 @@ const ironRoad = (ctx, kit) => {
     const { ux, uy, ext, extE, X0, X1, Y0, Y1 } = SB[si];
     const vx = s.x2 - s.x1, vy = s.y2 - s.y1, L2 = s.len * s.len;
     const tlo = si === 0 ? -ext / s.len : 0, thi = si === last ? 1 + extE / s.len : 1;
-    for (let py = Y0; py <= Y1; py++) {
+    // (a row at a time in a function of its own, here and in the loops below: the engine takes a good while to compile
+    // a loop inside a function as long as this one, and runs it slowly until then; a level's road is laid once)
+    const nearRow = (py) => {
       const y = (py + 0.5) / k, row = (py - BY0) * BW - BX0;
       for (let pxx = X0; pxx <= X1; pxx++) {
         const x = (pxx + 0.5) / k;
@@ -1861,7 +1866,8 @@ const ironRoad = (ctx, kit) => {
         across[i] = ((x - s.x1) * -uy + (y - s.y1) * ux) >= 0 ? d : -d;
         segOf[i] = si;
       }
-    }
+    };
+    for (let py = Y0; py <= Y1; py++) nearRow(py);
   });
   const gx = (i) => BX0 + (i % BW), gy = (i) => BY0 + ((i / BW) | 0);
   // which way is "out" from the road at a pixel, as a dot with the down-right:
@@ -1950,7 +1956,7 @@ const ironRoad = (ctx, kit) => {
   }
   const bent = bends.length > 0;
   const id = new Int32Array(N).fill(-1);
-  for (let py = BY0; py <= BY1; py++) {
+  const idRow = (py) => {
     for (let pxx = BX0; pxx <= BX1; pxx++) {
       const i = (py - BY0) * BW + pxx - BX0;
       if (best[i] > HALF - 0.4) continue;
@@ -1979,19 +1985,23 @@ const ironRoad = (ctx, kit) => {
         id[i] = s === SILL ? s : s + (bent ? ((si >> 3) & 1) * 32 : 0);
       }
     }
-  }
+  };
+  for (let py = BY0; py <= BY1; py++) idRow(py);
   // flag by flag: where it lies (its middle, how near the verge) and what has
   // become of it — 1 gone to earth, 2 sunk, 3 cracked, 4 a darker stone,
   // 6 a sliver at a mitre too small to be a stone (moss and grit)
   const FN = NC * 64 + 64;
   const sU = new Float32Array(FN), sV = new Float32Array(FN), sA = new Float32Array(FN), sN = new Uint32Array(FN);
   const sX = new Float32Array(FN), sY = new Float32Array(FN), sDa = new Float32Array(FN), sDb = new Float32Array(FN), sDc = new Float32Array(FN);
-  for (let ry = 0, i = 0; ry < BH; ry++) for (let rx = 0; rx < BW; rx++, i++) {
-    const s = id[i];
-    if (s < 0 || s >= KID) continue;
-    sU[s] += along[i]; sV[s] += across[i]; sA[s] += Math.abs(across[i]); sN[s]++;
-    sX[s] += rx; sY[s] += ry;
-  }
+  const sumRow = (ry) => {
+    for (let rx = 0, i = ry * BW; rx < BW; rx++, i++) {
+      const s = id[i];
+      if (s < 0 || s >= KID) continue;
+      sU[s] += along[i]; sV[s] += across[i]; sA[s] += Math.abs(across[i]); sN[s]++;
+      sX[s] += rx; sY[s] += ry;
+    }
+  };
+  for (let ry = 0; ry < BH; ry++) sumRow(ry);
   // The wheels' tracks: on for a stretch of courses, off for the next, and
   // never within 8 of a bend (the wheels spread out to take it).
   const RUT = 11.5, RW = 2.4;
@@ -2061,8 +2071,7 @@ const ironRoad = (ctx, kit) => {
   // a table of noise for the per-pixel flecks (no hash asked per pixel)
   // (the same table every bake: made once)
   const RT = ROAD_RT || (ROAD_RT = Float32Array.from({ length: 65536 }, (_, q) => hash(q, 3)));
-  for (let ry = 0, i = -1; ry < BH; ry++) for (let lx = 0; lx < BW; lx++) {
-    i++;
+  const stoneRow = (ry) => { for (let lx = 0, i = ry * BW; lx < BW; lx++, i++) {
     const s = id[i];
     if (s < 0) continue;
     const o = i * 4, pxx = BX0 + lx, py = BY0 + ry;
@@ -2161,7 +2170,8 @@ const ironRoad = (ctx, kit) => {
       }
     }
     dd[o] = px[0] < 0 ? 0 : px[0] > 255 ? 255 : px[0]; dd[o + 1] = px[1] < 0 ? 0 : px[1] > 255 ? 255 : px[1]; dd[o + 2] = px[2] < 0 ? 0 : px[2] > 255 ? 255 : px[2]; dd[o + 3] = 255;
-  }
+  } };
+  for (let ry = 0; ry < BH; ry++) stoneRow(ry);
   ctx.putImageData(img, BX0, BY0);
   // grass in the joints near the kerbs (each tuft rooted in a joint, never
   // on a flag's face), tufts in the gaps where a flag is gone, and the

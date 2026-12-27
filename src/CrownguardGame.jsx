@@ -470,6 +470,7 @@ export default function Crownguard() {
     initGame(lv.gold, false, loadCastle(castleScope.current), heroKeys ? { heroKeys } : {});
     const g = G.current;
     g.ckLevel = lv.id;
+    g.noWatch = !towerUnlocked("riverwatch", loadProgress());   // no River Watch yet: its water is not made ready (render/draw.js)
     if (ck && ck.levelId === lv.id) resumeBattle(g, ck, castleScope.current);
     else {
       // A battle still kept is let go here (the level started over) or by this one's first horn (another level: there

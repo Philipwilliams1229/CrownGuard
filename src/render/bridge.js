@@ -1929,13 +1929,16 @@ const pillarsStone = (S, R, F, P, posts, stoneT) => {
 // Baked spans are kept for the realm in play (a restart of the same board
 // finds them ready); baking another realm's spans lets the old ones go.
 const CACHE = new Map();
-onDay(() => { releaseDeep(CACHE); CACHE.clear(); for (const b of BRIDGES) b._spr = null; });
+// (a span let go loses its key as well as its pixels: a bridge object from an earlier visit may still hold it as
+// `_spr`, and must bake it again, not draw the 1 x 1 that is left)
+const drop = (s) => { releaseDeep(s); s.key = ""; };
+onDay(() => { for (const s of CACHE.values()) drop(s); CACHE.clear(); for (const b of BRIDGES) b._spr = null; });
 const spriteOf = (b, pal) => {
   const key = [REALM.id, PX, b.x, b.y, b.a, b.d0, b.d1, DAY.id, pal ? JSON.stringify(pal) : ""].join("|");
   if (b._spr && b._spr.key === key) return b._spr;
   let spr = CACHE.get(key);
   if (!spr) {
-    for (const k of CACHE.keys()) if (!k.startsWith(REALM.id + "|")) CACHE.delete(k);
+    for (const [k, s] of CACHE) if (!k.startsWith(REALM.id + "|")) { drop(s); CACHE.delete(k); }
     setBakeSun();
     spr = bakeSpan(b, pal);
     spr.key = key;
