@@ -29,6 +29,8 @@
 import { native, onAway } from "./app.js";
 
 export const STAMP = "cg-keep";              // not "crownguard.*": a save code never carries it
+const BEAT = "cg-beat";                      // the battle's heartbeat (crashlog.js), written every 10 s: no part of a save, so never
+                                             // copied (each one sent the whole save again) nor put back (an old one reads as a crash)
 const COPY = "crownguard.copy";              // the Preferences key (its own store, not localStorage)
 const WAIT = 1000;                           // ms after a change before the copy is refreshed
 const READ_WAIT = 3000;                      // ms the launch waits for the copy at most
@@ -38,7 +40,7 @@ const allOf = (ls) => {
   const keys = {};
   for (let i = 0; i < ls.length; i++) {
     const k = ls.key(i);
-    if (k != null && k !== STAMP) keys[k] = ls.getItem(k);
+    if (k != null && k !== STAMP && k !== BEAT) keys[k] = ls.getItem(k);
   }
   return keys;
 };
@@ -55,8 +57,8 @@ export async function startKeeping(store, ls, away = () => () => {}, again = () 
   const settle = (raw) => {
     let keys = null;
     try { keys = JSON.parse(raw)?.keys; } catch { /* a bad copy is no copy */ }
-    const save = Object.entries(keys && typeof keys === "object" ? keys : {}).filter(([, v]) => typeof v === "string");
-    if (save.length) for (const k of Object.keys(allOf(ls))) remove.call(ls, k);
+    const save = Object.entries(keys && typeof keys === "object" ? keys : {}).filter(([k, v]) => typeof v === "string" && k !== BEAT);
+    if (save.length) for (const k of [...Object.keys(allOf(ls)), BEAT]) remove.call(ls, k);
     for (const [k, v] of save) set.call(ls, k, v);
     set.call(ls, STAMP, String(Date.now()));
     return save.length > 0;
@@ -98,8 +100,8 @@ export async function startKeeping(store, ls, away = () => () => {}, again = () 
 
   // every write the game makes goes through these three
   const closed = (s) => shut && s === ls;
-  proto.setItem = function (k, v) { if (closed(this)) return; set.call(this, k, v); if (this === ls) soon(); };
-  proto.removeItem = function (k) { if (closed(this)) return; remove.call(this, k); if (this === ls) soon(); };
+  proto.setItem = function (k, v) { if (closed(this)) return; set.call(this, k, v); if (this === ls && k !== BEAT) soon(); };
+  proto.removeItem = function (k) { if (closed(this)) return; remove.call(this, k); if (this === ls && k !== BEAT) soon(); };
   proto.clear = function () { if (closed(this)) return; clear.call(this); if (this === ls) { if (!owed) set.call(ls, STAMP, String(Date.now())); soon(); } };
   const undoAway = away(flush);
 

@@ -60,7 +60,7 @@
          once a session; if that was already tried, show a Reload button
          instead of a gray screen. Plain script, before the bundle, so it works
          when the bundle is the file that failed.
-         A SLOW download is not a failed one: the game is some 4 MB, so on a
+         A SLOW download is not a failed one: the game is some 2 MB, so on a
          weak signal the screen is still empty long after 15 s. Once the entry
          has run (main.jsx sets __cgAlive; from there a real failure calls
          __cgBootFailed) the clock never reloads, which would throw the
@@ -76,7 +76,7 @@
           if (done) return;
           if (!stuck()) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
           done = true;
-          var tried = app; try { tried = tried || sessionStorage.getItem(KEY) === "1"; sessionStorage.setItem(KEY, "1"); } catch (e) {}
+          var tried = app; try { tried = tried || sessionStorage.getItem(KEY) === "1"; sessionStorage.setItem(KEY, "1"); } catch (e) { tried = tried || /[?&]v=/.test(location.search); }   // (no storage in this frame: its address remembers)
           if (!tried) { var u = new URL(location.href); u.searchParams.set("v", String(Date.now())); location.replace(u.toString()); return; }
           offer();
         }

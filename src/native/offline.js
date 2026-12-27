@@ -11,9 +11,11 @@ import { prefs, onPrefs } from "../data/prefs.js";
 
 const PREFIX = "cg-offline-";
 const DONE = "__cg_offline_complete__";
+// (in a page shut in a frame, even asking for the store's name throws, and the game would never start)
+const storeHere = () => { try { return typeof caches !== "undefined"; } catch { return false; } };
 export const offlineSupported = () =>
   !native && !import.meta.env.DEV && typeof navigator !== "undefined" && "serviceWorker" in navigator &&
-  typeof window !== "undefined" && window.isSecureContext && typeof caches !== "undefined";
+  typeof window !== "undefined" && window.isSecureContext && storeHere();
 
 let failed = false;   // the last save attempt failed (offline when it was turned on)
 const listeners = new Set();
