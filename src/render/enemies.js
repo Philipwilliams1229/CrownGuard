@@ -10,7 +10,7 @@ import { REALM } from "../data/maps.js";
 import { ASSASSIN_PALS } from "../sprites/sprites.js";
 import { hasRig, rigDef, drawRig, rigFrame } from "./rigs.js";
 import { newUnits } from "./pix/newhalls/on.js";
-import { hasClip, atkFrac, walkByGait, walkByTime, marchSheet, castFrame, vertSheet, PIX, pixRec, isViewSheet, RETINUE_KEY, newHeroesOn } from "./pix/pixrigs.js";
+import { hasClip, atkFrac, walkByGait, walkByTime, marchSheet, castFrame, vertSheet, PIX, pixRec, isViewSheet, RETINUE_KEY, newHeroesOn, onHeroStyle } from "./pix/pixrigs.js";
 const retinueKey = (rig) => RETINUE_KEY[rig] || rig;   // a hero's follower wears its own figure (pixrigs.js)
 import { vertOf, turnOf, drawTurned } from "./march.js";
 import { skiffGunPose, skiffRowFrame, skiffBlade, skiffBob, SKIFF_LIFT } from "./rigs-skiff.js";
@@ -65,6 +65,7 @@ const gallopDust = (ctx, x, y, face, time, id, vy = 0) => {
 // pixel of its first walk frame), so the health bar sits on each creature's
 // own head instead of at one height for all. Measured once per look.
 const HEADROOM = new Map();
+onHeroStyle(() => HEADROOM.clear());   // (Settings can change the figures in mid-battle)
 const headroom = (skin) => {
   let h = HEADROOM.get(skin);
   if (h !== undefined) return h;

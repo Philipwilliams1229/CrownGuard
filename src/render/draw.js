@@ -24,7 +24,7 @@ import { getStats, getStatsClear } from "../engine/towers.js";
 import { isBuilt, shocked, fights } from "../engine/build.js";
 import { buildableAt } from "../engine/actions.js";
 import { SPRITES, UNDEAD_PALS } from "../sprites/sprites.js";
-import { hasRig, rigPixels, drawRig, rigDef } from "./rigs.js";
+import { hasRig, rigCrumble, LAYERS, drawRig, rigDef } from "./rigs.js";
 import { STRIKE_MS, PASS_MS } from "../engine/update.js";
 import { ENEMIES } from "../data/enemies.js";
 import { drawEnemy, drawKnightUnit, drawBandUnit } from "./enemies.js";
@@ -74,6 +74,7 @@ import { drawGround, isBlast, drawBlast, drawScorch, drawProjectile, spikeBehind
 import { canvasFont } from "../ui/fonts.js";
 import { prefs } from "../data/prefs.js";
 import { lodFrame } from "./lod.js";
+import { SUN } from "./sunset.js";
 
 // The wave announcement: a ribbon that sweeps in, holds, and clears. Drawn in
 // buffer space over the finished board, so it reads at any camera zoom. It's
@@ -126,6 +127,11 @@ function drawBanner(ctx, g) {
 
 // a hit effect keeps the life it started with (the engine only counts ttl down)
 const lifeOfHit = (fx) => fx._l || (fx._l = Math.max(fx.ttl, 220));
+// The canvas whose last frame never got to its end (a painter threw), or null. Whatever that frame left open, a clip,
+// a see-through pen, a dozen saved states, would hold for every frame after it and most of the board would stand still
+// for good, so the next frame starts by resetting the canvas whole (assigning its width does). Not when it throws: a
+// fault on every frame would then show nothing, where now each frame stands as far as it got (2026-12-27).
+let torn = null;
 export function draw(g, canvas, bufRef) {
   const cv = canvas;
   if (!cv) return;
@@ -134,7 +140,8 @@ export function draw(g, canvas, bufRef) {
   // (since 2026-12-11 the canvas shows the whole VIEW, render/view.js: the board plus the land past it
   // on a screen of another shape; a lab's board-sized canvas keeps the board-only view)
   const PW = Math.round(viewW() * RES), PH = Math.round(viewH() * RES);
-  if (cv.width !== PW || cv.height !== PH) { cv.width = PW; cv.height = PH; }
+  if (cv.width !== PW || cv.height !== PH || torn === cv) { cv.width = PW; cv.height = PH; }
+  torn = cv;
   // Painted straight onto the screen's canvas (2026-11-22: it used to go to a hidden copy first and be
   // copied across, a whole board of pixels a frame for nothing; the browser shows a canvas only once
   // the frame's work is done, so nothing half-drawn is ever seen). `bufRef` is no longer used.
@@ -150,10 +157,11 @@ export function draw(g, canvas, bufRef) {
   ctx.imageSmoothingEnabled = false;
   ctx.scale(RES, RES);
   ctx.translate(-VIEW.x0, -VIEW.y0);
-  if (g.shake > 0 && prefs.shake) ctx.translate(S((Math.random() - 0.5) * g.shake), S((Math.random() - 0.5) * g.shake));
+  if (g.shake > 0 && !g.paused && prefs.shake) ctx.translate(S((Math.random() - 0.5) * g.shake), S((Math.random() - 0.5) * g.shake));
   ctx.scale(g.cam.zoom, g.cam.zoom);
   ctx.translate(-g.cam.x, -g.cam.y);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  SUN.board = ctx;   // a hall painted on any other canvas throws no shadow here (sunset.js noteHall)
 
   // the ground, painted once per realm at full detail, then the water that
   // lives on it and the road's kindling chevrons
@@ -339,9 +347,10 @@ export function draw(g, canvas, bufRef) {
   const paintTower = (t) => {
     // one hall's painter failing must never take the whole frame (and the
     // game with it) down: skip it this frame, restore the pen, say so once
-    ctx.save();
+    // (the shadow offset, which shows only with a shadow colour, marks this save: a painter that throws leaves saves of its own open above it)
+    ctx.save(); ctx.shadowOffsetX = 0.5;
     try { paintTowerRaw(t); }
-    catch (err) { if (!PAINT_WARNED.has(t.kind)) { PAINT_WARNED.add(t.kind); console.error("hall paint failed", t.kind, err); } }
+    catch (err) { if (!PAINT_WARNED.has(t.kind)) { PAINT_WARNED.add(t.kind); console.error("hall paint failed", t.kind, err); } while (ctx.shadowOffsetX) ctx.restore(); return; }
     ctx.restore();
   };
   const paintTowerRaw = (t) => {
@@ -424,20 +433,15 @@ export function draw(g, canvas, bufRef) {
     });
   }
   for (const t of g.towers) {
-    // wardens read the crowd inside their cold before they draw it
-    if (t.kind === "support") {
-      const stA = getStats(t);
-      let n = 0;
-      for (const e of g.enemies) if (!e.dead && Math.hypot(e.x - t.x, e.y - t.y) <= stA.range) n++;
-      t._auraLive = n;
-    }
     // idle detection: no living foe in reach, and the soldiers find small
     // things to do with their hands — see each tower's own habits
+    // (wardens read how many stand inside their cold before they draw it)
     {
-      const stI = getStats(t);
-      let busy = false;
-      for (const e of g.enemies) { if (!e.dead && Math.hypot(e.x - t.x, e.y - t.y) <= stI.range) { busy = true; break; } }
-      t._idle = !busy;
+      const R = getStats(t).range, count = t.kind === "support";
+      let n = 0;
+      if (R >= 0) for (const e of g.enemies) { if (e.dead) continue; const dx = e.x - t.x, dy = e.y - t.y; if (dx * dx + dy * dy <= R * R) { n++; if (!count) break; } }
+      if (count) t._auraLive = n;
+      t._idle = !n;
     }
     drawables.push({
       y: t.y + 14,
@@ -705,17 +709,17 @@ export function draw(g, canvas, bufRef) {
       } else if (prog < 0.22) drawRig(ctx, fx.etype, fx.x, feet, fx.face, dsheet, 0, "white", 0.9);
       else {
         const p2 = (prog - 0.22) / 0.78;
-        const px = rigPixels(fx.etype, variant, dsheet);
+        const C = rigCrumble(fx.etype, variant, dsheet);   // its pixels, in the layers they fly in (rigs.js)
         ctx.globalAlpha = 1 - p2;
-        for (let i = 0; i < px.length; i++) {
-          const [dx, dy, col] = px[i];
-          const hh = ((i * 7919) % 13) / 13;
-          if (hh < p2 * 1.15) continue;
-          const scatter = p2 * (hh - 0.5) * 26;
-          const fall = p2 * p2 * (18 + hh * 22);
-          ctx.fillStyle = col;
-          ctx.fillRect(fx.x + dx * dface + scatter, feet + dy + fall, 1, 1);
+        ctx.imageSmoothingEnabled = g.cam.zoom === 1;      // (a layer flies by fractions of a pixel: its squares keep their soft edges; zoomed in, their hard ones)
+        for (let q = 0; q < LAYERS; q++) {
+          const hh = q / LAYERS;
+          if (hh < p2 * 1.15 || !C.n[q]) continue;
+          const X = fx.x + p2 * (hh - 0.5) * 26, Y = feet + p2 * p2 * (18 + hh * 22);
+          if (dface < 0) { ctx.save(); ctx.translate(X + 1, Y); ctx.scale(-1, 1); ctx.drawImage(C.cv, q * C.w, 0, C.w, C.h, C.x0, C.y0, C.w / 2, C.h / 2); ctx.restore(); }
+          else ctx.drawImage(C.cv, q * C.w, 0, C.w, C.h, X + C.x0, Y + C.y0, C.w / 2, C.h / 2);
         }
+        ctx.imageSmoothingEnabled = false;
         ctx.globalAlpha = 1;
         drawDeathPoof(ctx, fx, feet, ENEMIES[fx.etype]?.size || 15, prog);
       }
@@ -859,4 +863,5 @@ export function draw(g, canvas, bufRef) {
     sc.fillText("* PAUSED *", W / 2, H / 2);
     sc.restore();
   }
+  torn = null; SUN.board = false;   // (not kept: it would hold the whole canvas in memory after the battle is left)
 }

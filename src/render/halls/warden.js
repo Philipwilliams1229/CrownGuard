@@ -47,8 +47,14 @@ const fifth = (v) => Math.round(Math.max(0, Math.min(1, v)) * 5) / 5;
 // over it (the frost swirl, the ice heart, the golden light) rides on the hand and burns with the work; the great ice heart
 // beats, the bell swings, the shards, snow, drifting blessings, halo and mote as before.
 const mote = (ctx, x, y, col, big) => { x = Math.round(x * 2) / 2; y = Math.round(y * 2) / 2; ctx.fillStyle = col; ctx.fillRect(x - 0.5, y - 0.5, 1, 1); if (big) ctx.fillRect(x, y - 1, 0.5, 0.5); };
+const SHARDS = new Map();   // (three shapes in all, 35 to 75 squares each: painted once)
 const shard = (ctx, x, y, h, w, front) => {
-  x = Math.round(x * 2) / 2; y = Math.round(y * 2) / 2;
+  const key = h * 16 + w * 2 + (front ? 1 : 0);
+  let cv = SHARDS.get(key);
+  if (!cv) { cv = document.createElement("canvas"); cv.width = w * 2 + 1; cv.height = h * 2 + 1; const c = cv.getContext("2d"); c.scale(2, 2); paintShard(c, w / 2, h / 2, h, w, front); SHARDS.set(key, cv); }
+  ctx.drawImage(cv, Math.round(x * 2) / 2 - w / 2, Math.round(y * 2) / 2 - h / 2, w + 0.5, h + 0.5);
+};
+const paintShard = (ctx, x, y, h, w, front) => {
   for (let j = -h; j <= h; j++) { const n = Math.round(w * (1 - Math.abs(j) / (h + 0.6))); for (let i = -n; i <= n; i++) { ctx.fillStyle = j === -h || j === h || Math.abs(i) === n ? "#4a90c8" : i < 0 && j < 1 ? ICE_LT : front ? ICE : "#8ccfe4"; ctx.fillRect(x + i / 2, y + j / 2, 0.5, 0.5); } }
 };
 const newWarden = (ctx, t, time, H, E) => {

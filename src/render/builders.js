@@ -33,6 +33,8 @@ import * as builderFig from "./pix/fig-builder.js";
 import { crew, crewRec } from "./pix/crews.js";
 import { RIVERS, PONDS, BRIDGES, bridgeLift, seaDepthAt } from "../data/terrain.js";
 import { ovhOn, OVH } from "./overhaul/index.js";
+import { onDay } from "../data/sun.js";
+import { releaseDeep } from "./release.js";
 
 const ROLES = ["mason", "hod", "setter"];
 const LANE = [-7, 0, 7];                // their lanes out of the gate, so the three don't run in one file
@@ -48,7 +50,8 @@ const sn = (v) => Math.round(v * PX) / PX;
 const cl = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 // ---- sprites ---------------------------------------------------------------
-const SPR = new Map();
+const SPR = new Map();                  // the left-facing copies (all its own)
+onDay(() => { releaseDeep(SPR); SPR.clear(); });   // a new sun: the crew is sculpted again from its side, so mirrored again too
 // The three are pix figures (pix/fig-builder.js), baked into the same box (the art is two
 // pixels to a unit, so the canvas is 2x)
 const BUILDER = crew("builder", builderFig);
@@ -76,7 +79,7 @@ export const WORKER_BOX = { w: BW, h: BH, ax: AX, ay: AY };
 // bakes on the spot), and warmBuilders(Infinity) at a quiet moment — a
 // level's load — takes the whole cost off the board.
 const WARM = [];
-for (const look of ROLES) for (let f = 0; f < 6; f++) WARM.push([look, "run", f, true]);
+for (const look of ROLES) for (let f = 0; f < 6; f++) WARM.push([look, "run", f, true, -1]);   // (out of the gate, which stands in the east: a mirrored copy)
 WARM.push(["mason", "stand", 0], ["mason", "climb", 0], ["mason", "climb", 1], ["mason", "climb", 2], ["mason", "climb", 3],
   ["mason", "hammer", 0], ["mason", "hammer", 1], ["mason", "hammer", 2], ["hod", "stand", 0], ["setter", "stand", 0]);
 for (let f = 0; f < 4; f++) WARM.push(["hod", "hand", f], ["setter", "pick", f]);
@@ -86,15 +89,20 @@ let warmAt = 0;
 export const warmBuilders = (ms = 2) => {
   if (warmAt >= WARM.length || typeof document === "undefined") return true;
   const t0 = performance.now();
-  do { const [look, pose, f, load] = WARM[warmAt++]; workerSprite(look, pose, f, !!load, 1); } while (warmAt < WARM.length && performance.now() - t0 < ms);
+  do { const [look, pose, f, load, dir] = WARM[warmAt++]; workerSprite(look, pose, f, !!load, dir || 1); } while (warmAt < WARM.length && performance.now() - t0 < ms);
   return warmAt >= WARM.length;
 };
 // ...and on its own, one frame per idle moment a while after the page loads
-// (the title screen, a map's first seconds), so the first build is smooth
+// (the title screen, a map's first seconds), so the first build is smooth; again
+// under each new sun, which clears every picture of them
 if (typeof window !== "undefined" && typeof document !== "undefined") {
   const idle = window.requestIdleCallback ? (fn) => window.requestIdleCallback(fn, { timeout: 400 }) : (fn) => setTimeout(fn, 40);
-  const step = () => { try { if (!warmBuilders(0)) idle(step); } catch (e) { /* baked on demand instead */ } };
-  setTimeout(() => idle(step), 2500);
+  let turn = 0;
+  const soon = () => {
+    const mine = ++turn, step = () => { if (mine !== turn) return; try { if (!warmBuilders(0)) idle(step); } catch (e) { /* baked on demand instead */ } };
+    setTimeout(() => idle(step), 2500);
+  };
+  soon(); onDay(() => { warmAt = 0; soon(); });
 }
 
 // small baked bits: the contact shadow, dust at a footfall, spray, the foam

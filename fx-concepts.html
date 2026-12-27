@@ -8,7 +8,7 @@
 <html><head><meta charset="utf-8" /><title>fx concepts</title></head>
 <body style="background:#14171d;color:#e8e0c8;font-family:monospace;margin:12px"><div id="status">painting</div>
 <script type="module">
-import { rigFrame, rigPixels } from "/src/render/rigs.js";
+import { rigFrame } from "/src/render/rigs.js";
 import { drawStatus, drawBlast, drawSpark, drawPoof, drawGround, ringPx } from "/src/render/fx.js";
 import { drawRingFx } from "/src/render/rings.js";
 import { drawArcherTower } from "/src/render/towers.js";
@@ -47,7 +47,8 @@ const s0 = foe(0), d0 = s0.cv.getContext("2d").getImageData(0, 0, s0.cv.width, s
 let top = s0.cv.height, HW = 0, xl = 1e9, xr = -1e9;
 for (let y = 0; y < s0.cv.height; y++) for (let x = 0; x < s0.cv.width; x++) if (d0[(y * s0.cv.width + x) * 4 + 3] > 20) { top = Math.min(top, y); xl = Math.min(xl, x - s0.ax); xr = Math.max(xr, x - s0.ax); }
 const T = s0.ay - top;
-const PXW = rigPixels("goblin", ""), PXS = PXW.map(([dx, dy, col]) => [dx * PX, dy * PX, col]);
+// the goblin's pixels, every other one: [dx, dy, colour] in world units from the anchor
+const PXW = (() => { const { cv, ax, ay } = rigFrame("goblin", "walk", 0), d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, o = []; for (let y = 0; y < cv.height; y += 2) for (let x = 0; x < cv.width; x += 2) { const i = (y * cv.width + x) * 4; if (d[i + 3] > 120) o.push([x / PX - ax, y / PX - ay, `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`]); } return o; })(), PXS = PXW.map(([dx, dy, col]) => [dx * PX, dy * PX, col]);
 HW = (xr - xl) / 2;
 // a real Archer hall under the level-up / evolve rows (the game's own painter, no crew), at the anchor
 const hall = (c, f) => { const t = { id: 3, kind: "archer", x: 0, y: 0, level: f.level, branch: f.branch || null, rank4: f.rank4 || null, cd: 0, aim: "first", lastAim: Math.PI, anim: 0, shotIdx: 0, critIdx: 0, invested: 0, units: [], rally: null, kills: 0, dmgOut: 0, liveTime: 1, _idle: true };
