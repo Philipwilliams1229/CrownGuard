@@ -451,6 +451,7 @@ export default function Crownguard() {
     initGame(lv.gold, false, loadCastle(castleScope.current), heroKeys ? { heroKeys } : {});
     const g = G.current;
     g.ckLevel = lv.id;
+    g.noWatch = !towerUnlocked("riverwatch", loadProgress());   // no River Watch yet: its water is not made ready (render/draw.js)
     if (ck && ck.levelId === lv.id) resumeBattle(g, ck, castleScope.current);
     else if (loadCheckpoint()?.levelId === lv.id) clearCheckpoint();   // the level started over
     setRealmOpen(false);

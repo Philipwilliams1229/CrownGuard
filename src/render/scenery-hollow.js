@@ -44,6 +44,9 @@ import { Pix, mat, flat as pixFlat, toCanvas } from "./pix/pix.js";
 import { vnoise as cnoise } from "../data/gatecrag.js";
 import { gateGeom, fullMound } from "../data/barrowgate.js";
 import { waterLook } from "./waterlook.js";
+import { decorSun, longShade } from "./scenery-gwpix.js";
+import { onDay } from "../data/sun.js";
+import { release, releaseDeep } from "./release.js";
 
 export const HOLLOW_ART = { decor: {}, live: [], box: {}, dress: {}, spawn: {}, turf: {}, road: {} };
 // the landscape beyond the board (apron.js): the fen's own landmarks, sown
@@ -3127,6 +3130,7 @@ const relicSet = () => {
   if (RELICS.key === key) return RELICS;
   RELICS.key = key;
   RELICS.list = list.filter((r) => r.t !== "weir").map((r) => ({ ...r, x: r.x + MX, y: r.y + MY })).sort((a, b) => a.y - b.y);
+  for (const w of RELICS.weirs) release(w.cv);
   RELICS.weirs = typeof document === "undefined" ? [] : list.filter((r) => r.t === "weir").map((r) => weirBakeS(r));
   return RELICS;
 };
@@ -3320,6 +3324,7 @@ const GATE = { key: "", cv: null };
 const bakeGate = () => {
   const key = `${REALM.id}|${PTS[0]}|${PTS.length}|${TOTAL_LEN}|${REALM.GRASS}|${fullMound()}`;
   if (GATE.key === key) return GATE;
+  release(GATE.cv);
   GATE.key = key; GATE.cv = null;
   const G = gateGeom();
   if (!G || typeof document === "undefined") return GATE;
@@ -3835,6 +3840,7 @@ HOLLOW_ART.warmGate = () => { if (PTS.length && REALM.spawn === "barrowgate") ba
 // ======================================================================
 const hq = (a, b = 0, c = 0) => hash(Math.floor(a * 97) + Math.floor(c * 31) * 7919, Math.floor(b * 89));
 const pxShade = (ctx, x, gy, cx, cy, rx, ry, a, holes, seed = 1) => {
+  if (longShade()) return;   // (a low sun lays the piece's long shadow instead: sceneryday.js; never both)
   const q = 1 / RES;
   ctx.fillStyle = rgba("#1c1a26", a);
   for (let j = Math.floor(cy - ry); j <= Math.ceil(cy + ry); j++) for (let i = Math.floor(cx - rx); i <= Math.ceil(cx + rx); i++) {
@@ -3847,7 +3853,7 @@ const pxShade = (ctx, x, gy, cx, cy, rx, ry, a, holes, seed = 1) => {
 const pxSculpt = (ctx, x, gy, w, h, build) => {
   const obj = new Pix(w, h, w >> 1, h - 12);
   build(obj);
-  const img = obj.resolve({ line: "tint" }), cv = toCanvas(img), q = 1 / RES;
+  const img = obj.resolve({ line: "tint", sun: decorSun() }), cv = toCanvas(img), q = 1 / RES;   // (decorSun: the piece may be drawn mirrored)
   ctx.drawImage(cv, x - img.ox * q, gy - img.oy * q, img.w * q, img.h * q);
 };
 const fenMat = (c, k = 0.7) => mat(c, { contrast: k });
@@ -5186,3 +5192,10 @@ HOLLOW_ART.decor.fenwisp = (ctx, x, y, s, o) => {
   const [wx, wy] = WISP_AT[v];
   wispLight(ctx, x + wx * s, gy + wy * s, s, t, x * 0.13 + y * 0.07, gy);
 };
+
+// a new sun (Free Play's; the campaign's fen is always noon): what was sculpted under the last one bakes again
+onDay(() => {
+  releaseDeep(BODIES); BODIES.clear(); release(BELL_S); BELL_S = null;
+  for (const w of RELICS.weirs) release(w.cv);
+  RELICS.weirs = []; RELICS.key = "";
+});

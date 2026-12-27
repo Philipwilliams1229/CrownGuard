@@ -22,7 +22,7 @@ import { IRON_ART } from "./scenery-iron.js";
 import { paintShore, drawShoreLive, coastTones, coastPixel } from "./coast.js";
 import { paintRoad, drawRoadMarks } from "./road.js";
 import { bakeWater } from "./water.js";
-import { ovhOn, ovhFlags, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
+import { ovhOn, ovhSet, ovhFlags, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
 ovhDefaults({ bakeWater });
 import { HOLLOW_ART } from "./scenery-hollow.js";
 import { RIME_ART } from "./scenery-rime.js";
@@ -175,7 +175,7 @@ export const hillTone = (tn, sn, dt, rl) => {
 // the wood's edge, a little along the road, and less toward the sun.
 function shadeField() {
   const SC = 4, SW = Math.ceil(W / SC) + 2, SH = Math.ceil(H / SC) + 2;
-  const sh = new Float32Array(SW * SH);
+  const sh = new Float64Array(SW * SH);
   const near = DECOR.filter((d) => !d.forest);
   // the road's distance on a coarse grid first: a fine sample only asks
   // the road itself when the coarse one says it might be close
@@ -190,20 +190,24 @@ function shadeField() {
       const rd = cd - 12 > PATH_HALF + 16 ? 99 : nearestOnPath(x, y).d - PATH_HALF;
       if (rd < 16) v -= 0.06 * (1 - Math.max(0, rd) / 16);
       if (FOREST) { const fd = forestDepthAt(x, y); if (fd > -40) v -= 0.24 * Math.min(1, (fd + 40) / 40); }
-      for (const d of near) {
-        const s = d.s || 1, tree = SHADY.has(d.t);
-        const r = (tree ? 17 : 10) * s;
-        const dx = x - (d.x + (tree ? 7 : 3) * s), dy = (y - (d.y + (tree ? 7 : 8))) * 1.7;
-        const q = (dx * dx + dy * dy) / (r * r);
-        if (q < 4) v -= (tree ? 0.22 : 0.09) * Math.exp(-q * 1.3);
-      }
       sh[j * SW + i] = v;
     }
   }
+  // (piece by piece, each over the few samples its own shade reaches)
+  for (const d of near) {
+    const s = d.s || 1, tree = SHADY.has(d.t), r = (tree ? 17 : 10) * s;
+    const cx = d.x + (tree ? 7 : 3) * s, cy = d.y + (tree ? 7 : 8), ry = r * 2 / 1.7;
+    const i0 = Math.max(0, Math.floor((cx - r * 2) / SC)), i1 = Math.min(SW - 1, Math.ceil((cx + r * 2) / SC)), j0 = Math.max(0, Math.floor((cy - ry) / SC)), j1 = Math.min(SH - 1, Math.ceil((cy + ry) / SC));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const dx = i * SC - cx, dy = (j * SC - cy) * 1.7, q = (dx * dx + dy * dy) / (r * r);
+      if (q < 4) sh[j * SW + i] -= (tree ? 0.22 : 0.09) * Math.exp(-q * 1.3);
+    }
+  }
+  const out = Float32Array.from(sh);
   return (x, y) => {
     const fx = Math.max(0, x / SC), fy = Math.max(0, y / SC);
     const xi = Math.min(SW - 2, fx | 0), yi = Math.min(SH - 2, fy | 0), u = fx - xi, v = fy - yi, k = yi * SW + xi;
-    return (sh[k] * (1 - u) + sh[k + 1] * u) * (1 - v) + (sh[k + SW] * (1 - u) + sh[k + SW + 1] * u) * v;
+    return (out[k] * (1 - u) + out[k + 1] * u) * (1 - v) + (out[k + SW] * (1 - u) + out[k + SW + 1] * u) * v;
   };
 }
 
@@ -211,7 +215,9 @@ function shadeField() {
 // buffer's painter (G): the lushness field (low = dark, lush grass) for the
 // scatter that follows, and pixel tools that step a pixel up or down its
 // ramp or set it outright.
-function paintToneMap(ctx, look) {
+// `cover`: this board's own ground art lays every pixel of open turf over again (paintTurf), so the ones further than
+// this from the wood and the sand (units) are never seen and are left unpainted; Infinity paints them all.
+function paintToneMap(ctx, look, cover = Infinity) {
   const R = REALM, seed = R.seed | 0;
   const L1 = lattice(seed + 11, 70), L2 = lattice(seed + 23, 26), L3 = lattice(seed + 37, 9);
   const Wa = lattice(seed + 41, 110), Wb = lattice(seed + 53, 110);
@@ -226,7 +232,9 @@ function paintToneMap(ctx, look) {
   const field = new Float32Array(FW * FH);
   const swell = new Float32Array(FW * FH);
   const pools = FOREST ? new Float32Array(FW * FH) : null;
-  for (let j = 0; j < FH; j++) {
+  // (the loops below run a row at a time in functions of their own: the engine takes a good while to compile a loop
+  // inside a function as long as this one, and runs it slowly until then; a board's turf is painted once)
+  const fieldRow = (j) => {
     const y = j * FS;
     for (let i = 0; i < FW; i++) {
       const x = i * FS;
@@ -236,12 +244,13 @@ function paintToneMap(ctx, look) {
       field[j * FW + i] = s + noise(L3, x, y) * 0.14 + shade(x, y);
       if (pools) pools[j * FW + i] = noise(Ld, x + wx * 0.35 + y * 0.3, y + wy * 0.35) * 0.8 + noise(Le, x, y) * 0.2;
     }
-  }
+  };
+  for (let j = 0; j < FH; j++) fieldRow(j);
   // the sun on the swells: a slope facing up-left (the ground rising toward
   // the lower right) is lit, one facing down-right is in its own shade
   const sun = new Float32Array(FW * FH);
   const RL = reliefOf(look), gain = RL.gain;
-  for (let j = 0; j < FH; j++) {
+  const sunRow = (j) => {
     const ya = Math.max(0, j - 2) * FW, yb = Math.min(FH - 1, j + 2) * FW;
     for (let i = 0; i < FW; i++) {
       const xa = Math.max(0, i - 2), xb = Math.min(FW - 1, i + 2);
@@ -249,7 +258,8 @@ function paintToneMap(ctx, look) {
       const v = (gx * RL.ax + gy * RL.ay) * gain;
       sun[j * FW + i] = v < -1 ? -1 : v > 1 ? 1 : v;
     }
-  }
+  };
+  for (let j = 0; j < FH; j++) sunRow(j);
   const pal = [withTemps(meadowRamp(R), look), withTemps(floorRamp(R), look)];
   const PW = W * RES, PH = H * RES;
   const img = ctx.createImageData(PW, PH);
@@ -270,12 +280,17 @@ function paintToneMap(ctx, look) {
   // bake's hot spot — 1.9M pixels — so it keeps to lookups and a little sum)
   const colX0 = new Int32Array(PW), colU = new Float32Array(PW);
   for (let px = 0; px < PW; px++) { const fx = px / RES / FS; colX0[px] = fx | 0; colU[px] = fx - (fx | 0); }
-  const edgeLeft = FOREST && FOREST.edge === "left";
+  const edgeLeft = FOREST && FOREST.edge === "left", some = cover < Infinity, wood0 = -cover, sea0 = -(sandW + cover);
+  if (some) new Uint32Array(d.buffer).fill(0xff000000);
   const DITH = look.wind ? DITH_WIND : DITH_BLADE, lee = !!look.lee;
-  for (let py = 0; py < PH; py++) {
+  const pxRow = (py) => {
     const y = py / RES, fy = y / FS, y0 = fy | 0, v = fy - y0, row = y0 * FW, drow = (py & 127) * DT, trow = ((py + 71) & 127) * DT;
     const bz = (py & 3) * 4, bRow = bound && edgeLeft ? bound[py] : 0;
     for (let px = 0; px < PW; px++) {
+      if (some) {
+        const sd = !tones ? sea0 : COAST.edge === "top" ? shore[px] - y : COAST.edge === "bottom" ? shore[px] - (H - y) : COAST.edge === "left" ? shore[py] - px / RES : shore[py] - (W - px / RES);
+        if (sd <= sea0 && (!bound || (edgeLeft ? bRow - px / RES : bound[px] - y) <= wood0)) continue;
+      }
       const u = colU[px], k = row + colX0[px];
       const w01 = (1 - u) * v, w11 = u * v, w00 = (1 - u) - w01, w10 = u - w11;
       const t = field[k] * w00 + field[k + 1] * w10 + field[k + FW] * w01 + field[k + FW + 1] * w11;
@@ -286,7 +301,7 @@ function paintToneMap(ctx, look) {
         // the sea and the beach (coast.js) take the pixel when it's theirs
         const x = px / RES;
         const sd = COAST.edge === "top" ? shore[px] - y : COAST.edge === "bottom" ? shore[px] - (H - y) : COAST.edge === "left" ? shore[py] - x : shore[py] - (W - x);
-        c = coastPixel(tones, sd, t, BAYER[bz + (px & 3)], sandW, x, y);
+        if (sd >= -sandW - 8) c = coastPixel(tones, sd, t, BAYER[bz + (px & 3)], sandW, x, y);
       }
       if (c) {
         reg[i] = 2;
@@ -315,7 +330,8 @@ function paintToneMap(ctx, look) {
       }
       d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
     }
-  }
+  };
+  for (let py = 0; py < PH; py++) pxRow(py);
   // ---- the pixel tools every detail below paints with ----
   const put = (i, c) => { const o = i * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; };
   const G = {
@@ -1403,7 +1419,9 @@ function paintTurf(ctx) {
   const rng = mulberry32((R.seed ^ 0x5eed5eed) >>> 0);
   const kind = groundKind(R);
   const look = LOOKS[kind] || LOOKS.grass;
-  const G = paintToneMap(ctx, look);
+  // the overhaul's Greenwood meadow (overhaul/meadow.js) and the Rimewater's snow (scenery-rime.js rimeTurf) repaint all
+  // the open turf from nothing: they keep only what lies in and by the wood, the sea and the sand
+  const G = paintToneMap(ctx, look, (ovhOn() ? ovhSet() === "greenwood" : R.groundArt === "rime") ? 48 : Infinity);
   paintDetail(G, look, kind, rng);
   G.flush();
   if (COAST) paintShore(ctx);
@@ -1515,6 +1533,7 @@ export function groundLayer() {
     for (const { cv, X, Y, w, h } of hem) items.push({ sp: { cv, hw: w / 2, top: 0, bot: h }, x: X + w / 2, y: Y, mirror: mir, round: true });
     for (const d of EDGE.items) { const it = decorShadowItem(d); if (it) { if (d.lift) it.lift = (it.lift || 0) + d.lift; items.push(it); } }
     paintCastShadows(ctx, items, 0, 0, W, H);
+    for (const it of items) if (it.once) release(it.pre.cv);   // (whole-spawn shadows: baked for this ground alone)
     layHem(ctx, hem);
   }
   GROUND_PROF.shadows = performance.now() - T0;
