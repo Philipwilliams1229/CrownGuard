@@ -146,7 +146,7 @@ function Fan({ h, up, icons, others, onFire, onSwap }) {
   );
 }
 
-// heroes: ui.heroes; open: the id of the hero whose menu is open (or null); moving: the id whose move is armed;
+// heroes: the live list, hud.rail (ui/hud/live.jsx); open: the id of the hero whose menu is open (or null); moving: the id whose move is armed;
 // crews: [["masons" | "militia", { sec, frac, rig, icon, title, on }]]; board: boardCss; s: the HUD's scale
 export default function HeroRail({ heroes, open, moving, crews, board, s, icons, onHero, onFire, onSwap, onCrew }) {
   if (!board?.vw || (!heroes.length && !crews.length)) return null;
