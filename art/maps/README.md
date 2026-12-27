@@ -74,7 +74,10 @@ Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (
   PixelLab closes foam into a ring round anything standing in water even when told not to; whole-sea retries (`seas/rocks/rkA|rkB|rkC`) were too wild. What works: the sea WITHOUT its rocks
   (`tools/searocks_cut.py` lifts them out; `seas/River2`, 16 frames), and each rock animated alone on transparency at 64 px (`seas/rocks/<rock><take>.png`, 13 takes, 2 generations each,
   `tools/jobs/searocks.json`). `tools/searocks.py` wipes the spent foam on the seaward side so only what runs on to the beach stays, lays a good wave on other rocks of the same size, and stands
-  the rocks along the shore, struck at different moments. `coast.py <realm> low|splash`: two strengths, awaiting the owner's pick (low recommended).
+  the rocks along the shore, struck at different moments. `coast.py <realm> low|splash`: the owner PICKED **low**, and "I like rock wave animation 8 ... too" (`big2`, the
+  slanting roller): every other big rock takes it in the low set (`big8`; `taper()` thins the ends its 64 px picture cut off). Splash is kept, unused.
+- **Filming a coast: `frames=16&dt=190`** (the sea steps every 190 ms of GAME time, a river every 110; `dt` in the lab counts game time now; play the film at 237 ms a frame, the game's own pace).
+  The first two clips shown used 111 and played half the loop: check that the last frame leads back to the first.
 - The sample joins itself along a least-difference seam now (`ring()` in coast.py) instead of being turned about: mirrored stones looked like faces. Rocks only stand where the shore runs across the
   screen (the waves are drawn coming from below).
 - **The wide entrances are dropped** ("Let's drop them for now"; "Close tree is off the ground"): plain dense forest on every Greenwood map. `wood=5|6|7` and `tries/gate/` are kept, unused.

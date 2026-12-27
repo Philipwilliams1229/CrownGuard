@@ -781,7 +781,7 @@ lighter and more vibrant colors"): `art/maps/tools/tone.py` recolours them for 0
 down, four new ones on the page (art/maps/README.md); the river "looks great". **Picks so far:** "Brighter 1 is the vibe", with the quiet road (`tone.py 5`: "Quiet road is great"); NO birches in the
 Greenwood; evergreens green, not blue; the ruins "looks good". The game's sunset / sunrise lighting works on these pictures (lab `sun=golden&light=1`). **The goblins come out of dense forest, not caves** (owner, same day): lab `wood=1` (our trees over the road) on every Greenwood map; PixelLab's
 oak arch, leaf tunnel and hollow were drawn twice and DROPPED ("Let's drop them for now"). Bridges, small pieces and the 4th mill approved; PixelLab draws the map art, not
-our artists. **The sea is Sea 2** ("Love this one"), bent along the real shore by `art/maps/tools/coast.py`, with waves breaking on its rocks, never rings round them ("looks like the rocks being dropped in"; `searocks.py`, two strengths awaiting the pick); Sea 4 (rollers) is "a variant in the rimewaters". **Black in the very darkest
+our artists. **The sea is Sea 2** ("Love this one"), bent along the real shore by `art/maps/tools/coast.py`, with waves breaking on its rocks, never rings round them ("looks like the rocks being dropped in"; `searocks.py`; picked: the LOW wave, with rock wave 8 on every other big rock); Sea 4 (rollers) is "a variant in the rimewaters". **Black in the very darkest
 parts of every decoration's shadows** ("for all decorations ... especially these entrances", "don't overdo it"): the look is now `tone.py 7`. **Ruins, trees and the rest carry PixelLab light
 maps** (approved; `round1/normals/`, 0.1 generation each) so the level's sun turns their shading as it does the heroes'.
 

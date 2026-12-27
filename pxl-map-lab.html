@@ -150,9 +150,10 @@
         await save(`pxmap_${TAG}`);
         document.title = `DONE perf ${(sum / N).toFixed(2)}`;
       } else if (q.get("frames")) {
-        const N = Number(q.get("frames")), step = Number(q.get("dt") || 100) / 1000;
+        const N = Number(q.get("frames")), step = Number(q.get("dt") || 100) / 1000, t0 = g.time;
         for (let i = 0; i < N; i++) {
-          if (i) for (let el = 0; el < step - 1e-9; el += DT) { updateGame(g, Math.min(DT, step - el)); hold(); if (g.phase !== "combat") startWave(g); }
+          // dt is GAME time: the engine runs slower than the clock (BASE_SPEED, a held hit), and a clip counted on the clock showed half the waves' loop
+          for (let end = t0 + i * step, n = 0; g.time < end - 1e-6 && n < 600; n++) { updateGame(g, Math.min(DT, end - g.time)); hold(); if (g.phase !== "combat") startWave(g); }
           g.shake = 0; draw(g, cv, { current: null });
           await save(`pxmap_${TAG}_${i}`);
         }
