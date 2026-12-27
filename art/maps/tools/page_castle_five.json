@@ -1,7 +1,131 @@
-{"intro":"You parked the last three, so here are five totally new castles. All five used 0 PixelLab generations: every stone and roof is drawn by our own code, with real depth, so towers stand up beside your halls and trees. None is in your game yet. Slide each one against today's castle, then pick under the one you like.",
-"all":["Foes still vanish just before the archway. I would move that point into the gate when a castle goes in.","The archers, wizards and guards on the walls are the older drawings, and at sunset and sunrise they turn too orange.","Some crews stand somewhere new, so their arrows and bolts need moving to match when a castle goes in.","Each castle takes a second or more to paint as a level opens. I would have it painted ahead of time for your phone.","On Gullwick Sands (Greenwood 3) the road ends so high that some towers run off the top of the map.","Not tried yet: a storm, a real phone, and the snow, swamp and Iron chapters."],
-"1":{"short":"Crown Citadel","name":"the Crown Citadel","desc":"The fairy-tale one. Cream stone and tall blue spires on a green hill, with a stained-glass keep, a waterfall under it, a great hall, and a garden terrace with a compass star.","close":[["m",1460,330,"The gate"],["m",1460,120,"The keep"]],"weak":[]},
-"2":{"short":"Lake Castle","name":"the Lake Castle","desc":"The castle stands in deep water with green copper roofs. The road ends at a lowered drawbridge on chains. There are rowing boats, a jetty, swans, lily pads and lit windows on the water.","close":[["m",1460,340,"The drawbridge"],["m",1460,560,"Hall and landing"]],"weak":[]},
-"3":{"short":"Mountain Gate","name":"the Mountain Gate","desc":"The castle grows out of a cliff. Two giant stone knights guard the door, blue spires stand on the crags above, and waterfalls drop into pools beside it.","close":[["m",1460,320,"The gate"],["g",1460,390,"The gorge, on Gullwick Sands"]],"weak":[]},
-"4":{"short":"Walled Town","name":"the Walled Town","desc":"A whole town behind the wall. Big round gate towers, a blue-roofed guildhall and clock tower, market stalls, crooked timber houses, chimneys and a windmill that turns.","close":[["m",1460,360,"The gate"],["m",1460,160,"Guildhall and market"]],"weak":[]},
-"5":{"short":"Black Keep","name":"the Black Keep","desc":"The dramatic one. A tower of blue-black stone with one huge window glowing from gold to violet, royal blue banners, flying arches, gold-studded spires, blue fire at the gate and ravens circling.","close":[["m",1460,330,"The gate"],["m",1460,520,"The Keep"]],"weak":[]}}
+{
+"intro": "You parked the last three, so here are five totally new castles. All five used 0 PixelLab generations: every stone and roof is drawn by our own code, with real depth, so towers stand up beside your halls and trees. None is in your game yet. Slide each one against today's castle, then pick under the one you like.",
+"all": [
+"Foes still vanish just before the archway. I would move that point into the gate when a castle goes in.",
+"The archers, wizards and guards on the walls are the older drawings, and at sunset and sunrise they turn too orange.",
+"Some crews stand somewhere new, so their arrows and bolts need moving to match when a castle goes in.",
+"Each castle takes a second or more to paint as a level opens. I would have it painted ahead of time for your phone.",
+"On Gullwick Sands (Greenwood 3) the road ends so high that some towers run off the top of the map.",
+"Not tried yet: a storm, a real phone, and the snow, swamp and Iron chapters."
+],
+"1": {
+"short": "Crown Citadel",
+"name": "the Crown Citadel",
+"desc": "The fairy-tale one. Cream stone and tall blue spires on a green hill, with a stained-glass keep, a waterfall under it, a great hall, and a garden terrace with a compass star.",
+"close": [
+[
+"m",
+1460,
+330,
+"The gate"
+],
+[
+"m",
+1460,
+120,
+"The keep"
+]
+],
+"weak": [
+"The gate is smaller than the keep above it, so the keep takes most of the attention.",
+"One archer stands in front of a lit window on the keep, so he is hard to see from far away.",
+"On Gullwick Sands (Greenwood 3) the great hall is cut by the top of the map."
+]
+},
+"2": {
+"short": "Lake Castle",
+"name": "the Lake Castle",
+"desc": "The castle stands in deep water with green copper roofs. The road ends at a lowered drawbridge on chains. There are rowing boats, a jetty, swans, lily pads and lit windows on the water.",
+"close": [
+[
+"m",
+1460,
+340,
+"The drawbridge"
+],
+[
+"m",
+1460,
+560,
+"Hall and landing"
+]
+],
+"weak": [
+"The drawbridge is narrower than the road, so foes have to squeeze together at the end.",
+"On Gullwick Sands (Greenwood 3) the open sea beside the castle is plainer than the painted sea it joins.",
+"The banks are painted for grass, so other chapters need their own."
+]
+},
+"3": {
+"short": "Mountain Gate",
+"name": "the Mountain Gate",
+"desc": "The castle grows out of a cliff. Two giant stone knights guard the door, blue spires stand on the crags above, and waterfalls drop into pools beside it.",
+"close": [
+[
+"m",
+1460,
+320,
+"The gate"
+],
+[
+"g",
+1460,
+390,
+"The gorge, on Gullwick Sands"
+]
+],
+"weak": [
+"The knights' swords and shields hide most of the folds of their coats.",
+"On Gullwick Sands (Greenwood 3) the men on the top terrace nearly touch the top of the map.",
+"On The Barrowfields (Greenwood 8) the foot of the small round tower is cut by the bottom of the map."
+]
+},
+"4": {
+"short": "Walled Town",
+"name": "the Walled Town",
+"desc": "A whole town behind the wall. Big round gate towers, a blue-roofed guildhall and clock tower, market stalls, crooked timber houses, chimneys and a windmill that turns.",
+"close": [
+[
+"m",
+1460,
+360,
+"The gate"
+],
+[
+"m",
+1460,
+160,
+"Guildhall and market"
+]
+],
+"weak": [
+"It has the most going on of the five. I calmed the roofs, but it is still the busiest from far away.",
+"The guards on the wall look large beside the houses.",
+"The paving round the harbour on Gullwick Sands (Greenwood 3) is a bit plain."
+]
+},
+"5": {
+"short": "Black Keep",
+"name": "the Black Keep",
+"desc": "The dramatic one. A tower of blue-black stone with one huge window glowing from gold to violet, royal blue banners, flying arches, gold-studded spires, blue fire at the gate and ravens circling.",
+"close": [
+[
+"m",
+1460,
+330,
+"The gate"
+],
+[
+"m",
+1460,
+520,
+"The Keep"
+]
+],
+"weak": [
+"The gate itself is crowded: two archers, a big crossbow and a corner of the Keep all meet there.",
+"On Gullwick Sands (Greenwood 3) the back wall is off the top of the map and one mason is partly cut.",
+"On Wolfrun Ford (Greenwood 9) the river just passes behind the hall."
+]
+}
+}

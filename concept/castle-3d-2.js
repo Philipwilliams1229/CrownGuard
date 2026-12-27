@@ -19,17 +19,35 @@ Object.assign(PAL, {
   t2stone: hx("10151b 28303b 434e59 616d74 87918f abb1a8 ced0c0 eeecd9"), t2pale: hx("141a20 303a44 505c66 737f84 9ca5a1 c0c5b9 dfe0d0 f8f6e6"), t2wet: hx("08161a 122a30 1f4044 2f5654 456d63 618674 86a58a adc4a2"),
   t2roof: hx("06181c 0b2f36 11484c 176661 22877b 3fae98 7bd0b2 bfeed2"), t2deck: hx("180e0a 33211a 54382a 78523a 9c7150 bd9068 d8b088 eed0ac"), t2lead: hx("0c1218 1d2a34 304350 47606b 658288 8aa6a5 b2c9c0 d8e6da"),
 });
+PAL.t2hole = hx("0a0808 130e0d 1c1513 271d19 32261f 3f3027 4e3c30 5e4a3b"); PAL.t2rub = hx("0b1014 182026 252f37 34414a 45545c 5c6b70 87928f bdc3b6");
+// ---- damage ---- HOLES: balls [x, y, z, r] (world). Nothing is carved: the surfaces themselves know them. Whole stones are gone and rough dark rubble courses stand behind; roofs show rafters over the dark, torn along the rim; trims and merlons there are gone
+const HOLES = [], hole = (g, x, y, z, r) => { const a = Math.cos(g.r), b = Math.sin(g.r); HOLES.push([g.ox + x * a - y * b, g.oy + x * b + y * a, g.z + z, r]); };
+const inHole = (x, y, z, k = 0, grow = 0) => { for (const b of HOLES) if (Math.hypot(x - b[0], y - b[1], z - b[2]) < b[3] * (0.84 + 0.3 * k) + grow) return true; return false; };
+const broken = (c) => {                                                       // null: whole; else [palette, tone]
+  if (!HOLES.length || c.n[2] > 0.5) return null; let near = false; for (const b of HOLES) if (Math.hypot(c.x - b[0], c.y - b[1], c.z - b[2]) < b[3] + 9) near = true; if (!near) return null;
+  const w = c.o.sw ?? 5.5, h = c.o.sh ?? 3, gone = (dr) => { const row = Math.floor(c.v / h) + dr, off = mod(row, 2) * w * 0.5, col = Math.floor((c.u + off) / w), du = (col + 0.5) * w - off - c.u, dz = (row + 0.5) * h - c.v; return inHole(c.x + du * c.n[1], c.y - du * c.n[0], c.z + dz, rnd(row, col, 171), 2); };
+  const fv = mod(c.v, h); if (!gone(0)) return fv > h - c.pv * 1.1 && gone(1) ? [c.o.pal || "t2stone", 1.6] : null;   // the lit lip of the stones left under the breach
+  if (fv > h - 1.1 && !gone(1)) return ["t2rub", -3]; const H1 = 1.9, r = Math.floor(c.v / H1), W1 = 3.1, k = Math.floor(c.u / W1 + (r % 2) * 0.5), fu = mod(c.u / W1 + (r % 2) * 0.5, 1) * W1, f = c.v - r * H1, q = rnd(k, r, 172); return ["t2rub", f < c.pv || fu < c.pu ? -2.6 : q < 0.3 ? -1.9 : q > 0.8 ? -0.4 : -1.2];
+};
 const ivyOn = (c) => { const v = c.o.ivy; if (!v) return null; const [amt, top] = v, k = lump(c.W[0] + c.z * 0.3, c.z * 2, 9, 31) * 0.7 + lump(c.W[0], c.W[1], 3, 32) * 0.3, lim = amt * (1 - c.z / top); if (c.z > top || k > lim) return null; const q = rnd(c.W[0] >> 1, c.W[1] >> 1, 33); return ["leaf", (lim - k < 0.05 ? -1.4 : 0) + (q > 0.72 ? 1.6 : q > 0.4 ? 0.2 : -1)]; };
 MATS.t2wall = (c) => {
-  const i = ivyOn(c); if (i) return i; let [p, t] = MATS.stone(c); const z = c.z + (lump(c.W[0], 3, 7, 34) - 0.5) * 3;
+  const bk = broken(c); if (bk) return bk; const i = ivyOn(c); if (i) return i; let [p, t] = MATS.stone(c); const z = c.z + (lump(c.W[0], 3, 7, 34) - 0.5) * 3;
   if (z < 1.2) return ["t2wet", t - 1.2]; if (z < 4) return ["t2wet", t];                              // where the lake laps: dark, green
   if (p !== "moss") { const s = lump(c.W[0] * 1.6, c.W[1] * 0.12, 3, 35); if (s > 0.8 && c.high && c.v > c.high * 0.45) t -= 0.8; const g = lump(c.W[0], c.W[1], 22, 36); if (g > 0.7) t += 0.45; else if (g < 0.28) t -= 0.45; }
   return [p, t];
 };
+MATS.t2trim = (c) => (HOLES.length && inHole(c.x, c.y, c.z, rnd(Math.floor(c.u / 3), Math.floor(c.v / 2), 173)) ? null : MATS.ashlar(c)); MATS.t2lip = (c) => (HOLES.length && inHole(c.x, c.y, c.z, 0.5) ? null : MATS.cap(c));
+MATS.t2slate = (c) => {
+  if (HOLES.length) { const k = lump(c.W[0], c.W[1], 5, 174) * 0.7 + rnd(c.W[0] >> 2, c.W[1] >> 2, 175) * 0.3; if (inHole(c.x, c.y, c.z, k)) { const cone = c.high && c.len === 0, f = cone ? mod(Math.atan2(c.n[0], c.n[1]) * 5, 1) * 3 : mod(c.u, 3.4), up = !inHole(c.x, c.y, c.z + 1.6, k); if (f < 1) return ["wood", f < 0.5 ? 0.8 : -0.6]; if (mod(c.v, 4.4) < 0.65) return ["wood", -1.2]; return ["t2hole", up ? -2.5 : -0.6]; }
+    if (inHole(c.x, c.y, c.z, k, 1.3)) { const r = rnd(Math.floor(c.u / 1.3), Math.floor(c.v / 1.6), 176); if (r < 0.62) return r < 0.3 ? ["wood", 0.4] : ["t2roof", r > 0.5 ? 1.8 : -1.8]; } }
+  return MATS.slate(c);
+};
+MATS.t2raft = (c) => { if (c.n[2] > 0.95) return null; const a = Math.atan2(c.n[0], c.n[1]) * 2.4 + 0.2, i = Math.floor(a), f = a - i; return f < 0.42 && c.v < c.high * (0.25 + 0.35 * rnd(i, 4, 177)) ? ["wood", f < 0.22 ? 1.2 : -0.5] : c.v < 2.2 && f < 0.9 && rnd(i, 5, 178) > 0.4 ? ["wood", -0.8] : null; };
+MATS.t2dark = () => ["t2hole", -1.4];
 MATS.t2lamp = () => ["glass", 1.5];
 MATS.t2deck = (c) => { const k = Math.floor(c.v / 2.2), f = c.v - k * 2.2, r = rnd(k, c.seed, 5); return [c.o.pal || "t2deck", (f < c.pv ? -2 : 0) + (r < 0.3 ? -0.8 : r > 0.75 ? 0.8 : 0) + (Math.abs(Math.abs(c.u) - 9.5) < 0.3 && f > 0.9 && f < 1.7 ? -1.6 : 0) + (lump(c.u * 0.8, c.v * 5, 3, 38) > 0.78 ? -0.7 : 0)]; };
 MATS.t2yard = (c) => { const g = lump(c.W[0], c.W[1] * 1.4, 13, 39) * 0.7 + lump(c.W[0], c.W[1] * 1.4, 4, 40) * 0.2 + rnd(c.W[0] >> 1, c.W[1], 41) * 0.1; return g > 0.62 ? ["grass", rnd(c.W[0], c.W[1], 47) > 0.9 ? 1 : 0] : MATS.cobble({ ...c, o: { pal: "t2stone" } }); };
-const WALL = { mat: "t2wall", pal: "t2stone", top: "flags", moss: 0.1 }, CAP = { pal: "t2pale", mat: "ashlar", top: "cap" }, ROOF = { mat: "slate", pal: "t2roof", moss: 0.04 }, WOOD = { mat: "wood", top: "wood", pal: "wood" };
+const WALL = { mat: "t2wall", pal: "t2stone", top: "flags", moss: 0.1 }, CAP = { pal: "t2pale", mat: "t2trim", top: "t2lip" }, ROOF = { mat: "t2slate", pal: "t2roof", moss: 0.04 }, WOOD = { mat: "wood", top: "wood", pal: "wood" };
 const win = (on, u, v, w = 3.4, h = 8, o = {}) => ({ on, u, v, w, h, kind: "window", arch: true, frame: 1, fpal: "t2pale", ...o });
 const slit = (on, v, o = {}) => ({ on, v, w: 1.4, h: 6, kind: "slit", frame: 0.7, fpal: "t2pale", ...o });
 
@@ -41,7 +59,8 @@ const tower = (g, x, y, r, h, o = {}) => {
   if (!z) { g.cyl(x, y, 0, r + 2.2, 7, { ...S3, r2: r + 0.2 }); g.cyl(x, y, 6.6, r + 0.9, 1.1, CAP); }
   g.cyl(x, y, z, r, h, { ...S3, feat }); for (const b of bands) g.cyl(x, y, z + h * b, r + 0.6, 1.1, CAP);
   g.corbels(x, y, z + h - 2, r, CAP); g.cyl(x, y, z + h, r + 1.9, roof ? 4.5 : 3, { ...S3, ivy: null, top: "flags" }); g.cyl(x, y, z + h, r + 2.3, 0.9, CAP);
-  if (roof) { g.cone(x, y, z + h + 4.5, r + 3.6, roof, { ...ROOF, flare: 1 }); finial(g, x, y, z + h + 4 + roof, r > 9 ? 1.1 : 0.8); } else g.ring(x, y, z + h + 3, r + 1.9, { ...CAP, miss });
+  if (roof) { const zr = z + h + 4.5, R1 = r + 3.6, cut = o.cut; if (!cut) { g.cone(x, y, zr, R1, roof, { ...ROOF, flare: 1 }); finial(g, x, y, z + h + 4 + roof, r > 9 ? 1.1 : 0.8); }
+    else { const L = roof * 0.8, R2 = R1 * 0.58, Rc = R2 * (1 - cut); g.cyl(x, y, zr, R1, roof * 0.2, { ...ROOF, r2: R1 * 0.58, slope: true, top: "t2slate" }); g.cyl(x, y, zr + roof * 0.2, R2, L * cut, { ...ROOF, r2: Rc, slope: true, v0: roof * 0.2, top: "t2dark" }); g.cyl(x, y, zr + roof * 0.2 + L * cut - 0.6, Rc - 0.2, Math.min(L * (1 - cut), 11), { mat: "t2raft", top: "t2raft", r2: Rc * 0.55, slope: true, noshadow: 1 }); } } else g.ring(x, y, z + h + 3, r + 1.9, { ...CAP, miss });
   return z + h + (roof ? 4.5 + roof + 8 : 3);
 };
 const frameOf = (S, ax, ay, bx, by) => { const dx = bx - ax, dy = (by - ay) / SN; return [S.at((ax + bx) / 2, (ay + by) / 2, (Math.atan2(dy, dx) * 180) / Math.PI), Math.hypot(dx, dy)]; };
@@ -65,7 +84,7 @@ const gate = (S, gy, tier, I) => {
   g.box(0, 0, 0, 46, 28, 6, { ...WALL, sw: 7, sh: 3.6 });
   g.box(0, 0, 0, 44, 24, 50, { ...WALL, sw: 6.4, sh: 3.4, ivy: [0.35, 30], feat: [{ on: "s", u: 0, v: 3, w: 21, h: 30, kind: "gate", arch: true, deep: 6, frame: 2.6, fpal: "t2pale", sillpal: "t2deck", up: 19 }] });
   g.box(0, 12.4, 36.6, 40, 1.4, 1.2, CAP); g.corbels(0, 0, 48, [44, 24], CAP); g.box(0, 0, 50, 46, 27, 2, { ...CAP, top: "flags" }); g.merlons(0, 0, 52, 46, 27, { ...CAP, sides: "ns", miss });
-  const tl = tower(g, -32, -3, 14, 56, { feat: [slit(8, 16), slit(-28, 30), win(6, 0, 38, 3, 7)], miss, ivy: [0.62, 46] }), tr = tower(g, 31, 0, 11.6, 76, { roof: 38, feat: [slit(38, 18), win(30, 0, 34, 3.2, 8), slit(62, 46), win(40, 0, 61, 3, 7), win(-4, 0, 61, 3, 7)], bands: [0.42, 0.72] });
+  const tl = tower(g, -32, -3, 14, 56, { feat: [slit(8, 16), slit(-28, 30), win(6, 0, 38, 3, 7)], miss, ivy: [0.62, 46] }), tr = tower(g, 31, 0, 11.6, 76, { roof: 38, cut: tier > 2 ? 0.42 : 0, feat: [slit(38, 18), win(30, 0, 34, 3.2, 8), slit(62, 46), win(40, 0, 61, 3, 7), win(-4, 0, 61, 3, 7)], bands: [0.42, 0.72] });
   // the bridge: a leaf of planks between two beams, on the gate's sill and the landing's step
   const y0 = 12.5, y1 = y0 + L, my = (y0 + y1) / 2;
   g.box(0, my, 1.4, w, L, 1.5, { mat: "t2deck", top: "t2deck", pal: "t2deck", seed: 5 }); for (const s of [-1, 1]) { g.box(s * (w / 2), my, 1.2, 1.5, L, 3, { ...WOOD, pal: "t2deck" }); for (const k of [0.32, 0.86]) g.box(s * (w / 2), y0 + L * k, 1.1, 2, 1.6, 3.4, { mat: "iron" }); g.box(s * 6, my, 0.2, 1.6, L, 1.4, WOOD); }
@@ -76,8 +95,8 @@ const gate = (S, gy, tier, I) => {
   g.box(0, 13.4, 35.4, 7, 0.5, 13, { mat: "cloth", tail: 3, noshadow: 1 });
   rocks(g, [[-46, 8, 4], [-49, 2, 2.6], [43, 11, 4.4], [47, 6, 2.8]]);
   I.chains = [-1, 1].map((s) => [g.p(s * 12.6, 15, 35), g.p(s * (w / 2 + 0.2), y0 + L * 0.86, 4.6)]); I.deck = [[-w / 2 - 1, y0 + 8], [w / 2 + 1, y0 + 8], [w / 2 + 1, y1], [-w / 2 - 1, y1]].map(([x, y]) => g.p(x, y, 2.6)); I.land = [[-w / 2 - 1.2, y1 - 1], [w / 2 + 1.2, y1 - 1], [w / 2 + 1.2, y1 + 6.4], [-w / 2 - 1.2, y1 + 6.4]].map(([x, y]) => g.p(x, y, 1.4));
-  I.bow.push(S.stand(g, -4, 7, 52, 13), S.stand(g, 11, 7, 52, 14)); I.bal.push(S.stand(g, -36, -5, tl, 20)); if (layout(gy).keep > gy) I.flags.push([...g.p(31, 0, tr - 7), "pennant"]);   // (with the keep behind it, it would hide the keep's great cloth) I.perches.push(g.p(-15, 13, 56), g.p(17, 13, 56));
-  if (tier) { g.bite(21, 14, 56, 7 + tier * 2); g.bite(-44, 6, 56, 5 + tier * 3); } if (tier > 1) { g.bite(31, 13, 88, 8 + tier * 2); g.bite(-17, 14, 40, 4 + tier); I.burn.push(g.p(31, 6, 82)); } if (tier > 2) g.bite(30, 14, 46, 9);
+  I.bow.push(S.stand(g, 4, 7, 52, 14)); I.bal.push(S.stand(g, -38, -5, tl, 16)); if (layout(gy).keep > gy) I.flags.push([...g.p(31, 0, tr - 7), "pennant"]);   // (with the keep behind it, it would hide the keep's great cloth) I.perches.push(g.p(-15, 13, 56), g.p(17, 13, 56));
+  if (tier) { hole(g, 19, 13, 53, 5 + tier); hole(g, -42, 9, 52, 4 + tier * 1.5); } if (tier > 1) { hole(g, 34, 13, 52, 4 + tier); hole(g, -19, 13, 26, 3 + tier); I.burn.push(g.p(29, 6, 84)); if (tier < 3) hole(g, 27, 8, 90, 6.5); }
 };
 
 // ---- THE KEEP ----
@@ -93,19 +112,20 @@ const keep = (S, by, tier, I, low) => {
   // the great roof
   K.box(0, -1, h + 5, 36, 32, 5, { ...WALL, moss: 0 }); K.hip(0, -1, h + 10, 40, 36, 36, { ...ROOF, ridge: 13 }); for (const x of [-6.5, 6.5]) finial(K, x, -1, h + 46, 0.9); K.box(0, -1, h + 45.4, 13, 1.2, 1.4, { mat: "gold", top: "gold" });
   for (const x of [-8.5, 8.5]) dormer(K, x, 15, h + 14.4, 7); const sm = chimney(K, 13, -8, h + 22, 24);
+  I.bow.push(S.stand(K, 0, 17.4, h + 5, 14));
   // its towers: no two alike
-  const t1 = tower(K, -23, 20, 8.4, 104, { roof: 34, feat: [slit(14, 20), win(4, 0, 46, 2.6, 7), slit(14, 66), win(-2, 0, 90, 2.8, 7), win(60, 0, 90, 2.8, 7), win(-60, 0, 90, 2.8, 7)], bands: [0.36, 0.62, 0.84], ivy: [0.5, 40] });
-  K.cyl(22, 20, 58, 1, 8, { ...CAP, r2: 6.4 }); const t2 = tower(K, 22, 20, 6.4, 32, { z: 66, roof: 24, feat: [win(38, 0, 16, 2.4, 6), win(-38, 0, 16, 2.4, 6)], bands: [0.3] });
+  const t1 = tower(K, -23, 20, 8.4, 104, { roof: 34, cut: tier > 1 ? 0.46 - (tier - 2) * 0.14 : 0, feat: [slit(14, 20), win(4, 0, 46, 2.6, 7), slit(14, 66), win(-2, 0, 90, 2.8, 7), win(60, 0, 90, 2.8, 7), win(-60, 0, 90, 2.8, 7)], bands: [0.36, 0.62, 0.84], ivy: [0.5, 40] });
+  K.cyl(22, 20, 58, 1, 8, { ...CAP, r2: 6.4 }); const t2 = tower(K, 22, 20, 6.4, 32, { z: 66, roof: 24, cut: tier > 2 ? 0.4 : 0, feat: [win(38, 0, 16, 2.4, 6), win(-38, 0, 16, 2.4, 6)], bands: [0.3] });
   const t3 = tower(K, 10, -17, 7.5, 58, { z: 84, roof: 32, feat: [win(38, 0, 44, 2.6, 7), win(-30, 0, 44, 2.6, 7)], bands: [0.6] });
   K.box(0, 22.6, 66, 9, 0.5, 19, { mat: "cloth", tail: 4, noshadow: 1 });
   rocks(K, [[-34, 26, 5.5], [-39, 20, 3.4], [2, 30, 4.4], [-8, 31, 2.6], [28, 28, 5], [33, 23, 3]]);
-  I.flags.push([...K.p(10, -17, t3 - 8.5), "standard"], ...(low || tier > 1 ? [] : [[...K.p(-23, 20, t1 - 8), "pennant"]])); I.stacks.push(sm); I.perches.push(K.p(-10, 22, h + 9), K.p(22, 20, t2 - 8));
-  if (tier) { K.bite(20, 22, h + 8, 9 + tier * 2); K.bite(-14, 8, h + 34, 6 + tier * 2); } if (tier > 1) { K.bite(-23, 26, 128, 9 + tier * 2); K.bite(-23, 20, 147, 12); K.bite(8, 14, h + 26, 8 + tier); K.bite(22, 10, 40, 7 + tier); I.burn.push(K.p(4, 14, h + 14)); } if (tier > 2) { K.bite(-20, 22, 74, 10); K.bite(0, -4, h + 46, 16); K.bite(7, -1, h + 52, 8); I.burn.push(K.p(-20, 22, 90)); }
+  I.flags.push([...K.p(10, -17, t3 - 8.5), "standard"], ...(low || tier > 1 ? [] : [[...K.p(-23, 20, t1 - 8), "pennant"]])); I.stacks.push(sm); I.perches.push(K.p(-10, 22, h + 9), K.p(9, 22, h + 9));
+  if (tier) { hole(K, 14, 22, h + 4, 5 + tier); hole(K, -1, 7.5, h + 29, 4.6 + tier * 0.7); } if (tier > 1) { hole(K, 22, 6, 46, 4 + tier * 1.5); hole(K, -24, 27, 66, 3.5 + tier); hole(K, 22, 26, 76, 3 + tier); I.burn.push(K.p(-1, 9, h + 26)); } if (tier > 2) { hole(K, -12, 20, 48, 5); hole(K, 14, 4, h + 28, 6); I.burn.push(K.p(-23, 20, 118)); }
 };
 // the keep's lake tower (a wizard's) and the wall that ties it in
 const lakeTower = (S, by, tier, I, dy) => {
   curtain(S, 766, by - 40 + dy, 790, by - 26 + dy, 34, { miss: [0, 0.3, 0.5, 0.7][tier], ivy: [0.5, 30] });
-  const g = S.at(764, by - 42 + dy, 0), t = tower(g, 0, 0, 11, 46, { feat: [slit(20, 14), win(4, 0, 28, 2.8, 7), slit(-34, 24)], miss: [0, 0.2, 0.5, 0.7][tier] }); I.wiz.push(S.stand(g, 0, 1, t)); rocks(g, [[-11, 9, 4.2], [-15, 4, 2.6], [8, 13, 3]]); if (tier > 1) g.bite(-9, 8, 44, 7 + tier * 2);
+  const g = S.at(764, by - 42 + dy, 0), t = tower(g, 0, 0, 11, 46, { feat: [slit(20, 14), win(4, 0, 28, 2.8, 7), slit(-34, 24)], miss: [0, 0.2, 0.5, 0.7][tier] }); I.wiz.push(S.stand(g, 0, 1, t)); rocks(g, [[-11, 9, 4.2], [-15, 4, 2.6], [8, 13, 3]]); if (tier) hole(g, -7, 9, 46, 2.5 + tier * 1.6);
 };
 
 // ---- THE HALL OVER THE WATER GATE ----
@@ -121,7 +141,7 @@ const hall = (S, by, tier, I) => {
   I.stacks.push(chimney(h, 4, -6, z + 14, 24));
   const g = S.at(766, by - 2, 0), t = tower(g, 0, 0, 12, 33, { feat: [slit(26, 12), win(2, 0, 19, 3, 7), slit(-32, 13)], miss, ivy: [0.45, 26] }); I.wiz.push(S.stand(g, 0, 1, t));
   rocks(g, [[-15, 10, 4.6], [-18, 3, 2.8], [6, 18, 3.6], [11, 17, 2.4]]);
-  if (tier) { c.bite(2, 6, 28, 7 + tier * 2); h.bite(14, 12, z + 14, 6 + tier * 2.5); } if (tier > 1) { h.bite(-14, 10, z + 14, 9 + tier); g.bite(-10, 9, 34, 6 + tier * 2); I.burn.push(h.p(-14, 8, z + 8)); } if (tier > 2) c.bite(-34, 6, 24, 9);
+  if (tier) { hole(c, 4, 6, 28, 4 + tier); hole(h, 17, 9, z + 13.6, 5 + tier * 0.8); } if (tier > 1) { hole(h, -1.5, 6, z + 18, 5 + tier * 0.6); hole(g, -5, 12, 34, 3 + tier * 1.4); hole(c, -33, 6, 20, 2.5 + tier); I.burn.push(h.p(-1.5, 7, z + 15)); } if (tier > 2) hole(h, -26, 5, z + 19.5, 5);
 };
 
 // ---- THE WORKS YARD ---- a low terrace in the water: the masons, the sentry's beat, a crane, a well, a jetty
@@ -135,7 +155,7 @@ const yard = (S, by, tier, I, jetty) => {
   // the jetty before the yard's little door: planks on piles, a lamp at its head, boats either side
   if (jetty) { const J = 30, jy = D / 2 + J / 2; g.box(-2, jy, 2, 9, J, 1.2, { mat: "t2deck", top: "t2deck", pal: "t2deck" }); for (const x of [-6.2, 2.2]) for (const k of [0.3, 0.65, 0.98]) { g.cyl(x, D / 2 + J * k, 0, 1, 6, { ...WOOD, pal: "t2deck", top: "wood" }); } I.windows.push(lamp(g, 2.2, D / 2 + J - 1, 3, 13)); barrel(g, -4, D / 2 + 9, 3.2); crate(g, 0.4, D / 2 + 14, 3.2, 3.6, 8);
   I.boats.push([...g.p(-17, D / 2 + 27, 0), 0]); } 
-  if (tier) g.bite(-10, 32, 13, 5 + tier); if (tier > 1) c.bite(6, 12, 32, 8 + tier); if (tier > 2) c.bite(-10, 10, 16, 6);
+  if (tier) hole(g, 12, 31, 10, 3 + tier); if (tier > 1) hole(c, 8, 13, 31, 3.5 + tier); if (tier > 2) hole(c, -9, 11, 16, 4.5);
 };
 // ---- a rowing boat, side on: drawn once in art pixels ---- kind 1: with a net and a lantern pole
 const boatPic = (kind) => { const cv = document.createElement("canvas"); cv.width = 46; cv.height = 34; const c = cv.getContext("2d"), W = PAL.wood, A = 19, B = 5.4, cy = 17, put = (x, y, q) => { c.fillStyle = `rgb(${q})`; c.fillRect(23 + x, y, 1, 1); };
@@ -149,7 +169,7 @@ const BOATS = [boatPic(0), boatPic(1)];
 const beacon = (S, x, y, tier, I) => {
   const g = S.at(x, y, 0); rocks(g, [[0, 6, 15, 0.3], [-13, 9, 7, 0.6], [12, 11, 6, 0.6], [-18, 3, 4, 0.6], [17, 3, 6.5, 0.6], [4, 17, 5, 0.6], [-6, 17, 3.4, 0.6]]);
   g.cyl(0, 0, 2, 10.5, 7, { ...WALL, r2: 9 }); g.cyl(0, 0, 6, 8.6, 34, { ...WALL, sw: 5, sh: 2.8, r2: 7, ivy: [0.35, 24], feat: [{ on: 24, v: 2, w: 5, h: 9, kind: "door", arch: true, deep: 1.2, frame: 1, fpal: "t2pale" }, win(-6, 0, 20, 2.6, 6)] }); g.cyl(0, 0, 9, 9.2, 1, CAP); g.corbels(0, 0, 38, 7, CAP); g.cyl(0, 0, 40, 10, 2, { ...CAP, top: "flags" }); g.ring(0, 0, 42, 10, { ...CAP, t: 1.2, mh: 2.6, mw: 1.2, miss: [0, 0.3, 0.6, 0.8][tier] });
-  g.cyl(0, 0, 42, 4.4, 9, { mat: tier > 2 ? "iron" : "glow", nolight: 1 }); for (let i = 0; i < 8; i++) g.at(0, 0, 42, i * 45).box(0, 4.6, 0, 0.9, 0.9, 9, { mat: "iron" }); g.cone(0, 0, 51, 6.6, 11, { ...ROOF, flare: 1 }); finial(g, 0, 0, 62, 0.8); if (tier < 3) I.windows.push(g.p(0, 4, 46), g.p(0, 4, 47)); if (tier > 1) g.bite(-6, 7, 32, 5 + tier);
+  g.cyl(0, 0, 42, 4.4, 9, { mat: tier > 2 ? "iron" : "glow", nolight: 1 }); for (let i = 0; i < 8; i++) g.at(0, 0, 42, i * 45).box(0, 4.6, 0, 0.9, 0.9, 9, { mat: "iron" }); g.cone(0, 0, 51, 6.6, 11, { ...ROOF, flare: 1 }); finial(g, 0, 0, 62, 0.8); if (tier < 3) I.windows.push(g.p(0, 4, 46), g.p(0, 4, 47)); if (tier > 1) hole(g, -4, 7, 30, 3 + tier);
 };
 // ---- where everything stands ----
 const layout = (gy) => gy < 200 ? { keep: gy + 118, hall: gy + 178, yard: gy + 248, tie: 1, lt: 22 } : gy < 335 ? { keep: gy - 54, hall: gy + 70, yard: gy + 142, lt: 0 } : { hall: gy - 232, keep: gy - 54, yard: gy + 52, tie: 1, lt: 0 };
@@ -169,7 +189,7 @@ const wood = (S, gy, I, f, ya, yb) => {
 let LAST = null, WET = () => false;
 const plan = (S, { gy, tier, ya, yb }) => {
   const I = { flags: [], torches: [], burn: [], perches: [], bow: [], bal: [], wiz: [], mason: [], sentry: null, smoke: null, stacks: [], windows: [], isles: [], trees: [], boats: [] }, l = layout(gy), sp = spanOf(gy); if (gy < 200) { if (!COAST) I.isles.push([812, sp[1] - 48, 16]); } else if (gy < 335) I.isles.push([824, sp[1] - 26, 17]); else I.isles.push([806, sp[0] + 58, 18]); const f = lakeAt(gy, I.isles); WET = (x, y) => f(x, y) > 0;
-  gate(S, gy, tier, I); keep(S, l.keep, tier, I, l.keep > gy); lakeTower(S, l.keep, tier, I, l.lt); hall(S, l.hall, tier, I); if (l.yard) yard(S, l.yard, tier, I, true);
+  HOLES.length = 0; gate(S, gy, tier, I); keep(S, l.keep, tier, I, l.keep > gy); lakeTower(S, l.keep, tier, I, l.lt); hall(S, l.hall, tier, I); if (l.yard) yard(S, l.yard, tier, I, true);
   if (l.tie) curtain(S, 800, gy + 8, 850, gy + 30, 30, { miss: [0, 0.3, 0.5, 0.7][tier], ivy: [0.4, 26] });
   wood(S, gy, I, f, ya, yb); for (const [x, y, k] of I.boats) S.sprite(BOATS[k], x, y + 3, { sink: 0 });
   if (COAST && COAST.edge === "bottom") beacon(S, 806, l.yard + 124, tier, I);

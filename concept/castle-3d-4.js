@@ -143,7 +143,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
   // the horde's work: corners out of the towers and the wall, the banners' stone scorched, the captain's roof holed
   if (tier) { bt(g, -49, 10, 52, 7); bt(g, -20, 11, 47, 4.5); bt(g, 46, 14, 62, 6); }
   if (tier > 1) { bt(g, -46, 14, 34, 7); bt(g, 48, 12, 46, 8); bt(g, 10, -4, GH0 + 28, 8); bt(g, 17, 12, 33, 5); burn.push(g.p(8, -8, GH0 + 24)); }
-  if (tier > 2) { bt(g, -44, 14, 14, 7); bt(g, -52, 4, 46, 10); bt(g, 46, 18, 26, 8); bt(g, -14, -4, GH0 + 28, 8); bt(g, -24, 11, 38, 6); }
+  if (tier > 2) { bt(g, -44, 14, 14, 7); bt(g, -50, 3, 50, 13); bt(g, 46, 18, 26, 8); bt(g, -14, -4, GH0 + 28, 8); bt(g, -24, 11, 38, 6); }
   // ---- landmarks ----
   const taken = []; const keep = (x, y, r) => taken.push([x, y / sn, r]);
   const at = (x, y, rot) => S.at(x, Y(y), rot, Hg(x, Y(y)) ?? 6);
@@ -159,8 +159,8 @@ const plan = (S, { gy, tier, ya, yb }) => {
     c.box(0, 0, -20, 50, 27, 23, { ...stone, pal: "t4base" }); c.box(0, 0, 0, 46, 23, z, { ...stone, sw: 8, feat: [...[-14, -4.6, 4.6, 14].map((u) => ({ on: "s", u, v: 7, w: 4, h: 12, kind: "window", arch: "point", frame: 0.9 })), { on: "e", u: 0, v: 0.5, w: 7, h: 12, kind: "door", arch: "point", frame: 1.4, pal: "blue" }] });
     for (const u of [-22, -9.3, 0, 9.3, 22]) { c.box(u, 12.6, 0, 2.6, 3, 15, cap); c.box(u, 12, 15, 2.2, 2, 5, cap); }
     c.box(0, 0, z, 49, 26, 1.4, cap); c.gable(0, 0, z + 1.4, 48, 27, 24, { mat: "t4slate", whole: 1, pal: "blue", gmat: "t4wall", th: 2.4, feat: [{ on: "e", u: 0, v: 5, w: 7, h: 7, kind: "rose", frame: 1 }] }); for (const u of [-24, 24]) { c.gable(u, 0, z + 1.4, 1.6, 29, 26, { ...cap, gmat: "t4flat" }); c.ball(u, 0, z + 28.4, 1.1, 1.1, 1.6, { mat: "gold" }); } c.gable(24.8, 0, z + 1.4, 1, 25, 22.4, { mat: "t4wall", gmat: "t4wall", feat: [{ on: "e", u: 0, v: 5, w: 7, h: 7, kind: "rose", frame: 1 }] });
-    for (let u = -22; u <= 22; u += 4) c.box(u, 0, z + 25, 1.4, 0.9, 1.6, { mat: "gold", noline: true }); for (const u of [-13, 0, 13]) { const f = c.at(u, 9, z + 6); f.box(0, 0, 0, 5, 7, 5.6, { ...cap, feat: [{ on: "s", u: 0, v: 1, w: 2.6, h: 4, kind: "window", arch: "point", deep: 0.6, frame: 0.5 }] }); f.at(0, -1, 5.6, 90).gable(0, 0, 0, 9.5, 6.6, 5, { mat: "t4slate", whole: 1, pal: "blue", gmat: "t4flat" }); }
-    c.cyl(0, 0, z + 23, 3.4, 8, { mat: "t4beam", feat: [-20, 25, 65].map((on) => ({ on, v: 1.5, w: 1.8, h: 4.6, kind: "window", deep: 0.5, frame: 0.3 })) }); c.cone(0, 0, z + 31, 4.8, 13, { mat: "t4slate", whole: 1, pal: "blue", flare: 1 }); flags.push([...c.p(0, 0, z + 43), gy > 175 ? "standard" : "pennant"]);
+    for (let u = -22; u <= 22; u += 4) c.box(u, 0, z + 25, 1.4, 0.9, 1.6, { mat: "gold", noline: true }); for (const u of tier ? (tier > 1 ? [0] : [0, 13]) : [-13, 0, 13]) { const f = c.at(u, 9, z + 6); f.box(0, 0, 0, 5, 7, 5.6, { ...cap, feat: [{ on: "s", u: 0, v: 1, w: 2.6, h: 4, kind: "window", arch: "point", deep: 0.6, frame: 0.5 }] }); f.at(0, -1, 5.6, 90).gable(0, 0, 0, 9.5, 6.6, 5, { mat: "t4slate", whole: 1, pal: "blue", gmat: "t4flat" }); }
+    if (tier < 3) c.cyl(0, 0, z + 23, 3.4, 8, { mat: "t4beam", feat: [-20, 25, 65].map((on) => ({ on, v: 1.5, w: 1.8, h: 4.6, kind: "window", deep: 0.5, frame: 0.3 })) }); if (tier < 3) c.cone(0, 0, z + 31, 4.8, 13, { mat: "t4slate", whole: 1, pal: "blue", flare: 1 }); flags.push([...c.p(0, 0, z + 43), gy > 175 ? "standard" : "pennant"]);
   }
   { // the market before the hall: striped awnings round a well
     const c = at(hallAt[0] - 12, hallAt[1] + 17, 28); c.cyl(-3, 2, 0, 3.4, 3, { mat: "stone", pal: "t4base", top: "ink" }); for (const x of [-6, 0]) c.box(x, 2, 0, 0.8, 0.8, 8, { mat: "t4beam" }); c.gable(-3, 2, 8, 8, 6, 3.4, { mat: "t4tile", whole: 1, gmat: "t4beam", pal: "t4rust" });

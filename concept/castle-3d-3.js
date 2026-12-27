@@ -37,16 +37,17 @@ MATS.t3none = () => null;
 const HOLES = []; PAL.t3hole = hx("0d0910 191018 251820 33222a 3f2c33 4a363c 554046 604b50");
 MATS.t3slate = (c) => {
   let e = 9; for (const b of HOLES) { const q = Math.hypot(c.x - b[0], c.y - b[1], c.z - b[2]) - b[3] * (0.82 + 0.3 * lump(c.x + c.z, c.y * 1.3 + c.z * 0.7, 2.5, 91)); if (q < e) e = q; }
-  const an = Math.atan2(-c.n[0], c.n[1]), R = Math.abs(an) > 0.02 ? Math.abs(c.u / an) : 6, N = Math.round(c.o.rr * 2.1), a = ((an + Math.PI) / (2 * Math.PI)) * N, k = Math.floor(a), sp = (2 * Math.PI * R) / N, x = (a - k - 0.5) * sp, on = Math.abs(x) < Math.max(0.55, Math.min(0.8, sp * 0.24)), snap = c.o.snap ?? 1e9, up = c.z - snap - 1.6 * rnd(Math.floor(c.u / 1.4), 3, c.seed);
+  const an = Math.atan2(-c.n[0], c.n[1]), R = Math.abs(an) > 0.02 ? Math.abs(c.u / an) : 6, N = Math.round(c.o.rr * 1.1 + 5), a = ((an + Math.PI) / (2 * Math.PI)) * N, k = Math.floor(a), sp = (2 * Math.PI * R) / N, x = (a - k - 0.5) * sp, on = Math.abs(x) < Math.max(0.3, Math.min(0.62, sp * 0.2)), snap = c.o.snap ?? 1e9, up = c.z - snap - 1.6 * rnd(Math.floor(c.u / 1.4), 3, c.seed);
   if (up > 0) e = -2; else if (up > -1.6) e = Math.min(e, 0.5);
   if (e > 1.4) return MATS.slate(c); if (e > 0) { const r = rnd(Math.floor(c.u / 1.3), Math.floor(c.v / 1.6), 77); return r < 0.4 ? ["wood", -0.5] : ["blue", r > 0.75 ? 1.8 : -1.5]; }
-  if (on) return up > 5 + rnd(k, 9, c.seed) * 9 ? null : ["wood", x < 0 ? 1.4 : 0]; if (up < 4 && mod(c.v, 4.2) < 0.75 && rnd(k, Math.floor(c.v / 4.2), 79) < 0.85) return ["wood", -0.8]; return up > 2 ? null : ["t3hole", mod(c.v, 4.2) > 3.3 ? -1.5 : 0];
+  if (on) return up > 5 + rnd(k, 9, c.seed) * 9 ? null : ["wood", x < 0 ? 0.4 : -1]; if (up < 4 && mod(c.v, 4.2) < 0.75 && rnd(k, Math.floor(c.v / 4.2), 79) < 0.85) return ["wood", -0.8]; return up > 2 ? null : ["t3hole", mod(c.v, 4.2) > 3.3 ? -1.5 : 0];
 };
 
 // ---- solids of my own: any convex block from its planes [nx, ny, nz, distance, name] in the frame's own axes ----
 const solid = (g, planes, box, o) => { const k = g.K || 1, [x, y, z, w, d, h] = box.map((v) => v * k); if (k !== 1) planes = planes.map((p) => [p[0], p[1], p[2], p[3] * k, p[4]]); const q = (g.raw || g).box(x, y, z, 1, 1, 1, g.K ? { nolight: 1, pal: "t3carv", ...o } : o), W = (a, b, e) => [q.ox + a * q.c - b * q.s, q.oy + a * q.s + b * q.c, q.oz + e]; q.planes = planes; q.ctr = { x, y, z, w, d, h }; q.pts = [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [0, h].map((e) => W(x + (a * w) / 2, y + (b * d) / 2, z + e)))); return q; };
 // one block of living rock: 5-7 leaning sides, broken upper corners, a flat (or tilted) turf top
-let SEED = 1;
+const LEFT = 470; let SEED = 1;   // LEFT: how far west the picture runs, room for the mountain's shadow under a low eastern sun; it thins away in dots before its edge
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], thin = (R) => { const k = R.shade.getContext("2d"), w = Math.min(R.shade.width, 340), I = k.getImageData(0, 0, w, R.shade.height), d = I.data; for (let i = 3; i < d.length; i += 4) if (d[i]) { const q = i >> 2, x = q % w, y = (q / w) | 0; if ((x - 10) / 310 < (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16) d[i] = 0; } k.putImageData(I, 0, 0); return R; };
 const rock = (g, x, y, z, r, h, o = {}) => {
   const s = o.seed ?? SEED++ * 31, n = 5 + Math.floor(rnd(s, 1) * 3), pl = [], ry = o.ry ?? 0.86; const lean = Math.min(o.lean ?? 0.16, (0.32 * r) / h);
   for (let i = 0; i < n; i++) { const a = ((i + 0.55 * (rnd(s, i, 2) - 0.5) + rnd(s, 7)) / n) * 2 * Math.PI, ap = r * (0.8 + 0.2 * rnd(s, i, 3)), sl = lean * (0.25 + 1.3 * rnd(s, i, 4)), L = Math.hypot(1, sl), c = Math.cos(a), k = Math.sin(a), R = ap * Math.hypot(c, k * ry); pl.push([c / L, k / L, sl / L, (c * x + k * y + R + sl * z) / L, i]); }
@@ -61,7 +62,7 @@ const wedge = (g, x, y, z, w, d, h, o = {}) => { const k = w / 2 / h, L = Math.h
 
 const pine = (g, x, y, z, h, s = 1) => { const n = Math.max(4, Math.round(h / 4.6)), R = h * 0.27; g.cyl(x, y, z - 1, h * 0.035 + 0.3, h * 0.25, { mat: "wood", notuft: 1 }); for (let i = 0; i < n; i++) { const k = i / n, r = R * (1 - k * 0.86) * (0.92 + 0.16 * rnd(s, i, 4)), q = h * 0.13 + k * h * 0.76, rise = Math.min(h * (1 - (0.13 + k * 0.76)), (h / n) * 2.1); g.cone(x + (rnd(s, i, 5) - 0.5) * 0.5, y, z + q, r, rise, { mat: "t3pine", seed: s * 13 + i, th: 90, notuft: 1 }); } };
 const spire = (g, x, y, z, r, h, up, o = {}) => { // a carved round tower with a blue spire: its shaft, a gold-banded gallery, the slates
-  const e = Math.min(z, 34); g.cyl(x, y, z - e, r, h + e, { mat: "t3wall", pal: "t3carv", sw: r > 14 ? 8 : 5.5, sh: r > 14 ? 4.4 : 3.2, ivy: 0.1, feat: (o.feat || []).map((f) => ({ ...f, v: f.v + e })), top: "flags" }); g.corbels(x, y, z + h - 2, r, { pal: "t3carv" }); g.cyl(x, y, z + h, r + 1.8, 2.6, { mat: "t3carve" }); g.cyl(x, y, z + h + 2.6, r + 1.2, 1, { mat: "gold" }); g.cone(x, y, z + h + 3.6, r + 3, up, { mat: "t3slate", rr: r + 3, whole: 1, snap: o.snap && z + h + 3.6 + o.snap, flare: 1, th: r > 14 ? 3 : 2.4 }); if (!o.snap) { g.cyl(x, y, z + h + 3 + up, 0.5, 4, { mat: "gold" }); g.ball(x, y, z + h + 4 + up, 1.2, 1.2, 1.2, { mat: "gold" }); } };
+  const e = Math.min(z, 34); g.cyl(x, y, z - e, r, h + e, { mat: "t3wall", pal: "t3carv", sw: r > 14 ? 8 : 5.5, sh: r > 14 ? 4.4 : 3.2, ivy: 0.1, feat: (o.feat || []).map((f) => ({ ...f, v: f.v + e })), top: "flags" }); g.corbels(x, y, z + h - 2, r, { pal: "t3carv" }); g.cyl(x, y, z + h, r + 1.8, 2.6, { mat: "t3carve" }); g.cyl(x, y, z + h + 2.6, r + 1.2, 1, { mat: "gold" }); g.cone(x, y, z + h + 3.6, r + 3, up, { mat: "t3slate", rr: r + 3, whole: 1, snap: o.snap ? z + h + 3.6 + o.snap : undefined, flare: 1, th: r > 14 ? 3 : 2.4 }); if (!o.snap) { g.cyl(x, y, z + h + 3 + up, 0.5, 4, { mat: "gold" }); g.ball(x, y, z + h + 4 + up, 1.2, 1.2, 1.2, { mat: "gold" }); } };
 const win = (on, u, v, w, h, o = {}) => ({ on, u, v, w, h, kind: "window", arch: "point", deep: 1.4, frame: 0.9, ...o });
 
 // a flat shape stood upright: a convex outline [[x, z], ...] (counter-clockwise from the front) d thick, its front at y
@@ -98,7 +99,7 @@ const bigPine = (S, bx, by, i) => { if (!TREES[i]?.[0]) return; const [c, flip] 
 // ---- the mountain itself ----
 const FALLS = 8;
 const plan = (S, { gy, tier, ya, yb }) => {
-  SEED = 1; HOLES.length = 0; const wets = (WETS = []); let wet = []; const G = S.at(782, gy - 3, 36), high = gy < 190, FH = gy < 150 ? 98 : 104, flags = [], torches = [], perches = [], miss = [0, 0.14, 0.3, 0.45][tier];
+  const draw0 = S.render; S.render = () => thin(draw0()); SEED = 1; HOLES.length = 0; const wets = (WETS = []); let wet = []; const G = S.at(782, gy - 3, 36), high = gy < 190, FH = gy < 150 ? 98 : 104, flags = [], torches = [], perches = [], miss = [0, 0.14, 0.3, 0.45][tier];
   // ground: the paved court, two steps
   G.box(0, 24, 0, 44, 20, 1.2, { mat: "t3wall", top: "flags", pal: "t3carv", sw: 7, sh: 5 }); G.box(0, 20, 0, 37, 14, 2.6, { mat: "t3wall", top: "flags", pal: "t3carv" });
   // the carved front
@@ -184,16 +185,16 @@ const litOf = (P) => { const w = DAY.on ? DAY.warm : 0, sun = DAY.on ? [1, 3, 5]
 const water = (c, wets, ya) => {
   const WET = []; const src = c.canvas, F = litOf(PAL.t3fall), P = litOf(PAL.t3pool), key = (q) => (q[0] << 16) | (q[1] << 8) | q[2], fk = new Map(F.slice(1).map((q, i) => [key(q), i + 1])), pk = new Map(P.slice(1).map((q, i) => [key(q), i + 1])), k2 = src.getContext("2d");
   wets.forEach(([x0, y0, x1, y1, pl], n) => {
-    const X = Math.max(0, Math.floor((x0 - 640) * 2)), Y = Math.max(0, Math.floor((y0 - ya) * 2)), w = Math.min(src.width, Math.ceil((x1 - 640) * 2)) - X, h = Math.min(src.height, Math.ceil((y1 - ya) * 2)) - Y; if (w < 4 || h < 4) return;
+    const X = Math.max(0, Math.floor((x0 - LEFT) * 2)), Y = Math.max(0, Math.floor((y0 - ya) * 2)), w = Math.min(src.width, Math.ceil((x1 - LEFT) * 2)) - X, h = Math.min(src.height, Math.ceil((y1 - ya) * 2)) - Y; if (w < 4 || h < 4) return;
     const d = k2.getImageData(X, Y, w, h).data, cv = document.createElement("canvas"); cv.width = w; cv.height = h * FALLS; const x = cv.getContext("2d"), im = x.createImageData(w, h * FALLS), o = im.data;
     for (let f = 0; f < FALLS; f++) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = (j * w + i) * 4; if (!d[q + 3]) continue; const kk = key([d[q], d[q + 1], d[q + 2]]), t0 = pl ? pk.get(kk) : fk.get(kk); if (t0 === undefined) continue; let t, C;
-      if (pl) { C = P; const dx = (i + X) / 2 + 640 - pl[0], dy = ((j + Y) / 2 + ya - pl[1]) * 2, r = Math.hypot(dx, dy), ph = f / FALLS; t = t0; const ring = mod(r / 9 - ph, 1); if (r < pl[2]) { if (r < 5 + 3 * rnd(i >> 1, j, f)) { C = F; t = rnd(i >> 1, j >> 1, f + 7) > 0.4 ? 7 : 5; } else if (ring < 0.13 && rnd(i >> 2, j, 3) > r / pl[2] * 0.7) t = Math.min(7, t0 + 2); else if (ring > 0.9) t = Math.max(2, t0 - 1); } else if (rnd(i >> 2, j >> 1, 9 + n) > 0.965) t = 5 + (f + (i >> 2)) % FALLS % 3; }
+      if (pl) { C = P; const dx = (i + X) / 2 + LEFT - pl[0], dy = ((j + Y) / 2 + ya - pl[1]) * 2, r = Math.hypot(dx, dy), ph = f / FALLS; t = t0; const ring = mod(r / 9 - ph, 1); if (r < pl[2]) { if (r < 5 + 3 * rnd(i >> 1, j, f)) { C = F; t = rnd(i >> 1, j >> 1, f + 7) > 0.4 ? 7 : 5; } else if (ring < 0.13 && rnd(i >> 2, j, 3) > r / pl[2] * 0.7) t = Math.min(7, t0 + 2); else if (ring > 0.9) t = Math.max(2, t0 - 1); } else if (rnd(i >> 2, j >> 1, 9 + n) > 0.965) t = 5 + (f + (i >> 2)) % FALLS % 3; }
       else { C = F; const co = i >> 1, y = mod(j - f * 6, 48), a = rnd(i, Math.floor(y / 12 + rnd(i, 8)) % 4, n), b = rnd(co, Math.floor(y / 6) % 8, n + 40), m = rnd(co, 5, n); t = 5 + (a > 0.62 ? 1.4 : a < 0.24 ? -1.3 : 0) + (b > 0.88 ? 1 : b < 0.1 ? -1 : 0) + (m > 0.7 ? 0.7 : m < 0.28 ? -1.3 : 0); if (j > h - 18 - 5 * rnd(i, f, n)) t += 1.6; t = Math.max(2, Math.min(7, Math.round(t))); }
       const e = ((f * h + j) * w + i) * 4; o[e] = C[t][0]; o[e + 1] = C[t][1]; o[e + 2] = C[t][2]; o[e + 3] = 255; }
-    x.putImageData(im, 0, 0); WET.push({ cv, w, h, x: 640 + X / 2, y: ya + Y / 2, k: n * 3 });
+    x.putImageData(im, 0, 0); WET.push({ cv, w, h, x: LEFT + X / 2, y: ya + Y / 2, k: n * 3 });
   });
   return WET;
 };
 const pool = (S, bx, by, r, s) => { const p = S.at(bx, by); p.cyl(0, 0, 0, r, 1.4, { mat: "t3rock", bare: 1, top: "t3pool", rad: r, notuft: 1, nolight: 1 }); const at = WETS.at(-1), fx = (at[0] + at[2]) / 2; WETS.push([bx - r - 2, by - r * S.sn - 3, bx + r + 2, by + r * S.sn + 3, [fx, at[3] - 5, 22]]); for (let i = 0; i < 15; i++) { const a = -0.35 + (i / 14) * 3.9, k = 2.4 + rnd(s, i) * 3.4; rock(p, Math.cos(a) * r, Math.sin(a) * r, 0, k, 1.8 + rnd(s, i, 2) * 3.4, { chips: 1, tilt: 0.1, bare: rnd(s, i, 3) > 0.45 ? 1 : 0, drip: 1 }); } };
 export const PLAN = plan, PITCH = 28;
-export const { drawCastleGround, drawCastle, drawCastleWorks, bakeCastleRun, resetWorksBakes, resetCastleBakes, piece, blockEdges, finishStone, bakeMs } = makeCastle3({ pitch: PITCH, plan });
+export const { drawCastleGround, drawCastle, drawCastleWorks, bakeCastleRun, resetWorksBakes, resetCastleBakes, piece, blockEdges, finishStone, bakeMs } = makeCastle3({ pitch: PITCH, plan, x0: LEFT });
