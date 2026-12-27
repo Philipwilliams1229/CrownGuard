@@ -103,7 +103,7 @@ export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) =>
     }
     if (q.kind === "cyl") {
       const ax = px - q.cx, ay = py - q.cy, az = pz - q.z0, k = (q.r2 - q.r1) / q.h, R = q.r1 + k * az, A = dx * dx + dy * dy - k * k * dz * dz, B = ax * dx + ay * dy - R * k * dz, C = ax * ax + ay * ay - R * R; const D = B * B - A * C; let a = -1e9, b = 1e9, side = true;
-      if (Math.abs(A) < 1e-9) return false; if (D < 0) return false; const s = Math.sqrt(D); a = (-B - s) / A; b = (-B + s) / A; if (a > b) [a, b] = [b, a];
+      if (Math.abs(A) < 1e-9 || (D < 0 && A > 0)) return false; if (D >= 0) { const s = Math.sqrt(D); a = (-B - s) / A; b = (-B + s) / A; if (a > b) [a, b] = [b, a]; if (A < 0) { if ((k < 0) === (dz < 0)) { a = b; b = 1e9; } else { b = a; a = -1e9; } } }   // A < 0: a ray steeper than the slope meets one half of the double cone only
       if (Math.abs(dz) > 1e-9) { let t0 = (q.h - az) / dz, t1 = -az / dz; if (t0 > t1) [t0, t1] = [t1, t0]; if (t0 > a) { a = t0; side = false; } b = Math.min(b, t1); } if (a > b) return false;
       const hz = az + a * dz; if (q.r1 + k * hz < -0.01) return false; H.t = a; H.t2 = b; H.f = side ? "side" : "top"; if (side) { const x = ax + a * dx, y = ay + a * dy, L = Math.hypot(x, y) || 1, M = Math.hypot(1, k); H.nx = x / L / M; H.ny = y / L / M; H.nz = -k / M; } else { H.nx = H.ny = 0; H.nz = dz < 0 ? 1 : -1; } return true;
     }
