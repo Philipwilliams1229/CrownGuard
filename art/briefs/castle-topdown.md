@@ -55,3 +55,34 @@ PixelLab's castles A-H (`art/maps/README.md`). `castle-today.png` is what the ga
 - Dev server: `bash scripts/dev-server.sh up`. Castle alone: `node art/maps/tools/castle-lab.cjs "realm=greenwood&mod=castle-td-1&works=1&z=2&x=660&tag=x"`.
 - In the real game on the new ground: `node art/maps/tools/shot.mjs "realm=greenwood&tone=7&wood=1&works=1&calm=1&newcastle=td-1&frames=1&sun=noon&tag=x"` (`newcastle=<n>` serves `concept/castle-<n>.js`; ALWAYS
   give `frames`). Suns: `sun=golden|sunrise&light=1`.
+
+# For the three artists (2026-12-27, the lead): the kit, the rules, the checklist
+
+The tile test passed: `concept/castle-td-kit.js` (the camera, the surfaces, roofs, battlements, the gate; read its header first) and `concept/castle-td-live.js` (`makeCastle`: crews, flags, torches, smoke, sun, the
+game's exports; read its header). `concept/castle-td-sample.js` is a rough 20-line example: copy its shape, not its design. Each of you owns ONE file: `concept/castle-td-1.js`, `-2.js` or `-3.js`. Read the
+whole brief above, and look at `art/briefs/ref/castle-today.png` (what the game has) and the two turned-down pictures. Look at `.shots/pxmap_today_0.png` (today's castle on the whole map).
+
+**The camera is the kit's, so it cannot go wrong if you build with HEIGHTS:** never paint a front view, a triangle, a door or window that faces the viewer taller than its short south face. Standard heights (board units),
+the same for the same kind of thing: outer walk 9, inner walk or upper court 16, gate block 15, wall towers 16, gate towers 19-20, keep 26-30, a turret's drum up to 34; cone rise 0.4-0.5 of the radius; battlements the kit's.
+**The kit is shared: don't edit it.** Missing something? Draw it in your file (`S.poly`, `S.box` with any `top` / `face`, a `stamps` grid) or add your own surface at the top of your file: `TOPS.mything = (o, x, y) => [P.wood, 4]`
+(import `TOPS`, `P`; the name must start with `td1` / `td2` / `td3`). A real kit bug: report it.
+
+**What each needs**
+- Layout by code from `gy` and `ya..yb`, never fixed numbers: gy is 121.6 (Gullwick Sands, Greenwood 3) to 496 (The Barrowfields, Greenwood 8) across the Greenwood, and the wall must run on past the board (`ya` can be -170, `yb` 730),
+  meeting it with no seam: place repeated things from `gy` outward, and only skip what is outside.
+- The band is x 738-840; the gate mouth is centred on the road's end `gy`, 54 wide, its nose no further west than about 735 (foes vanish at x 736; halberdiers stand at x 722, gy -19 / 0 / +19). Nothing else west of about 733.
+- Crews, all of them, feet on open floor with a clear foot of floor round them and no merlon, roof or wall drawn across their legs: 4 bowmen (near the west battlement, two of them close to the gate), 2 ballistae (about 22 wide,
+  one each side of the gate, on a tower top or bastion), 2 wizards (tower tops), 2 masons with their block (about 24 wide), the sentry's beat (30+ long). A figure is about 14 wide and 24 tall and is drawn UP from its feet.
+  They are all drawn OVER the castle, so nothing tall may stand in front (south) of them within ~2 units of their feet that should hide them.
+- Things to break the bigness up, few and readable from above: a stair, a well, crates and barrels (discs with an iron hoop), a brazier, a cart, a small courtyard garden or tree, a banner cloth over a parapet, ivy (`S.ivy`), moss (`S.moss`).
+  The owner wants the maps SIMPLE so the towers stand out: leave calm floor. Black only in the very darkest places.
+- Damage by `tier` (1, 2, 3): merlons gone (`miss`), craters (`S.crater`), a roof broken open with dark inside and broken beams, rubble, scorch, burnt banners, `burn` spots at 2 and 3, flags fewer. The castle is still standing at 3.
+- Torches lit at the gate (give them a small iron bracket), windows' glow, a royal standard (`"standard"`) on the highest point, pennants elsewhere (3-5 in sight, not one on everything).
+
+**Look** (the dev server runs; never stop it): `node art/maps/tools/shot.mjs "realm=greenwood&tone=7&wood=1&works=1&calm=1&newcastle=td-1&frames=1&sun=noon&x=640&w=200&zoom=1&tag=<yours>"` -> `.shots/pxmap_<yours>_0.png` in ~6 s (several
+queries in one call run at once). `zoom=3&y=170&h=170` for close-ups; leave `x`/`w` out for the whole map. Boards with the new ground: greenwood (gy 256), gullwick (122), millrace (160, rivers), wolfrun (208, a river). For other gate heights use
+`castle-lab` on any realm id with `only=1` (its ground is missing there: that is fine). Suns: `sun=golden&light=1`, `sun=sunrise&light=1`. Damage: `castle-lab` with `hp=0.6`, `0.4`, `0.1`:
+`node art/maps/tools/castle-lab.cjs "realm=greenwood&mod=castle-td-1&works=1&only=1&z=2&x=660&hp=0.1&tag=<yours>"`. No PixelLab call of any kind. No git.
+
+**Before you report** (about 50 tool calls): the whole map at 1x FIRST (does the gate read as the way in at a glance? does it look seen from above everywhere? is it calm?), then close-ups at 3x of gate, a roof, each crew; four boards;
+golden and sunrise; three damage tiers; gy 122 and 448 / 496 (barrowfields, foxmere); a run past the board (`(await import(...)).bakeCastleRun(-160, 0)` renders and meets the board). List WEAK spots plainly and anything NOT CHECKED.

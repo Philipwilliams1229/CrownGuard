@@ -1,0 +1,13 @@
+<!doctype html><!-- the tile test for concept/castle-td-kit.js: pieces from above beside the game's new halls and the ruins. ?z=4&tag=x -> .shots/ctile_x.png -->
+<html><head><meta charset="utf-8"><title>tile</title></head><body><div id="status"></div><script type="module">
+const q = new URLSearchParams(location.search), z = +(q.get("z") || 1); const { setDay } = await import("/src/data/sun.js"); setDay(q.get("sun") || "noon");
+const K = await import("/concept/castle-td-kit.js"); const load = async (s) => { const i = new Image(); i.src = s; await i.decode(); return i; };
+const gr = await load("/art/maps/greenwood/round1/tone7/boards/greenwood.png");
+const cv = document.createElement("canvas"); cv.width = 520; cv.height = 330; const c = cv.getContext("2d"); c.drawImage(gr, 560, 780, 520, 330, 0, 0, 520, 330); c.drawImage(gr, 1000, 60, 520, 330, 0, 0, 520, 330);
+c.save(); c.scale(2, 2); const T = await K.tile?.() ; const M = await import("/concept/castle-td-tile.js"); M.paint(c, K); c.restore();
+const ha = await load("/art/halls/pixellab-round1/picks.png"); c.imageSmoothingEnabled = false;
+const ruin = await load("/art/maps/greenwood/round1/tone7/tries/ruincastle/0.png"); c.drawImage(ruin, 350, 175);
+c.drawImage(ha, 96, 60, 145, 310, 340, 5, 72, 155); c.drawImage(ha, 750, 45, 150, 330, 425, 0, 75, 165);
+const o = document.createElement("canvas"), cx = +(q.get("x") || 0), cy = +(q.get("y") || 0), cw = +(q.get("w") || 520), ch = +(q.get("h") || 330); o.width = cw * z; o.height = ch * z; const k = o.getContext("2d"); k.imageSmoothingEnabled = false; k.drawImage(cv, cx, cy, cw, ch, 0, 0, cw * z, ch * z); document.body.append(o);
+await fetch(`/__shot?name=ctile_${q.get("tag") || "x"}`, { method: "POST", body: o.toDataURL("image/png").slice(22) }); document.title = "DONE"; document.getElementById("status").textContent = "ok";
+</script></body></html>
