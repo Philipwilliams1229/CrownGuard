@@ -37,7 +37,7 @@ The sea was turned down ("let pixel lab have some fresh tries of its own design 
 Rollers weak (its foam goes messy mid-loop). Not laid on a coast yet: do it for the pick only.
 
 ## The owner's picks so far, and the sun (2026-12-27)
-- **"Brighter 1 is the vibe very nice! Still a bit too busy though on the road texture."** `tone.py 5` (a quiet road, recommended) / `6` (nearly one colour).
+- **"Brighter 1 is the vibe very nice! Still a bit too busy though on the road texture."** Then "Quiet road is great": **`tone.py 5` is the Greenwood's look** (`6`, nearly one colour, is unused).
 - **No birches in the Greenwood**; the evergreens were "reading too blue": `tone.py` `green()` turns their teal to green (every tone). `tries/birch` is kept, unused.
 - **Broken towers and castles: "Looks good."** The river: "looks great". Said before the Calm versions (tone 3) were on the page.
 - **Lighting works on these pictures** (asked: sunset on ruins, trees, bridges): in the lab `sun=golden|sunrise...&light=1`. The game's own code does it: `shadowItem` /
@@ -52,6 +52,9 @@ hollow; 256 x 232, 10 generations each, `jobs/wood.json`), each cut into a back 
 and banner fall off Wolfrun's board edge. In the game this needs a new `REALM.spawn` kind (the lab's "wood" only works because no crag is baked for it).
 Also approved the same day: "Small pieces and rocks" and "Not used yet: caves and bridges" ("They look great!"), the 4th mill ("I actually like that 4th mill house!",
 now on Millrace, Greenwood 4), side-turned cottages. Our own artists drawing instead: "maybe not" (much usage to save few generations): **PixelLab draws the map art.**
+**Picked: the plain dense forest (`wood=1`), "Looks good."** The oak arch, leaf tunnel and hollow are turned down: "Some enemies are walking over the trunks"; the
+tunnel is "cool in theory but same problem". The column is three lanes wide (outer lanes 21 off the centre line, plus the bodies): any arch or gate over the
+road needs an opening wider than that, checked with a full wave walking through, before it is shown. Still open: which sea (`seas/`).
 Spent so far: 281 + 48 (seas) + 30 (entrances) = 359; 3,018 left.
 
 ## Costs (281 generations this round)
