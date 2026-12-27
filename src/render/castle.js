@@ -1150,9 +1150,9 @@ export const bakeCastleRun = (ya, yb) => {
   const layer = (fn, ink = false) => bakeSprite(w, h, (c) => { c.translate(-x0, -ya); fn(c); }, ink);
   let info = null;
   const stone = finishStone(layer((c) => { info = paintCastleStone(c, gx, gy, 0, ya, yb); }, false), () => info, x0, ya);
-  // the time of day (castleDay): the same overlay and ground shadow as the board's stretch
-  const sun = DAY.on ? dayStoneBake(stone, x0, ya, gy, ya, yb) : null;
-  const gsh = DAY.on && DAY.side > 0 ? dayGroundShadow(gy, ya, yb) : null;
+  // the time of day (castleDay): the same overlay and ground shadow as the board's stretch, and like it none with "Lighting effects" off
+  const day = DAY.on && lightingOn(), sun = day ? dayStoneBake(stone, x0, ya, gy, ya, yb) : null;
+  const gsh = day && DAY.side > 0 ? dayGroundShadow(gy, ya, yb) : null;
   const cv = layer((c) => {
     footRows(c, P, ya, yb, gy, towers);
     if (gsh) c.drawImage(gsh.cv, gsh.x0, gsh.y0, gsh.w, gsh.h);

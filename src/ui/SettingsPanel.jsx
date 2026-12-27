@@ -23,6 +23,7 @@ import "./hud/sandbox.css";
 const cls = (...a) => a.filter(Boolean).join(" ");
 const note = { fontFamily: "var(--body)", fontSize: 11, lineHeight: 1.4, color: "var(--muted)", textShadow: "none" };
 const say = { ...note, color: "var(--text)" };
+const intoView = (e) => e?.scrollIntoView({ block: "nearest" });   // (one function for good: a new one each render would scroll again each render)
 
 // a switch: one plank that reads its state, with a line under it
 function Switch({ label, on, onFlip, children }) {
@@ -184,7 +185,8 @@ function ProgressPanel({ onCampaignReset, onForget, inBattle }) {
       <button className={cls("cg-btn", arm.is("restore") && "cg-btn--gold")} style={{ minHeight: 44 }} disabled={!paste.trim()} onClick={restore}>
         {arm.is("restore") ? "Tap again to restore" : "Restore"}
       </button>
-      {msg && <div style={{ ...say, color: msg.bad ? "#ff8a78" : "var(--text)" }}>{msg.text}</div>}
+      {/* (brought into view: on a phone it is under the panel's foot, and a bad code seemed to do nothing) */}
+      {msg && <div key={msg.text} ref={intoView} style={{ ...say, color: msg.bad ? "#ff8a78" : "var(--text)" }}>{msg.text}</div>}
 
       {head("Crash reports")}
       <div style={note}>{crashes ? `${crashes} problem${crashes > 1 ? "s" : ""} noted on this device. Copy the report and send it to the developer.` : "No problems noted on this device."}</div>

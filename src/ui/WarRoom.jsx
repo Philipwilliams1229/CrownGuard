@@ -456,9 +456,10 @@ export default function WarRoom({ profile, setProfile, progress, treasury = 0, o
   );
 
   // the body never scrolls: whatever does not fit is shrunk, whole, to fit
+  // (one string of what it hangs on: the layouts name a different number of things, and an effect's list may not change length)
   const fitted = (child, deps) => (
     <div style={{ flex: 1, minWidth: 0, minHeight: 0, position: "relative" }}>
-      <Fit min={0.5} align={top ? "top" : "center"} deps={deps}>{child}</Fit>
+      <Fit min={0.5} align={top ? "top" : "center"} deps={[deps.join("|")]}>{child}</Fit>
     </div>
   );
 

@@ -45,6 +45,7 @@ import { IRON_ART } from "./scenery-iron.js";
 import { HOLLOW_ART } from "./scenery-hollow.js";
 import { RIME_ART, snowField } from "./scenery-rime.js";
 import { bakeCastleRun } from "./castle.js";
+import { lightingOn } from "../data/prefs.js";
 import { mix, darken, lighten, rgba, hash, tuft, stone, shadow, soft, strokePts, blobBall, bakeSprite, part, PX } from "./paint.js";
 import { turfTones, setEdgeCasters, reliefOf, hillTone, HILL_CELL, HILL_AMP, bushSprite as boardBush } from "./world.js";
 import { punchCols, toneOf as meadowTone, rich } from "./look-c.js";
@@ -1118,7 +1119,7 @@ onDay(() => dropRuns());
 function paintWallOut(ctx, vy0, vy1) {
   if (!PTS.length) return;
   const [gx, gy] = PTS[PTS.length - 1];
-  const key = `${REALM.id}|${gx}|${gy}`;
+  const key = `${REALM.id}|${gx}|${gy}|${DAY.on && lightingOn()}`;   // (the runs carry the sun's shadow only while the board's castle does)
   if (RUNS.key !== key) dropRuns(key);
   const lay = (R) => { if (R) ctx.drawImage(R.cv, R.x0, R.y0, R.w, R.h); };
   if (vy0 < 0) {
@@ -1182,7 +1183,8 @@ export function drawApronFront(ctx) {
   FT.ms += performance.now() - t;
 }
 
-const apronKey = () => `${REALM.id}|${viewKey()}|${PTS.length}|${PTS[0]}|${DAY.on ? DAY.id : ""}|${DAY.v}|${ovhOn() ? 1 : 0}`;
+// (the lighting switch counts only where a run of the castle shows, above or below the board)
+const apronKey = () => `${REALM.id}|${viewKey()}|${PTS.length}|${PTS[0]}|${DAY.on ? DAY.id + (V.y0 < 0 || V.y1 > H ? lightingOn() : "") : ""}|${DAY.v}|${ovhOn() ? 1 : 0}`;
 
 function bakeApron() {
   const R = REALM;

@@ -1366,8 +1366,10 @@ export default function Crownguard() {
   // what the next tap will do, on a parchment ribbon across the top of the board
   const ribbon = (text, label, cancel) => (
     <div style={{
-      position: "absolute", top: 8, left: "50%", zIndex: 22, pointerEvents: "none", width: "max-content",
-      maxWidth: (boardCss.vw * 0.8) / s, transform: `translateX(-50%) scale(${s})`, transformOrigin: "50% 0",
+      // clear of the gold and the lives in the corner: beside them on a phone (they step in from the notch), else under their row
+      position: "absolute", top: compact ? 8 : Math.max(8, inset.top + 56 * s - boardCss.y), left: "50%", zIndex: 22, pointerEvents: "none", width: "max-content",
+      maxWidth: Math.min(boardCss.vw * 0.8, boardCss.vw - 2 * (compact ? Math.max(0, inset.left + 164 * s - boardCss.x) : 0)) / s,
+      transform: `translateX(-50%) scale(${s})`, transformOrigin: "50% 0",
     }}>
       <div className="cg-ribbon cg-pop" style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 4px 4px 12px" }}>
         <span>{text}</span>
@@ -1928,6 +1930,7 @@ export default function Crownguard() {
   const roomy = TRAY_D >= 240;                // wide enough for full-size cards and one-line names
   const cornerR = freeRight ? 28 / s : 0;     // the head row's step in from the rounded top corner, design px
   const trayW = Math.round(TRAY_D * s) + edge;   // the scaled panel, plus the notch side
+  const trayThree = mode === "free" && SANDBOX && ui.masterShow;   // Castle, Sandbox and Master share one row
   const trayTitle = { tower: null, castle: "Castle Works", talents: ui.hero?.name || "Hero", info: "Master build", wave: "The next wave", build: masterOn ? "Master builds" : "Towers" }[trayMode];
 
   return (
@@ -2063,6 +2066,8 @@ export default function Crownguard() {
         {FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}><FOOT_LAB.Board ui={ui} compact={compact} vp={vp} s={s} board={boardCss} /></div>}
         {/* the hero rail: every hero, the Masons and the militia, down the board's right edge on the screen's foot */}
         {!FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}>{heroRail}</div>}
+        {/* the dark behind an end card: over the whole land, not only the board's box the card itself stands in */}
+        {(ui.result === "won" || ui.result === "lost") && <div style={{ position: "absolute", inset: 0, background: "rgba(22,14,26,0.74)", zIndex: 45, pointerEvents: "none" }} />}
         <div className="cg-boardbox" style={{ position: "absolute", left: boardCss.x, top: boardCss.y, width: boardCss.vw, height: boardCss.vh, overflow: "hidden", pointerEvents: "none" }}>
 
           {/* top centre: what the next tap will do */}
@@ -2123,10 +2128,12 @@ export default function Crownguard() {
               const lastOfChapter = campaign && level.index === level.chapter.levels.length - 1;
               const won = ui.result === "won";
               const big = { minHeight: 48, fontSize: 13, padding: "0 16px" };
+              // several heroes on a phone: a wider card with its rows side by side, or it shrinks past reading (0.4 of its size)
+              const wide = compact && won && heroAward?.length > 1;
               return (
-              <div style={{ position: "absolute", inset: 0, background: "rgba(22,14,26,0.74)", zIndex: 45, padding: "12px 12px 10px", boxSizing: "border-box" }}>
+              <div style={{ position: "absolute", inset: 0, zIndex: 45, padding: "12px 12px 10px", boxSizing: "border-box" }}>
                 <Fit max={1}>
-                <div className="cg-frame cg-rise" style={{ width: 460, margin: "22px auto 0", padding: "0 20px 18px", display: "flex", flexDirection: "column", alignItems: "center", gap: 11, textAlign: "center" }}>
+                <div className="cg-frame cg-rise" style={{ width: wide ? 720 : 460, margin: "22px auto 0", padding: "0 20px 18px", display: "flex", flexDirection: "column", alignItems: "center", gap: 11, textAlign: "center" }}>
                   <div className={cls("cg-banner", won ? "won" : "lost")} style={{ marginTop: -16, maxWidth: "100%" }}>
                     {!won ? "THE CASTLE HAS FALLEN"
                       : campaign ? (lastOfChapter ? `${level.chapter.name.toUpperCase()} IS FREE` : `${level.name.toUpperCase()} HELD`)
@@ -2158,6 +2165,7 @@ export default function Crownguard() {
                   )}
                   {!won && <SkullIcon size={40} />}
 
+                  <div style={wide ? { display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 9 } : { display: "contents" }}>
                   {/* the hero's level at the end of the waves, paid in their own valor */}
                   {won && heroAward && heroAward.map((heroAward) => (
                     <div key={heroAward.key} className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
@@ -2203,6 +2211,7 @@ export default function Crownguard() {
                       })}
                     </div>
                   )}
+                  </div>
                   {campaign && won && award?.first && unlocksFor(level.id).length > 0 && (
                     <div className="cg-parch" style={{ display: "flex", alignItems: "center", gap: 14, padding: "8px 14px" }}>
                       {unlocksFor(level.id).map((k) => (
@@ -2352,26 +2361,27 @@ export default function Crownguard() {
               </button>
             </div>
             {/* the castle works, and Master Builds when the purse can afford them */}
+            {/* (all three at once: the words alone, or CASTLE was cut and the pictures lay over the next button) */}
             {ui.result == null && !towerPanel && (
               <div style={{ display: "flex", gap: 6 }}>
                 {/* (in the campaign the works are raised on the map, before a level — not in the battle) */}
                 {mode !== "campaign" && (
                   <button aria-label="Open the castle works" title="Castle works: defences built on the wall itself, kept in every realm"
-                    className={cls("cg-btn", castleOpen && "is-on")} style={{ flex: 1, minHeight: 40, fontSize: 12, gap: 6 }} onClick={() => trayOpen("castle")}>
-                    <CastleIcon size={18} /> Castle
+                    className={cls("cg-btn", castleOpen && "is-on")} style={{ flex: 1, minHeight: 40, fontSize: 12, gap: 6, ...(trayThree && { padding: 0 }) }} onClick={() => trayOpen("castle")}>
+                    {!trayThree && <CastleIcon size={18} />} Castle
                   </button>
                 )}
                 {mode === "free" && SANDBOX && (
                   <button aria-label="Open the sandbox controls" title="Sandbox: gold, walls, summon any foe, reshape the war ahead"
-                    className={cls("cg-btn cg-btn--slate", sandboxPanel && "is-on")} style={{ minHeight: 40, padding: "0 8px", fontSize: 12, gap: 4 }}
+                    className={cls("cg-btn cg-btn--slate", sandboxPanel && "is-on")} style={{ minHeight: 40, padding: trayThree && !roomy ? "0 3px" : "0 8px", fontSize: 12, gap: 4 }}
                     onClick={() => { const was = sandboxPanel; trayHome(); if (!was) { if (G.current) G.current.buildMode = null; setSandboxPanel(true); } }}>
-                    <HammerIcon size={12} /> Sandbox
+                    {!trayThree && <HammerIcon size={12} />} Sandbox
                   </button>
                 )}
                 {ui.masterShow && (
-                  <button title="Master Builds: place any final form whole" className={cls("cg-btn cg-btn--slate", masterOn && "is-on")} style={{ minHeight: 40, padding: "0 8px", fontSize: 12, gap: 4 }}
+                  <button title="Master Builds: place any final form whole" className={cls("cg-btn cg-btn--slate", masterOn && "is-on")} style={{ minHeight: 40, padding: trayThree && !roomy ? "0 3px" : "0 8px", fontSize: 12, gap: 4 }}
                     onClick={() => { const gg = G.current; if (!gg) return; gg.masterBuild = !gg.masterBuild; gg.buildMode = null; gg.masterPick = null; setMasterInfo(null); trayHome(); }}>
-                    <BoltIcon size={12} /> Master
+                    {!trayThree && <BoltIcon size={12} />} Master
                   </button>
                 )}
               </div>
