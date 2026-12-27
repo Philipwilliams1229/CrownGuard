@@ -161,3 +161,11 @@ ground, water, ruins and buildings (not tested by hand).
 - Heavy wheel ruts in the sample chop into straw: ask for smooth packed dirt, and give the road's middle a plain dirt picture.
 - Dark scraps near an edge get repeated everywhere: clean the sample, not the boards.
 - A lab must import the game's modules statically, or it registers painters on a second copy and shows today's art.
+
+## The castle from above, three variations (2026-12-27; AWAITING THE OWNER'S PICK; 0 generations)
+- Brief `art/briefs/castle-topdown.md`. Private Artifact "Three castles from above" (https://claude.ai/artifact/3Gm3nAk6Z6u2mVsKaTXJTw, comment boxes): 1 today's castle fixed, 2 looser (recommended), 3 a small gate fort in the wood.
+- **`concept/castle-td-kit.js`** is a height map seen from one camera (tops in plan, a south face as tall as the thing is high, a thin west band): roofs, walls, damage and the level's sun shadows all come from the heights, so
+  no piece can show a front view. `concept/castle-td-live.js` `makeCastle({ plan, spots })` adds crews, flags, torches and the game's exports; `castle-td-1|2|3.js` are the drawings; `castle-td-tile.html` the tile test.
+- In the real game: `newcastle=td-1|td-2|td-3` in a `tools/shot.mjs` query (two queries a call; more time out). Page: `python3 art/maps/tools/page_castle_td.py shoot`, then `build <out> art/maps/tools/page_castle_td.json`, then `scripts/page-comments.py`.
+- Lessons: a hip roof seen from above reads as an envelope (use cones, or a gable whose ridge runs off the board with a stone gable end); kerbed square lawns read as hedge boxes; the yard must not be the road's colour.
+- If picked: some crews' feet move (each file's `spots`), so `src/data/castle.js` and the shots' starts follow; first bake 0.8-1.8 s in headless Chromium, to be cut; other chapters need their own ground; not seen in a battle, a storm or on a phone.
