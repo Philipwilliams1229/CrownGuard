@@ -4,6 +4,7 @@
 // own, so the map never stands still for them (2026-12-26: a tile took 20-80 ms of the main thread each time one came into view,
 // and opening the map after a win froze it for most of a second); without workers the same code runs on the page, a piece at a time.
 //   init(lands, stops)          lands: lands.png's first channel (760 x 715), stops: [{ id, pos, chapter }] in the march's order
+//   rose(px)                    the compass rose in paint
 //   tile(spec, px, c, r)        one 512-px tile at `px` art px a unit: its pixels (Uint32Array), or null where all is discovered
 //   *soak(spec0, spec1, n, px)  the picture of patch n being painted in, in slices; returns { none } or the job mapVeil.js plays
 // A `spec` says what is discovered: { key, won: [bool a stop], ahead: [bool a stop] }.
@@ -111,7 +112,8 @@ const landOf = (px) => (x, y) => ["iron", "rime", "hollow", "greenwood"][px[Math
 export const reach = painter.reach;
 // the slow sums that never change, done ahead
 export function warm() { patches(); painter.warm?.(sampler(OWN.coast), land); }
-export function drop() { FIELDS.clear(); painter.drop?.(); }
+export function drop() { while (FIELDS.size > 1) FIELDS.delete(FIELDS.keys().next().value); painter.drop?.(); }   // (the newest field stays: 2 MB, and the map opens again at once)
+export const rose = (px) => painter.rose(px);   // the compass rose in paint, which stands on the finished map
 
 // ---- a tile ----
 export function tile(spec, px, c, r) {
@@ -145,16 +147,19 @@ export function* soak(spec0, spec1, n, want) {
   if (bx1 <= bx0) return { none: true };
   const ux0 = Math.floor((bx0 * U) / 4) * 4 - 4, uy0 = Math.floor((by0 * U) / 4) * 4 - 4, uw = Math.ceil((bx1 * U - ux0) / 4) * 4 + 8, uh = Math.ceil((by1 * U - uy0) / 4) * 4 + 8;
   const px = want === 4 && uw * uh * 16 > 1.9e6 ? 2 : want, RW = uw * px, RH = uh * px, side = TS / px;
-  const shot = function* (f) {   // the painter's picture of this field over the whole patch
-    const out = new Uint32Array(RW * RH), F = sampler(f.a);
+  // the painter's picture of the whole patch, before and after: tile by tile, both at once (a tile's chart is most of the work,
+  // and a big patch has more tiles than the painter keeps)
+  const old = new Uint32Array(RW * RH), now = new Uint32Array(RW * RH), shots = [[old, sampler(fo.a)], [now, sampler(fn.a)]];
+  {
     for (let r = Math.max(0, Math.floor(uy0 / side)); r * side < Math.min(MH, uy0 + uh); r++) for (let c = Math.max(0, Math.floor(ux0 / side)); c * side < Math.min(MW, ux0 + uw); c++) {
-      const src = new Uint32Array(painter.picture({ x0: c * side, y0: r * side, px, S: TS, F, coast, land }).data.buffer), dx = (c * side - ux0) * px, dy = (r * side - uy0) * px;
-      for (let y = Math.max(0, -dy); y < Math.min(TS, RH - dy); y++) { const x0 = Math.max(0, -dx), x1 = Math.min(TS, RW - dx); if (x1 > x0) out.set(src.subarray(y * TS + x0, y * TS + x1), (y + dy) * RW + x0 + dx); }
-      yield;
+      const dx = (c * side - ux0) * px, dy = (r * side - uy0) * px;
+      for (const [out, F] of shots) {
+        const src = new Uint32Array(painter.picture({ x0: c * side, y0: r * side, px, S: TS, F, coast, land }).data.buffer);
+        for (let y = Math.max(0, -dy); y < Math.min(TS, RH - dy); y++) { const x0 = Math.max(0, -dx), x1 = Math.min(TS, RW - dx); if (x1 > x0) out.set(src.subarray(y * TS + x0, y * TS + x1), (y + dy) * RW + x0 + dx); }
+        yield;
+      }
     }
-    return out;
-  };
-  const old = yield* shot(fo), now = yield* shot(fn);
+  }
   // where it wells up: the won flag, the next stop, then whatever is furthest from those, well inside the patch
   const A = STOPS[n].pos, B = STOPS[n + 1]?.pos, F1 = sampler(fn.a), cells = [];
   for (let y = by0; y <= by1; y += 3) for (let x = bx0; x <= bx1; x += 3) { const i = y * W + x; if (diff(i) && fn.a[i] < 4) cells.push([x * U, y * U, fn.a[i]]); }

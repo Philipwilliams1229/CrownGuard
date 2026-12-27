@@ -8,9 +8,11 @@
 // is CampaignMap.jsx. Nothing here is painted at run time, so the map opens at once.
 
 import { LEVELS as ALL_LEVELS } from "../data/campaign.js";
-import { drawVeil, warmVeil, dropVeil, readyPatch, onVeil, veilBusy } from "./mapVeil.js";
+import { drawVeil, warmVeil, dropVeil, readyPatch, onVeil, veilBusy, roseAt } from "./mapVeil.js";
 import { drawRose } from "./mapChart.js";
 import { ROAD_LINES } from "./mapRoads.js";
+import { flagPixels, shieldPixels, FLAG_FRAMES, FLAG_STYLE, SHIELD_STYLE } from "./markerArt.js";
+import { starPixels, MAP_STAR } from "./starArt.js";
 import { release } from "../render/release.js";
 import { canvasFont, typeEpoch } from "./fonts.js";
 
@@ -34,7 +36,9 @@ function tile(px, c, r) {
     const im = new Image();
     t = { im, ok: false, px };
     im.decoding = "async";
-    im.onload = () => { t.ok = true; landed(); };
+    // (unpacked first, off the page's thread: drawImage of a picture still packed unpacks it on the spot, in the middle of a drag)
+    // (and shown after a second whatever became of the unpacking)
+    im.onload = () => { const here = () => { if (!t.ok) { t.ok = true; landed(); } }; if (im.decode) { im.decode().then(here, here); setTimeout(here, 1000); } else here(); };
     // a tile that failed (no signal) is asked for again the next time it is wanted, after a while
     im.onerror = () => setTimeout(() => { if (TILES.get(key) === t) TILES.delete(key); landed(); }, 4000);
     im.src = url(`noon/${key}.webp`);
@@ -53,7 +57,11 @@ const trim = () => {
 const coarse = () => { const out = []; for (let r = 0; r < Math.ceil(MAP.h / TILE); r++) for (let c = 0; c < Math.ceil(MAP.w / TILE); c++) out.push(tile(1, c, r)); return out; };
 // the title screen asks for the coarse picture (a few hundred kB) so the map opens at once
 let WARM = null;   // (the campaign, so the undiscovered land is ready too)
-export function warmMap(progress = null) { WARM = progress; coarse(); if (lands().px && WARM) warmVeil(LANDS.px, WARM); }
+export function warmMap(progress = null) { WARM = progress; coarse(); if (lands().px && WARM) warmVeil(LANDS.px, WARM); sculpt(); }
+// ...and sculpts the markers, a piece at a time between the title's frames: all at once they held up the map's first frame
+const PIECES = [...["open", "boss", "shut", "bossShut"].map((k) => () => shieldPixels(SHIELD_STYLE, k)), ...Array.from({ length: FLAG_FRAMES }, (_, f) => () => flagPixels(FLAG_STYLE, f)), () => starPixels(MAP_STAR, true), () => starPixels(MAP_STAR, false)];
+let chisel = 0;
+function sculpt() { if (!chisel && PIECES.length) chisel = setTimeout(() => { chisel = 0; PIECES.shift()(); sculpt(); }, 60); }
 
 // ---- the land not discovered yet (mapVeil.js knows what is hidden; mapChart.js draws it) ----
 let LANDS = null;
@@ -65,16 +73,21 @@ function lands() {
     const c = cv.getContext("2d", { willReadFrequently: true }); c.drawImage(LANDS.im, 0, 0);
     const d = c.getImageData(0, 0, w, h).data, px = new Uint8Array(w * h);
     for (let i = 0; i < px.length; i++) px[i] = d[i * 4];
+    release(cv);
     Object.assign(LANDS, { w, h, px, im: null }); landed();
-    warmVeil(px, WARM);
+    warmVeil(px, WARM); OWED?.(); OWED = null;
   };
-  LANDS.im.onerror = () => { LANDS = null; };
+  // (asked for again after a while, as a tile is: with nothing to redraw the map it stood at "Unrolling the map" for good)
+  LANDS.im.onerror = () => setTimeout(() => { LANDS = null; landed(); }, 2000);
   LANDS.im.src = url("lands.png");
   return LANDS;
 }
-// a level was just won: its patch's painting is made ready behind the victory card, at the sharpness the map was last seen at
-let LAST_PX = 0;
-export function readyWin(id, progress) { const L = lands(); if (LAST_PX && L?.px) readyPatch(id, L.px, progress, LAST_PX); }
+// a level was just won: its patch's painting is made ready behind the victory card, at the sharpest the map has been seen at (it
+// always opens close in, however far out it was left: at the last seen the paint came out in blocks as big as a name's letters)
+let LAST_PX = 0, OWED = null;   // (OWED: a win before lands.png was in, made ready as it lands)
+// (or, on a launch that went straight into a kept battle, at the sharpness it will open at: closeZ in CampaignMap.jsx never
+// goes under 1.9 px a unit, so a phone's 2x or 3x screen always opens on the sharpest)
+export function readyWin(id, progress) { const L = lands(), px = LAST_PX || ((window.devicePixelRatio || 1) >= 2 ? 4 : 0); if (!px) return; if (L.px) readyPatch(id, L.px, progress, px); else OWED = () => readyPatch(id, LANDS.px, progress, px); }
 
 // ---- the window onto it ----
 // makeLand(canvas, again): `draw(view, cam, progress, opening)` paints (opening { id, ms }: the patch of a level just won, being painted in: mapVeil.js); `again()` is called when a picture lands and a redraw would show more.
@@ -83,7 +96,8 @@ export function makeLand(canvas, again) {
   WAIT.add(again);
   return {
     busy: veilBusy,   // pictures of the undiscovered land still to come (scripts/map-identity.mjs waits for them)
-    stop() { WAIT.delete(again); release(canvas); if (!WAIT.size) dropVeil(); },
+    // (a turned phone shuts one map and opens the next in the same breath: only one really closed gives its pictures back)
+    stop() { WAIT.delete(again); release(canvas); queueMicrotask(() => { if (!WAIT.size) dropVeil(); }); },
     // true once there is something to see
     // `over(g, at)`: what lies on the land and stands as still as it does (the walked road: mapMarks.js drawRoads)
     draw(v, cam, progress, opening = null, over = null) {
@@ -108,7 +122,7 @@ export function makeLand(canvas, again) {
         return all;
       };
       const best = PXS.find((px) => px >= z * 0.8) || 4;
-      LAST_PX = best;
+      LAST_PX = Math.max(LAST_PX, best);
       const base = coarse().every((t) => t.ok);
       // (the coarse picture first, unless the sharp one covers everything)
       if (best === 1) lay(1);
@@ -131,7 +145,7 @@ export function makeLand(canvas, again) {
         });
       }
       const L = lands();
-      drawRose(g, z, ox, oy, best);
+      drawRose(g, z, ox, oy, best, roseAt);
       const covered = L?.px && drawVeil(g, { z, ox, oy, cw, ch: chh, best }, { lands: L.px, progress, opening });
       if (L?.px && over) over(g, { z, ox, oy, cw, ch: chh });
       if (!L?.px) return false;   // (never the bare map before we know what is hidden)
