@@ -36,4 +36,4 @@ class Shield extends Component {
 const start = () => createRoot(document.getElementById("root")).render(<><Shield><CrownguardGame /></Shield><TurnDevice /></>);
 // the new towers' picture sheets (render/pix/newhalls/) load first (never more than 3 s of waiting: a
 // hall whose sheet is late keeps its old look until it is in)
-Promise.race([loadHalls(), new Promise((ok) => setTimeout(ok, 3000))]).then(start, start);
+Promise.race([loadHalls(), new Promise((ok) => setTimeout(ok, 3000))]).then(start, start).catch((err) => { noteCrash("boot", err); window.__cgBootFailed?.(); });

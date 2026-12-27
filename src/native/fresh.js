@@ -13,11 +13,11 @@ import { native } from "./app.js";
 const TRIED = "cg-fresh";
 export const freshen = async () => {
   if (native || import.meta.env.DEV || typeof __BUILD__ === "undefined") return false;
+  let timer = 0;
   try {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 2000);
+    timer = setTimeout(() => ctl.abort(), 2000);   // (covers the whole answer: a body that stalls must not hold the launch)
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store", signal: ctl.signal });
-    clearTimeout(timer);
     if (!r.ok) return false;
     const live = await r.json();
     if (!(live.built > __BUILD__.built)) return false;
@@ -29,5 +29,7 @@ export const freshen = async () => {
     return true;
   } catch {
     return false;
+  } finally {
+    clearTimeout(timer);
   }
 };

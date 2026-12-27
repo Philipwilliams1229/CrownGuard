@@ -1,8 +1,11 @@
 // Checks src/native/keep.js, the iOS app's save copy, on a fake localStorage
 // and a fake native store: a fresh install, a wipe put back, an erase that
-// stays erased, clear(), and a store that never answers.
+// stays erased, clear(), a store that never answers, one that answers late
+// or fails first (its copy must live through that), and a save restored or
+// erased before it has answered.
 //   node scripts/keep-test.mjs
 import { startKeeping, STAMP } from "../src/native/keep.js";
+import { restoreSave, eraseAll } from "../src/data/backup.js";
 
 class Store {
   constructor() { this.m = new Map(); }
@@ -69,6 +72,61 @@ const t0 = Date.now();
 const hang = { get: () => new Promise(() => {}), set: () => new Promise(() => {}) };
 k = await startKeeping(hang, new Store());
 check(`hang: launch goes on (${Date.now() - t0} ms)`, Date.now() - t0 < 4000);
+k.stop();
+
+// a wiped phone whose native store is slow or fails at launch: the good copy is never written over by the blank game,
+// and it is put back as soon as it answers (this session if it can, else at the next launch)
+const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+const FULL = JSON.stringify({ v: 1, keys: { "crownguard.campaign": "FULL", "crownguard.profile": "FULLP" } });
+const whole = (o) => o && o["crownguard.campaign"] === "FULL" && o["crownguard.profile"] === "FULLP";
+const lsOf = (s) => Object.fromEntries([...s.m].filter(([key]) => key !== STAMP));
+const slow = (get) => { const st = { value: FULL, set: async (v) => { st.value = v; } }; let i = 0; st.get = () => get(i++, st); return st; };
+
+n = slow((i, st) => (i < 2 ? Promise.reject(new Error("busy")) : Promise.resolve(st.value))); ls = new Store();
+k = await startKeeping(n, ls); await k.flush();
+check("fails twice, then answers: save put back before the game starts", whole(lsOf(ls)) && whole(copyOf(n)));
+k.stop();
+
+let again = 0;
+n = slow((i, st) => new Promise((r) => setTimeout(() => r(st.value), 3600))); ls = new Store();
+k = await startKeeping(n, ls, undefined, () => { again++; });
+ls.setItem("crownguard.profile", "BLANK"); ls.setItem("crownguard.checkpoint", "BLANK");   // what the blank game writes
+await k.flush();
+check("answers late: the copy is left alone meanwhile", whole(copyOf(n)) && ls.getItem(STAMP) == null && !again);
+await nap(800);
+check("answers late: save put back, page loaded again once", whole(lsOf(ls)) && !("crownguard.checkpoint" in lsOf(ls)) && ls.getItem(STAMP) != null && again === 1);
+ls.setItem("crownguard.profile", "BLANK"); ls.removeItem("crownguard.campaign"); await k.flush();   // the blank game, on its way out
+check("answers late: the leaving game can't write over it", whole(lsOf(ls)) && whole(copyOf(n)));
+k.stop();
+
+n = slow((i) => (i < 1 ? new Promise(() => {}) : Promise.resolve(null))); ls = new Store();
+k = await startKeeping(n, ls);
+ls.setItem("crownguard.profile", "BLANK"); await k.flush(); k.stop();
+check("no answer all session: the copy is left alone", whole(copyOf(n)) && ls.getItem(STAMP) == null);
+n.get = async () => n.value;
+k = await startKeeping(n, ls); await k.flush();
+check("no answer all session: the next launch puts the save back over the blank one", whole(lsOf(ls)) && whole(copyOf(n)));
+k.stop();
+
+// a save code restored, or everything erased, before the copy has answered: the player's choice stands at the next launch
+for (const [what, act, want] of [["restore", () => restoreSave({ keys: { "crownguard.campaign": "CODE" } }), "CODE"], ["erase", () => eraseAll(), null]]) {
+  n = slow(() => new Promise(() => {})); ls = globalThis.localStorage = new Store();
+  k = await startKeeping(n, ls);
+  ls.setItem("crownguard.profile", "BLANK"); act(); await k.flush(); k.stop();
+  n.get = async () => n.value;
+  k = await startKeeping(n, ls); await k.flush(); k.stop();
+  check(`${what} before the copy answers: it stands`, ls.getItem("crownguard.campaign") === want && (copyOf(n)["crownguard.campaign"] ?? null) === want && ls.getItem("crownguard.profile") == null);
+}
+
+n = slow((i, st) => (i < 1 ? new Promise(() => {}) : Promise.resolve(st.value))); ls = new Store(); again = 0;
+k = await startKeeping(n, ls, undefined, () => { again++; }); await nap(2500);
+check("the first ask is lost: asked again, save put back", whole(lsOf(ls)) && whole(copyOf(n)) && again === 1);
+k.stop();
+
+n = slow(() => new Promise((r) => setTimeout(() => r(null), 3300))); n.value = null; ls = new Store(); again = 0;
+k = await startKeeping(n, ls, undefined, () => { again++; });
+ls.setItem("crownguard.campaign", "NEW"); await nap(500); await k.flush();
+check("a fresh install that answers late: kept from then on, no reload", copyOf(n)?.["crownguard.campaign"] === "NEW" && ls.getItem("crownguard.campaign") === "NEW" && ls.getItem(STAMP) != null && !again);
 k.stop();
 
 console.log(fails ? `${fails} failed` : "all passed");
