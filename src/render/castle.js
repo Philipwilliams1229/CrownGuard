@@ -2675,7 +2675,7 @@ export const drawCastleWorks = (ctx, g) => {
       // the new ballista (pix/castle-ballista.js), turned to the target the engine will pick (the
       // most health in reach), its string drawn back by the winch between this tower's shots
       const pitch = ballistaAim(g, k, spots[k], [gx, gy], bal.range, time, cd.balAim?.[bal.twin ? k : 0]);
-      const period = bal.rate / (bal.twin ? 2 : 1), mine = bal.twin ? (cd.shot ?? 0) === k : true;
+      const period = bal.rate / (bal.twin ? 2 : 1), mine = bal.twin ? (cd.bow ?? 0) === k : true;
       const since = left <= 0 ? 1e9 : mine ? period - left : 2 * period - left;
       const state = since < 140 ? 0 : Math.min(4, 1 + Math.floor(((since - 140) / Math.max(200, bal.rate * 0.7 - 140)) * 3.2));
       const sp = pixSprite(`cbal|${state}|${pitch}|${bal.burn ? 1 : 0}`, () => ballistaPix(state, pitch, !!bal.burn));

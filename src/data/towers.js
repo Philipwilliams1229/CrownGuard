@@ -11,7 +11,7 @@ export const TOWERS = {
     levels: [
       { dmg: 17, rate: 750, range: 98 },
       { dmg: 30, rate: 700, range: 105, cost: 120, label: "Twin Archers" },
-      { dmg: 46, rate: 650, range: 112, cost: 180, label: "Archer Trio" },
+      { dmg: 45, rate: 650, range: 112, cost: 180, label: "Archer Trio" },   // (three arrows of 15: the engine no longer rounds 46 down to it)
     ],
     branches: {
       a: {

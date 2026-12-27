@@ -971,7 +971,7 @@ export default function Crownguard() {
       // for (the newest pushes out the oldest); a tap on no such hall stops choosing
       if (t && t.kind === "band") {
         const st = getStats(t), h = towerNear(g, x, y);
-        if (h && h !== t && pickSolo(t, st, h)) {
+        if (h && h !== t && pickSolo(t, st, h, g.towers)) {
           g.effects.push({ type: "levelup", x: h.x, y: h.y, ttl: 500 });
           if ((t.solo || []).length >= st.picks && st.picks === 1) g.rallyFor = null;
         } else g.rallyFor = null;
