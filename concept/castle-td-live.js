@@ -279,10 +279,10 @@ const bakeTufts = (R, gy, half) => {
   return cv;
 };
 
-export const makeCastle = ({ plan, spots, nose = 737, half = 27, reach = 22, tufts = true }) => {
+export const makeCastle = ({ build: own = null, plan, spots, nose = 737, half = 27, reach = 22, tufts = true }) => {
   let B = null; const keyOf = (gy, tier) => `${gy}|${tier}|${REALM.id}|${DAY.id}`;
-  const build = (gy, tier, ya, yb) => { const S = scene(X0, ya, X1, yb), info = plan(S, { gy, tier, ya, yb }) || {}, R = S.render(); if (info.stamps) { const c = R.cv.getContext("2d"); c.save(); c.scale(2, 2); c.translate(-X0, -ya); info.stamps(c); c.restore(); } return { R, info }; };
-  const bake = (gy, tier) => { const key = keyOf(gy, tier); if (!B || B.key !== key) { const t = performance.now(), { R, info } = build(gy, tier, TOP, BOT); B = { key, R, info, under: bakeUnder(R, gy, nose, half, reach), over: tufts ? bakeTufts(R, gy, half) : null }; B.ms = performance.now() - t; } return B; };
+  const build = (gy, tier, ya, yb) => { if (own) { const { R, info } = own(gy, tier, ya, yb); if (info.stamps) { const c = R.cv.getContext("2d"); c.save(); c.scale(2, 2); c.translate(-R.x0, -R.y0); info.stamps(c); c.restore(); } return { R, info }; } const S = scene(X0, ya, X1, yb), info = plan(S, { gy, tier, ya, yb }) || {}, R = S.render(); if (info.stamps) { const c = R.cv.getContext("2d"); c.save(); c.scale(2, 2); c.translate(-X0, -ya); info.stamps(c); c.restore(); } return { R, info }; };
+  const bake = (gy, tier) => { const key = keyOf(gy, tier); if (!B || B.key !== key) { const t = performance.now(), { R, info } = build(gy, tier, TOP, BOT); B = { key, R, info, under: reach ? bakeUnder(R, gy, nose, half, reach) : R.shade, over: tufts ? bakeTufts(R, gy, half) : null }; B.ms = performance.now() - t; } return B; };
   const lay = (ctx, cv, R) => ctx.drawImage(cv, R.x0, R.y0, R.w, R.h);
   const gate = () => PTS[PTS.length - 1];
   return {
@@ -297,7 +297,7 @@ export const makeCastle = ({ plan, spots, nose = 737, half = 27, reach = 22, tuf
       if (tier >= 2) for (const [bx, by] of info.burn || []) for (let i = 3; i >= 0; i--) { const prog = ((time * 14 + i * 10.5 + bx) % 42) / 42, a = Math.min(1, (1 - prog) * 1.6) * (tier > 2 ? 0.85 : 0.6), r = 3.5 + prog * 8; soft(ctx, bx + Math.sin(time * 2 + i * 3) * 2 - prog * 12, by - 5 - prog * 40, r, r * 0.85, [[0, `rgba(158,150,150,${a})`], [0.5, `rgba(96,88,92,${a})`], [0.95, `rgba(96,88,92,${a * 0.45})`], [1, "rgba(96,88,92,0)"]], -0.4, -0.45); }
       if (tier >= 3) for (const [bx, by] of info.burn || []) { glow(ctx, bx, by, 14, "#ff9040", 0.35); for (let i = 0; i < 3; i++) torchFlame(ctx, bx - 5 + i * 5, by + 4, 8 + (i % 2) * 4, 5, time, i * 1.3 + bx); }
     },
-    drawCastleWorks: (ctx, g) => worksOf(ctx, g, spots, B?.info?.perches || []),
+    drawCastleWorks: (ctx, g) => { worksOf(ctx, g, own ? () => B?.info?.spots || { bow: [], ballista: [], wizard: [], mason: [], sentry: null } : spots, B?.info?.perches || []); if (own && B?.R.front) lay(ctx, B.R.front, B.R); if (own && B?.info?.over) B.info.over(ctx, g.time); },
     bakeCastleRun: (ya, yb) => { if (!PTS.length) return null; const { R, info } = build(gate()[1], 0, ya, yb), cv = document.createElement("canvas"); cv.width = R.cv.width; cv.height = R.cv.height; const c = cv.getContext("2d"); c.drawImage(R.shade, 0, 0); c.drawImage(R.cv, 0, 0); return { cv, x0: R.x0, y0: R.y0, w: R.w, h: R.h }; },
     resetWorksBakes: () => {}, resetCastleBakes: () => { B = null; }, bakeMs: () => B?.ms,
     piece: () => {}, blockEdges: () => {}, finishStone: (cv) => cv,
