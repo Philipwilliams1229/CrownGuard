@@ -99,8 +99,22 @@ Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (
   A 32 px `create_image_pro` call sends 64 tries for 10 generations and wanders off the subject: the cat call brought a whole farm.
 Spent: 448 + 125 (castles) + 103 (animals) = 676; 2,701 left.
 
+## The castle, built again from pieces (2026-12-27; the current one, awaiting the owner's look)
+- Owner, on `castle-new.js` below: "Can you try again? Instead of tracing exactly take some more liberties but keep the general layout. Pay special attention to things like the roofs, which right now
+  just look like flat triangles. Show me your best." So don't show that one again.
+- **`concept/castle-r3.js`**: PixelLab drew every piece (walls, round towers, turrets with cone roofs, keep, gate, town houses); code cuts and stands them down the right edge for any board: wall stretches between the tower
+  feet, the gate on the road's end (`DX`, `GN`, `GS`), towers every 120 or so (`wallDrums`). `standing(gy)` lists every piece in order. It also builds the land past the board (`bakeCastleRun`). Bakes in ~60-120 ms.
+- Pictures: `greenwood/round2/castle/raw/` -> `python3 tools/castle_pieces.py` -> the cut pieces + `pieces.json`. `normals/` = PixelLab light maps (the level's sun turns the shading); `damaged/` = a battered drawing of
+  14 pieces, swapped in tier by tier (`worn`). Prompts: `tools/jobs/castle_*.json`. An eastern sun throws the pieces' shadows west (`dayGroundShadow`).
+- What made it work: one piece a picture ("filling the whole picture"), the approved halls as the style, and today's layout only as a plan. `/v2/resize` upwards changes the style: ask again bigger instead.
+- See it: `castle-new-lab.html?mod=castle-r3&...`, or `newcastle=r3` in a `tools/shot.mjs` query (the real game). Page: `tools/page_castle_r3.py`.
+- Looked at: Greenwood 1, 3, 4, 9 at noon, sunset (1, 4), sunrise (1), three damage stages, goblins at the gate, a storm on Ironford (Iron 13), the Blood Moon on Bellmarsh (Hollowfen 4), fog at a phone's size. Not on a real phone; no sims.
+- **To do when it goes into `src/`:** foes should walk into the arch (they vanish at x ~736, on the paving); the ballistas stand a little off the engine's bolt starts, the bowmen and wizards moved too; the masons may find
+  no spot on some boards; crews turn too orange at sunset / sunrise; the town behind is Greenwood green in every chapter; the crews are the older drawings.
+- Spent: 680 (castle). Total 920 + 680 = 1,600; 1,777 left (refill January 23).
+
 ## The castle: today's layout, redrawn by us (2026-12-27, after both PixelLab rounds were turned down)
-- Owner: "I honestly was happy with the older layout we had. Maybe you could try redrawing it in the new style". Don't offer castles A-H again. Awaiting their look.
+- Owner: "I honestly was happy with the older layout we had. Maybe you could try redrawing it in the new style". Don't offer castles A-H again. Then TURNED DOWN: traced too exactly, flat triangle roofs (see the section above).
 - **`concept/castle-new.js`** is a copy of `src/render/castle.js` with the SAME geometry (walls, towers, gate, keep, crew spots, damage tiers, `bakeCastleRun`, the day's light): only the painters changed. If picked, it is copied over
   `src/render/castle.js` (put its imports back to relative ones and drop the `?roof=` knob). 0 generations.
 - **What makes the look:** every tone snaps to a hard ramp read off the approved ruins (`ST`, `tone`), sandy limestone floors (`SAND`), one near-black line, stones you can count laid by the face's own height (`stoneAt`: on a west face the joints lean

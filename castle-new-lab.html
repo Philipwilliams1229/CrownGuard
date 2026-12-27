@@ -4,7 +4,7 @@
   import { selectRealm } from "/src/data/maps.js"; import { W, H } from "/src/data/constants.js"; import { setDay } from "/src/data/sun.js";
   const q = new URLSearchParams(location.search), id = q.get("realm") || "greenwood", hp = Number(q.get("hp") || 1), z = Number(q.get("z") || 2), y0 = Number(q.get("y") || 0), h = Number(q.get("h") || 560), x0 = Number(q.get("x") || 680), w = 840 - x0;
   setDay(q.get("sun") || "noon"); selectRealm(id);
-  const A = await import("/src/render/castle.js"), B = await import("/concept/castle-new.js"), im = new Image(); im.src = `/art/maps/greenwood/round1/tone7/boards/${id}.png`; await im.decode();
+  const A = await import("/src/render/castle.js"), B = await import("/concept/" + (q.get("mod") || "castle-new") + ".js"), im = new Image(); im.src = `/art/maps/greenwood/round1/tone7/boards/${id}.png`; await im.decode();
   const P = await import("/src/engine/path.js");
   const one = (M) => { const c = document.createElement("canvas"); c.width = W * 2; c.height = H * 2; const k = c.getContext("2d"); k.imageSmoothingEnabled = false; k.drawImage(im, 0, 0); k.scale(2, 2);
     M.resetCastleBakes(); const t = performance.now(); M.drawCastleGround(k, 3.2, hp); M.drawCastle(k, 3.2, hp); const ms = performance.now() - t;
