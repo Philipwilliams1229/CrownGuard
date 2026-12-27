@@ -27,6 +27,7 @@ import { RIVERS, PONDS, COAST, inRiver, inSea, underBridge, forestDepthAt } from
 import { ovhOn, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
 import { REALM } from "../data/maps.js";
 import { release, releaseDeep } from "./release.js";
+import { rectsOf, laySparse } from "./sparse.js";
 import { VIEW, viewKey, isBoardView } from "./view.js";
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
@@ -64,11 +65,16 @@ const rakeAt = (x, y) => {
 };
 // broken light: soft value noise, a few cells across the board
 const hash = (i, j) => { let h = (i * 374761393 + j * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const vnoise = (x, y, s) => {
-  const fx = x / s, fy = y / s, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
-  const a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1);
-  const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
-  return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
+// (its corners over a rect are worked out once: a bake asks at every one of its cells)
+const noiseOver = (s, x0, y0, x1, y1) => {
+  const i0 = Math.floor(x0 / s), j0 = Math.floor(y0 / s), nx = Math.floor(x1 / s) - i0 + 2, ny = Math.floor(y1 / s) - j0 + 2, K = new Float64Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) K[j * nx + i] = hash(i0 + i, j0 + j);
+  return (x, y) => {
+    const fx = x / s, fy = y / s, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, o = (j - j0) * nx + i - i0;
+    const a = K[o], b = K[o + 1], c = K[o + nx], d = K[o + nx + 1];
+    const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
+  };
 };
 const snowy = () => REALM && (REALM.groundArt === "rime" || REALM.ambient === "snow");
 const wetAt = (x, y) => {
@@ -105,28 +111,31 @@ const apronK = (x, y) => {
 // as the land past the board is now drawn by draw() in the same passes as the board's (its ground under
 // dayGradeGround, its trees with the actors under dayGradeOver). The dither and the 2x2 water cells are
 // laid on the world's own grid, so the board's part is the board's bake, pixel for pixel.
-const bakeRect = (x0, y0, w, h, cell, apron = false, margin = false) => {
+// It can be baked a few rows at a time (startRect, then stepRect until it hands the layers over).
+const startRect = (x0, y0, w, h, cell, apron = false, margin = false) => {
   const cw = Math.ceil(w / cell), ch = Math.ceil(h / cell);
   const mk = () => { const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const c = cv.getContext("2d"); return { cv, c, img: c.createImageData(cw, ch) }; };
-  const soft = mk(), mul = mk(), add = mk();
+  const x1 = x0 + cw * cell, y1 = y0 + ch * cell;
+  return { x0, y0, cw, ch, cell, apron, margin, soft: mk(), mul: mk(), add: mk(), anyAdd: false, row: 0, wetRow: -1,
+    WET: RIVERS.length || PONDS.length || COAST ? new Uint8Array(Math.ceil(cw / 2)) : null, broad: noiseOver(120, x0, y0, x1, y1), fine: noiseOver(46, x0 + 300, y0 - 170, x1 + 300, y1 - 170) };
+};
+const stepRect = (J, rows = 1e9) => {
+  const { x0, y0, cw, ch, cell, apron, margin, soft, mul, add, WET, broad, fine } = J, end = Math.min(ch, J.row + rows), ovh = ovhOn();
   const P = PAL[DAY.tone] || PAL.day, k = DAY.warm, snow = snowy();
   const warmA = GRADE.warm * P.kw * (snow ? GRADE.snowWarm : 1), softA = GRADE.soft * P.ks, coolA = GRADE.cool * P.kc;
-  const water = RIVERS.length || PONDS.length || COAST;
-  let anyAdd = false;
-  // the water, asked once per 2x2 cells (the river test is the bake's main cost)
-  let WET = null, ww = 0;
-  if (water) {
-    ww = Math.ceil(cw / 2); const wh = Math.ceil(ch / 2); WET = new Uint8Array(ww * wh);
-    const ovh = ovhOn();   // the overhaul's own water test (overhaul/index.js openWater)
-    for (let j = 0; j < wh; j++) for (let i = 0; i < ww; i++) {
+  // the water, asked once per 2x2 cells (the river test is the bake's main cost; under the overhaul, its own: overhaul/index.js openWater), a row of them at a time
+  const wetLine = (j) => {
+    J.wetRow = j;
+    for (let i = 0; i < WET.length; i++) {
       const x = x0 + (i * 2 + 1) * cell, y = y0 + (j * 2 + 1) * cell;
-      WET[j * ww + i] = (ovh ? OVH.openWater(x, y) : wetAt(x, y)) && !underBridge(x, y, 0) && !underBridge(x, y + 9, 0) && !underBridge(x, y + 17, 0) ? 1 : 0;   // a span's far parapet and rail are drawn lifted over the water north of the deck: land, not water   // a bridge deck is land
+      WET[i] = (ovh ? OVH.openWater(x, y) : wetAt(x, y)) && !underBridge(x, y, 0) && !underBridge(x, y + 9, 0) && !underBridge(x, y + 17, 0) ? 1 : 0;   // a span's far parapet and rail are drawn lifted over the water north of the deck: land, not water   // a bridge deck is land
     }
-  }
-  for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+  };
+  for (let j = J.row; j < end; j++) for (let i = 0; i < cw; i++) {
+    if (i === 0 && WET && J.wetRow !== j >> 1) wetLine(j >> 1);
     const x = x0 + (i + 0.5) * cell, y = y0 + (j + 0.5) * cell, o = (j * cw + i) * 4;
     const b = margin ? BAYER[((j + y0) & 3) * 4 + ((i + x0) & 3)] - 0.5 : BAYER[(j & 3) * 4 + (i & 3)] - 0.5;
-    const n = vnoise(x, y, 120) * 0.65 + vnoise(x + 300, y - 170, 46) * 0.35;   // 0..1
+    const n = broad(x, y) * 0.65 + fine(x + 300, y - 170) * 0.35;   // 0..1
     const r = apron || (margin && (x < 0 || y < 0 || x > W || y > H)) ? rakeAt(Math.max(0, Math.min(W, x)), Math.max(0, Math.min(H, y))) : rakeAt(x, y);
     const ak = apron ? apronK(x, y) : 1;
     // the light: strongest at the sun's edge, broken by the noise, in ten dithered steps (fewer showed the dither as dots on the road)
@@ -136,7 +145,7 @@ const bakeRect = (x0, y0, w, h, cell, apron = false, margin = false) => {
     const cool = clamp01(sm(0.15, 0.95, 1 - r) * 0.9 + (0.5 - n) * 0.3);
     // water keeps its blue: no soft-light or warm multiply on it (they greyed the river), only the
     // far side's cool and the added sheen and glints below
-    const wet = WET !== null && WET[(j >> 1) * ww + (i >> 1)] === 1;
+    const wet = WET !== null && WET[i >> 1] === 1;
     const cs = Math.round(clamp01(cool + b * 0.14) * 7) / 7;
     if (ls > 0 && !wet) {
       soft.img.data[o] = P.soft[0]; soft.img.data[o + 1] = P.soft[1]; soft.img.data[o + 2] = P.soft[2];
@@ -164,50 +173,69 @@ const bakeRect = (x0, y0, w, h, cell, apron = false, margin = false) => {
       if (hash(dash, row) < 0.015 + 0.26 * gr * gr * (0.6 + n * 0.8)) aa = GRADE.glint * k * (0.45 + 0.55 * gr);
     }
     if (aa > 0.004) {
-      anyAdd = true;
+      J.anyAdd = true;
       add.img.data[o] = col[0]; add.img.data[o + 1] = col[1]; add.img.data[o + 2] = col[2];
       add.img.data[o + 3] = Math.round(255 * clamp01(aa));
     }
   }
+  J.row = end;
+  if (end < ch) return null;
+  const anyAdd = J.anyAdd;
   soft.c.putImageData(soft.img, 0, 0); mul.c.putImageData(mul.img, 0, 0);
   if (anyAdd) add.c.putImageData(add.img, 0, 0);
-  return { soft: soft.cv, mul: mul.cv, add: anyAdd ? add.cv : null, x0, y0, w: cw * cell, h: ch * cell };
+  return { soft: soft.cv, mul: mul.cv, add: anyAdd ? add.cv : null, lit: anyAdd ? rectsOf(add.img) : null, cell, x0, y0, w: cw * cell, h: ch * cell };
 };
 
+const bakeRect = (...a) => stepRect(startRect(...a));
+
 // the board's layers: one sun, one board (rebuilt if the board's water or the realm changes)
-let BOARD = null, BOARD_OF = null;
-const boardLayers = () => {
+// "Lighting effects" switched on in mid-battle: they come in over the next dozen frames, a strip a frame, instead of one
+// frame stopping for all of it (a tenth of a second and more on a phone's view); null until they are there. A level that
+// opens with them on bakes them whole, in its first frame, as ever.
+let BOARD = null, BOARD_OF = null, OFF_IN = null, JOB = null;
+const FLIP_STEPS = 12;
+const dropJob = () => { releaseDeep(JOB); JOB = null; };   // half-baked, and no longer wanted
+export const dayGradeOff = (g) => { OFF_IN = g; if (BOARD) { releaseDeep(BOARD); BOARD = null; BOARD_OF = null; } dropJob(); };   // (daylight.js: the switch is off, so the three layers' memory goes back)
+const boardLayers = (g) => {
   const of = `${DAY.v}|${REALM && REALM.id}|${viewKey()}`;
   if (!BOARD || BOARD_OF !== of || BOARD.rivers !== RIVERS || BOARD.ponds !== PONDS || BOARD.coast !== COAST) {
     const t0 = performance.now();
     releaseDeep(BOARD);
-    if (isBoardView()) BOARD = bakeRect(0, 0, W, H, 1);
-    else {
-      // the whole VIEW, from an even world cell (so the dither and the water's 2x2 cells keep the board's grid)
-      const x0 = Math.floor(VIEW.x0 / 4) * 4, y0 = Math.floor(VIEW.y0 / 4) * 4;
-      BOARD = bakeRect(x0, y0, Math.ceil(VIEW.x1) - x0, Math.ceil(VIEW.y1) - y0, 1, false, true);
+    BOARD = null;
+    if (!JOB || JOB.of !== of) {
+      dropJob();
+      if (isBoardView()) JOB = startRect(0, 0, W, H, 1);
+      else {
+        // the whole VIEW, from an even world cell (so the dither and the water's 2x2 cells keep the board's grid)
+        const x0 = Math.floor(VIEW.x0 / 4) * 4, y0 = Math.floor(VIEW.y0 / 4) * 4;
+        JOB = startRect(x0, y0, Math.ceil(VIEW.x1) - x0, Math.ceil(VIEW.y1) - y0, 1, false, true);
+      }
+      JOB.of = of;
     }
+    BOARD = stepRect(JOB, OFF_IN && OFF_IN === g ? Math.ceil(JOB.ch / FLIP_STEPS) : 1e9);
+    if (!BOARD) return null;
+    JOB = OFF_IN = null;
     GRADE.bakeMs = performance.now() - t0;
     BOARD.rivers = RIVERS; BOARD.ponds = PONDS; BOARD.coast = COAST; BOARD_OF = of;
   }
   return BOARD;
 };
 let RECT = null;
-onDay(() => { releaseDeep(BOARD); releaseDeep(RECT); BOARD = null; BOARD_OF = null; RECT = null; });
+onDay(() => { releaseDeep(BOARD); releaseDeep(RECT); BOARD = null; BOARD_OF = null; RECT = null; dropJob(); });
 
 const lay = (ctx, L, soft, mul, add) => {
   const op = ctx.globalCompositeOperation, pa = ctx.globalAlpha, sm0 = ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled = false;
   if (soft > 0) { ctx.globalCompositeOperation = "soft-light"; ctx.globalAlpha = pa * soft; ctx.drawImage(L.soft, L.x0, L.y0, L.w, L.h); }
   if (mul > 0) { ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = pa * mul; ctx.drawImage(L.mul, L.x0, L.y0, L.w, L.h); }
-  if (add > 0 && L.add) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = pa * add; ctx.drawImage(L.add, L.x0, L.y0, L.w, L.h); }
+  if (add > 0 && L.add) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = pa * add; laySparse(ctx, L.add, L.lit, L.x0, L.y0, L.cell); }   // a third to a half of it holds anything
   ctx.globalCompositeOperation = op; ctx.globalAlpha = pa; ctx.imageSmoothingEnabled = sm0;
 };
 
 // the ground pass (daylight.js dayGround): before the cast shadows and anything standing
-export const dayGradeGround = (ctx, g) => { if (DAY.warm > 0 && !GRADE.off) lay(ctx, boardLayers(), 1, 1, 1); };
+export const dayGradeGround = (ctx, g) => { const L = DAY.warm > 0 && !GRADE.off && boardLayers(g); if (L) lay(ctx, L, 1, 1, 1); };
 // over everything standing, before the weather: a part of the same light, so the actors sit in it
-export const dayGradeOver = (ctx, g) => { if (DAY.warm > 0 && !GRADE.off) lay(ctx, boardLayers(), GRADE.ACTORS, GRADE.ACTORS, 0); };
+export const dayGradeOver = (ctx, g) => { if (DAY.warm > 0 && !GRADE.off && BOARD) lay(ctx, BOARD, GRADE.ACTORS, GRADE.ACTORS, 0); };
 
 // The same grade for any world rect (the apron beyond the board; the caller's transform is world
 // units). Kept for one rect at a time, at 2 world units a cell (the apron is repainted rarely).

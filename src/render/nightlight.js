@@ -37,6 +37,8 @@ export const noteLamp = (x, y, r, col, k, ground = 10, cool = false) => { if (CU
 // called once a frame by the night painter after the bloom: this frame's lamps become the pools' list
 export const swapLamps = () => { PREV = CUR; CUR = []; };
 export const clearLamps = () => { CUR = []; PREV = []; };
+// a new battle's clock starts from 0: the last one's stamps and lamps must not come alive in it (weatherfx.js resetSky)
+export const resetNight = () => { STAMP = FOG_STAMP = -1e9; clearLamps(); };
 
 // 4x4 ordered-dither thresholds, 0..1
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);

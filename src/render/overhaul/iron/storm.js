@@ -22,7 +22,7 @@ import { isViewSheet } from "../../pix/pixrigs.js";
 import * as WB from "../../weatherbake.js";
 import { VIEW } from "../../view.js";
 import { puddles, bridgePools, onDeck } from "../../../engine/puddles.js";
-import { PTS } from "../../../engine/path.js";
+import { PTS, TOTAL_LEN } from "../../../engine/path.js";
 import { REALM } from "../../../data/maps.js";
 import { W, H as BH, PATH_HALF } from "../../../data/constants.js";
 import { release } from "../../release.js";
@@ -47,7 +47,7 @@ const sparkPut = (key, s) => {
   while (sparkBytes > SPARK_BUDGET && SPARKS.size > 1) { const k = SPARKS.keys().next().value, o = SPARKS.get(k); SPARKS.delete(k); sparkBytes -= o.cv.width * o.cv.height * 4; release(o.cv); }
 };
 const timed = (fn) => { const t0 = performance.now(); const r = fn(); STAT.ms += performance.now() - t0; STAT.bakes++; return r; };
-export const stormWetInfo = () => (WETS ? { tiles: WETS.tiles.length, bytes: WETS.bytes, ms: WETS.ms } : null);
+export const stormWetInfo = () => { const S = WB.held("ironwet"); return S && { tiles: S.tiles.length, bytes: S.bytes, ms: +S.ms.toFixed(1) }; };
 export const stormStats = () => ({ bytes: sparkBytes + boltBytes() + wetBytes() + litBytes(), entries: SPARKS.size, bakes: STAT.bakes, ms: +STAT.ms.toFixed(1) });
 
 // a canvas's silhouette: alpha > 20 as a mask, its box (read once per canvas)
@@ -253,21 +253,27 @@ export const stormGround = (ctx, g) => {
 // Baked once per board: the road's own pixels (the path stroked PATH_HALF wide, bridge decks left out), in tiles that hold
 // road only. Drawn at the soak's strength (w.wet), in place of today's thin wet film.
 const TILE = 128;
-let WETS = null;
-const wetBytes = () => (WETS ? WETS.bytes : 0);
-const wetTiles = () => {
-  const rk = `${REALM?.id || "?"}|${REALM?.seed || 0}|${PTS.length}`;
-  if (WETS && WETS.key === rk) return WETS;
-  if (WETS) for (const t of WETS.tiles) release(t.cv);
-  const w0 = performance.now();
-  WETS = timed(() => {
+const wetBytes = () => WB.held("ironwet")?.bytes || 0;
+// (all of it at once is a 90 ms stop: `rows` rows of tiles at a time, so weatherfx.js can warm it in idle slices; the painter,
+// if it gets there first, bakes whatever is left. Kept as weatherbake.js's big layers are: one board's, given back with them)
+const wetTiles = (rows = 1e9) => {
+  const S = WB.big("ironwet", "storm", `${REALM?.id || "?"}|${REALM?.seed || 0}|${TOTAL_LEN | 0}`, "", () => timed(() => {
     const PW = W * PX, PH = BH * PX, m = mk(PW, PH), mc = m.getContext("2d", { willReadFrequently: true });
     mc.strokeStyle = "#fff"; mc.lineWidth = PATH_HALF * 0.97 * 2 * PX; mc.lineJoin = "round"; mc.lineCap = "butt";
     mc.beginPath(); PTS.forEach(([x, y], i) => (i ? mc.lineTo(x * PX, y * PX) : mc.moveTo(x * PX, y * PX))); mc.stroke();
     const d = mc.getImageData(0, 0, PW, PH).data;
     release(m);
-    const tiles = []; let bytes = 0;
-    for (let ty = 0; ty < PH; ty += TILE) for (let tx = 0; tx < PW; tx += TILE) {
+    return { tiles: [], bytes: 0, ms: 0, d, PW, PH, ty: 0 };   // d: the road's mask, until the last row is done
+  }));
+  if (S.d && rows > 0) wetRows(S, rows);
+  return S;
+};
+const wetRows = (S, rows) => timed(() => {
+  const t0 = performance.now();
+  const { d, PW, PH, tiles } = S;
+  for (; rows > 0 && S.ty < PH; rows--, S.ty += TILE) {
+    const ty = S.ty;
+    for (let tx = 0; tx < PW; tx += TILE) {
       const w = Math.min(TILE, PW - tx), h = Math.min(TILE, PH - ty);
       let any = false;
       for (let y = ty; y < ty + h && !any; y += 2) for (let x = tx; x < tx + w; x += 2) if (d[(y * PW + x) * 4] > 128) { any = true; break; }
@@ -282,13 +288,13 @@ const wetTiles = () => {
         o[j] = r; o[j + 1] = gg; o[j + 2] = b; o[j + 3] = Math.round(A * 255);
       }
       c.putImageData(img, 0, 0);
-      tiles.push({ cv, x: tx / PX, y: ty / PX, w: w / PX, h: h / PX }); bytes += w * h * 4;
+      tiles.push({ cv, x: tx / PX, y: ty / PX, w: w / PX, h: h / PX }); S.bytes += w * h * 4;
     }
-    return { key: rk, tiles, bytes };
-  });
-  WETS.ms = +(performance.now() - w0).toFixed(1);
-  return WETS;
-};
+  }
+  if (S.ty >= PH) S.d = null;
+  S.ms += performance.now() - t0;
+});
+export const stormWetJobs = () => [() => wetTiles(0), ...Array.from({ length: Math.ceil((BH * PX) / TILE) }, () => () => wetTiles(1))];
 // weatherfx.js stormGround's "soaked road" block (wetRoadArt's film and its flash sheen)
 export const stormWetRoad = (ctx, g, wet, flash = 0) => {
   if (wet <= 0.02) return true;

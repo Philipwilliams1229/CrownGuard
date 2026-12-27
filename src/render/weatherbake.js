@@ -18,6 +18,7 @@
 import { W, H } from "../data/constants.js";
 import { PX } from "./paint.js";
 import { VIEW } from "./view.js";
+import { release, releaseDeep } from "./release.js";
 
 // ---- pixels ----------------------------------------------------------------
 const CC = {};
@@ -78,6 +79,29 @@ const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a)
 
 const MEMO = new Map();
 export const memo = (key, make) => { let s = MEMO.get(key); if (!s) { if (MEMO.size > 900) MEMO.clear(); s = make(); MEMO.set(key, s); } return s; };
+
+// ---- the big layers of ONE battle ----------------------------------------------
+// A board's fog, wet road and silt, a screen's frost and rain curtain: 0.4-4 MB each. In MEMO every board's stayed for
+// the whole session (+9 MB for each fog level played). Here a SLOT holds one piece, this battle's: a new board or a new
+// view takes its place and the old canvas hands its pixels back, and keepFor() drops what the level on screen never draws.
+// `realm` null: the same on every board (the fog's banks), so the next level of that weather finds it ready.
+const BIG = new Map();   // slot -> { kind, realm, key, v }
+export const big = (slot, kind, realm, key, make) => {
+  const s = BIG.get(slot);
+  if (s && s.key === key && s.realm === realm) return s.v;
+  if (s) { BIG.delete(slot); releaseDeep(s.v); }   // first, so the new one has the old one's room
+  const v = make();
+  BIG.set(slot, { kind, realm, key, v });
+  return v;
+};
+export const held = (slot) => BIG.get(slot)?.v || null;
+export const keepFor = (kind, realm) => {
+  for (const [slot, s] of BIG) if (s.kind !== kind || (s.realm !== null && s.realm !== realm)) { BIG.delete(slot); releaseDeep(s.v); }
+  FIELDS.clear();
+};
+// a copy on a plain canvas (a grid's is willReadFrequently, so CPU-backed): a big layer stamped every frame stays on the
+// GPU. The grid's own canvas is done with (its pixels are still in G.d for tilesOf).
+const plain = (src) => { const cv = mk(src.width, src.height); cv.getContext("2d").drawImage(src, 0, 0); release(src); return cv; };
 
 // ---- stepped, dithered layers ------------------------------------------------
 // F: a density field (Float32Array, tw x th, 0..1). Each texel becomes one of
@@ -141,28 +165,30 @@ const landField = (landAt, x0, y0, tw, th) => {
   }
   return L;
 };
-export const bakeFog = (key, landAt) => memo(`fog|${key}`, () => {
+// the banks are the same on every board (made from constants alone); only the land is a realm's own
+export const fogBanks = () => big("banks", "fog", null, "", () => {
   const tw = W, th = H;
   const B = new Float32Array(tw * th);
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
     B[y * tw + x] = 0.52 * vnoise(x, y, 140, 80, 11, 6, 7) + 0.3 * vnoise(x, y, 70, 40, 12, 12, 14) + 0.18 * vnoise(x, y, 35, 20, 13, 24, 28);
   }
   return {
-    thick: stepped(B, tw, th, 0.28, 0.74, FOG_AL, FOG_COLS, true, 0.22),
-    patchy: stepped(B, tw, th, 0.5, 0.82, FOG_AL, FOG_COLS, true, 0),
-    land: stepped(landField(landAt, 0, 0, tw, th), tw, th, 0.18, 0.7, FOG_AL, FOG_COLS, false, 0),
+    thick: plain(stepped(B, tw, th, 0.28, 0.74, FOG_AL, FOG_COLS, true, 0.22)),
+    patchy: plain(stepped(B, tw, th, 0.5, 0.82, FOG_AL, FOG_COLS, true, 0)),
   };
 });
+export const bakeFogLand = (key, landAt) => big("land", "fog", key, "board", () =>
+  plain(stepped(landField(landAt, 0, 0, W, H), W, H, 0.18, 0.7, FOG_AL, FOG_COLS, false, 0)));
 // how far (units) the wide fog runs past each edge of the board
 export const FOG_WIDE = 160;
-export const bakeFogWide = (key, landAt) => memo(`fogw|${key}`, () => {
+export const bakeFogWide = (key, landAt) => big("land", "fog", key, "wide", () => {
   const tw = W + 2 * FOG_WIDE, th = H + 2 * FOG_WIDE;
-  return stepped(landField(landAt, -FOG_WIDE, -FOG_WIDE, tw, th), tw, th, 0.18, 0.7, FOG_AL, FOG_COLS, false, 0);
+  return plain(stepped(landField(landAt, -FOG_WIDE, -FOG_WIDE, tw, th), tw, th, 0.18, 0.7, FOG_AL, FOG_COLS, false, 0));
 });
 // warm light breaking through: shafts from the upper left, as wide bands on a
 // diagonal (one layer a little wider than the board, swayed slowly). `m`: run
 // m units past the board's top, bottom and sides too (the wide fog)
-export const fogShafts = (m = 0) => memo(`fogshafts|${m}`, () => {
+export const fogShafts = (m = 0) => big("shafts", "fog", null, m, () => {
   const tw = W + 160 + 2 * m, th = H + 2 * m, G = grid(tw, th), k = C("#ffe2a8");
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
     const X = x - m, Y = y - m;
@@ -173,7 +199,7 @@ export const fogShafts = (m = 0) => memo(`fogshafts|${m}`, () => {
     if (lv - b > thr(x, y)) b++;
     if (b > 0) G.set(x, y, k, [0, 70, 130, 180][Math.min(3, b)]);
   }
-  return G.done();
+  return plain(G.done());
 });
 // a soft, ragged clearing in a 1-unit layer, for destination-out: fully clear
 // inside half its radius, thinning out in dithered steps to r
@@ -434,10 +460,13 @@ export const mistShade = (v) => memo(`msh|${v}`, () => {
 // canvas holds every pixel whose stage is <= s, so the creep only ever grows.
 // side: "t" | "b" | "l" | "r"; D: the strip's depth (units).
 // L: the strip's length in units (the VIEW's width or height; the board's by default)
-export const frostStrip = (side, D, s, L = 0) => memo(`fr2|${side}|${D}|${s}${L && L !== (side === "t" || side === "b" ? W : H) ? `|${L}` : ""}`, () => {
-  const horiz = side === "t" || side === "b";
-  const len = L || (horiz ? W : H), w = len * PX, d = D * PX;     // the side strips run the full height, under the top and bottom ones: no step at the corners
-  const G = grid(horiz ? w : d, horiz ? d : w);
+//
+// A side's four strips (s 0.25 .. 1) are cut from ONE stage field, and growing it is most of a strip's cost: it is kept
+// from the first of them to the last.
+const FIELDS = new Map();   // side -> { key, stage, left }
+const frostField = (side, D, w, d) => {
+  const key = `${D}|${w}`, had = FIELDS.get(side);
+  if (had && had.key === key) { if (--had.left <= 0) FIELDS.delete(side); return had.stage; }
   const stage = new Float32Array(w * d).fill(9);       // [along * d + inward]
   const mark = (a, e, st) => { a = Math.round(a); e = Math.round(e); if (a < 0 || a >= w || e < 0 || e >= d) return; const i = a * d + e; if (st < stage[i]) stage[i] = st; };
   const seed = side.charCodeAt(0);
@@ -462,19 +491,29 @@ export const frostStrip = (side, D, s, L = 0) => memo(`fr2|${side}|${D}|${s}${L 
     const L = (D * 0.5 + D * 0.5 * h2(a, 2, seed)) * PX;
     frond(a, 4 * PX, Math.PI / 2 + (h2(a, 3, seed) - 0.5) * 1.1, L, 0.15 + 0.3 * h2(a, 4, seed), 0);
   }
-  const rime = C("#dceaf6"), line = C("#8eb2d6"), white = C("#fbfdff"), deep = C("#a4c4e2");
-  const has = (a, e) => a >= 0 && a < w && e >= 0 && e < d && stage[a * d + e] <= s;
-  for (let a = 0; a < w; a++) for (let e = 0; e < d; e++) {
-    const st = stage[a * d + e];
-    if (st > s) continue;
-    // the frost's own edge is inked in ice blue, so it reads on snow
-    const rim = !has(a - 1, e) || !has(a + 1, e) || !has(a, e + 1);
-    const k = rim ? line : e < 4 ? deep : (h2(a, e, seed + 5) < 0.08 ? white : (st > s - 0.15 ? white : rime));
-    const x = horiz ? a : side === "l" ? e : d - 1 - e, y = horiz ? (side === "t" ? e : d - 1 - e) : a;
-    G.set(x, y, k, rim ? 170 : 235);
-  }
-  return G.done();
-});
+  FIELDS.set(side, { key, stage, left: 3 });
+  return stage;
+};
+export const frostStrip = (side, D, s, L = 0) => {
+  const horiz = side === "t" || side === "b";
+  const len = L || (horiz ? W : H);     // the side strips run the full height, under the top and bottom ones: no step at the corners
+  return big(`frost|${side}|${s}`, "blizzard", null, `${D}|${len}`, () => {
+    const w = len * PX, d = D * PX, seed = side.charCodeAt(0);
+    const G = grid(horiz ? w : d, horiz ? d : w), stage = frostField(side, D, w, d);
+    const rime = C("#dceaf6"), line = C("#8eb2d6"), white = C("#fbfdff"), deep = C("#a4c4e2");
+    const has = (a, e) => a >= 0 && a < w && e >= 0 && e < d && stage[a * d + e] <= s;
+    for (let a = 0; a < w; a++) for (let e = 0; e < d; e++) {
+      const st = stage[a * d + e];
+      if (st > s) continue;
+      // the frost's own edge is inked in ice blue, so it reads on snow
+      const rim = !has(a - 1, e) || !has(a + 1, e) || !has(a, e + 1);
+      const k = rim ? line : e < 4 ? deep : (h2(a, e, seed + 5) < 0.08 ? white : (st > s - 0.15 ? white : rime));
+      const x = horiz ? a : side === "l" ? e : d - 1 - e, y = horiz ? (side === "t" ? e : d - 1 - e) : a;
+      G.set(x, y, k, rim ? 170 : 235);
+    }
+    return plain(G.done());
+  });
+};
 
 // ---- eruption ----------------------------------------------------------------------
 // a burning boulder (r units), 3 shapes x 8 turns: basalt lit from the upper
@@ -684,7 +723,7 @@ export const rainDrop = (v, lean = 0) => memo(`drop2|${v}|${lean}`, () => {
 export const CURTAIN_W = 240;
 // (rows y0..y1 of the world: the VIEW's height, render/view.js; the board's by default. Its band is
 // centred in the sprite at the rows' middle, ym; weatherfx.js places it by that)
-export const rainCurtain = (y0 = 0, y1 = H) => memo(y0 === 0 && y1 === H ? "curtain2" : `curtain2|${y0}|${y1}`, () => {
+export const rainCurtain = (y0 = 0, y1 = H) => big("curtain", "storm", null, `${y0}|${y1}`, () => {
   const hh = y1 - y0, ym = (y0 + y1) / 2;
   const s = RAIN_LEAN[3], tw = Math.ceil(CURTAIN_W + s * hh) + 4, G = grid(tw, hh);
   const cols = [C("#7c889e"), C("#8a96ac"), C("#9ca8bc"), C("#b0bacb")], al = [0, 30, 50, 70, 90];
@@ -788,9 +827,6 @@ export const foam = (hd, v) => memo(`foam3|${hd}|${v}`, () => {
 // (path.js SEGS); nothing past x = xMax (the gate). `rects` are the 60 x 40
 // tiles that hold any road: the painter draws only those.
 const TILE_W = 60, TILE_H = 40;
-// a copy on a plain canvas (a grid's is willReadFrequently, so CPU-backed):
-// a big layer stamped every frame stays on the GPU
-const plain = (src) => { const cv = mk(src.width, src.height); cv.getContext("2d").drawImage(src, 0, 0); return cv; };
 const tilesOf = (G) => {
   const out = [];
   for (let ty = 0; ty < G.H; ty += TILE_H) for (let tx = 0; tx < G.W; tx += TILE_W) {
@@ -800,7 +836,7 @@ const tilesOf = (G) => {
   }
   return out;
 };
-export const wetRoad = (key, segs, xMax) => memo(`wetroad2|${key}`, () => {
+export const wetRoad = (key, segs, xMax) => big("wetroad", "storm", key, "", () => {
   const D = new Float32Array(W * H).fill(99), R = 36;
   for (const s of segs) {
     const vx = s.x2 - s.x1, vy = s.y2 - s.y1, l2 = vx * vx + vy * vy || 1;
@@ -835,21 +871,30 @@ export const wetRoad = (key, segs, xMax) => memo(`wetroad2|${key}`, () => {
   return { wet: plain(F.cv), sheen: plain(S.cv), rects: tilesOf(F) };
 });
 // a swollen river's muddy churn, 1 texel a unit, where `inWater(x, y)` holds
-// inside `box` [x0, y0, x1, y1]: brown silt in streaks, stepped
-export const riverSilt = (key, inWater, boxes) => memo(`silt3|${key}`, () => {
-  const G = grid(W, H), ks = [C("#6a4c2c"), C("#8c6638"), C("#b08650")];
+// inside `boxes` [x0, y0, x1, y1]: brown silt in streaks, stepped
+// (`inWater` walks every segment of every river, over half a second of it on Ironmouth's (Iron 8) estuary: so it is asked
+// once a pixel, only inside the boxes, and the idle warm-up takes `rows` rows of the board at a time. The painter asks for
+// the rest at once. `cv` is null until it is whole.)
+export const riverSilt = (key, inWater, boxes, rows = H) => {
+  const S = big("silt", "storm", key, "", () => ({ cv: null, rects: null, G: grid(W, H), seen: new Uint8Array(W * H), y: 0 }));
+  if (S.cv) return S;
+  const { G, seen } = S, ks = [C("#6a4c2c"), C("#8c6638"), C("#b08650")], yEnd = Math.min(H, S.y + rows);
   for (const [bx0, by0, bx1, by1] of boxes) {
-    for (let y = Math.max(0, by0 | 0); y < Math.min(H, by1); y++) for (let x = Math.max(0, bx0 | 0); x < Math.min(W, bx1); x++) {
-      if (G.al(x, y) || !inWater(x + 0.5, y + 0.5)) continue;
+    for (let y = Math.max(S.y, by0 | 0); y < Math.min(yEnd, by1); y++) for (let x = Math.max(0, bx0 | 0); x < Math.min(W, bx1); x++) {
+      const i = y * W + x;
+      if (seen[i]) continue;
+      seen[i] = 1;
+      if (!inWater(x + 0.5, y + 0.5)) continue;
       const n = 0.6 * vnoise(x, y, 16, 7, 311) + 0.4 * vnoise(x, y, 5, 3, 312);
       const b = n > 0.68 ? 2 : n > 0.46 ? 1 : 0;
       if (b === 0 && thr(x, y) > 0.7) continue;
       G.set(x, y, ks[b], [170, 200, 185][b]);
     }
   }
-  G.done();
-  return { cv: plain(G.cv), rects: tilesOf(G) };
-});
+  S.y = yEnd;
+  if (yEnd >= H) { G.done(); S.rects = tilesOf(G); S.cv = plain(G.cv); S.G = S.seen = null; }
+  return S;
+};
 
 // steam: off a doused burning foe (a wisp, 6 frames rising and coming apart)
 // and off a powder charge that fizzled (a puff, sizes in units, 2 shapes)

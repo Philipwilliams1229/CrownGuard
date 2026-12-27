@@ -53,12 +53,16 @@ import { forestDepthAt, inRiver, inSea, COAST, RIVERS, PONDS, BRIDGES, BRIDGE_HA
 import { canvasFont } from "../ui/fonts.js";
 import { PX } from "./paint.js";
 import * as B from "./weatherbake.js";
-import { VIEW, viewW, viewH, isBoardView } from "./view.js";
+import { release } from "./release.js";
+import { VIEW, viewW, viewH } from "./view.js";
 import { drawnSpans } from "./bridge.js";
 import { ovhOn, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
 ovhDefaults({ drawnSpans });
-import { bloodmoonPaint, bloodmoonGround } from "./bloodmoon.js";
-import { fogLampTick, drawLampPools, drawLampBloom, swapLamps, clearLamps } from "./nightlight.js";
+import { bloodmoonPaint, bloodmoonGround, resetMoon, warmMoon, dropMoon, MOON_SLICES } from "./bloodmoon.js";
+import { fogLampTick, drawLampPools, drawLampBloom, swapLamps, clearLamps, resetNight } from "./nightlight.js";
+import { dropTorches } from "./torchflame.js";
+import { resetFrost } from "./rimefx.js";
+import { SUN } from "./sunset.js";
 import { footOf } from "../engine/footing.js";
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -127,6 +131,7 @@ let WIDE = null, WR = [0, 0, W, H];                 // the wide layer and its wo
 let FOGC = { t: -1e9, n: -1, k: -1, need: "" };      // "Weather effects" off: when the fog's layer was last built (the cheap fog rebuilds at 5 a second)
 const needOf = (v) => (v <= 0.5 ? 0 : Math.min(B.FOG_WIDE, Math.ceil(v / 8) * 8));
 const setNeed = () => { NEED = [needOf(-VIEW.x0), needOf(-VIEW.y0), needOf(VIEW.x1 - W), needOf(VIEW.y1 - H)]; };
+const fogIsWide = () => { setNeed(); return NEED.some((v) => v > 0); };   // will the fog's layer run past the board?
 const isWide = () => WR[0] < 0 || WR[1] < 0 || WR[2] > W || WR[3] > H;
 // the wide layer, cleared, its context in world units
 const wideLayer = () => {
@@ -173,7 +178,7 @@ const PATS = new WeakMap();
 const fillSheet = (ctx, cv, scale, ox, oy, a, rect = null) => {
   if (a <= 0.01) return;
   let m = PATS.get(ctx);
-  if (!m) PATS.set(ctx, (m = new Map()));
+  if (!m) PATS.set(ctx, (m = new WeakMap()));   // (weak: a pattern must not keep a sheet weatherbake.js has let go)
   let p = m.get(cv);
   if (!p) { p = ctx.createPattern(cv, "repeat"); m.set(cv, p); }
   const tw = cv.width * scale, th = cv.height * scale;
@@ -202,28 +207,70 @@ const fall = (ctx, n, spr, vx, vy, t, seed, wob = 0) => {
 const wash = (ctx, col, a) => { if (a <= 0.005) return; const [x0, y0, x1, y1] = VR(); ctx.fillStyle = `rgba(${col},${a.toFixed(3)})`; ctx.fillRect(x0 - 8, y0 - 8, x1 - x0 + 16, y1 - y0 + 16); };
 
 // ---- idle-time warming of the per-realm bakes ----
-const realmKey = () => `${REALM?.id || "?"}|${REALM?.seed || 0}|${TOTAL_LEN | 0}`;
-const idle = typeof requestIdleCallback === "function" ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 30);
-let WARMING = "";
-const warm = (kind) => {
-  const key = `${kind}|${realmKey()}`;
-  if (WARMING === key || typeof document === "undefined") return;
-  WARMING = key;
-  // one bake per idle slice, so no slice runs long
-  const jobs = {
-    fog: [fogArt, B.fogShafts,
-      () => { if (!isBoardView()) fogLandWide(); }, () => { if (!isBoardView()) B.fogShafts(B.FOG_WIDE); }],
-    storm: [B.stormShade, () => { B.rainFar(0); B.rainMid(0); B.rainMid(3); }, () => [0, 1, 2].forEach((v) => [0, 1, 2, 3].forEach((l) => B.rainDrop(v, l))),
-      B.rainSpray, B.rainCurtain, B.floodTex, wetRoadArt, () => { if (RIVERS.length) siltArt(); }, waterSpots, riverLines,
-      () => puddles().forEach((p) => { for (let wu = 4; wu <= p.wu; wu += 2) B.puddle(wu, p.v, p.mud ? "mud" : p.edge ? "grass" : "road"); })],
-    blizzard: [() => B.snowDrift(false), () => B.snowDrift(true), () => B.snowSheet(false),
-      ...["t", "b", "l", "r"].flatMap((sd) => [1, 2, 3, 4].map((i) => () => B.frostStrip(sd, FROST_D[sd], i / 4)))],
-    eruption: [B.ashHaze, B.ashSheet, () => { for (let v = 0; v < 3; v++) for (let f = 0; f < 8; f++) B.boulder(ROCK_R, v, f); }],
-    gravemist: [() => { for (let f = 0; f < 6; f++) B.mistWisp(f); B.mistShade(0); B.mistShade(1); }],
-  }[kind] || [];
-  const next = () => { const j = jobs.shift(); if (!j || WARMING !== key) return; j(); idle(next); };
-  idle(next);
+// (one string a board, not one built at every ask: several a frame)
+let RK = "", RK_OF = null, RK_LEN = -1;
+const realmKey = () => {
+  if (RK_OF !== REALM || RK_LEN !== TOTAL_LEN) { RK_OF = REALM; RK_LEN = TOTAL_LEN; RK = `${REALM?.id || "?"}|${REALM?.seed || 0}|${TOTAL_LEN | 0}`; }
+  return RK;
 };
+const idle = typeof requestIdleCallback === "function" ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 30);
+// What this level's weather WILL draw, one bake per idle slice so no slice runs long. It depends on more than the
+// board: "Weather effects" off (the default) draws no whole-view layers at all, and the layers over the view are made for
+// the view on screen; so both are in the key, and a change of either warms what is new (the rest is found ready).
+// Before 2026-12-27 the full set was baked whatever the switch said: 14 MB never drawn on a storm level, and over a
+// second in one slice on Ironmouth (Iron 8) for its river's silt.
+let WARMING = null;                 // { kind, realm, fx, x0, y0, y1, hold }
+const WARM_WAIT = 300;              // ms before the first bake: the screen's fit sets the view a moment after the level opens
+const warmJobs = (kind, fx) => ({
+  fog: () => [B.fogBanks, () => (fogIsWide() ? fogLandWide() : fogLand()), ...(fx ? [() => B.fogShafts(fogIsWide() ? B.FOG_WIDE : 0)] : [])],
+  storm: () => [
+    ...(fx ? [B.stormShade, () => B.rainFar(0), () => { B.rainMid(0); B.rainMid(3); }] : []),
+    () => [0, 1, 2].forEach((v) => [0, 1, 2, 3].forEach((l) => B.rainDrop(v, l))),
+    ...(fx ? [B.rainSpray, () => B.rainCurtain(VR()[1], VR()[3]), ...((ovhOn() && OVH.stormWetJobs()) || [wetRoadArt]),
+      ...(RIVERS.length ? [...Array.from({ length: Math.ceil(H / SILT_ROWS) }, () => () => siltArt(SILT_ROWS)), riverLines] : [])] : []),
+    B.floodTex, waterSpots,
+    () => puddles().forEach((p) => { for (let wu = 4; wu <= p.wu; wu += 2) B.puddle(wu, p.v, p.mud ? "mud" : p.edge ? "grass" : "road"); })],
+  blizzard: () => [
+    ...(fx ? [() => B.snowDrift(false), () => B.snowDrift(true), () => B.snowSheet(false)] : []),
+    ...["t", "b", "l", "r"].flatMap((sd) => [1, 2, 3, 4].map((i) => () => frostArt(sd, i)))],
+  eruption: () => [B.ashHaze, B.ashSheet, () => { for (let v = 0; v < 3; v++) for (let f = 0; f < 8; f++) B.boulder(ROCK_R, v, f); }],
+  gravemist: () => [() => { for (let f = 0; f < 6; f++) B.mistWisp(f); B.mistShade(0); B.mistShade(1); }],
+  bloodmoon: () => Array(MOON_SLICES).fill(warmMoon),
+}[kind]?.() || []);
+// what the level on screen has no use for goes: another board's layers, another weather's
+const keepOnly = (kind, realm) => {
+  B.keepFor(kind, realm); if (kind !== "bloodmoon") dropMoon();
+  release(WIDE); release(LAYER); WIDE = LAYER = null; FOGC.t = -1e9;   // the two sheets a frame is made up on: made again when one is wanted
+};
+const warm = (kind) => {
+  if (typeof document === "undefined") return;
+  const fx = kind === "bloodmoon" ? lightingOn() : weatherFxOn(), realm = realmKey(), was = WARMING, { x0, y0, y1 } = VIEW;
+  const same = was && was.kind === kind && was.realm === realm;
+  if (same && was.fx === fx && was.x0 === x0 && was.y0 === y0 && was.y1 === y1) return;
+  if (!same) keepOnly(kind, realm);
+  if (kind === "bloodmoon" && !fx) dropMoon();   // "Lighting effects" off: the night's layers are not drawn
+  // "Weather effects" (the moon's "Lighting effects") turned ON in mid-battle: its layers come in over the next second, a slice at a time, and the light
+  // picture stays until they are all there (fxOn), instead of one frame stopping to bake the lot
+  const flip = same && fx && (!was.fx || was.hold);
+  const job = WARMING = { kind, realm, fx, x0, y0, y1, hold: flip };
+  const jobs = warmJobs(kind, fx);
+  const next = () => {
+    const t0 = performance.now();
+    do {
+      if (WARMING !== job) return;
+      if (realmKey() !== realm) { WARMING = null; return; }   // another board: this one's warm-up starts over if it comes back (never left holding)
+      const j = jobs.shift();
+      if (!j) { job.hold = false; return; }
+      try { j(); } catch (err) { job.hold = false; throw err; }
+    } while (job.hold && performance.now() - t0 < 12);
+    later(next);
+  };
+  // (someone is waiting for a switch to show: not for idle time, which a busy battle may give once in 1.5 s, over a minute for
+  // a storm's fifty slices, but a dozen ms of them every other frame)
+  const later = flip ? (f) => setTimeout(f, 30) : idle;
+  if (flip) later(next); else setTimeout(() => idle(next), WARM_WAIT);
+};
+const fxOn = () => weatherFxOn() && !WARMING?.hold;
 
 // ================= FOG =================
 const landAt = (x, y) => {
@@ -235,7 +282,7 @@ const landAt = (x, y) => {
   v *= 1 - 0.65 * clamp01((x - (W - WALL_W - 90)) / 80);   // the castle stands above it (eased, no seam)
   return v;
 };
-const fogArt = () => B.bakeFog(realmKey(), landAt);
+const fogLand = () => B.bakeFogLand(realmKey(), landAt);
 // Over each hall the fog THINS rather than opening a hole (owner, 2026-11-24: "just lightening up the fog
 // when it goes over them"; before, a ragged clearing FOG_POCKET 48 across was cut round every hall): a
 // smooth ellipse the hall's size, taking FOG_THIN of the fog away at its middle, so the banks still drift
@@ -303,11 +350,11 @@ const fog = (ctx, g, w, def) => {
   const k = floor > 0 && w.k < LINGER_LOOK ? w.k + (LINGER_LOOK - floor) * clamp01((LINGER_LOOK - w.k) / (LINGER_LOOK - floor)) : w.k;
   const t = g.time;
   if (k < 0.02) { clearLamps(); return; }
-  const F = fogArt();
+  const F = B.fogBanks();
   // "Weather effects" off: the fog drifts a unit or two a second, so its layer (five full-view draws and the clearings
   // round the halls) is rebuilt 5 times a second and the kept copy blitted in between. Same picture, a fraction of the
   // work; the sun shafts of a lifting fog are skipped. Anything that clears the layer first (wideLayer) voids the copy.
-  const cheap = !weatherFxOn();
+  const cheap = !fxOn();
   let reuse = false;
   if (cheap && t >= FOGC.t && t - FOGC.t < 0.2 && FOGC.n === g.towers.length && Math.abs(k - FOGC.k) < 0.015) { setNeed(); reuse = FOGC.need === NEED.join(); }
   const c = reuse ? null : wideLayer();
@@ -316,7 +363,7 @@ const fog = (ctx, g, w, def) => {
   const wide = isWide();
   // the lie of the land: thick over the wood, the last to go
   c.globalAlpha = Math.min(1, k * 1.9);
-  if (wide) c.drawImage(fogLandWide(), -B.FOG_WIDE, -B.FOG_WIDE); else c.drawImage(F.land, 0, 0);
+  if (wide) c.drawImage(fogLandWide(), -B.FOG_WIDE, -B.FOG_WIDE); else c.drawImage(fogLand(), 0, 0);
   // the banks, drifting east on the morning air; as it burns off the thick
   // banks give way to patches
   const thick = Math.pow(clamp01((k - 0.25) / 0.75), 0.8);
@@ -456,8 +503,10 @@ const riverLines = () => B.memo(`rlines|${realmKey()}`, () => RIVERS.map((rv) =>
   return { P, hw: (rv.w || 30) / 2 };
 }));
 const wetRoadArt = () => B.wetRoad(realmKey(), SEGS, W - WALL_W - 4);
-const siltArt = () => B.riverSilt(realmKey(), (x, y) => inRiver(x, y, -2) && !underBridge(x, y, 6),
-  RIVERS.map((rv) => { const xs = rv.pts.map((p) => p[0] ?? p.x), ys = rv.pts.map((p) => p[1] ?? p.y), m = (rv.w || 30) + 30; return [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m]; }));
+// (a box round each segment, as wide as the river is there: the test of what is in the water walks every segment, a pixel at a time)
+const siltArt = (rows) => B.riverSilt(realmKey(), (x, y) => inRiver(x, y, -2) && !underBridge(x, y, 6),
+  RIVERS.flatMap((rv) => rv.segs.map((s) => { const m = (rv.ws ? Math.max(s.hw1, s.hw2) : rv.w / 2) + 2; return [Math.min(s.x1, s.x2) - m, Math.min(s.y1, s.y2) - m, Math.max(s.x1, s.x2) + m, Math.max(s.y1, s.y2) + m]; })), rows);
+const SILT_ROWS = 20;   // of the board's 560, an idle slice
 // a baked board-sized layer drawn only where it holds anything
 const putTiles = (ctx, cv, rects) => { for (const [x, y, w, h] of rects) ctx.drawImage(cv, x, y, w, h, x, y, w, h); };
 
@@ -467,7 +516,10 @@ const putTiles = (ctx, cv, rects) => { for (const [x, y, w, h] of rects) ctx.dra
 // rain rings on it and wakes round everyone wading
 const FLOODS = new Map();                // a flood's layer, kept until its size changes: c -> { key, cv, x0, y0 }
 const FLOOD_R = 27;                      // the disc's radius at depth 0 (+6 at depth 1): spills a little past the road
-const inFlood = (F, x, y, m) => F.some((f) => f.pts.some(([px, py]) => Math.abs(x - px) < m && Math.abs(y - py) < m));
+const inFlood = (F, x, y, m) => {   // (asked for every man on the field, every frame: plain loops)
+  for (const f of F) for (const p of f.pts) if (Math.abs(x - p[0]) < m && Math.abs(y - p[1]) < m) return true;
+  return false;
+};
 const floodLayer = (f, R) => {
   const P = f.pts, n = P.length, key = `${realmKey()}|${n}|${R}|${Math.round(P[0][0])}|${Math.round(P[0][1])}`;
   let L = FLOODS.get(f.c);
@@ -580,13 +632,19 @@ const drawFloods = (ctx, g, F, rk) => {
     ctx.globalAlpha = step4(0.4 + f.depth * 0.6);
     put(ctx, B.wake(Math.max(4, Math.min(12, Math.round(sz * 0.6))), (wf + (e.id | 0)) & 1), e.x, e.y + sz * 0.5);
   }
-  for (const h of [...g.towers, ...(g.bands || [])]) for (const u of h.units || []) {
-    if (u.state === "dead" || u.boat || !inFlood(F, u.x, u.y, 22)) continue;
-    ctx.globalAlpha = 0.9;
-    put(ctx, B.wake(5, (wf + (u.id | 0)) & 1), u.x, u.y + 5);
-  }
+  ctx.globalAlpha = 0.9;
+  eachUnit(g, (u) => { if (u.state !== "dead" && !u.boat && inFlood(F, u.x, u.y, 22)) put(ctx, B.wake(5, (wf + (u.id | 0)) & 1), u.x, u.y + 5); });
   ctx.globalAlpha = 1;
 };
+
+// every man on the field: the halls' and the bands' (no list joined up for it: it is walked every frame)
+const eachUnit = (g, fn) => {
+  for (const h of g.towers) if (h.units) for (const u of h.units) fn(u);
+  if (g.bands) for (const b of g.bands) if (b.units) for (const u of b.units) fn(u);
+};
+// the puddles and the bridge-foot pools in one list, kept while the engine's own lists are
+let POOLS = null, POOLS_OF = null;
+const allPools = () => { const p = puddles(); if (POOLS_OF !== p) { POOLS_OF = p; POOLS = [...p, ...bridgePools()]; } return POOLS; };
 
 // the lightning's flash now (0..1), from the newest bolt
 const boltFlash = (g) => {
@@ -656,7 +714,7 @@ const stormGround = (ctx, g, w) => {
   if (SCORCH.length) SCORCH = SCORCH.filter((s) => t - s.t < SCORCH_LIFE && s.t <= t + 0.1);
   const flash = boltFlash(g);
   // the soaked road: its stone darkens, then holds the storm's sky (and the flash)
-  if (wet > 0.02 && weatherFxOn()) {   // "Weather effects" off: no wet-road film, no silt
+  if (wet > 0.02 && fxOn()) {   // "Weather effects" off: no wet-road film, no silt
     if (!(ovhOn() && OVH.stormWetRoad(ctx, g, wet, flash))) {
       const R = wetRoadArt();
       ctx.save();
@@ -715,7 +773,7 @@ const stormGround = (ctx, g, w) => {
   if (lv > 0.03) {
     ctx.save();
     clipDecks(ctx);
-    for (const p of [...puddles(), ...bridgePools()]) {
+    for (const p of allPools()) {
       const wu = puddleW(p, lv);
       if (!wu || (F && F.length && inFlood(F, p.x, p.y, 34))) continue;
       ctx.globalAlpha = step4((lv - p.th) / 0.07);
@@ -949,7 +1007,7 @@ const storm = (ctx, g, w) => {
   if (k < 0.25) wind.G *= k / 0.25;
   // the sky closes in: darker and cooler, cloud shadow racing over; the far
   // and mid rain, the spray and a gust's curtain share one 1-unit layer: one blit
-  const cheap = !weatherFxOn();   // "Weather effects" off: one flat wash, a thin rain, nothing past the board
+  const cheap = !fxOn();   // "Weather effects" off: one flat wash, a thin rain, nothing past the board
   if (cheap) wash(ctx, "14,20,40", 0.36 * k * SKY_LOOK);
   const c = cheap ? null : layer();
   if (c) {
@@ -1104,6 +1162,9 @@ const gravemist = (ctx, g, w) => {
 
 // ================= BLIZZARD =================
 const FROST_D = { t: 34, b: 34, l: 30, r: 20 };
+// one side's strip at stage 1..4, as long as the VIEW is on that side (the warm-up and the painter ask alike)
+const frostArt = (side, st) => B.frostStrip(side, FROST_D[side], st / 4, Math.ceil(side === "t" || side === "b" ? viewW() : viewH()));
+const SIDES = ["l", "r", "t", "b"];
 const frost = (ctx, lvl) => {
   if (lvl < 0.03) return;
   const idx = lvl * 4, s0 = Math.floor(idx), f = idx - s0;
@@ -1114,9 +1175,8 @@ const frost = (ctx, lvl) => {
   for (const [st, a] of [[s0, 1], [s0 + 1, f]]) {
     if (st < 1 || st > 4 || a < 0.02) continue;
     ctx.globalAlpha = a;
-    const s = st / 4;
-    for (const side of ["l", "r", "t", "b"]) {
-      const cv = B.frostStrip(side, FROST_D[side], s, side === "t" || side === "b" ? vw : vh), w = cv.width / PX, h = cv.height / PX;
+    for (const side of SIDES) {
+      const cv = frostArt(side, st), w = cv.width / PX, h = cv.height / PX;
       const x = side === "r" ? vw - w : 0, y = side === "b" ? vh - h : 0;
       ctx.drawImage(cv, x, y, w, h);
     }
@@ -1137,7 +1197,7 @@ const blizzard = (ctx, g, w, def) => {
   const wob = Math.sin(t * 1.3) * 6;
   // "Weather effects" off: one flat pale wash and 40% of the near flakes, no whole-view layer (drifts, far snow, the
   // clearings round halls); the frost creeping in at the view's edges stays
-  const cheap = !weatherFxOn();
+  const cheap = !fxOn();
   if (cheap) wash(ctx, "224,236,248", 0.24 * k);
   // the whiteout, the far snow and both drifts share one 1-unit layer: one blit
   const c = cheap ? null : layer();
@@ -1236,8 +1296,8 @@ const eruption = (ctx, g, w) => {
   ctx.globalAlpha = 1;
 };
 
-export const PAINTERS = { blizzard, fog, storm, gravemist, eruption, bloodmoon: bloodmoonPaint };
-const GROUND = { storm: stormGround, eruption: eruptionGround, bloodmoon: bloodmoonGround };
+export const PAINTERS = { blizzard, fog, storm, gravemist, eruption, bloodmoon: (ctx, g, w) => bloodmoonPaint(ctx, g, w, !!WARMING?.hold) };
+const GROUND = { storm: stormGround, eruption: eruptionGround, bloodmoon: (ctx, g, w) => bloodmoonGround(ctx, g, w, !!WARMING?.hold) };
 
 // halls set burning by a falling rock: flame tongues licking up the hall and
 // smoke climbing off it, smaller as the fire burns down
@@ -1295,10 +1355,11 @@ const spooks = (ctx, g) => {
 // soldiers dazed by a lightning stroke: a wheel of little electric stars
 const dazed = (ctx, g) => {
   const tms = g.time * 1000;
-  for (const h of [...g.towers, ...(g.bands || [])]) for (const u of h.units || []) {
-    if (!(u.dazedUntil > tms) || u.state === "dead") continue;
+  const one = (u) => {
+    if (!(u.dazedUntil > tms) || u.dazedBy === "stomp" || u.state === "dead") return;   // a frost giant's stomp has stars of its own (rimefx.js drawDazed)
     if (!(ovhOn() && OVH.unitSparks(ctx, u, tms))) put(ctx, B.dazeWheel(Math.floor(tms / 45 + (u.id || 0)) % 16), u.x, u.y - 23);
-  }
+  };
+  eachUnit(g, one);
 };
 
 // ---- the toast: the kind's icon and name for a few seconds as it comes in ----
@@ -1337,11 +1398,22 @@ const drawToast = (ctx, g) => {
 // under the actors, after the cloud shadows
 export const drawWeatherGround = (ctx, g) => {
   const w = g.weather;
-  if (!w) { if (SCORCH.length) SCORCH = []; return; }
+  if (!w) { if (SCORCH.length) SCORCH = []; if (WARMING) { WARMING = null; keepOnly(null, null); } return; }   // a clear level: the last one's layers go
   warm(w.paint);
   const f = GROUND[w.paint];
   const lv = w.soaks === false ? 0 : (w.pud ?? wetOf(w));
   if (f && (w.k > 0.01 || w.wet > 0.01 || lv > 0.03 || w.marks?.length || SCORCH.length)) f(ctx, g, w);
+};
+// A NEW battle (CrownguardGame.jsx initGame): its clock starts from 0 again, so whatever the last one left stamped with
+// ITS clock (the night's and the fog's lamps, torch flames waiting to be drawn over the shade, the halls whose long shadows
+// come a frame late, the toast, the marks of its lightning) would come alive when this one's clock passes the same second.
+export const resetSky = () => {
+  TOAST = null; SCORCH = [];
+  FOGC.t = LUM_AT = -1e9; LUM = null;
+  for (const L of FLOODS.values()) release(L.cv);
+  FLOODS.clear();
+  resetNight(); dropTorches(); resetMoon(); resetFrost();
+  SUN.t = -1; SUN.list = [];
 };
 // over everything (world space, inside the camera)
 export const drawWeather = (ctx, g) => {

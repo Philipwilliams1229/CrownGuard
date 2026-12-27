@@ -100,6 +100,7 @@ export const torchLate = (ctx, fn) => {
   if (LATE.length >= 256) LATE.shift();
   LATE.push({ m: ctx.getTransform(), a: ctx.globalAlpha, fn });
 };
+export const dropTorches = () => { LATE = []; };   // a new battle (weatherfx.js resetSky): none of the last one's
 export const drawTorchesLate = (ctx) => {
   if (!LATE.length) return;
   const q = LATE; LATE = [];

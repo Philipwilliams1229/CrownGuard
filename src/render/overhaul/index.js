@@ -142,6 +142,9 @@ const DEFAULTS = {
   stormGround: () => false,
   // FRAME, weatherfx.js storm ground, the soaked road's film: (ctx, g, wet, flash) -> true = skip today's film.
   stormWetRoad: () => false,
+  // BAKE, weatherfx.js warm (idle time, "Weather effects" on): () -> null | [job, ...] the short bakes of this set's own wet
+  // road, one an idle slice. Default: null (today's film is warmed).
+  stormWetJobs: () => null,
   // FRAME, fx.js drawStatus, a stunned foe's tell: (ctx, e, time, feet) -> true = skip today's stun ring.
   stunSparks: () => false,
   // FRAME, weatherfx.js dazed, one of ours dazed by a stroke: (ctx, u, tms) -> true = skip today's star wheel.
