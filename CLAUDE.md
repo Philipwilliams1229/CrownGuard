@@ -11,7 +11,7 @@ https://philipwilliams1229.github.io/CrownGuard/ (GitHub Pages, ~1 minute).
   kind of art lives, fonts, performance, and the lab pages for checking work.
 - **`art/BRIDGES.md`** (2026-11-30, owner: tired of sending bridges back) — the rules every bridge
   follows in every pass: load path, shore to shore, on the road, boats under, the report checklist.
-- **`CODE-RULES.md`** (2026-12-27): speed, memory, saves, launch and the tests to run. Read it before touching `src/engine/`, `src/render/`,
+- **`CODE-RULES.md`** (2026-12-27): speed, memory, saves, launch and the tests to run. (What the speed pass changed in play, and the owner's open questions: `art/briefs/speed-pass-2026-12-27.md`.) Read it before touching `src/engine/`, `src/render/`,
   the campaign map or anything saved.
 - `art/DESIGN-BRIEF.md` / `art/GEMINI-PROMPTS.md` — sprite sizes and prompts
   if AI-painted images are ever used.
