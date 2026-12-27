@@ -8,10 +8,27 @@ let DECOR, forestDepthAt, nearestOnPath, treeLift;   // (handed in: the copies t
 let T = "/art/maps/greenwood/round1/tries/", B = "/art/maps/greenwood/round1/boards/";
 const load = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("missing " + u)); i.src = u; });
 const hash = (x, y, s = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+// a picture's LIGHT MAP (PixelLab's create_normal_map: which way each pixel faces; art/maps/greenwood/round1/normals): the level's sun
+// turns the painted shading, the heroes' own recipe (src/render/pix/sheetfig.js `relight`), in hard steps so the pixels stay crisp
+const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((n) => n / l); }, PAINTED = unit([-0.6, 0.62, 0.5]);
+const relight = (cv, nm, DAY, flip, K, W = 0.8) => {   // W: the warm edge (less on leaves, or a green wood turns to autumn)
+  const x = cv.getContext("2d", { willReadFrequently: true }), I = x.getImageData(0, 0, cv.width, cv.height), d = I.data;
+  const m = document.createElement("canvas"); m.width = cv.width; m.height = cv.height; const mx = m.getContext("2d", { willReadFrequently: true }); mx.drawImage(nm, 0, 0); const n = mx.getImageData(0, 0, cv.width, cv.height).data;
+  const S = unit([DAY.L[0] * (flip ? -1 : 1), -DAY.L[1], DAY.L[2]]), col = [1, 3, 5].map((i) => parseInt(DAY.col.slice(i, i + 2), 16)), edge = (DAY.rim || 0) * W, sx = Math.sign(S[0]) || 1;
+  for (let k = 0; k < d.length; k += 4) {
+    if (!d[k + 3] || !n[k + 3]) continue;
+    const v = unit([n[k] / 127.5 - 1, n[k + 1] / 127.5 - 1, n[k + 2] / 127.5 - 1]), dot = (a) => v[0] * a[0] + v[1] * a[1] + v[2] * a[2];
+    const f = Math.round(Math.max(0.4, Math.min(1.45, 1 + K * (dot(S) - dot(PAINTED)))) * 10) / 10, hx = v[0] * sx, w = hx > 0.3 ? Math.round(Math.min(1, (hx - 0.3) / 0.4) * 3) / 3 * edge : 0;
+    for (let c = 0; c < 3; c++) { const q = d[k + c] * f; d[k + c] = q + (col[c] * (0.35 + 0.65 * d[k + 1] / 255) * (0.55 + 0.45 * f) - q) * w; }
+  }
+  x.putImageData(I, 0, 0);
+};
 // a picture cut to its pixels, its foot = the middle of its lowest rows
-const cut = (im, sun, turn) => {
+const cut = (im, sun, turn, nm, K, W) => {
   const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d", { willReadFrequently: true });
-  if (turn && sun && sun.DAY.side > 0) { x.translate(im.width, 0); x.scale(-1, 1); } x.drawImage(im, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);   // an eastern sun: the painted light must sit on the right
+  const flip = !!(turn && sun && sun.DAY.side > 0); let src = im;
+  if (nm && sun) { src = document.createElement("canvas"); src.width = im.width; src.height = im.height; src.getContext("2d").drawImage(im, 0, 0); relight(src, nm, sun.DAY, flip, K, W); }
+  if (flip) { x.translate(im.width, 0); x.scale(-1, 1); } x.drawImage(src, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);   // an eastern sun: the painted light must sit on the right
   const d = x.getImageData(0, 0, c.width, c.height).data; let a = 1e9, b = -1, t = 1e9, l = -1, sx = 0, n = 0;
   for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3] > 100) { if (i < a) a = i; if (i > b) b = i; if (j < t) t = j; if (j > l) l = j; }
   for (let j = l - 14; j <= l; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3] > 100) { sx += i; n++; }
@@ -22,6 +39,8 @@ const cut = (im, sun, turn) => {
 const NEED = { oakA: 4, oakB: 4, pine: 4, birch: 4, willow: 4, rocks: 16, small: 16, ruintower: 4, ruincastle: 4, cottage: 4, mill: 4 };
 // the showpiece forest mouths (tries/wood): m = the middle of the opening; front = the parts nearer than the road, [x0, y0, x1, y1, foot y] in art px, drawn over the goblins behind them
 const MOUTH = [{ m: [128, 168], front: [[0, 0, 104, 232, 224], [104, 0, 256, 84, 224]] }, { m: [166, 146], front: [[0, 0, 138, 232, 226], [138, 0, 256, 92, 226]] }, { m: [148, 150], front: [[0, 0, 92, 232, 214], [92, 0, 178, 78, 214], [178, 0, 256, 232, 226]] }];
+// the wide entrances (tries/gate, art/maps/tools/gate.py; lab wood=5|6|7): cy = the road's middle in the picture, foot = the near trunk's foot; <i>f.png = the parts in front
+const GATE = [{ cy: 250, foot: 322 }, { cy: 246, foot: 322 }, { cy: 246, foot: 322 }];
 // pieces set by hand, [kind, index, foot x, foot y] in board units
 const PLACES = {
   millrace: [["cottage", 3, 596, 66], ["small", 9, 566, 92], ["small", 10, 646, 58], ["small", 10, 664, 48], ["small", 12, 556, 68], ["small", 15, 576, 116], ["small", 15, 604, 116], ["small", 13, 622, 88], ["small", 0, 630, 76], ["small", 4, 260, 474], ["small", 4, 274, 482], ["small", 3, 330, 60], ["small", 2, 128, 180],
@@ -36,9 +55,12 @@ export async function install(I, o) {
   // tone=1|2: the whimsy pass (art/maps/tools/tone.py), shadows as darker shades of the same colour; 3|4: calmer too
   const tn = Number(o.q.get("tone") || 0), W = tn === 2 ? 0.55 : tn ? 0.72 : 1, FEW = tn === 3 ? 0.5 : tn === 4 ? 0.8 : tn > 4 ? 0.3 : 0, INK = tn ? "14,74,40" : "18,44,40"; if (tn) { T = `/art/maps/greenwood/round1/tone${tn}/tries/`; B = `/art/maps/greenwood/round1/tone${tn}/boards/`; }
   const SUN = o.sun, lit = !!(SUN && SUN.DAY.on);
-  if (Number(o.q.get("wood")) > 1) NEED.wood = 3;
-  const S = {};
-  await Promise.all(Object.entries(NEED).flatMap(([k, n]) => Array.from({ length: n }, async (_, i) => { (S[k] = S[k] || [])[i] = cut(await load(`${!tn && ["birch", "oakB", "willow"].includes(k) ? T.replace("tries", "recoloured") : T}${k}/${i}.png`), lit ? SUN : null, k !== "mill" && k !== "cottage"); })));
+  const wn = Number(o.q.get("wood")), gate = wn > 4 ? GATE[wn - 5] : null; if (wn > 1 && !gate) NEED.wood = 3;
+  const LEAFY = new Set(["oakA", "oakB", "pine", "willow", "small"]);
+  const S = {}, relit = o.q.get("relight") !== "0";   // relight=0: the painted shading stays put
+  await Promise.all(Object.entries(NEED).flatMap(([k, n]) => Array.from({ length: n }, async (_, i) => { (S[k] = S[k] || [])[i] = cut(await load(`${!tn && ["birch", "oakB", "willow"].includes(k) ? T.replace("tries", "recoloured") : T}${k}/${i}.png`), lit ? SUN : null, k !== "mill" && k !== "cottage", lit && relit ? await load(`/art/maps/greenwood/round1/normals/${k}/${i}.png`).catch(() => null) : null, Number(o.q.get("k") || 1.1), LEAFY.has(k) ? 0.3 : 0.8); })));
+  const GP = gate ? [await load(`${T}gate/${wn - 5}.png`), await load(`${T}gate/${wn - 5}f.png`)] : null;
+  if (GP && lit && relit) { const nm = await load(`/art/maps/greenwood/round1/normals/gate/${wn - 5}.png`).catch(() => null); if (nm) for (let i = 0; i < 2; i++) { const c = document.createElement("canvas"); c.width = c.height = 320; c.getContext("2d").drawImage(GP[i], 0, 0); relight(c, nm, SUN.DAY, false, 1.1, 0.3); GP[i] = c; } }
   const ground = await load(o.q.get("gnd") || `${B}${o.realm}.png`);
   const wat = []; for (let i = 0; i < o.water; i++) wat.push(await load(`${B}${o.realm}_w${i}.png`));
   const pickOf = (d) => {
@@ -62,10 +84,11 @@ export async function install(I, o) {
   // wood=1: no cave; the road comes out of dense forest (owner, 2026-12-27: "dense forest entrances instead of the caves"). Trees stand close along both
   // sides of the road's first stretch; the near side's crowns hang right over it, so the goblins walk out from behind the leaves.
   const wood = o.q.get("wood"), [ax, ay] = o.game.posAt(0), [bx, by] = o.game.posAt(70), wl = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / wl, uy = (by - ay) / wl, DEEP = 74;
-  const mi = Number(wood) - 2, GM = mi >= 0 ? { s: S.wood[mi], x: Math.round(ax + ux * [46, 46, 30][mi] - MOUTH[mi].m[0] / 2), y: Math.round(ay + uy * [46, 46, 30][mi] - MOUTH[mi].m[1] / 2) } : null;
+  const gx = 0, gy = gate ? Math.round(ay - gate.cy / 2) : 0, inGate = (x, y) => gate && x < gx + 160 && y > gy - 20 && (y < gy + 176 || (x < gx + 104 && y < gy + 206));
+  const mi = gate ? -1 : Number(wood) - 2, GM = mi >= 0 ? { s: S.wood[mi], x: Math.round(ax + ux * [46, 46, 30][mi] - MOUTH[mi].m[0] / 2), y: Math.round(ay + uy * [46, 46, 30][mi] - MOUTH[mi].m[1] / 2) } : null;
   if (wood) {
     const put = (a, off, seed) => { const x = ax + ux * a - uy * off + (hash(a, off, seed) - .5) * 9, y = ay + uy * a + ux * off + (hash(a, off, seed + 1) - .5) * 6, r = hash(a, off, seed + 2), i = Math.floor(hash(a, off, seed + 3) * 4);
-      if (y < 4 || y > 590 || nearestOnPath(x, y - 2).d < 33 || (GM && x > GM.x - 6 && x < GM.x + 134 && y > GM.y + 40 && y < GM.y + 186)) return;
+      if (inGate(x, y) || y < 4 || y > 590 || nearestOnPath(x, y - 2).d < 33 || (GM && x > GM.x - 6 && x < GM.x + 134 && y > GM.y + 40 && y < GM.y + 186)) return;
       P.push({ s: r < .45 ? S.oakB[[0, 1, 3, 1][i]] : r < .85 ? S.oakA[i] : S.pine[i], x, y, k: "wood", o: 1 }); };
     // near side (its crowns cover the road), then the far side, then the thicket behind each
     for (const [off, a0, a1, st] of [[39, -34, DEEP - 8, 17], [58, -34, DEEP + 4, 21], [80, -30, DEEP - 6, 24], [104, -30, DEEP - 24, 27], [-37, -34, DEEP + 2, 19], [-56, -34, DEEP + 10, 21], [-78, -30, DEEP, 24], [-102, -30, DEEP - 16, 27]]) for (let a = a0; a <= a1; a += st) put(a, off, 21);
@@ -74,6 +97,7 @@ export async function install(I, o) {
   const foot = (d) => (d.t === "rock" || d.t === "marram" ? 6 : d.t === "watermill" ? 14 : 10);
   // a lone tree whose crown would hang over the lanes is left out of this test
   for (const [d, s] of mine) if (!d.forest && d.t !== "watermill" && d.t !== "rock" && nearestOnPath(d.x, d.y + 10 - 34).d < 32 + (s.r - s.l) / 4 * 0.8) mine.set(d, d.t === "pine" ? null : S.small[Math.floor(hash(d.x, d.y, 8) * 3)]);
+  if (gate) for (const [d] of mine) if (inGate(d.x, d.y)) mine.set(d, null);
   if (FEW) for (const [d] of mine) if (!d.forest && d.t !== "watermill" && d.t !== "tree" && hash(d.x | 0, d.y | 0, 12) < FEW * 0.8) mine.set(d, null);
   const R = I.register, none = () => {};
   R("frame", none); R("ground", none); R("groundMarks", none); R("over", none); R("overCastle", none); 
@@ -94,6 +118,7 @@ export async function install(I, o) {
     // never over the road
     ctx.globalCompositeOperation = "source-over"; const road = x; road.globalCompositeOperation = "destination-out"; for (let j = 0; j < 560; j += 2) for (let i = 0; i < 260; i += 2) if (nearestOnPath(i, j).d < 32) road.fillRect(i, j, 2, 2);
     ctx.drawImage(c, 0, 0, 840, 560);
+    if (gate) ctx.drawImage(GP[0], gx, gy, 160, 160);
     if (GM) ctx.drawImage(GM.s.cv, GM.x, GM.y, GM.s.cv.width / 2, GM.s.cv.height / 2);
     for (const [d, s] of mine) if (s) under(ctx, s, d.x - (d.t === "watermill" ? 9 : 0), d.y + foot(d));
     for (const p of P) under(ctx, p.s, p.x, p.y);
@@ -105,6 +130,6 @@ export async function install(I, o) {
   if (o.realm === "gullwick" && wat.length) R("bridgesBack", wash);
   R("owns", () => true);
   R("drawDecor", (ctx, d) => { const s = mine.get(d), up = s && d.forest ? treeLift(d) : 0; if (s && up >= 0) stamp(ctx, s, d.x - (d.t === "watermill" ? 9 : 0), d.y + foot(d) - up); });
-  R("drawables", (list, ctx) => { if (GM) for (const [a, b, c, d, f] of MOUTH[mi].front) list.push({ y: GM.y + f / 2, fn: () => ctx.drawImage(GM.s.cv, a, b, c - a, d - b, GM.x + a / 2, GM.y + b / 2, (c - a) / 2, (d - b) / 2) }); for (const p of P) list.push({ y: p.y, fn: () => stamp(ctx, p.s, p.x, p.y) }); });
+  R("drawables", (list, ctx) => { if (gate) list.push({ y: gy + gate.foot / 2, fn: () => ctx.drawImage(GP[1], gx, gy, 160, 160) }); if (GM) for (const [a, b, c, d, f] of MOUTH[mi].front) list.push({ y: GM.y + f / 2, fn: () => ctx.drawImage(GM.s.cv, a, b, c - a, d - b, GM.x + a / 2, GM.y + b / 2, (c - a) / 2, (d - b) / 2) }); for (const p of P) list.push({ y: p.y, fn: () => stamp(ctx, p.s, p.x, p.y) }); });
   window.__px = { o, S };
 }

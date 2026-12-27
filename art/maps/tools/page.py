@@ -1,50 +1,34 @@
-# The review page as last built (2026-12-27). Reads base.html (the page of round 1) and the lab shots from the session scratchpad: a record of the layout, adjust D before reuse.
 from PIL import Image; import base64,io,json,re
 D='/tmp/claude-0/s/550394989274/scratchpad/page/'; R='/home/user/CrownGuard/art/maps/greenwood/round1/'; SH='/home/user/CrownGuard/.shots/pxmap_'
 u=lambda b:'data:image/webp;base64,'+base64.b64encode(b).decode()
-def shot(t): b=io.BytesIO(); Image.open(SH+t+'.png').convert('RGB').save(b,'WEBP',quality=86,method=6); return u(b.getvalue())
-def film(t,n,ms): fr=[Image.open(f'{SH}{t}_{i}.png').convert('RGB') for i in range(n)]; assert len({x.tobytes() for x in fr})==n; b=io.BytesIO(); fr[0].save(b,'WEBP',save_all=True,append_images=fr[1:],duration=ms,loop=0,quality=76,method=4); return u(b.getvalue())
-def sheet(L,cols,cell):
-    rows=(len(L)+cols-1)//cols; s=Image.new('RGB',(cols*cell[0],rows*cell[1]),(104,170,58))
-    for i,p in enumerate(L):
-        im=Image.open(p).convert('RGBA'); s.paste(im,((i%cols)*cell[0]+(cell[0]-im.width)//2,(i//cols)*cell[1]+cell[1]-im.height-2),im)
+def save(im,q=86,**k): b=io.BytesIO(); im.save(b,'WEBP',quality=q,method=6,**k); return u(b.getvalue())
+shot=lambda t,c=None,z=1:(lambda im:save(im.resize((im.width*z,im.height*z),0) if z>1 else im,88))(Image.open(SH+t+'.png').convert('RGB').crop(c or (0,0,1680,1120)))
+def film(t,n,ms): fr=[Image.open(f'{SH}{t}_{i}.png').convert('RGB') for i in range(n)]; assert len({x.tobytes() for x in fr})==n; b=io.BytesIO(); fr[0].save(b,'WEBP',save_all=True,append_images=fr[1:],duration=ms,loop=0,quality=80,method=4); return u(b.getvalue())
+def sheet(t):
+    L=[('oakA',1),('oakB',0),('oakB',3),('pine',0),('willow',0),('ruintower',2),('ruintower',0),('ruincastle',0),('ruincastle',1),('rocks',2),('cottage',1),('mill',3)]; s=Image.new('RGB',(6*174,2*172),(106,172,60))
+    for i,(k,n) in enumerate(L): im=Image.open(f'{R}{t}/tries/{k}/{n}.png').convert('RGBA'); s.paste(im,((i%6)*174+(174-im.width)//2,(i//6)*172+168-im.height),im)
     s=s.resize((s.width*2,s.height*2),0); b=io.BytesIO(); s.save(b,'WEBP',lossless=True); return u(b.getvalue())
-N={}; t=lambda k,ix:[R+f'tone5/tries/{k}/{i}.png' for i in ix]; r4=range(4)
-for k,v in dict(trees=(t('oakA',r4)+t('oakB',r4)+t('pine',r4)+t('willow',r4),4,(130,146)),ruins=(t('ruintower',r4)+t('ruincastle',r4),4,(170,170)),houses=(t('cottage',r4)+t('mill',r4),4,(130,130)),props=(t('small',range(16))+t('rocks',range(8)),8,(68,68)),later=(t('bridge',r4),4,(172,170)),woods=(t('wood',range(3)),3,(260,236))).items(): N[k+'5']=sheet(*v)
-for k,a in(('mr','mw'),('gw','gw'),('gu','uw'),('wf','ww')):
-    N[k+'b1']=u(open(f'{D}{k}_t1.webp','rb').read())
-    for n in '56': N[k+'b'+n]=shot(a+n)
-for n in '56': N['lr'+n]=film('lr'+n,16,110)
-N['lr1']=u(open(D+'lr_t1.webp','rb').read())
-for i in '1234': N['e'+i]=film('e'+i,28,90)
-N['wgold']=shot('wgold'); N['wrise']=shot('wrise'); N['wday']=N['wfb5']
-SEA=[('Lagoon','Sea 1: calm lagoon','The simplest and brightest. My pick.'),('River','Sea 2: like your river','Clear shallows with stones and rocks.'),('Free',"Sea 3: PixelLab's own idea",'Dark deeps with weed under the water.'),('Rollers','Sea 4: big rollers','Weak: the foam gets messy partway through the loop.')]
-for k,_,_ in SEA: N['sea'+k]=u(open(f'{D}sea{k}.webp','rb').read())
-s=open(D+'base.html').read()
-def r(a,b):
-    global s; assert s.count(a)==1,(a,s.count(a)); s=s.replace(a,b)
-r('Nothing here is in your game yet. Drag each slider to compare.</p>','''Nothing here is in your game yet. Drag each slider to compare.</p>
-<p><strong>New, from your notes.</strong> The goblins come out of dense forest instead of caves. The road is quieter, two ways. The birches are gone, the evergreens are green, and your 4th mill is on Millrace. Further down: the sunset, and four fresh seas.</p>
-<div class="tone" role="group" aria-label="Road version"><button data-t="1">Brighter 1</button><button data-t="5">Quiet road</button><button data-t="6">Plain road</button></div>
-<p id="tn"></p>''')
-r('table{border-collapse','.tone{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px;background:#16301f;padding:10px 0;margin-bottom:8px}.tone button{font:600 16px Figtree,system-ui,sans-serif;color:#f3efdc;background:#2b4a34;border:2px solid #46654b;border-radius:6px;padding:7px 12px;min-height:44px;cursor:pointer}@media(max-width:520px){.tone{gap:6px}.tone button{font-size:14px;padding:6px 9px}}.tone button[aria-pressed=true]{background:#ffd257;color:#16301f;border-color:#ffd257}.tone button:focus-visible{outline:3px solid #fff;outline-offset:2px}\ntable{border-collapse')
-r('The bridges, the cave and the big castle on the right are still the old art.','The bridges and the big castle on the right are still the old art.')
-m=re.search(r'<section class="opt" id="wf">.*?</section>',s,re.S).group(0); c=re.search(r'<div class="cmp">.*?</div>\s*<b class="l">.*?</div>',m,re.S).group(0)
-def cmp(k,i,alt,lab):
-    x=c.replace('data-p="wfb"',f'data-p="{k}"').replace('data-p="wfa"','data-p="wday"').replace('s-wf',f's-{i}').replace('>Today<','>Midday<').replace('>PixelLab<',f'>{lab}<')
-    return re.sub(r'alt="[^"]*"',f'alt="Wolfrun Ford, {alt}"',x)
-ENT=[('1','Entrance 1: plain dense forest','Just our trees, packed over the road. It fits every map and costs nothing. My pick for most maps.'),('2','Entrance 2: the oak arch','Two old oaks leaning together. Shown on The Vale Road (Greenwood 1).'),('3','Entrance 3: the leaf tunnel','A hole in the leaves with vines and small eyes in the dark. Shown on Millrace (Greenwood 4).'),('4','Entrance 4: the hollow','Big roots round a deep dark hollow. Shown on Wolfrun Ford (Greenwood 9). Its skull and banner fall off the edge of the board there.')]
-ent='<section><h2>Forest entrances instead of caves</h2><p>Four ways out of the wood, playing. PixelLab designed the last three for 30 generations. The same map can use any of them.</p></section>'+''.join(f'<section class="opt" id="ent{i}"><h2>{a}</h2><p>{b}</p><img class="px" data-p="e{i}" alt="{a}, goblins walking out" style="max-width:560px;width:100%"></section>' for i,a,b in ENT)+'<section><p>The three PixelLab designs up close:</p><img class="px" data-p="woods" alt="The oak arch, the leaf tunnel and the hollow"></section>'
-light='<section class="opt" id="light"><h2>The sunset on these drawings</h2><p>You asked how the lighting would work. This is the game\'s own lighting switched on over PixelLab\'s pictures. Trees, rocks and bridges cast long shadows, the light turns warm, and edges facing the sun catch it. Ruins do the same.</p>'+cmp('wgold','gold','golden hour','Golden hour')+'<p style="margin-top:18px">At sunrise the light comes from the other side, so the trees and rocks are flipped to match.</p>'+cmp('wrise','rise','sunrise','Sunrise')+'<p>The shading painted on each picture stays put. Your heroes go a step further, with PixelLab light maps that reshade them for any sun. Ruins and trees could have the same for a few more generations.</p></section>'
-a=s.index('<section id="moving"'); b=s.index('</section>',a)+10
-s=s[:a]+ent+light+'<section id="moving" class="opt"><h2>The river moves</h2><p>The current is animated by PixelLab.</p><img class="px" data-p="lr" alt="River flowing past a farm" style="max-width:560px;width:100%"></section><section><h2>Four fresh seas</h2><p>PixelLab designed these on its own. Each is a painted sample with its own motion. The one you pick gets laid along the real coast.</p></section>'+''.join(f'<section class="opt" id="sea{k}"><h2>{t_}</h2><p>{d}</p><img class="px" data-p="sea{k}" alt="{t_}" style="max-width:512px;width:100%"></section>' for k,t_,d in SEA)+s[b:]
-r('<p>The beach, the sea and two ruins.</p>','<p>The beach and two ruins. This is still the sea you turned down, until you pick a new one above.</p>')
-s=re.sub(r'<p>Oaks, old forest oaks, spruce, birch and willow\.[^<]*</p>','<p>Oaks, old forest oaks, evergreens and willow. The birches are out of the Greenwood and the evergreens are green instead of blue.</p>',s)
-s=re.sub(r'(<section class="opt" id="later">)<h2>[^<]*</h2><p>[^<]*</p>',r'\1<h2>Bridges (not used yet)</h2><p>You said these look great. They go in once your map layouts settle.</p>',s)
-r('<li>The bridges, the cave and the castle wall are the old art and now look plainer than the ground around them.</li>','<li>The bridges and the castle wall are the old art and now look plainer than the ground around them.</li>')
-r('<li>Only seen at midday. Sunrise, sunset, rain and fog are not checked.</li>','<li>Rain and fog are not checked.</li><li>Under a low sun the wood\'s big shadow over the meadow is heavy on the left side.</li>')
-r('<tr><td>This round, spent</td><td>281</td></tr>','<tr><td>First round, spent</td><td>281</td></tr><tr><td>Four new seas and their motion, spent</td><td>48</td></tr><tr><td>Three forest entrances, spent</td><td>30</td></tr><tr><td>Colours, quieter road, greener evergreens, sunset, plain forest entrance (done by our code)</td><td>0</td></tr>')
-r('bridges, cave, castle wall','bridges, castle wall'); r('<td>3,096</td>','<td>3,018</td>')
-r("<script>{const P={","<script>{const P={"+json.dumps(N)[1:-1]+",")
-r("document.querySelectorAll('[data-p]').forEach(i=>i.src=P[i.dataset.p]);","const W={1:'The one you liked, as you last saw it, caves and all.',5:'Most stones gone and the light and dark patches softened. This is my pick.',6:'The road is almost one colour.'};const tone=t=>{document.querySelectorAll('[data-p]').forEach(i=>{const k=i.dataset.p,u=P[k+t]||P[k+'5']||P[k];if(i.src!==u)i.src=u});document.querySelectorAll('.tone button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));document.getElementById('tn').textContent=W[t]};document.querySelectorAll('.tone button').forEach(b=>b.onclick=()=>tone(b.dataset.t));tone('5');")
-open(D+'base2.html','w').write(s)
+C=(960,0,1500,700)
+N=dict(sea=film('ns',16,190),e5=film('n5',28,90),e6=film('n6',28,90),e7=film('n7',28,90),day=shot('fgu'),gold=shot('fgg'),rise=shot('fgr'),off=shot('fg0',C,2),on=shot('fgg',C,2),b5=sheet('tone5'),b7=sheet('tone7'),mr=shot('fmr'),gw=shot('fgw'),wf=shot('fwf'))
+css=re.search(r'<style>.*?</style>',open(D+'base.html').read(),re.S).group(0)
+cmp=lambda i,a,b,l,r,alt,mx='':f'<div class="cmp"{mx}><img data-p="{b}" alt="{alt}, {r}"><div class="top"><img data-p="{a}" alt="{alt}, {l}"></div><b class="l">{l}</b><b class="r">{r}</b><input id="s-{i}" type="range" min="0" max="100" value="50" aria-label="Slide between {l} and {r}: {alt}"></div>'
+sec=lambda i,h,p,x:f'<section class="opt" id="{i}"><h2>{h}</h2><p>{p}</p>{x}</section>'
+img=lambda k,alt,w=1240:f'<img class="px" data-p="{k}" alt="{alt}" style="max-width:{w}px;width:100%">'
+body=f'''<h1>The Greenwood's maps, painted by PixelLab</h1>
+<p>Everything here comes from your last notes: Sea 2 on the real coast, the three entrances with wider openings, light maps on the ruins and trees, and black in the darkest shadows. It is the real game running, with PixelLab's pictures as the scenery. None of it is in your game yet.</p>
+{sec('sea','Sea 2 on Gullwick Sands (Greenwood 3)','Your sea, bent along the real shoreline and moving. It took no generations.',img('sea','The new sea along the beach, moving',1100)+'<p style="margin-top:18px">The whole map:</p>'+img('day','Gullwick Sands with the new sea'))}
+<section><h2>The three entrances, wider</h2><p>PixelLab drew all three again. One trunk now stands on each side of the whole road. The test is a packed wave of orcs, the widest crowd in the Greenwood, and they come out between the trunks. The parts nearest you pass in front of them.</p><p>They fit maps where the road leaves the wood near the top left. I would put the oak arch on The Barrowfields (Greenwood 8), the leaf tunnel on Blackbriar (Greenwood 13) and the hollow on The Goblin Warrens (Greenwood 15). Every other map keeps the plain dense forest you picked.</p></section>
+{sec('w5','The oak arch, wider','Two giant oaks with lit forest behind them.',img('e5','Orcs marching out under the oak arch',760))}
+{sec('w6','The leaf tunnel, wider','A black-green tunnel hung with vines and ferns.',img('e6','Orcs marching out of the leaf tunnel',760))}
+{sec('w7','The hollow, wider','The goblins have claimed this one. A skull, stakes, bones on strings and a ragged pennant hang in front of the marchers.',img('e7','Orcs marching out of the hollow',760))}
+{sec('light','Light maps on the ruins and trees','At golden hour the side facing the sun glows and the far side goes dark, as it does on your heroes. Before, the painted shading stayed put.',cmp('lm','off','on','Without','With light maps','Ruins and trees at golden hour',' style="max-width:900px"')+'<p style="margin-top:18px">The whole map, midday against golden hour:</p>'+cmp('gold','day','gold','Midday','Golden hour','Gullwick Sands')+'<p style="margin-top:18px">And sunrise, with the light from the other side and the pieces flipped to match:</p>'+cmp('rise','day','rise','Midday','Sunrise','Gullwick Sands'))}
+{sec('black','Black in the darkest shadows','Only the deepest gaps go black: under the leaves, inside doorways, between stones. The colours you liked stay as they were. The ground is unchanged, so the towers still stand out.',cmp('bk','b5','b7','Last version','Now','Trees, ruins, rocks and houses'))}
+{sec('maps','The other maps with everything together','Millrace (Greenwood 4), The Vale Road (Greenwood 1) and Wolfrun Ford (Greenwood 9) at golden hour.',''.join(f'<div style="margin-bottom:18px">{img(k,a)}</div>' for k,a in (('mr','Millrace'),('gw','The Vale Road'),('wf','Wolfrun Ford at golden hour'))))}
+<section id="locked"><h2>Locked in</h2><ul><li>Quiet road, and the river.</li><li>Sea 2 for the Greenwood. Sea 4, the big rollers, is saved for the Rimewater.</li><li>Plain dense forest as the standard entrance.</li><li>Oaks, green evergreens and willows, no birches.</li><li>Ruins, small pieces, cottages, the 4th mill and the bridges.</li></ul></section>
+<section id="cost"><h2>Generations</h2><table><tr><th>What</th><th>Generations</th></tr><tr><td>Everything before today's notes</td><td>359</td></tr><tr><td>Three wider entrances</td><td>45</td></tr><tr><td>67 light maps: every tree, ruin, rock, house, small piece and entrance</td><td>about 8</td></tr><tr><td>The sea on the coast, the darker shadows</td><td>0</td></tr><tr><td>Left now, refills January 23</td><td>2,965</td></tr></table></section>
+<section id="weak"><h2>What is not right yet</h2><ul><li>The sea's middle is plain dark water, and two of its big rocks sit as a mirrored pair by the dock.</li><li>The beach follows a slightly smoother line than the game's real shore, so the two need matching before it goes in.</li><li>Entrances for maps where the road starts lower down, or comes down the screen, would need their own drawing.</li><li>The bridges and the castle wall are still the old art.</li><li>Rain, fog, a phone and an iPad are not checked.</li></ul></section>'''
+html=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Greenwood maps by PixelLab</title>
+<meta name="claude:search" content="Review page for a tower defence game's map art. Watch a painted sea and three forest entrances play, slide maps between midday, golden hour and sunrise, and leave a comment under each section. Dark green page with large pixel-art game maps.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Figtree:wght@400;600&display=swap">{css}</head><body><main>{body}</main>
+<script>{{const P={json.dumps(N)};document.querySelectorAll('[data-p]').forEach(i=>i.src=P[i.dataset.p]);document.querySelectorAll('.cmp input').forEach(r=>r.oninput=()=>r.parentElement.style.setProperty('--v',r.value+'%'))}}</script></body></html>'''
+open(D+'base3.html','w').write(html); print(len(html)/1e6)

@@ -1,5 +1,5 @@
 """Whimsy pass (owner, 2026-12-27: "shadows ... darker shades of the same color ... lighter and more vibrant colors"): PixelLab's near-black shadows
-become darker shades of the colour round them. Nothing is redrawn, 0 generations. tone.py [1 | 2 brighter, 3 | 4 also calmer, 5 | 6 = 1 with a quieter road (the owner's pick is 1)] -> greenwood/round1/tone<n>/{tries,boards}."""
+become darker shades of the colour round them. Nothing is redrawn, 0 generations. tone.py [1 | 2 brighter, 3 | 4 also calmer, 5 | 6 = 1 with a quieter road, 7 = 5 with black in the darkest shadows (the owner's look)] -> greenwood/round1/tone<n>/{tries,boards}."""
 import sys,os,glob; from quilt import *; from concurrent.futures import ProcessPoolExecutor
 M1=np.array([[.4122214708,.5363325363,.0514459929],[.2119034982,.6806995451,.1073969566],[.0883024619,.2817188376,.6299787005]]); M2=np.array([[.2104542553,.793617785,-.0040720468],[1.9779984951,-2.428592205,.4505937099],[.0259040371,.7827717662,-.808675766]])
 I1=np.linalg.inv(M1).T; I2=np.linalg.inv(M2).T
@@ -9,12 +9,16 @@ def rgb(l): c=np.clip(((l@I2)**3)@I1,0,1); return np.clip(np.rint(np.where(c<=.0
 IN=[0,.12,.2,.3,.4,.5,.6,.7,.8,1]
 CUR={1:([.24,.27,.32,.39,.46,.54,.62,.71,.8,1],[.27,.3,.36,.44,.51,.58,.66,.74,.82,1]),2:([.29,.32,.37,.44,.5,.57,.65,.73,.82,1],[.34,.37,.42,.49,.56,.63,.7,.77,.84,1])}
 VIB={1:1.06,2:1.16}
+#       tone 7 = 5 with black back in the very darkest shadows of everything STANDING on the ground (owner: "a bit more black into the darkest parts ... don't overdo it",
+#       "for all decorations ... especially these entrances"); the ground itself stays as tone 5
+CUR[7]=([.09,.14,.23,.36,.46,.54,.62,.71,.8,1],[.09,.15,.25,.4,.5,.58,.66,.74,.82,1]); VIB[7]=1.06
 def tone(a,n,leaf,vib=None,sig=7):
     """a: uint8 RGB(A). Darks take the hue and strength of the lit colour near them, so a shadow on grass is green and one on dirt is brown."""
     al=a[...,3]>100 if a.shape[2]==4 else np.ones(a.shape[:2],bool); L=lab(a[...,:3].astype(float)); l=L[...,0]; C=np.hypot(L[...,1],L[...,2])
+    if n==7: q=min(.3,np.percentile(l[al],4)); l=np.where(l<.42,np.interp(l,[0,q,.42],[0,min(q,.1),.42]),l)   # each picture reaches the same depth
     w=al*np.clip((l-.3)/.15,0,1)*(.02+C)+1e-6; ref=np.stack([gf(L[...,k]*w,sig)/gf(w,sig) for k in (1,2)],-1); rc=np.hypot(ref[...,0],ref[...,1])
-    k=np.clip((.46-l)/.2,0,1)[...,None]; out=L.copy(); nl=np.interp(l,IN,CUR[n][leaf]); out[...,0]=nl
-    keep=L[...,1:]*(nl/np.maximum(l,.12))[...,None].clip(1,1.8); into=ref*np.clip(nl/.62,.45,1)[...,None]
+    k=np.clip((.46-l)/.2,0,1)[...,None]; out=L.copy(); nl=np.interp(l,IN,CUR[n][leaf]); out[...,0]=nl; k=k*np.clip((nl-.1)/.2,.35,1)[...,None] if n==7 else k
+    keep=L[...,1:]*(nl/np.maximum(l,.12))[...,None].clip(1,1.8); into=ref*np.clip(nl/.62,.2 if n==7 else .45,1)[...,None]
     out[...,1:]=(keep*(1-k*.75)+into*k*.75)*(vib or VIB[n]); o=a.copy(); o[...,:3]=np.where(al[...,None],rgb(out),a[...,:3]); return o
 from scipy.ndimage import median_filter as mf
 #       how much of the small detail stays (ground, things standing on it), how far the middle tones close up, the speckle filter's size
@@ -44,11 +48,11 @@ def palette(a,k):
     for _ in range(14):
         i=cKDTree(ctr).query(X)[1]; ctr=np.array([np.average(X[i==j],axis=0,weights=w[i==j]) if (i==j).any() else ctr[j] for j in range(len(ctr))])
     return np.unique(rgb(ctr),axis=0)
-LEAF={'wood','oakA','oakB','pine','birch','willow'}
+LEAF={'wood','gate','oakA','oakB','pine','birch','willow'}
 import tempfile,re
 from scipy.ndimage import distance_transform_edt as edt
 #       owner: "Brighter 1 is the vibe ... still a bit too busy though on the road texture": how much of the dirt's patches stays, the share of stones kept, its tones
-ROAD={5:(.42,.22,6),6:(.16,.1,4)}
+ROAD={5:(.42,.22,6),7:(.42,.22,6),6:(.16,.1,4)}
 def road(a,n):
     k,st,nt=ROAD[n]; L=lab(a[...,:3].astype(float)); C=np.hypot(L[...,1],L[...,2]); h=np.degrees(np.arctan2(L[...,2],L[...,1]))%360
     tan=(h>45)&(h<98)&(C>.05)&(L[...,0]>.52); m=gf(tan.astype(float),4)>.72; l,_=label(m); s=np.bincount(l.ravel()); s[0]=0; m=(s>9000)[l]; d=edt(m); w=gf(m.astype(float),16)+1e-6
@@ -68,11 +72,14 @@ def finish(a,n,f):
     return snap(b,p)
 def one(j):
     f,to,n,leaf,vib=j; os.makedirs(os.path.dirname(to),exist_ok=True); a=np.asarray(Image.open(f)); a=a if a.ndim==3 else np.asarray(Image.open(f).convert('RGBA'))
+    if '/gate/' in f: Image.fromarray(a).save(to); return   # gate.py has matched these already
     if '_w' in os.path.basename(f):   # a water frame: only what moves is drawn, so only it is worked out
         ys,xs=np.where(a[...,3]>0); 
         if not len(ys): return
         s=np.s_[max(0,ys.min()-24):ys.max()+24,max(0,xs.min()-24):xs.max()+24]; b=a.copy(); c=a[s].copy(); m=c[...,3].copy(); c[...,3]=255; c=tone(c,1 if n>2 else n,leaf,vib); c=snap(calm(c,n,1),np.load(boardpal(f,n))) if n in CALM else c; c[...,3]=m; b[s]=c; a=b
-    else: a=tone(a,min(n,1) if n>2 else n,leaf,vib); a=green(a) if '/pine/' in f else a; a=finish(a,n,f) if n>2 else a
+    else: a=tone(a,7 if n==7 and '/boards/' not in f else min(n,1) if n>2 else n,leaf,vib); a=green(a) if '/pine/' in f else a; a=finish(a,n,f) if n>2 else a
+    m=re.sub('(_w[0-9]+)?.png$','_sea.png',f)
+    if '/boards/' in f and os.path.exists(m): k=np.asarray(Image.open(m))>0; a=a.copy(); a[k]=np.asarray(Image.open(f))[k][:,:a.shape[2]]   # the owner's sea keeps its own colours
     Image.fromarray(a).save(to)
 if __name__=='__main__':
     J=[]
@@ -80,7 +87,8 @@ if __name__=='__main__':
         O=f'{R1}tone{n}/'
         for f in glob.glob(R1+'tries/*/*.png'):
             k=f.split('/')[-2]; r=f.replace('/tries/','/recoloured/'); f2=r if k in('birch','oakB','willow') and os.path.exists(r) else f; J.append((f2,O+'tries/'+k+'/'+os.path.basename(f),n,int(k in LEAF),None))
-        for f in glob.glob(BOARDS+'*.png'): J.append((f,O+'boards/'+os.path.basename(f),n,0,1.1 if n==2 else 1.03))
+        for f in glob.glob(BOARDS+'*.png'):
+            if not f.endswith('_sea.png'): J.append((f,O+'boards/'+os.path.basename(f),n,0,1.1 if n==2 else 1.03))
     with ProcessPoolExecutor(4) as ex: list(ex.map(one,[j for j in J if '_w' not in os.path.basename(j[0])],chunksize=2))
     with ProcessPoolExecutor(4) as ex: list(ex.map(one,[j for j in J if '_w' in os.path.basename(j[0])],chunksize=4))
     print(len(J))

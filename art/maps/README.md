@@ -54,8 +54,20 @@ Also approved the same day: "Small pieces and rocks" and "Not used yet: caves an
 now on Millrace, Greenwood 4), side-turned cottages. Our own artists drawing instead: "maybe not" (much usage to save few generations): **PixelLab draws the map art.**
 **Picked: the plain dense forest (`wood=1`), "Looks good."** The oak arch, leaf tunnel and hollow are turned down: "Some enemies are walking over the trunks"; the
 tunnel is "cool in theory but same problem". The column is three lanes wide (outer lanes 21 off the centre line, plus the bodies): any arch or gate over the
-road needs an opening wider than that, checked with a full wave walking through, before it is shown. Still open: which sea (`seas/`).
-Spent so far: 281 + 48 (seas) + 30 (entrances) = 359; 3,018 left.
+road needs an opening wider than that, checked with a full wave walking through, before it is shown. 
+## Third round of notes (2026-12-27): the sea on the coast, wide entrances, light maps, black in the deepest shadows
+- **Sea 2 (`seas/River`) is the Greenwood's sea.** `ground.py <realm> still dry` lays the board without a coast, then `coast.py <realm>` bends PixelLab's 256 px sample along the smoothed
+  shoreline: straight columns where the coast runs across, nearest point round the turn. Pixels are only copied, all 16 frames play, 0 generations. It turns back at column 200 so the big rocks do
+  not stand in mirrored pairs everywhere (one pair is left). `boards/<realm>_sea.png` marks its pixels: tone.py leaves their colours alone. The drawn shore is smoother than the engine's by a few
+  units: match them before it ships. In the lab always pass `water=16` on a coast, or the game's own shore lines show through. Sea 4 is for the Rimewater (its foam needs mending), Sea 3 is out.
+- **Wide entrances** (`tries/gate`, lab `wood=5|6|7`): what made PixelLab get the geometry right was a flat LAYOUT SKETCH as the first reference (`jobs/gate.json`; far trunk foot at a third of the
+  height, near trunk lower and further left, everything between open) and saying who must fit through. `gate.py` matches the greens to our oaks, gives the tunnel the hollow's dark, and splits off
+  the parts nearer than the road (`<i>f.png`). Tested with a packed wave of orcs. They fit roads that leave the wood going right, centre line at y 112 to 122: The Barrowfields (Greenwood 8),
+  Blackbriar (13), The Goblin Warrens (15), Gullwick Sands (3), near enough Cinderholt (14); lower roads would show their flat top edge, roads going down the screen need their own drawing.
+- **Black shadows:** `tone.py 7` = 5 with each picture's darkest few percent taken down to near-black (about 10-20% of a piece, against 0 in tone 5). The ground stays as tone 5.
+- **Light maps:** `normals.py`, one picture a call (0.1 each; "lite" looked the same as "pro"; submitted too fast they fail with "wait longer", the script asks again). The lab's `relight`
+  (concept/pixellab-map.js) is the heroes' recipe, stronger, in hard steps; the warm edge is 0.3 on leaves (at 0.8 the wood turned to autumn), 0.8 on stone. `relight=0` turns it off.
+Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (light maps) = 412; 2,965 left.
 
 ## Costs (281 generations this round)
 - Up to 128 px: 10 for 4 candidates (64 px: 16 candidates). 129-170 px: 15. A 512 px ground: 25 for one. A 256 px 16-frame loop: 2.
