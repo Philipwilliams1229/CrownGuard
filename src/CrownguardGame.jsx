@@ -57,6 +57,8 @@ import {
 import { updateGame } from "./engine/update.js";
 import { draw } from "./render/draw.js";
 import { resetSky } from "./render/weatherfx.js";
+import { dropFigures } from "./render/rigs.js";
+import { dropStatus } from "./render/statusfx.js";
 import { VIEW, setView } from "./render/view.js";
 import TowerPortrait from "./ui/TowerPortrait.jsx";
 import EnemyIcon from "./ui/EnemyIcon.jsx";
@@ -101,6 +103,12 @@ function waveComposition(waveNum) {
   }
   return out;
 }
+
+// A battle on another level (or Free Play board and army) than the last: the last one's figures and the marks on them are
+// handed back before the new board is drawn, or a session piles up chapter on chapter. The same level started over, a wave
+// retried and the Endless March keep them: they would only be read again.
+let figuresOf = null;
+const freshFigures = (key) => { if (figuresOf !== key) { if (figuresOf) { dropStatus(); dropFigures(); } figuresOf = key; } };
 
 // ---- a campaign battle kept between waves (data/checkpoint.js) ----
 // g.ckLevel names the level a campaign battle is keeping; Free Play, the
@@ -264,7 +272,7 @@ export default function Crownguard() {
   // Free Play's setup screen covers the battle whole: nothing is painted under it (the title's first FREE PLAY
   // baked and ran a board nobody saw)
   const coverRef = useRef(false);
-  coverRef.current = realmOpen;
+  coverRef.current = realmOpen || (roomOpen && ui.result === "won");   // (nor under the War Room on the victory card)
   const uiRef = useRef(ui);
   uiRef.current = ui;
 
@@ -429,6 +437,7 @@ export default function Crownguard() {
     setMode("free");
     setLevelId(null);
     castleScope.current = `free:${id}`;
+    freshFigures(`free:${id}:${sb.army}`);
     // a realm may open its gates with a heavier purse — the Proving Field does
     initGame(Math.max(sb.gold, REALMS[id]?.startGold ?? 0), true, loadCastle(castleScope.current), {
       lives: sb.lives, wave: sb.startWave - 1, rush: sb.autoWaves,
@@ -463,6 +472,7 @@ export default function Crownguard() {
     setXpAward(null);
     setArrive(null);
     castleScope.current = lv.chapter.id;
+    freshFigures(lv.id);
     // several heroes on a level: its window's `heroes` (art/briefs/two-heroes.md; none yet), or a lab's window.__cgHeroes
     const want = lv.window?.heroes;
     const heroKeys = (import.meta.env.DEV && typeof window !== "undefined" && window.__cgHeroes)
