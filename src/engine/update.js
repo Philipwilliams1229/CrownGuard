@@ -31,6 +31,8 @@ import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
 import { within } from "./near.js";
 import { slowFoe, settleSlow } from "./slow.js";
+import { lightFire, douse, FIRE_SHARE } from "./fire.js";
+import { markFoe, shredFoe, settleMark } from "./mark.js";
 import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
@@ -62,11 +64,8 @@ const resolveStrikes = (g, tms) => {
     if (!v) continue;
     dealDamage(g, v, s.dmg * (v.flying ? s.air : 1), "phys", false, false, s.src);
     if (!v.dead) {
-      // (a mark that has run out is forgotten; one still running keeps the larger of each, and is never cut short)
-      const live = v.markUntil > tms;
-      v.markAmp = Math.max(live ? v.markAmp : 0, s.mark);
-      v.markShredAmt = Math.max(live ? v.markShredAmt : 0, s.markShred);
-      v.markUntil = Math.max(v.markUntil, tms + s.markDur);
+      markFoe(v, s.mark, s.markDur, tms);
+      shredFoe(v, s.markShred, s.markDur, tms);
       if (s.diveStun && Math.random() < s.diveStun) v.stunUntil = Math.max(v.stunUntil || 0, tms + s.diveStunDur);   // (never cutting a longer stun short, here as everywhere)
     }
     if (s.chain) {
@@ -464,9 +463,7 @@ const inBurst = (o, x, y, r) => {
 const powderRiders = (e, p, tms, burn) => {
   if (e.dead) return;
   if (burn && p.burn) {
-    if (!(e.burnUntil > tms) || e.burnDps <= p.burn) { e.burnDps = p.burn; e.burnSrc = p.src; }
-    e.burnUntil = Math.max(e.burnUntil || 0, tms + p.burnDur);
-    if (p.burnSpreads) e.burnSpread = true;
+    lightFire(e, p.burn, p.burnDur, p.src, tms, !!p.burnSpreads);
   }
   if (p.crack) {
     e.brittleAmp = Math.max(e.brittleUntil > tms ? e.brittleAmp : 0, p.crack);
@@ -552,10 +549,7 @@ const pierceStrike = (g, p, e, tms) => {
   if (!e.dead && p.slow) slowFoe(e, p.slow, tms + p.slowDur, tms);
   // Dragon's Breath's hot shot (and its hot shards) set what they pass through alight
   if (!e.dead && p.burn) {
-    if (!(e.burnUntil > tms) || e.burnDps <= p.burn) e.burnSrc = p.src;
-    e.burnDps = Math.max(e.burnUntil > tms ? e.burnDps : 0, p.burn);
-    e.burnUntil = Math.max(e.burnUntil, tms + p.burnDur);
-    if (p.burnSpreads) e.burnSpread = true;
+    lightFire(e, p.burn, p.burnDur, p.src, tms, !!p.burnSpreads);
   }
   // the Bombard Yard's shards crack what they strike, for the musket to pick
   if (!e.dead && p.crack) powderRiders(e, p, tms, false);
@@ -605,8 +599,7 @@ const breathe = (g, t, sdt, tms) => {
   for (const [, e] of hit) {
     dealDamage(g, e, scorch(e, st.dmg) * sdt, "magic", false, true, t.id);
     if (e.dead || !st.burn) continue;
-    if (!(e.burnUntil > tms) || e.burnDps <= st.burn) { e.burnDps = st.burn; e.burnSrc = t.id; }
-    e.burnUntil = Math.max(e.burnUntil || 0, tms + st.burnDur);
+    lightFire(e, st.burn, st.burnDur, t.id, tms);
   }
 };
 
@@ -636,6 +629,7 @@ const makeEnemy = (type, mult) => {
     // meat inflates a hundredfold, and a purse that followed it bought out
     // the board by wave ninety and then piled up with nothing left to buy.
     bounty: bountyFor(type, mult),
+    outlasts: !!d.outlasts, heldLow: undefined, heldFor: 0, looseUntil: 0,
     boss: !!d.boss, size: d.size, atk: d.atk, atkRate: d.atkRate, castleDmg: d.castleDmg || 1,
     lane: pickLane(d.boss || !!d.roadBlock),
     // Iron Kingdom traits: shields, discipline, charges, volleys, wards, banners
@@ -656,10 +650,10 @@ const makeEnemy = (type, mult) => {
     reassemble: d.reassemble || 0, reformMs: d.reformMs || 2000, reforms: false,
     splitInto: d.splitInto || null, splitDrop: !!d.splitDrop, splitChance: d.splitChance ?? null, dropStun: d.dropStun || 650, splits: undefined, deathBurst: d.deathBurst || null, deathDone: false,
     // falconry marks and alchemical shred
-    markUntil: 0, markAmp: 0, markShredAmt: 0, shredAura: 0,
+    markUntil: 0, markAmp: 0, mark2Until: 0, mark2Amp: 0, shredUntil: 0, markShredAmt: 0, shredAura: 0,
     x: PTS[0][0], y: PTS[0][1], face: 1, atkAnim: 0, auraSlow: 0, auraCold: 0, auraDrag: 0,
-    slowUntil: 0, slowPct: 0, slow2Until: 0, slow2Pct: 0, burnUntil: 0, burnDps: 0, poisonUntil: 0, poisonDps: 0,
-    brittleUntil: 0, brittleAmp: 0, burnSpread: false,
+    slowUntil: 0, slowPct: 0, slow2Until: 0, slow2Pct: 0, burnUntil: 0, fires: null, poisonUntil: 0, poisonDps: 0,
+    brittleUntil: 0, brittleAmp: 0,
     stunUntil: 0, dead: false, blockedBy: null, engaged: false, meleeCd: 0,
     silencedUntil: 0, noHealUntil: 0, sporeOn: null,
     // things that take the water instead of the road
@@ -735,22 +729,13 @@ const splitBeams = (g, t, st, sdt, tms) => {
     const e = g.enemies.find((en) => en.id === l.id);
     l.ramp = Math.min(st.rampMax, l.ramp + ((sdt * 1000) / st.rampTime) * (st.rampMax - 1));
     dealDamage(g, e, st.dps * l.ramp * sdt, "magic", false, true, t.id);
-    if (!e.dead && l.ramp >= st.rampMax - 0.01 && st.igniteBurn) { e.burnUntil = tms + st.igniteDur; e.burnDps = st.igniteBurn; e.burnSrc = t.id; }
+    if (!e.dead && l.ramp >= st.rampMax - 0.01 && st.igniteBurn) lightFire(e, st.igniteBurn, st.igniteDur, t.id, tms);
     if (!hot || l.ramp > hot.ramp) { hot = l; t.lastAim = Math.atan2(e.y - t.y, e.x - t.x); }
   }
   t.lances = lances.filter((l) => !g.enemies.find((en) => en.id === l.id).dead);
   t.beamId = hot ? hot.id : null;
   t.ramp = hot ? hot.ramp : 1;
   t.beamId2 = null;
-};
-// a hunter's mark (Wren's arrows, her Heartseeker): every blow lands `amp` harder on the foe for `ms`. A stronger mark
-// already on it is left to run its own time, never stretched by a weaker one; a stale falconer's shred is not woken.
-const markFoe = (e, amp, ms, tms) => {
-  const live = e.markUntil > tms;
-  if (live && (e.markAmp || 0) > amp) return;
-  if (!live) e.markShredAmt = 0;
-  e.markUntil = live && e.markAmp === amp ? Math.max(e.markUntil, tms + ms) : tms + ms;
-  e.markAmp = amp;
 };
 const killUnit = (g, t, u) => {
   if (heroHook("osric").spare(g, t, u)) return;   // (Brother Osric's ward or his blessed ground: the man keeps his feet)
@@ -848,6 +833,19 @@ const slipping = (e, st, ms, caster) => {
   e.slipLeft = (e.slipLeft ?? SLIP_MS) - ms;
   return e.slipLeft <= 0;
 };
+// A foe with `outlasts` (the Head Necromancer, who drinks back what a man takes off him) held SLIP_MS with nothing to show for
+// it (his health has not come down by a twenty-fifth in all that time) breaks away, and nobody can hold him for LOOSE_MS: Brother
+// Osric, who mends himself as fast, stood before him for ever under a full blood moon (owner, 2026-12-27: "He slips past").
+const LOOSE_MS = 6000;
+const loose = (e, tms) => e.looseUntil > tms;
+const outlasting = (e, ms, tms) => {
+  if (!e.outlasts) return false;
+  if (!(e.heldLow - e.hp < e.maxHp * 0.04)) { e.heldLow = e.hp; e.heldFor = 0; return false; }
+  e.heldFor += ms;
+  if (e.heldFor < SLIP_MS) return false;
+  e.heldLow = undefined; e.looseUntil = tms + LOOSE_MS;
+  return true;
+};
 // Whom a hunter (`hunts`: Wren) shoots first: fliers, then whoever heals, raises or shields the rest, then anyone.
 // Last the ones her arrows are wasted on: a wraith with no shield left (steel passes through it) and the neutral sea monsters.
 const huntRank = (e) => (e.neutral || (e.holyOnly && !(e.guard > 0)) ? 0 : e.flying ? 3 : ["healer", "raiser", "prey"].includes(coverClass(e)) ? 2 : 1);
@@ -883,13 +881,13 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     {   // (every ranged band: a foe that walks up to a bowman fights him, as it would any soldier)
       let held = u.targetId ? g.enemies.find((e) => e.id === u.targetId && !e.dead && e.blockedBy === u.id) : null;
       if (held && Math.hypot(held.x - u.x, held.y - u.y) > RANGED_ENGAGE + 10) { releaseEnemy(g, held); held = null; }
-      if (held && slipping(held, st, sdtAll * 1000, true)) { releaseEnemy(g, held); held = null; }
+      if (held && (slipping(held, st, sdtAll * 1000, true) || outlasting(held, sdtAll * 1000, tms))) { releaseEnemy(g, held); held = null; }
       if (!held) {
         u.targetId = null;
         let bd2 = RANGED_ENGAGE;
         for (const e of g.enemies) {
           if (Math.abs(e.x - u.x) >= bd2 || Math.abs(e.y - u.y) >= bd2) continue;   // (nearly everyone: asked first)
-          if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.crush || e.roadBlock || !(e.atk > 0) || slips(e, st, true)) continue;
+          if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.crush || e.roadBlock || !(e.atk > 0) || slips(e, st, true) || loose(e, tms)) continue;
           const dd = Math.hypot(e.x - u.x, e.y - u.y);
           if (dd < bd2) { bd2 = dd; held = e; }
         }
@@ -1320,7 +1318,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         let target = u.targetId ? g.enemies.find((e) => e.id === u.targetId && !e.dead) : null;
         // tight leash: knights break off quickly once a foe leaves the rally circle
         if (target && Math.hypot(target.x - t.rally.x, target.y - t.rally.y) > st.range + 12) { if (target.blockedBy === u.id) releaseEnemy(g, target); target = null; u.targetId = null; }
-        if (target && target.blockedBy === u.id && slipping(target, st, sdtAll * 1000)) { releaseEnemy(g, target); target = null; }
+        if (target && target.blockedBy === u.id && (slipping(target, st, sdtAll * 1000) || outlasting(target, sdtAll * 1000, tms))) { releaseEnemy(g, target); target = null; }
         if (!target && u.targetId) u.targetId = null;
         // A man who had no foe of his own and joined a comrade's fight (below)
         // leaves it the moment a free foe comes into reach: holding the road
@@ -1338,7 +1336,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         if (!target) {
           let best = fightsDead ? freeRisen(inCircle(), tms) : null, bestDist = -1;
           if (!best) for (const e of inCircle()) {
-            if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.net || slips(e, st)) continue;
+            if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.net || slips(e, st) || loose(e, tms)) continue;
             if (e.crush && u.flankOf === e.id && u.flankUntil > tms) continue;   // the ram that just trampled him: he takes its flank instead (below)
             if (e.dist > bestDist) { bestDist = e.dist; best = e; }
           }
@@ -1703,11 +1701,13 @@ const bandsAndBarricades = (g, sdt, tms) => {
       t.layCd = Math.max(0, (t.layCd || 0) - sdt * 1000);
       // `maxCharges` is also the most of his traps that may lie on the road
       // at once (owner, 2026-11-08): a worn-out strip makes room for the next
-      let down = 0;
-      if (g.phase === "combat" && (t.charges || 0) > 0 && t.layCd <= 0) for (const tr of g.traps) if (tr.byTower === t.id) down++;
-      if (g.phase === "combat" && (t.charges || 0) > 0 && t.layCd <= 0 && down < st.maxCharges) {
+      // ...and what he laid before he took his path or final makes way, the oldest first, so the new traps go down at
+      // once (owner, 2026-12-27; a road full of old strips kept them off it till those wore out)
+      let down = 0, old = 0;
+      if (g.phase === "combat" && (t.charges || 0) > 0 && t.layCd <= 0) for (const tr of g.traps) if (tr.byTower === t.id) { down++; if (oldForm(t, tr)) old++; }
+      if (g.phase === "combat" && (t.charges || 0) > 0 && t.layCd <= 0 && down - old < st.maxCharges) {
        // a throw lays `layCount` traps for one charge (the Caltrop Field: three)
-       const throwN = Math.min(st.layCount || 1, st.maxCharges - down);
+       const throwN = Math.min(st.layCount || 1, st.maxCharges - (down - old));
        let laid = 0;
        for (let k = 0; k < throwN; k++) {
         // Density is the smith's whole argument now: he fills his stretch of
@@ -1754,6 +1754,7 @@ const bandsAndBarricades = (g, sdt, tms) => {
             : st.trapHits ? { hitsLeft: st.trapHits, hitsMax: st.trapHits, hit: new Set() }
             : st.trapCatches ? { catchLeft: st.trapCatches, catchMax: st.trapCatches, hit: new Set(), holdId: null, holdUntil: 0, rearmAt: 0 }
             : null;
+          if (down + laid >= st.maxCharges) g.traps.splice(g.traps.findIndex((tr) => tr.byTower === t.id && oldForm(t, tr)), 1);
           g.traps.push({ x: best[0], y: best[1], a: best[2], byTower: t.id, branch: t.branch, rank4: t.rank4, st0: st,
             kind: floats ? "balloon" : (st.trapKind || "spike"), sky: floats, ...strip });
           laid++;
@@ -1950,13 +1951,15 @@ const skyknights = (g, sdt, tms) => {
     }
 };
 
+// a trap its smith laid before he took the path or the final he has now
+const oldForm = (t, tr) => t.branch !== tr.branch || t.rank4 !== tr.rank4;
 const springTraps = (g, sdt, tms, egrid) => {
     for (let ti = g.traps.length - 1; ti >= 0; ti--) {
       const tr = g.traps[ti];
       const owner = g._towerById.get(tr.byTower);
       // a trap stays what it was laid as (`st0`): a smith who has since taken a path or a final, or been sold, does not
       // turn his old strips into ten bombs each. While his form is the same his levels, skills and the Band reach it.
-      const st = owner && owner.branch === tr.branch && owner.rank4 === tr.rank4 ? getStats(owner) : tr.st0;
+      const st = owner && !oldForm(owner, tr) ? getStats(owner) : tr.st0;
       const wantsFly = !!tr.sky || tr.kind === "balloon";
       // Jaws (`trapCatches`: Springworks, Guillotine Gate) bite ONE foe and
       // hold it `root` ms, then spring open and re-set, until they have made
@@ -2055,7 +2058,7 @@ const springTraps = (g, sdt, tms, egrid) => {
         if (e.dead) continue;
         if (full && st.root && !e.boss) e.stunUntil = Math.max(e.stunUntil, tms + st.root);
         if (st.stunAll) e.stunUntil = Math.max(e.stunUntil, tms + st.stunAll);
-        if (st.burn) { e.burnUntil = tms + st.burnDur; e.burnDps = st.burn; e.burnSrc = tr.byTower; }
+        if (st.burn) lightFire(e, st.burn, st.burnDur, tr.byTower, tms);
         if (st.slow) slowFoe(e, st.slow, tms + st.slowDur, tms);
       }
       if (st.caltrops) g.grounds.push({ src: tr.byTower, x: tr.x, y: tr.y, r: 40, dps: 0, slowPct: st.caltropSlow || 0.35, until: tms + st.caltrops, kind: "caltrops" });
@@ -2063,15 +2066,23 @@ const springTraps = (g, sdt, tms, egrid) => {
 };
 
 // Fire, poison and burning ground: what they take off one foe this tick. `spread`: the foes not alight, for the fires that
-// leap (burnSpread), gathered when the first such fire is met this tick.
+// leap (Wildheart Pyre), gathered when the first such fire is met this tick.
 const smoulder = (g, e, sdt, tms, spread) => {
   if (e.burnUntil > tms) {
+    // each fire on it, the hottest whole and the next ones for less (fire.js FIRE_SHARE)
     // (WX.fire: the storm's rain douses every burn, weather.js)
-    dealDamage(g, e, scorch(e, e.burnDps) * WX.fire * sdt, "magic", false, true, e.burnSrc);
+    let leap = null, n = 0;
+    for (const f of e.fires) {
+      if (!(f.until > tms)) continue;
+      if (f.leaps && !leap) leap = f;
+      dealDamage(g, e, scorch(e, f.dps * FIRE_SHARE[n++]) * WX.fire * sdt, "magic", false, true, f.src);
+      if (e.dead) break;
+    }
     // (and goes out faster in the rain: WX.burnOut)
-    if (WX.burnOut > 1) { e.burnUntil -= sdt * 1000 * (WX.burnOut - 1); if (spread.cold && !(e.burnUntil > tms)) spread.cold.push(e); }
-    // Wildheart Pyre / Hellburner: flames leap from burning foes to nearby unburned ones
-    if (e.burnSpread) {
+    if (WX.burnOut > 1) { douse(e, sdt * 1000 * (WX.burnOut - 1)); if (spread.cold && !(e.burnUntil > tms)) spread.cold.push(e); }
+    // Wildheart Pyre / Hellburner: flames leap from burning foes to nearby unburned ones (the fire that leaps goes on
+    // leaping only as long as it burns itself: another hall's plain one beside it stays put)
+    if (leap) {
       const cold = spread.cold ||= [];
       for (; spread.at < g.enemies.length; spread.at++) { const o = g.enemies[spread.at]; if (!o.dead && !(o.burnUntil > tms)) cold.push(o); }   // (and whoever has risen or been tolled up since)
       let keep = 0;
@@ -2079,14 +2090,12 @@ const smoulder = (g, e, sdt, tms, spread) => {
         const e2 = cold[k];
         if (e2.dead || e2.burnUntil > tms) continue;
         if (e2 !== e && within(e2.x - e.x, e2.y - e.y, 40)) {
-          e2.burnUntil = tms + 1300;
-          e2.burnDps = e.burnDps * 0.6;
-          e2.burnSrc = e.burnSrc;          // the hall that lit it keeps the credit
+          lightFire(e2, leap.dps * 0.6, 1300, leap.src, tms);   // the hall that lit it keeps the credit
         } else cold[keep++] = e2;
       }
       cold.length = keep;
     }
-  } else if (e.burnSpread) e.burnSpread = false;   // (the leaping goes out with the fire that had it: a plain burn after it stays put)
+  }
   if (!e.dead && e.poisonUntil > tms) dealDamage(g, e, e.poisonDps * sdt, "magic", false, true, e.poisonSrc, false, g._towerById?.get(e.poisonSrc)?.kind === "assassin");
   // Lava and burning ground scorch anyone standing in them. Plague
   // ground is the dead's own filth — it only troubles the living knights.
@@ -2104,7 +2113,7 @@ const moveFoes = (g, sdt, tms) => {
     const hosts = unitHosts(g);   // (who is on the field doesn't change while the foes move)
     for (const e of g.enemies) {
       if (e.dead || e.ship || e.sea) continue;    // (a longship sails by rime.js, a sea monster swims by serpent.js, not the road)
-      settleSlow(e, tms);
+      settleSlow(e, tms); settleMark(e, tms);
       if (e.regen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.regen * sdt);
       // the blood moon mends the undead (engine/weather.js g.moonMend), never while they burn
       if (g.moonMend && e.hp < e.maxHp && !e.neutral && !(e.burnUntil > tms) && (e.revived || e.haunts || ENEMIES[e.type]?.faction === "hollow"))
@@ -2330,7 +2339,8 @@ const moveFoes = (g, sdt, tms) => {
       if (e.airAtk) { if (held) e.airWas = true; else if (e.airWas) { e.airWas = false; e.face = e.walkFace || e.face; } else e.walkFace = e.face; }
       // Crossbowmen: they shoot your knights from outside sword reach and
       // never break stride to do it. Nothing blocks this — only killing them.
-      if (e.rangedAtk && !stunned) {
+      // (nobody shoots, stands off or claws while he is still climbing out of the ground, where nothing can touch him: owner, 2026-12-27)
+      if (e.rangedAtk && !stunned && !rising) {
         e.rangedCd -= sdt * 1000 * floodFoe(e);
         {
           let mark = null, markTower = null, bd = e.rangedRange, grip = false;
@@ -2393,7 +2403,7 @@ const moveFoes = (g, sdt, tms) => {
       }
       // A standoff foe (the necromancer, the Aegis Magister) never shoots: it keeps `standOff`
       // away from any soldier or hero, letting its dead / its column do the fighting
-      if (e.standOff && !e.rangedAtk && !stunned) {
+      if (e.standOff && !e.rangedAtk && !stunned && !rising) {
         let near = false;
         for (const t of hosts) {
           if (t.kind === "assassin") continue;   // (nor does he hang back from one)
@@ -2408,11 +2418,11 @@ const moveFoes = (g, sdt, tms) => {
         if (near && columnSpent(g, e)) near = false;
         e.aiming = near;
       }
-      if ((!e.rangedAtk && !e.standOff) || stunned) e.aiming = false;
+      if ((!e.rangedAtk && !e.standOff) || stunned || rising) e.aiming = false;
       // Wraiths bunch up: any soldier within reach draws every wraith that
       // passes, and they all claw at it at once (no blocker is needed, so one
       // knight can be swarmed by many — and each one it kills raises another)
-      if (e.swarms && !stunned && !held) {
+      if (e.swarms && !stunned && !held && !rising) {
         let prey = null, host = null, pd = e.swarms;
         for (const t of hosts) for (const u of t.units) {
           // (never a River Watch boat: owner, 2026-11-20, wraiths swooped on the skiffs)
@@ -2443,6 +2453,7 @@ const moveFoes = (g, sdt, tms) => {
       } else if (e.swarms) e.clawing = false;
       if (e.dist >= TOTAL_LEN - LEAK_BACK) {
         e.dead = true;
+        e.splits = false;   // it costs what its card says: nothing falls out of it at the gate (owner, 2026-12-27)
         const dmgC = e.castleDmg || 1;
         // the sandbox's unbreakable castle counts the blow but keeps its walls
         if (!SANDBOX?.invincible) g.lives -= dmgC;
@@ -2932,12 +2943,12 @@ const riverWatches = (g, sdt, tms) => {
           if (e2.dead || (e2.flying && e2 !== mark)) continue;
           const dd = Math.hypot(e2.x - mark.x, e2.y - mark.y);
           if (dd > (st.splash || 1)) continue;
-          if (st.burn) { e2.burnUntil = tms + st.burnDur; e2.burnDps = st.burn; e2.burnSrc = t.id; }
+          if (st.burn) lightFire(e2, st.burn, st.burnDur, t.id, tms);
           if (st.stun && Math.random() < st.stun) e2.stunUntil = Math.max(e2.stunUntil || 0, tms + st.stunDur);
         }
         if (!mark.dead) {
           if (st.slow) slowFoe(mark, st.slow, tms + st.slowDur, tms);
-          if (st.burn && !st.splash) { mark.burnUntil = tms + st.burnDur; mark.burnDps = st.burn; mark.burnSrc = t.id; }
+          if (st.burn && !st.splash) lightFire(mark, st.burn, st.burnDur, t.id, tms);
         }
         if (st.poolDps && !mark.flying) g.grounds.push({ src: t.id, x: mark.x, y: mark.y, r: st.poolR || 30, dps: st.poolDps, until: tms + (st.poolDur || 2600), kind: "lava" });
       });
@@ -3077,7 +3088,7 @@ const fireHalls = (g, sdt, tms) => {
           dealDamage(g, tgt, st.dps * t.ramp * sdt, "magic", false, true, t.id);
           if (!tgt.dead) {
             if (st.beamSlow) slowFoe(tgt, atMax && st.wellRoot ? 0.95 : st.beamSlow, tms + 200, tms);
-            if (atMax && st.igniteBurn) { tgt.burnUntil = tms + st.igniteDur; tgt.burnDps = st.igniteBurn; tgt.burnSrc = t.id; }
+            if (atMax && st.igniteBurn) lightFire(tgt, st.igniteBurn, st.igniteDur, t.id, tms);
           }
           if (atMax && st.beamSplash) {
             for (const e of g.enemies) {
@@ -3221,11 +3232,7 @@ const fireHalls = (g, sdt, tms) => {
             if (e.dead || (e.flying && !(st.scorchHaunts && e.haunts))) continue;
             if (Math.hypot(e.x - t.x, e.y - t.y) > st.range) continue;
             dealDamage(g, e, scorch(e, soak(e, st.dmg)), st.dtype, false, false, t.id);
-            if (!e.dead && st.burn) {
-              e.burnUntil = tms + st.burnDur;
-              e.burnDps = st.burn; e.burnSrc = t.id;   // (whoever lights a burn signs it: the burn tick pays the kill, and the hall's XP, to burnSrc)
-              if (st.burnSpread) e.burnSpread = true;
-            }
+            if (!e.dead && st.burn) lightFire(e, st.burn, st.burnDur, t.id, tms, !!st.burnSpread);   // (whoever lights a fire signs it: the kill, and the hall's XP, are paid to him)
           }
         } else {
           // a full ring of spikes, the whole ring rotating a little each volley
@@ -3382,7 +3389,7 @@ const rollLogs = (g, sdt, tms) => {
           if (!e.dead) {
             if (lg.stun && !e.immStun) e.stunUntil = Math.max(e.stunUntil, tms + lg.stun);
             if (lg.slow && !e.immSlow) slowFoe(e, lg.slow, tms + lg.slowDur, tms);
-            if (lg.burn) { e.burnUntil = tms + lg.burnDur; e.burnDps = lg.burn; e.burnSrc = lg.src; }
+            if (lg.burn) lightFire(e, lg.burn, lg.burnDur, lg.src, tms);
           }
           // every body it crushes costs it momentum; spent, it stops dead
           lg.mom -= lg.drag;
@@ -3540,7 +3547,7 @@ const flyShots = (g, sdt, tms) => {
               const tms = g.time * 1000;
               dealDamage(g, e, (p.burn && p.dtype === "magic" ? e.fireBane || 1 : 1) * (e.id === p.targetId ? 1 : e.blubber || 1) * p.dmg * (1 - 0.55 * (dd / p.splash)), p.dtype, p.pierce, false, p.src);
               if (e.dead) return;
-              if (p.burn) { e.burnUntil = tms + p.burnDur; e.burnDps = p.burn; e.burnSrc = p.src; if (p.burnSpreads) e.burnSpread = true; }
+              if (p.burn) lightFire(e, p.burn, p.burnDur, p.src, tms, !!p.burnSpreads);
               if (p.slow) slowFoe(e, p.slow, tms + p.slowDur, tms);
               // the Bombard Yard's blast cracks armor open (brittle, as Permafrost's)
               if (p.crack) {
@@ -3581,8 +3588,7 @@ const flyShots = (g, sdt, tms) => {
             // blue pip off and marks the foe, so every blow lands `amp` harder for `ms`; it strikes after
             if (p.breaker) {
               if (target.guard > 0) { target.guard = 0; target.guardFlash = tms + 300; g.effects.push({ type: "flash", x: target.x, y: target.y - 6, ttl: 300 }); }
-              target.markAmp = Math.max(target.markUntil > tms ? target.markAmp || 0 : 0, p.breaker.amp);
-              target.markUntil = Math.max(target.markUntil || 0, tms + p.breaker.ms);
+              markFoe(target, p.breaker.amp, p.breaker.ms, tms);
             }
             dealDamage(g, target, p.dmg, p.dtype, p.pierce, false, p.src);
             // Wren's arrows mark whoever they strike (Heartseeker harder and longer): every blow after lands harder
@@ -3863,10 +3869,8 @@ export function updateGame(g, dt) {
       // (a neutral sea monster only while it holds one of ours, as every hall ranks them)
       for (const e of g.enemies) if (!e.dead && !(e.neutral && !e.menacing) && (!big || e.hp > big.hp)) big = e;
       if (big) {
-        const live = big.markUntil > tms;
-        big.markAmp = Math.max(live ? big.markAmp : 0, st.mark);
-        big.markShredAmt = Math.max(live ? big.markShredAmt : 0, st.markShred || 0);
-        big.markUntil = Math.max(big.markUntil, tms + 400);
+        markFoe(big, st.mark, 400, tms);
+        shredFoe(big, st.markShred, 400, tms);
       }
       break;
     }

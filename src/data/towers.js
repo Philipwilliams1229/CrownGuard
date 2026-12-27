@@ -348,7 +348,7 @@ export const TOWERS = {
       b: {
         name: "Moon Prism", cost: 455, stats: { dps: 70, range: 93, rampMax: 3.5, rampTime: 2800, beamSlow: 0.3, rate: 0 }, desc: "Cold light: the held foe wades against it, slowed the whole while.",
         rank4: {
-          a: { name: "Gravity Well", cost: 1020, stats: { dps: 74, range: 99, rampMax: 3.5, rampTime: 2600, beamSlow: 0.35, wellRoot: true, rate: 0 }, desc: "At full focus the beam becomes a fist: the victim STOPS, pinned in the light. Yes — even him." },
+          a: { name: "Gravity Well", cost: 1020, stats: { dps: 74, range: 99, rampMax: 3.5, rampTime: 2600, beamSlow: 0.35, wellRoot: true, rate: 0 }, desc: "At full focus the beam becomes a fist: the victim STOPS. Only foes immune to slowing walk on." },
           b: { name: "Eclipse", cost: 1020, stats: { dps: 66, range: 98, rampMax: 3.5, rampTime: 2800, beamSlow: 0.3, beams: 2, rate: 0 }, desc: "Two beams, sun and shadow — a second foe held at half focus." },
         },
       },

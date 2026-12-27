@@ -130,4 +130,57 @@ board();
     run(g, 40, (q, at) => { if (at >= next) { next += 0.5; all.push(foe(g, "goblin", D() - 130, { hp: 1e7, maxHp: 1e7, speed: 60, atk: 0, lane: [-21, 0, 21][Math.floor(Math.random() * 3)] })); } if (t.cd > cd + 100) volleys++; cd = t.cd; g.enemies = g.enemies.filter((e) => e.dist < D() + 150); }, dt); for (const e of all) h += 1e7 - e.hp; } return h / volleys; };
   const one = harm(1 / 75), k = harm(2 / 75) / one - 1, q = harm(0.056) / one - 1; ok("a Steel Tempest's volley does the same harm at every speed", Math.abs(k) < 0.025 && Math.abs(q) < 0.05, `against 1x, ${(k * 100).toFixed(1)}% at 2x and 4x, ${(q * 100).toFixed(1)}% at 4x on a phone gone slow (56 ms a tick)`);
 }
+// ---- the owner's answers of 2026-12-27 (art/briefs/speed-pass-2026-12-27.md) ----
+board();
+{ // ---- fires from different halls add up: whole, half, a quarter ----
+  const burn = (...branches) => { seed(1); const g = game(), e = foe(g, "goblin", D()); for (const [i, b] of branches.entries()) hall(g, "wizard", D() + i * 34 - 34, i % 2 ? 55 : -55, ...b); run(g, 4);
+    g.towers = []; g.projectiles = []; g.grounds = []; run(g, 0.7); const a = e.hp; run(g, 0.5); return (a - e.hp) * 2; };
+  const P1 = ["a"], one = burn(P1), two = burn(P1, P1), three = burn(P1, P1, P1), four = burn(P1, P1, P1, P1), mix = burn(P1, ["a", "a"]);
+  const near = (v, w) => Math.abs(v - w) < 0.25; ok("fires of two, three and four Pyromancers burn at 1.5, 1.75 and 1.75 of one", near(one, 8) && near(two, 12) && near(three, 14) && near(four, 14), [one, two, three, four].map((v) => v.toFixed(1)).join(", ") + " a second");
+  ok("   the hottest fire burns whole, whichever landed last", near(mix, 9 + 4), `${mix.toFixed(1)} a second under an Inferno Throne and a Pyromancer`);
+}
+{ // ---- a weaker mark never stretches a stronger one ----
+  const g = game({ castle: { ...emptyWorks(), ballista: 3 } }), e = foe(g, "goblin", P.TOTAL_LEN - 80, { guard: 1 }); e.markAmp = 0.3; let hit = null, after = null, both = null;
+  run(g, 14, (q, at) => { if (hit == null) e.markUntil = q.time * 1000 + 700; if (hit == null && e.guard === 0) { hit = at; both = e.markAmp; } if (hit != null && after == null && at > hit + 1.2) after = e.markUntil > q.time * 1000 ? e.markAmp : 0; });
+  ok("a strong mark runs its own time, then the weaker one takes over", both === 0.3 && after === 0.25, `a 30% mark with 0.7 s to go, struck by a 25% one: ${both}, then ${after} a second later`);
+}
+{ // ---- a foe still climbing out of the ground harms nobody ----
+  for (const type of ["bonearcher", "wraith"]) { const g = game(), t = hall(g, "knight", D(), 45, null, null, 1); run(g, 4); const u = t.units[0], full = u.hp;
+    const e = foe(g, type, D(), { x: u.x, y: u.y, speed: 60 }); climbing(g, e, 3000); e.riseX = u.x; e.riseY = u.y; let low = full; run(g, 2.9, () => { for (const m of t.units) low = Math.min(low, m.hp); }); run(g, 6, () => { for (const m of t.units) low = Math.min(low, m.hp); }); const later = low;
+    const g2 = game(), t2 = hall(g2, "knight", D(), 45, null, null, 1); run(g2, 4); const v = t2.units[0], e2 = foe(g2, type, D(), { x: v.x, y: v.y }); climbing(g2, e2, 3000); e2.riseX = v.x; e2.riseY = v.y; let l2 = 1e9; run(g2, 2.9, () => { for (const m of t2.units) l2 = Math.min(l2, m.hp); });
+    ok(`a ${type} still climbing out strikes no one, and does once it is up`, l2 >= full && later < full, `${(full - l2).toFixed(0)} taken in its 3 s in the ground, ${(full - later).toFixed(0)} after`); }
+}
+{ // ---- what gets through the gate costs what its card says ----
+  const cost = (type) => { const g = game({ lives: 100 }); foe(g, type, P.TOTAL_LEN - 60, { speed: 60, flying: false }); run(g, 8); return 100 - g.lives; };
+  const seen = ["amalgam", "gryphonmarshal", "shieldmaiden", "cavalier"].map((t) => [t, cost(t)]); const { ENEMIES } = await I("data/enemies.js");
+  ok("a foe that gets through costs its own hearts once", seen.every(([t, c]) => c === (ENEMIES[t].castleDmg || 1)), seen.map(([t, c]) => `${t} ${c} of ${ENEMIES[t].castleDmg || 1}`).join(", "));
+}
+{ // ---- the early horn ----
+  const pay = (left) => { const g = game({ phase: "build", gold: 0, buildUntil: 100 + left, spawnQueue: [] }); A.startWave(g); return g.gold; };
+  ok("the early horn pays two gold a second, 50 at most", pay(30) === 50 && pay(10) === 20 && pay(0) === 0, `30 s early ${pay(30)}, 10 s ${pay(10)}, on time ${pay(0)}`);
+}
+{ // ---- a smith's new traps take the place of his old form's ----
+  const g = game(), t = hall(g, "trapsmith", D(), 45); run(g, 60); const before = g.traps.length; t.branch = "a"; t._st = null; run(g, 25); const now = g.traps.filter((x) => x.branch === "a").length, most = T.getStats(t).maxCharges;
+  ok("a smith who takes a path lays his new traps over his old ones", before >= 10 && now >= 3 && g.traps.length <= Math.max(before, most), `${before} old ones down, 25 s later ${now} new and ${g.traps.length - now} old (his most: ${most})`);
+}
+{ // ---- the skill trees reach the Skyknight and the Log Roller ----
+  const PF = await I("data/profile.js"), { SKILLS } = await I("data/skills.js"), form = (kind, b, r) => ({ ...T.getStats(Object.assign(T.makeTower(kind, 0, 0), { level: 3, branch: b, rank4: r })) });
+  const forms = () => [form("falconry", "a", "a"), form("catapult", "b"), form("catapult", "b", "b")], bare = forms();
+  const m = PF.recomputePerks({ perks: Object.fromEntries(["falconry", "catapult"].map((k) => [k, Object.fromEntries(SKILLS[k].nodes.map((n) => [n.id, 3]))])) }), full = forms(); PF.recomputePerks({ perks: {} });
+  const k = (i, f) => +(full[i][f] / bare[i][f]).toFixed(3), is = (i, f, w) => Math.abs(k(i, f) - w) < 0.002;
+  ok("the skill trees reach the Skyknight's eagle and the Log Roller's logs", is(0, "eagleDmg", m.falconry.dmg) && is(0, "groundDmg", m.falconry.dmg) && is(0, "eagleRate", m.falconry.rate) && is(1, "logDmg", m.catapult.dmg) && is(1, "logDrag", 1 / m.catapult.range) && is(1, "logWidth", m.catapult.splash) && is(2, "logBlast", m.catapult.splash),
+    `with both trees full: eagle x${k(0, "eagleDmg")}, its clock x${k(0, "eagleRate")}; log x${k(1, "logDmg")}, momentum lost x${k(1, "logDrag")}, width x${k(1, "logWidth")}, keg's blast x${k(2, "logBlast")}`);
+}
+{ // ---- the Head Necromancer does not stand before Brother Osric for ever ----
+  board("bellmarsh", "hollow", { kind: "bloodmoon", whole: true }); seed(2); const g = game({ spawnQueue: [{ type: "goblin", at: 1e9, mult: 1 }] }); run(g, 60); A.fieldHero(g, "osric", 10, ...P.posAt(D())); run(g, 0.2);
+  const e = U.spawnAt(g, "headnecro", 6, D() - 40, g.time * 1000); e.summonEvery = 0; e.raiseEvery = 0; let at = 0, held = 0; for (; at < 240 && !e.dead && e.dist < D() + 140; at += 1 / 60) { U.updateGame(g, 1 / 60); if (e.blockedBy != null) held = at; }
+  ok("Brother Osric alone does not hold the Head Necromancer for ever under a full moon", g.moonUp && (e.dead || e.dist >= D() + 140), `${g.moonUp ? "full moon" : "NO MOON"}; ${at >= 240 ? "still held after 240 s" : `${e.dead ? "dead" : "past him"} after ${at.toFixed(0)} s, ${Math.round(100 * e.hp / e.maxHp)}% of his health left`}`);
+}
+{ // ---- the sea's monsters, in Free Play ----
+  board("rimeriver", "rime"); seed(1); const fire = game({ spawnQueue: [{ type: "goblin", at: 1e9, mult: 1 }] }); for (let x = 60; x < W - 120 && fire.towers.length < 3; x += 12) for (let y = 60; y < H - 60 && fire.towers.length < 3; y += 12) if (A.buildableAt(fire, x, y, "riverwatch")) fire.towers.push(T.makeTower("riverwatch", x, y, 3, "b", 1000, null));
+  run(fire, 1); const s = U.spawnAt(fire, "seaserpent", 1, 0, fire.time * 1000); s.hp = s.maxHp = 1e6; let lit = 0, struck = 0; run(fire, 60, (q) => { if (s.burnUntil > q.time * 1000) lit++; struck = s.maxHp - s.hp; });
+  ok("a sea serpent struck by a Fireship never catches fire", fire.towers.length > 0 && struck > 0 && lit === 0, `${struck.toFixed(0)} harm taken, ${lit} frames alight`);
+  const k = game({ phase: "build", spawnQueue: [], wave: 3 }); const SB = await I("engine/sandboxTools.js"); SB.sandboxSpawn(k, "kraken", 1); run(k, 200); const live = k.enemies.find((e) => e.type === "kraken" && !e.dead);
+  ok("a Kraken called up in Free Play stays till it is killed", !!live && k.phase === "combat", live ? "still there after 200 s" : "gone within 200 s"); if (live) live.hp = 0, live.dead = true; for (const e of k.enemies) e.dead = true; run(k, 3); ok("   and the fight ends when it is", k.phase !== "combat", `phase ${k.phase}`);
+}
 console.log(fails ? `${fails} BROKEN` : "every rule holds"); process.exit(fails ? 1 : 0);

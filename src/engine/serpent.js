@@ -398,7 +398,12 @@ const krakenTick = (g, e, d, ms, tms) => {
   if (K.phase === "swim") {
     if (!stunned) K.q = swimOn(g, e, R, K.q, e.speed, ms);
     if (R.kind === "sea") [e.x, e.y] = krakenAt(R, K.q);
-    if (atEnd(R, K.q)) { tally(g, "krakenLeft"); leave(g, e, null); return; }
+    if (atEnd(R, K.q)) {
+      // (called up in Free Play with no wave on, it turns at the water's end and swims back, till it is killed or the
+      // field swept: owner, 2026-12-27)
+      if (g.summonFight) { [R.q0, R.end] = [R.end, R.q0]; R.dir *= -1; return; }
+      tally(g, "krakenLeft"); leave(g, e, null); return;
+    }
     K.cd -= ms;
     // it surfaces only where a tentacle could reach a creature (looked for a
     // few times a second, not every frame)

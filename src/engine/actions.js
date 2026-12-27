@@ -17,6 +17,7 @@ import { cragBlocks } from "../data/gatecrag.js";
 import { barrowBlocks } from "../data/barrowgate.js";
 import { waveSpec, waveHpMult, victoryWave, CROWD_WEIGHT } from "../data/waves.js";
 import { ENEMIES, RISE_ONLY_IN_MOON } from "../data/enemies.js";
+import { settleMark } from "./mark.js";
 import { makeTower, syncUnits, getStats, bowPosts, powderCrew, knowHalls, isRising } from "./towers.js";
 import { nextId } from "./ids.js";
 import { recordFavored, favoredFor } from "../data/profile.js";
@@ -158,12 +159,16 @@ export const takeSnapshot = (g) => {
   s.weather = keepWeather(g);
   return s;
 };
+// What blowing the horn `sec` seconds early pays: two gold a second, 50 at most (owner, 2026-12-27: "Make it 50"; it was
+// one a second, 25 at most). The wave button reads it too.
+export const EARLY_MOST = 50;
+export const earlyPay = (sec) => Math.min(EARLY_MOST, 2 * Math.ceil(Math.max(0, sec)));
 export const startWave = (g) => {
   if (!g || g.phase !== "build") return;
   g.snapshot = takeSnapshot(g);
   if (g.buildUntil != null) {
     const rem = Math.max(0, g.buildUntil - g.time);
-    const bonus = Math.min(25, Math.ceil(rem * 1.0));
+    const bonus = earlyPay(rem);
     if (bonus > 0) {
       g.gold += bonus;
       if (g.run) g.run.goldEarned += bonus;
@@ -539,10 +544,11 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
   if (e.holyOnly && !holy && dtype !== "magic") return;
   const tmsD = g.time * 1000;
   // a falconer's mark: everything hits the marked harder
+  if (e.mark2Until > tmsD) settleMark(e, tmsD);
   if (e.markUntil > tmsD) dmg *= 1 + (e.markAmp || 0);
   // a marshal's banner hardens everything marching under it; marks and
   // alchemy strip it back off
-  const shred = (e.markUntil > tmsD ? e.markShredAmt || 0 : 0) + (e.shredAura || 0);
+  const shred = (e.shredUntil > tmsD ? e.markShredAmt || 0 : 0) + (e.shredAura || 0);
   const armor = Math.min(0.85, Math.max(0, e.armor - shred + (e.bannerArmor || 0)));
   if (dtype === "phys" && !pierce) dmg *= 1 - armor;
   // rune wards: magic fizzles against warded foes

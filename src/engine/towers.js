@@ -20,6 +20,8 @@ const PERK_STATS = ["dmg", "range", "hp", "splash", "slow", "heal", "rate", "inc
 
 // Fold the player's permanent upgrades for this tower kind into its stats.
 const BOW_PERK = [["bowDmg", "dmg"], ["bowHp", "hp"], ["bowRange", "range"], ["bowRate", "rate"]];
+const FORM_PERK = [["eagleDmg", "dmg"], ["groundDmg", "dmg"], ["eagleRate", "rate"], ["groundRate", "rate"],
+  ["logDmg", "dmg"], ["logBlastDmg", "dmg"], ["logDrag", "range"], ["logWidth", "splash"], ["logBlast", "splash"]];
 const withPerks = (kind, st) => {
   const mods = PERK_MODS[kind];
   if (!mods) return st;
@@ -37,6 +39,10 @@ const withPerks = (kind, st) => {
   // Warden's nova and Absolute Zero's cold, "+5% aura reach" (Longer Ledgers) the Transmuter's aura
   if (kind === "support" && mods.dmg) { if (st.nova) st.nova *= mods.dmg; if (st.colddps) st.colddps *= mods.dmg; }
   if (kind === "goldworks" && mods.range && st.auraRange) st.auraRange *= mods.range;
+  // two finals fight with numbers of their own: a Falconry's perks reach the Skyknight's eagle, a Catapult's the Log
+  // Roller's logs (owner, 2026-12-27; those ranks did nothing). A log has no reach or blast to lengthen, so "+5% range"
+  // is momentum (it loses that much less to each body, and rolls further through a crowd) and "+5% blast radius" its width.
+  for (const [ok, k] of FORM_PERK) if (mods[k] != null && st[ok] != null) st[ok] = ok === "logDrag" ? st[ok] / mods[k] : st[ok] * mods[k];
   // the Crossbow Company's bowmen are soldiers of the hall: the same perks
   // (damage, health, reach, pace) reach their numbers too
   for (const [bk, k] of BOW_PERK) if (mods[k] != null && st[bk] != null) st[bk] = st[bk] * mods[k];

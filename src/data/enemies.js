@@ -36,6 +36,8 @@
 //   summonAhead    its summoned foes rise in front of it, not behind
 //   swarms         bunches up: stops beside any friendly soldier within this reach
 //                  and claws at it, however many are already on him
+//   outlasts       held 22 s without losing a twenty-fifth of its health, it breaks away and
+//                  nobody can hold it for 6 s (update.js `outlasting`)
 //   haunts         flies, but knights can still reach out and fight it
 //   banner*        it buffs the speed and armor of everything around it
 //   summon*        it conjures fresh enemies onto the road as it walks (summonFirst: ms to
@@ -395,6 +397,7 @@ export const ENEMIES = {
     // the drain: a beam at a soldier from outside sword reach, every drop of it healing him
     rangedAtk: 26, rangedRange: 120, rangedRate: 1400, drain: 1,
     moonMend: 0.2,   // (as his king's)
+    outlasts: true,   // (held with nothing to show for it, he breaks away: update.js)
     note: "The Hollow King's bone priest. Every few seconds he drags sixteen Risen up out of the road in front of him, and from outside sword reach his beam drains your soldiers, every drop of it healing him. Three shields only steel can break, nearly half your magic drowns in him, and stuns break on him.",
   },
 
