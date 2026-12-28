@@ -55,7 +55,7 @@ const CLOCK = (c) => { const v = c.v - 4.6, r = Math.hypot(c.u, v); if (r > 4.6)
 // WALL ENDS: LAND's two points round y 0. South: tower(1)'s middle. North: the BACK corner of the gate's body (local -(HALF + PIER), about -30), never the tower itself: a wall run to the tower would cross the tunnel.  What stood nearer than the gate allows is not moved piece by piece: `warp` slides the whole
 //   town north of the gate up by NS and everything south of it down by SS (unwarp is its way back, for the ground's own maths), and the strip between, SQUARE, lies flat at the road's level.
 // CREWS: bowmen at (+-17, -10, DECK + 2.4), ballistae on the towers' middles.   PASS (foes walk through): 1 the opening itself, the arch's curve on y 0 closed along the foot line, with the floor before it; 2 the north tower's
-//   face up to a troll's head (lower toward the left, where the board's own trees may stand before it), as far right as the north lane is still outside the arch (x where the foot line crosses gy - 21).  All of them come out of g.p, so they follow any new TURN or MID.
+//   face up to a giant's head (so no scenery may stand in that tower's box, and its torch hangs above the heads), as far right as the north lane is still outside the arch (x where the foot line crosses gy - 21).  All of them come out of g.p, so they follow any new TURN or MID.
 const GATE = { TURN: 56, MID: [773, 0], ROAD: 33, PIER: 20, BACK: 10, SPRING: 18, RISE: 50, RING: 7.5, DECK: 84, DEEP: 48, NT: [16, 97], ST: [16.5, 103], NS: 26, SS: 14, SQUARE: 40 };
 GATE.HALF = GATE.ROAD / (Math.sin(GATE.TURN * Math.PI / 180) * Math.sin(42 * Math.PI / 180));
 const warp = (y) => (y < 0 ? y - GATE.NS : y + GATE.SS), unwarp = (y) => (y < -GATE.NS ? y + GATE.NS : y > GATE.SS ? y - GATE.SS : 0);
@@ -177,7 +177,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
     const k = g.at(0, -28, DECK + 2.4); k.box(0, 0, 0, 50, 18, 13, { ...stone, sw: 7, sh: 4, feat: [-15, -5, 5, 15].map((u) => ({ on: "s", u, v: 4.5, w: 3.4, h: 6, kind: "window", arch: true, frame: 0.8 })).concat({ on: "e", u: 0, v: 3.5, w: 3.6, h: 7, kind: "window", arch: true, frame: 0.9 }) }); k.box(0, 0, 13, 52, 20, 1.2, cap); k.gable(0, 0, 14.2, 53, 22, 19, { mat: "t4slate", whole: 1, pal: "blue", th: 2.4, gmat: "t4wall" }); k.box(0, 0, 32.8, 53, 1, 1.2, { mat: "gold" }); for (const x of [-26.5, 26.5]) k.ball(x, 0, 34.6, 1.1, 1.1, 1.7, { mat: "gold" });
     // the crown's shield on the keystone
     g.box(0, 2.4, GATE.SPRING + GATE.RISE - 3.5, 17, 1.4, 15, { mat: SHIELD, noshadow: true });
-    torches.push(g.p(-HALF - Rg - 2, 2.5, 26), S.at(tower(1).ox, tower(1).oy * sn, -8).p(0, ST[0] + 1, 34)); flags.push([...k.p(0, 0, 35), "pennant"]);
+    torches.push(g.p(-HALF - Rg - 2, 2.5, 66), S.at(tower(1).ox, tower(1).oy * sn, -8).p(0, ST[0] + 1, 34)); flags.push([...k.p(0, 0, 35), "pennant"]);
     bow.unshift([S, g, -17, -10, DECK + 2.4], [S, g, 17, -10, DECK + 2.4]); bal.push([S, tower(-1), 0, 1, zs[0]], [S, tower(1), 0, 1, zs[1]]);
     // the horde's work: corners out of the towers and the walk, the chamber's roof holed; the opening itself always stays clear
     const n = tower(-1), q = tower(1), R1 = NT[0], R2 = ST[0]; if (tier) { bt(n, -6, R1, NT[1] + 2, 7); bt(g, -34, 0, DECK + 4, 5); bt(q, -4, R2 + 1, ST[1] + 2, 7); }
@@ -185,7 +185,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
     if (tier > 2) { bt(n, -9, R1 - 4, NT[1] - 4, 12); bt(n, 2, R1, 16, 7); bt(q, -2, R2, ST[1] * 0.34, 8); bt(k, -15, 4, 24, 9); bt(g, -20, 0, DECK + 3, 6); }
     // foes walk through
     const lane = footX(-21), arc = []; for (let i = 0; i <= 24; i++) { const x = -HALF + (i / 24) * 2 * HALF; arc.push(g.p(x, 0, i === 0 || i === 24 ? GATE.SPRING - 1 : archZ(x))); } const N = g.p(-HALF, 0, 0), E = g.p(HALF, 0, 0);
-    return [[[N[0] - 16, gy - 36], N, ...arc, E, [E[0] - 4, E[1] - 3], [E[0] - 14, gy + 37], [N[0] - 16, gy + 37]], [[N[0] - 40, gy - 31], [lane, gy - 31], [lane, gy - 72], [752, gy - 72], [752, gy - 58], [N[0] - 40, gy - 58]]];
+    return [[[N[0] - 16, gy - 36], N, ...arc, E, [E[0] - 4, E[1] - 3], [E[0] - 14, gy + 37], [N[0] - 16, gy + 37]], [[N[0] - 40, gy - 31], [lane, gy - 31], [lane, gy - 98], [N[0] - 40, gy - 98]]];
   };
   const pass = spanGate();
   // ---- landmarks ----
@@ -268,7 +268,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
 const ROAD0 = PAL.t4road.map((c) => [...c]);
 const build = (gy, tier, ya, yb) => {
   // lab only: the board's own trees and tufts that grow where the gate now stands are felled (in the game, the realm's decor would keep clear of the gate's footprint)
-  for (let i = DECOR.length - 1; i >= 0; i--) { const d = DECOR[i]; if (d.x > footX(d.y - gy) - 28 && d.x > 722 && Math.abs(d.y - gy) < 62) DECOR.splice(i, 1); }
+  for (let i = DECOR.length - 1; i >= 0; i--) { const d = DECOR[i]; if (d.x > footX(d.y - gy) - 28 && d.x > 722 && Math.abs(d.y - gy) < 62 || d.x > 712 && d.y < gy - 34 && d.y > gy - 100) DECOR.splice(i, 1); }
   const w = DAY.on ? DAY.warm : 0, sun = DAY.on ? [1, 3, 5].map((q) => parseInt(DAY.col.slice(q, q + 2), 16) / 255) : [1, 1, 1]; PAL.t4road.forEach((c, i) => { for (let m = 0; m < 3; m++) c[m] = Math.min(255, ROAD0[i][m] / (1 + (sun[m] - 1) * 0.3 * w)); });   // the kit warms its own stone under a low sun; the board's road is not warmed, so ours is not either
   const X0 = 640, S = scene({ x0: X0, y0: ya, x1: 850, y1: yb, pitch: 42, tufts: (x, y) => !(y - GY > -38 && y - GY < 29 && x > 733) && !(y - GY >= 29 && y - GY < 38 && x > 790) && !inRiver(x - 8, y, 3) && !inSea(738, y, 3) }), info = plan(S, { gy, tier, ya, yb }), R = S.render();
   const thin = (cv) => { const c = cv.getContext("2d"); if (DAY.side > 0) { const im = c.getImageData(0, 0, cv.width, cv.height), d = im.data; for (let y = 0; y < im.height; y++) for (let x = 0; x < 196; x++) { const k = (y * im.width + x) * 4 + 3; if (d[k]) { const bx = X0 + x / 2, a = Math.max(0, Math.min(1, (bx - 668 + (lump(x, y, 9, 5) - 0.5) * 14) / 52)); d[k] = Math.round(d[k] * Math.round(a * 5) / 5); } } c.putImageData(im, 0, 0); } return cv; };

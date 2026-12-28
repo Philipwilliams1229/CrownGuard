@@ -40,7 +40,7 @@ def shoot(vs, only=None):
             if v != 'gate':
                 for i, h in ((1, .6), (2, .4), (3, .1)): subprocess.run(['node', R + 'art/maps/tools/castle-lab.cjs', f'realm=greenwood&mod=castle-city-{v}&only=1&z=1&x=660&y=0&h=560&hp={h}&tag=kd{v}{i}'], cwd=R, stdout=subprocess.DEVNULL)
 def loop(tag, n, z, ms=150):
-    fr = [Z(O(f'pxmap_k{tag}_{i}.png'), z) for i in range(n)]; b = io.BytesIO(); fr[0].save(b, 'WEBP', save_all=True, append_images=fr[1:], duration=ms, loop=0, quality=58, method=4); return u(b.getvalue())
+    fr = [Z(O(f'pxmap_k{tag}_{i}.png'), z) for i in range(n)]; b = io.BytesIO(); fr[0].save(b, 'WEBP', save_all=True, append_images=fr[1:], duration=ms, loop=0, quality=46, method=4); return u(b.getvalue())
 im = lambda k, alt: f'<img class="px" data-p="{k}" alt="{alt}">'
 fig = lambda k, t: f'<figure>{im(k, t)}<figcaption>{t}</figcaption></figure>'
 def slide(k, a, alt, l, r): return f'<div class="ba">{im(k, alt)}<img class="px top" data-p="{a}" alt="{alt}, {l}"><span class="l">{l}</span><span class="r">{r}</span><input type="range" min="0" max="100" value="50" aria-label="Slide between {l} and {r}"></div>'
@@ -57,11 +57,11 @@ def build(out):
     side = ''
     for v in W['order']:
         w = W[v]; full = O(f'pxmap_k{v}_map_0.png'); two = O(f'pxmap_k{v}_two_0.png'); hol = v[0] == 'h'
-        N[f'm{v}'] = pic(full, 82); N[f't{v}'] = pic(O(f'pxmap_k{v}_today_0.png'), 74); N[f's{v}'] = pic(full.crop((1380, 0, 1680, 1120)), 84); N[f'b{v}'] = pic(two.crop(right), 80); N[f'l{v}'] = loop(f'{v}_live', 16, 2)
+        N[f'm{v}'] = pic(full, 72); N[f't{v}'] = pic(O(f'pxmap_k{v}_today_0.png'), 62); N[f's{v}'] = pic(full.crop((1380, 0, 1680, 1120)), 84); N[f'b{v}'] = pic(two.crop(right), 74); N[f'l{v}'] = loop(f'{v}_live', 16, 2)
         lights = [('moon', 'Under the Blood Moon')] if hol else [('golden', 'Sunset'), ('sunrise', 'Sunrise')]
-        for s, _ in lights: N[s + v] = pic(O(f'pxmap_k{v}_{s}_0.png').crop((0, 0, 1680, 1120) if hol else right), 80)
-        for i in '123': N[f'd{v}{i}'] = pic(O(f'cnew_kd{v}{i}.png'), 80)
-        for i, c in enumerate(w['close']): N[f'c{v}{i}'] = pic(Z({'m': full, 't': two}[c[0]].crop((c[1], c[2], c[1] + 260, c[2] + 260)), 3), 82)
+        for s, _ in lights: N[s + v] = pic(O(f'pxmap_k{v}_{s}_0.png').crop((0, 0, 1680, 1120) if hol else right), 72)
+        for i in '123': N[f'd{v}{i}'] = pic(O(f'cnew_kd{v}{i}.png'), 74)
+        for i, c in enumerate(w['close']): N[f'c{v}{i}'] = pic(Z({'m': full, 't': two}[c[0]].crop((c[1], c[2], c[1] + 260, c[2] + 260)), 3), 76)
         side += f'<a href="#city-{v}">{fig("s" + v, w["short"])}</a>'
         opts += f'''<section class="opt" id="city-{v}"><p class="ch">{w['chapter']}</p><h2>{w['name']}</h2><p>{w['desc']}</p><h3>{w['a']}. Drag to compare with today.</h3>{slide('m' + v, 't' + v, w['a'], 'Today', w['short'])}
 <h3>Up close, and moving</h3><div class="grid three">{''.join(fig(f'c{v}{i}', c[3]) for i, c in enumerate(w['close']))}{fig('l' + v, 'Moving')}</div>
