@@ -12,6 +12,9 @@ different there. Use as much usage as you want make no mistakes." Concepts only:
   under the walkers; the arch, its crown and the near (south) tower stay over them. Prove it: `through=1&towers=&secs=60&wave=8&frames=6&dt=700` (no `works`, no `calm`) in a `shot.mjs` query lets foes march on through the gate; every lane must walk in under the arch, no head cut off in front of it, nobody over masonry.
 - Damage must leave the opening readable; crews over the gate stand on its walk behind battlements.
 
+- **THE GATE IS DONE AND APPROVED (2026-12-28): lift it** from `concept/castle-3d-4.js` (`GATE` and its how-to comment, `warp`, `footX`, `archZ`, `roadX`, `inTunnel`, `spanGate`, `S.road`, the road material): one dark tunnel mouth over the whole road, a ring of pale and dark arch stones, portcullis teeth, twin towers. See `.shots/t4_close_gate.png`.
+  Keep its numbers, its darkness and its ring; dress it in your own stone, roofs and lights, and change its towers' tops so no two cities' gates are twins. The south tower must not be cut by the board's edge more than it is there.
+
 ## The cities (one Opus artist each; own only your file)
 Same world, same people: the crown's royal blue and gold on banners, shields and one landmark roof, so every city is OURS. What changes is the land, the stone, the roofs, the shape of the wall, what people live from. Each needs: its own silhouette at 1x (a stranger names the place), one great landmark, one moving
 thing, one place to rest the eye, its own trees and ground at its feet that MATCH the board beside it (sample the board's own colours: shoot it with today's castle first), and calm roofs quieter to the back, the wall and gate read first (the lesson of Castle 4: groups of roofs, few tilts, lanes and air). No crosses, no faces.
