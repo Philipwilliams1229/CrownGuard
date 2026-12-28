@@ -147,7 +147,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
   const open = (g, r, h, o = {}) => { shaft(g, r, h, o); g.cyl(0, 0, h, r + 1.8, 2.4, { ...cap, top: "flags", pal: "i2wall" }); g.ring(0, 0, h + 2.4, r + 1.8, { ...cap, miss: tier * 0.13 }); return h + 2.4; };
   const spired = (g, r, h, up, o = {}) => { shaft(g, r, h); g.cyl(0, 0, h, r + 1.4, 10, { mat: "i2flat", feat: [-60, -20, 20, 60].map((on) => ({ on, v: 1.4, w: 3, h: 6.4, kind: "window", arch: true, deep: 0.8, frame: 0.6 })) }); g.cyl(0, 0, h + 9.4, r + 2.2, 1.4, { mat: "gold" }); bell(g, 0, 0, h + 10.8, r + 3.4, up, { mat: "i2slate", whole: 1, pal: "i2blue0", th: 2.6 }); g.ball(0, 0, h + 11.6 + up, 1.3, 1.3, 1.9, { mat: "gold" }); return h + 11 + up; };
   PATH.forEach(([x, d, k], i) => { if (!k || !near(d)) return; const g = S.at(x + 1, Y(d)), s = rnd(i, 7, 7);
-    if (k === "drum") wiz.push([S, g, 0, 1, open(g, 13, 45 + s * 5)]); else if (k === "bastion") { const b = S.at(x + 5, Y(d), 28); b.box(0, 0, 0, 34, 21, 5.5, { ...stone, pal: "i2base" }); b.box(0, 0, 0, 32, 19, 38, { ...stone, sw: 11 }); b.box(0, 0.3, 30, 32, 19.4, 1.1, gold); b.corbels(0, 0, 36, [32, 19], cap); b.box(0, 0, 38, 36, 23, 2.2, { ...cap, top: "flags", pal: "i2wall" }); b.merlons(0, 0, 40.2, 36, 23, { ...cap, miss: tier * 0.13 }); mas.push([S, b, 6, 1, 40.2]); }
+    if (k === "drum") wiz.push([S, g, 0, 1, open(g, 13, 45 + s * 5)]); else if (k === "bastion") { const b = S.at(x + 5, Y(d), 28); b.box(0, 0, 0, 34, 21, 5.5, { ...stone, pal: "i2base" }); b.box(0, 0, 0, 32, 19, 38, { ...stone, sw: 11 }); b.box(0, 0.3, 30, 32, 19.4, 1.1, gold); b.corbels(0, 0, 36, [32, 19], cap); b.box(0, 0, 38, 36, 23, 2.2, { ...cap, top: "flags", pal: "i2wall" }); b.merlons(0, 0, 40.2, 36, 23, { ...cap, miss: tier * 0.13 }); mas.push([S, b, 5, -4.5, 40.2]); }
     else { const z = k === "spire" ? spired(g, 12.4, 50 + s * 6, 38) : spired(g, 10.4, 44 + s * 8, 32); flags.push([...g.p(0, 0, z + 1), "pennant"]); if (tier > 1 && s < 0.7) bt(g, -5, 7, z - 24, 8); } });
   const spanGate = () => {
     const { TURN, MID, HALF, PIER, BACK, DECK, DEEP, NT, ST } = GATE, g = S.at(MID[0], gy + MID[1], TURN), W = 2 * (HALF + PIER), NP = 12, tower = (k) => (k < 0 ? g.at(-(HALF + PIER) + 1.6, -34.5) : g.at(HALF + PIER, -BACK)), co = Math.cos(TURN * Math.PI / 180), si = Math.sin(TURN * Math.PI / 180), ox = MID[0], oy = (gy + MID[1]) / sn;
@@ -170,7 +170,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
     k.box(0, 0, 17.4, 56, 17, 2.6, cap); k.box(0, 0, 19, 56.6, 17.6, 1, { mat: "gold" }); k.hip(0, 0, 20, 58, 20, 15, { mat: "i2slate", whole: 1, pal: "i2blue0", th: 2.4, ridge: 40 }); k.box(0, 0, 34.4, 41, 1.2, 1.3, { mat: "gold" }); for (const x of [-20, 20]) k.ball(x, 0, 36.4, 1.3, 1.3, 1.9, { mat: "gold" });
     // the crown's shield on the keystone
     g.box(0, 2.4, GATE.SPRING + GATE.RISE - 3.5, 17, 1.4, 15, { mat: SHIELD, noshadow: true });
-    torches.push(g.p(-HALF - 4, 1.5, 24)); flags.push([...k.p(0, 0, 36), "pennant"]);
+    torches.push(g.p(-HALF - 5, 1.5, 66)); flags.push([...k.p(0, 0, 36), "pennant"]);
     bow.unshift([S, g, -17, -5, DECK + 2.4], [S, g, 17, -5, DECK + 2.4]); bal.push([S, tower(-1), 0, 1, zs[0]], [S, tower(1), 0, 1, zs[1]]);
     // the horde's work: corners out of the towers and the walk, the chamber's roof holed; the opening itself always stays clear
     const n = tower(-1), q = tower(1), R1 = NT[0], R2 = ST[0]; if (tier) { hl(n, -6, R1, NT[1] + 2, 7); hl(g, -34, 0, DECK + 4, 5); hl(q, -4, R2 + 1, ST[1] + 2, 7); }
@@ -178,7 +178,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
     if (tier > 2) { hl(n, -9, R1 - 4, NT[1] - 4, 12); hl(n, 2, R1, 16, 7); hl(q, -2, R2, ST[1] * 0.34, 8); bt(k, -15, 5, 27, 8); hl(g, -20, 0, DECK + 3, 6); }
     // foes walk through
     const lane = footX(-21), arc = []; for (let i = 0; i <= 24; i++) { const x = -HALF + (i / 24) * 2 * HALF; arc.push(g.p(x, 0, i === 0 || i === 24 ? GATE.SPRING - 1 : archZ(x))); } const N = g.p(-HALF, 0, 0), E = g.p(HALF, 0, 0);
-    return [[[N[0] - 40, gy - 33], [N[0] - 16, gy - 36], N, ...arc, E, [E[0] - 4, E[1] - 3], [E[0] - 14, gy + 37], [N[0] - 40, gy + 37]], [[N[0] - 40, gy - 31], [lane, gy - 31], [lane, gy - 72], [752, gy - 72], [752, gy - 58], [N[0] - 40, gy - 58]]];
+    return [[[N[0] - 40, gy - 33], [N[0] - 16, gy - 36], N, ...arc, E, [E[0] - 4, E[1] - 3], [E[0] - 14, gy + 37], [N[0] - 40, gy + 37]], [[N[0] - 40, gy - 31], [lane, gy - 31], [lane, gy - 98], [N[0] - 40, gy - 98]]];
   };
   const pass = spanGate();
   // the two knights: one before each gate tower, on the grass, clear of every lane

@@ -98,15 +98,15 @@ const giant = () => { if (GIANT?.id === DAY.id) return GIANT; const lx = DAY.on 
   const { mk, puff, limb } = brushes(GW, GH, lx);
   const A = mk(), B = mk(), o = (x, y) => [FX + x, FY - y];
   // the leaves farthest off, in shade
-  for (const [x, y, rx, ry, dk] of [[-58, 122, 30, 20, 2.4], [56, 126, 32, 21, 2.6], [0, 150, 44, 30, 2.4], [-30, 104, 28, 18, 3], [34, 102, 30, 18, 3], [0, 116, 40, 22, 3.2], [-84, 98, 22, 15, 2.2], [84, 100, 22, 15, 2.6]]) puff(A, ...o(x, y), rx, ry, dk, x * 3 + y);
+  for (const [x, y, rx, ry, dk] of [[-58, 122, 30, 20, 2.4], [56, 126, 32, 21, 2.6], [0, 150, 44, 30, 2.4], [-30, 104, 28, 18, 3], [34, 102, 30, 18, 3], [0, 116, 40, 22, 3.2], [84, 100, 22, 15, 2.6]]) puff(A, ...o(x, y), rx, ry, dk, x * 3 + y);
   // roots, bole, boughs
   for (const [pts, a, b] of [[[[-12, 16], [-26, 5], [-46, 2], [-56, -4]], 8, 1.6], [[[12, 16], [28, 6], [46, 4], [60, -2]], 8, 1.6], [[[-6, 12], [-16, 0], [-28, -7]], 7, 1.6], [[[8, 12], [18, 0], [32, -7]], 7, 1.6], [[[0, 14], [1, 0], [-5, -9]], 8, 2]]) limb(A, pts.map((p) => o(...p)), a, b, a + pts[1][0]);
   limb(A, [[0, 2], [-2, 30], [1, 58], [-1, 84]].map((p) => o(...p)), 19, 14, 1); for (const k of [-1, 1]) limb(A, [[k * 11, 6], [k * 9, 24], [k * 6, 46]].map((p) => o(...p)), 9, 5, k + 5);
-  for (const [pts, a, b] of [[[[-4, 62], [-22, 82], [-50, 92], [-76, 94]], 9, 3], [[[4, 62], [24, 80], [50, 92], [78, 98]], 9, 3], [[[-2, 76], [-18, 104], [-40, 126]], 8, 3], [[[2, 76], [20, 106], [42, 130]], 8, 3], [[[0, 78], [3, 116], [-2, 160]], 9, 3], [[[-14, 98], [-30, 100], [-46, 112]], 4, 2]]) limb(A, pts.map((p) => o(...p)), a, b, pts[2][0]);
+  for (const [pts, a, b] of [[[[-4, 62], [-22, 82], [-46, 90], [-62, 96]], 9, 3], [[[4, 62], [24, 80], [50, 92], [78, 98]], 9, 3], [[[-2, 76], [-18, 104], [-40, 126]], 8, 3], [[[2, 76], [20, 106], [42, 130]], 8, 3], [[[0, 78], [3, 116], [-2, 160]], 9, 3], [[[-14, 98], [-30, 100], [-46, 112]], 4, 2]]) limb(A, pts.map((p) => o(...p)), a, b, pts[2][0]);
   // clumps of leaves round the crown: those the house stands before, then those that hang before the house
-  const R1 = [[-46, 176, 27, 17], [44, 178, 28, 17], [-4, 196, 34, 20], [-78, 150, 24, 16], [78, 152, 24, 16], [-98, 118, 20, 14], [98, 120, 19, 14], [-22, 160, 26, 16, 1], [26, 162, 25, 15, 1], [-60, 134, 24, 15, 0.8], [60, 138, 24, 15, 0.8], [2, 174, 24, 14, 0.4], [-88, 96, 20, 12, 0.6], [92, 100, 20, 12, 0.6], [0, 140, 25, 15, 1.2]];
+  const R1 = [[-46, 176, 27, 17], [44, 178, 28, 17], [-4, 196, 34, 20], [-70, 150, 24, 16], [78, 152, 24, 16], [98, 120, 19, 14], [-22, 160, 26, 16, 1], [26, 162, 25, 15, 1], [-60, 134, 24, 15, 0.8], [60, 138, 24, 15, 0.8], [2, 174, 24, 14, 0.4], [92, 100, 20, 12, 0.6], [0, 140, 25, 15, 1.2]];
   for (const [x, y, rx, ry, dk = 0] of R1) puff(A, ...o(x, y), rx, ry, dk, x * 7 + y * 3);
-  const R2 = [[-34, 142, 22, 14], [34, 146, 23, 14], [-68, 110, 21, 13], [70, 114, 22, 14], [2, 158, 20, 12], [-96, 86, 15, 10, 0.4], [50, 98, 18, 11, 0.3], [90, 88, 15, 10, 0.5]]; for (const [x, y, rx, ry, dk = 0] of R2) puff(B, ...o(x, y), rx, ry, dk, x * 5 + y);
+  const R2 = [[-34, 142, 22, 14], [34, 146, 23, 14], [-62, 108, 21, 13], [70, 114, 22, 14], [2, 158, 20, 12], [50, 98, 18, 11, 0.3], [90, 88, 15, 10, 0.5]]; for (const [x, y, rx, ry, dk = 0] of R2) puff(B, ...o(x, y), rx, ry, dk, x * 5 + y);
   return (GIANT = { id: DAY.id, back: A.done(), front: B.done(), low }); };
 
 // ---- an apple tree ---- a short crooked trunk, a lit crown, a few big apples
@@ -194,14 +194,14 @@ const gate = (S, gy, tier, I) => {
   k.box(0, 0, 8, 57, 24, 1.8, { mat: "g2eave", pal: "g2gold0", top: "g2eave" }); k.hip(0, 0, 9.6, 58, 25, 4.8, { mat: "g2thatch", pal: "g2gold0", ridge: 46, moss: 0.14 }); k.hip(0, 0, 11.6, 54, 21, 13.4, { mat: "g2thatch", pal: "g2gold0", ridge: 40, moss: 0.16, up: 1 }); k.box(0, 0, 24, 41.6, 2.8, 2, { mat: "g2eave", top: "g2thatch", pal: "g2straw0", tone: 1.6, noline: true }); for (let u = -19; u <= 19; u += 3.2) k.box(u, 0, 25.8, 0.7, 3.4, 0.7, THIN); for (const u of [-21, 21]) for (const a of [-1, 1]) k.box(u, a, 25, 1, 1, 4.6, THIN);
   for (const u of [-12, 11]) { const f = k.at(u, 8, 13); f.box(0, 0, -2, 6, 9, 7.4, { mat: "g2board", feat: [{ on: "s", u: 0, v: 2, w: 3.4, h: 3.6, kind: "window", deep: 0.5, frame: 0.6, fpal: "g2beam", pane: 1.6 }] }); f.at(0, -1.4, 5, 90).hip(0, 0, 0, 11.4, 10, 5, { mat: "g2thatch", pal: "g2gold0", ridge: 9, moss: 0.1 }); } chimney(k, 22, -3, 12, 31, 7);
   g.box(0, 2.4, GATE.SPRING + GATE.RISE - 3.5, 17, 1.4, 15, { mat: SHIELD, noshadow: true });
-  I.torches.push(g.p(-HALF - Rg - 2, 2.5, 26), S.at(tower(1).ox, tower(1).oy * SN, -8).p(0, ST[0] + 1, 34)); I.flags.push([...k.p(0, 0, 26), "pennant"]);
+  I.torches.push(g.p(-HALF - Rg - 2, 2.5, 66), S.at(tower(1).ox, tower(1).oy * SN, -8).p(0, ST[0] + 1, 34)); I.flags.push([...k.p(0, 0, 26), "pennant"]);
   I.bow.unshift([g, -17, -5, DECK + 2.4], [g, 17, -5, DECK + 2.4]); I.mas.push([g, -47, -25, DECK + 2.4]); I.bal.push([tower(-1), 0, 1, zs[0]], [tower(1), 0, 1, zs[1]]);
   const n = S.at(tower(-1).ox, tower(-1).oy * SN, 14), q = S.at(tower(1).ox, tower(1).oy * SN, 8), R1 = NT[0], R2 = ST[0]; if (tier) { hole(n, -5, R1 + 3, NT[1] + 4, 8 + tier); hole(g, 27, 1, DECK - 1, 8 + tier); hole(q, 6, R2, ST[1] - 3, 8 + tier); hole(k, -20, 8, 15, 6.5); }
   if (tier > 1) { hole(n, 10, R1 - 3, NT[1] * 0.3, 6); hole(q, 9, R2 - 2, ST[1] * 0.34, 8); hole(k, 18, 7, 16, 8); hole(g, 36, 1, DECK - 4, 6); I.burn.push(k.p(18, 5, 17)); } if (tier > 2) { hole(n, 6, R1, NT[1] - 14, 10); hole(q, -9, R2 - 2, ST[1] - 6, 11); hole(k, -1, 6, 18, 9); hole(g, -14, 1, DECK - 3, 6); }
   const flat = Math.max(0, (DAY.on ? 0.42 + 0.2 * DAY.elev : 0.7) / Math.hypot(DAY.on ? 0.72 : 0.55, DAY.on ? 0.42 : 0.45, DAY.on ? 0.42 + 0.2 * DAY.elev : 0.7));
   S.road = S.field(736, gy - 80, 859, gy + GATE.SQUARE, (X, by) => { const d = by - gy; if (d < -GATE.SQUARE) return inTunnel(X, d) ? 0.4 : null; return X > roadX(d) && (Math.abs(d) < 31 + 2 * lump(cl(X), d * 2, 9, 37) || X > footX(d) + 6) ? 0.4 : null; }, { mat: "g2rd", max: 6, noline: true, noshadow: true, nolight: DAY.on, tone: DAY.on ? 4.25 * (0.724 - flat) : 0 });
-  const lane = footX(-21), arc = []; for (let i = 0; i <= 24; i++) { const x = -HALF + (i / 24) * 2 * HALF; arc.push(g.p(x, 0, i === 0 || i === 24 ? GATE.SPRING - 1 : archZ(x))); } const N = g.p(-HALF, 0, 0), E = g.p(HALF, 0, 0);
-  I.pass = [[[N[0] - 16, gy - 36], N, ...arc, E, [E[0] - 4, E[1] - 3], [E[0] - 14, gy + 37], [N[0] - 16, gy + 37]], [[N[0] - 40, gy - 31], [lane, gy - 31], [lane, gy - 72], [752, gy - 72], [752, gy - 58], [N[0] - 40, gy - 58]]];
+  const lane = footX(-21), arc = []; for (let i = 0; i <= 24; i++) { const x = -HALF + (i / 24) * 2 * HALF; const q = g.p(x, 0, i === 0 || i === 24 ? GATE.SPRING - 1 : archZ(x)); const v = Math.max(0, Math.min(1, (x / HALF + 0.1) / 0.4)) * (5.5 + 5 * Math.sin(Math.PI * Math.max(0, x / HALF))); arc.push([q[0] - v, q[1] + v * 0.35]); } const N = g.p(-HALF, 0, 0), E = g.p(HALF, 0, 0);
+  I.pass = [[[N[0] - 16, gy - 36], N, ...arc, [E[0] - 5.5, E[1]], [E[0] - 8, E[1] - 3], [E[0] - 14, gy + 37], [N[0] - 16, gy + 37]], [[N[0] - 40, gy - 31], [lane, gy - 31], [lane, gy - 98], [N[0] - 40, gy - 98]]];
 };
 
 // ============ THE PLAN ============ the wall from north to south ([x, y - gy, tower]) and the great places. It zigzags: the runs that face the field are the ones seen
@@ -209,8 +209,8 @@ const layout = (gy) => {
   const rw = []; for (let y = 70; y < 150; y++) if (inRiver(738, gy + y, 0)) rw.push(y); const yr = rw.length ? (rw[0] + rw[rw.length - 1]) / 2 : 0, river = yr > 0, north = gy >= 236, far = gy > 350;
   const N = [[750, -770], [750, -700, "watch"], [778, -654], [750, -610, "deck"], [750, -540, "yard"], [778, -494], [750, -450, "watch"], [750, -384, "deck"], [778, -338], [750, -296, far ? "watch" : "yard"], [750, -212, far ? "yard" : "watch"], [752, -128, "deck"], [781, -84], [757, -57]];
   const S = river ? [[826, 42], [757, Math.min(76, yr - 26), "deck"], [751, yr - 4, 0, 1], [783, yr + 16], [752, Math.max(164, yr + 52), "yard"], [767, 200], [750, 250, "watch"], [750, 316, "deck"], [778, 360], [750, 404, "yard"], [750, 474, "watch"], [778, 520], [750, 566], [750, 700]]
-    : [[826, 42], [756, 104, "deck"], [779, 146], [751, 188, "watch"], [751, 262, "yard"], [779, 306], [750, 348, "watch"], [750, 420, "deck"], [778, 464], [750, 508, "yard"], [750, 570, "watch"], [778, 616], [750, 700]];
-  const hall = north ? [811, -152] : [815, river ? 196 : 176], oak = north ? (far ? [815, -292] : [820, 182]) : [813, river ? 326 : 306];
+    : [[826, 42], [756, 104, "deck"], [764, 146], [751, 188, "watch"], [751, 262, "yard"], [779, 306], [750, 348, "watch"], [750, 420, "deck"], [778, 464], [750, 508, "yard"], [750, 570, "watch"], [778, 616], [750, 700]];
+  const hall = north ? [811, -152] : [815, river ? 196 : 176], oak = north ? (far ? [815, -292] : [824, 182]) : [813, river ? 326 : 306];
   return { path: [...N, ...S], croft: north && !far, hall, oak, river, yr, pond: north ? (far ? [815, -436] : [815, 262]) : [815, -152], garden: north ? [798, -258] : [806, 84], orchard: north ? (far ? [812, -520] : [825, 222]) : [812, river ? 402 : 384] };
 };
 const wallX = (y) => { for (let i = 0; i < PATH.length - 1; i++) { const [ax, ay] = PATH[i], [bx, by] = PATH[i + 1]; if (y >= ay && y < by) return ax + ((bx - ax) * (y - ay)) / (by - ay); } return 1e9; };
@@ -349,7 +349,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
 const ROAD0 = PAL.g2road.map((c) => [...c]), GRASS0 = PAL.g2grass.map((c) => [...c]);
 const build = (gy, tier, ya, yb) => {
   // lab only: the board's own trees and tufts that grow where the gate now stands are felled (in the game, the realm's decor would keep clear of the gate's footprint)
-  for (let i = DECOR.length - 1; i >= 0; i--) { const d = DECOR[i]; if (d.x > footX(d.y - gy) - 28 && d.x > 722 && Math.abs(d.y - gy) < 62) DECOR.splice(i, 1); }
+  for (let i = DECOR.length - 1; i >= 0; i--) { const d = DECOR[i]; if ((d.x > footX(d.y - gy) - 28 && d.x > 722 && Math.abs(d.y - gy) < 62) || (d.x > 708 && d.y > gy - 104 && d.y < gy - 30)) DECOR.splice(i, 1); }
   const w = DAY.on ? DAY.warm : 0, sun = DAY.on ? [1, 3, 5].map((q) => parseInt(DAY.col.slice(q, q + 2), 16) / 255) : [1, 1, 1]; for (const [A, B] of [[PAL.g2road, ROAD0], [PAL.g2grass, GRASS0]]) A.forEach((c, i) => { for (let m = 0; m < 3; m++) c[m] = Math.min(255, B[i][m] / (1 + (sun[m] - 1) * 0.3 * w)); });
   const X0 = 640, S = scene({ x0: X0, y0: ya, x1: 850, y1: yb, pitch: PITCH, tufts: (x, y) => !(y - GY > -38 && y - GY < 29 && x > 733) && !(y - GY >= 29 && y - GY < 38 && x > 790) && !inRiver(x - 8, y, 3) && !inSea(738, y, 3) }), info = plan(S, { gy, tier, ya, yb }), R = S.render();
   const thin = (cv) => { const c = cv.getContext("2d"); if (DAY.side > 0) { const im = c.getImageData(0, 0, cv.width, cv.height), d = im.data; for (let y = 0; y < im.height; y++) for (let x = 0; x < 196; x++) { const k = (y * im.width + x) * 4 + 3; if (d[k]) { const bx = X0 + x / 2, a = Math.max(0, Math.min(1, (bx - 668 + (lump(x, y, 9, 5) - 0.5) * 14) / 52)); d[k] = Math.round((d[k] * Math.round(a * 5)) / 5); } } c.putImageData(im, 0, 0); } return cv; };

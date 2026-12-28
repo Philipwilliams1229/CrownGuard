@@ -10,6 +10,7 @@ import { REALM } from "/src/data/maps.js";
 import { inSea, inRiver, COAST, DECOR } from "/src/data/terrain.js";
 import { drawTree } from "/src/render/scenery.js";
 import { nightOn, noteLamp } from "/src/render/nightlight.js";
+import { sunCurves } from "/src/render/sunset.js";
 import { torchLate } from "/src/render/torchflame.js";
 
 const PITCH = 42, SN = Math.sin((PITCH * Math.PI) / 180), CS = Math.cos((PITCH * Math.PI) / 180), cl = Math.floor;
@@ -143,7 +144,7 @@ const gate = (S, gy, tier, I) => {
   g.box(0, 2.4, GATE.SPRING + GATE.RISE - 3.5, 17, 1.4, 15, { mat: SHIELD, noshadow: true });
   for (const [x, y, k] of [[-49, -12, 0], [-46, -16, 1], [-51, -18, 0], [44, -14, 1], [48, -11, 0]]) k ? g.box(x, y, DECK + 2.4, 4.6, 4.4, 4, { ...PLANK, pw: 1.5 }) : g.cyl(x, y, DECK + 2.4, 2, 4.6, { mat: "h1planks", top: "h1tar" });
   // the great lanterns either side of the arch, one hanging from a beam on the sunk tower
-  for (const [u, z] of [[-HALF - Rg - 3, 32], [HALF + Rg + 1, 30]]) { g.box(u, 3, z + 6, 1.4, 7, 1.2, { mat: "iron" }); lantern(g, u, 6, z, { s: 4, r: 19 }); } lampPost(S.at(747, gy + 33.5, 0), 0, 0, 2, 18, { s: 2.8, r: 14 });
+  for (const [u, z] of [[-HALF + 0.5, 70], [HALF + Rg + 1, 30]]) { g.box(u, 3, z + 6, 1.4, 7, 1.2, { mat: "iron" }); lantern(g, u, 6, z, { s: 4, r: 19 }); } lampPost(S.at(747, gy + 33.5, 0), 0, 0, 2, 18, { s: 2.8, r: 14 });
   I.flags.push([...zs[0][0].p(9, -11, zs[0][1]), "pennant"], [...zs[1][0].p(9, -12, zs[1][1]), "pennant"]); I.bow.unshift([S, g, -17, -5, DECK + 2.4], [S, g, 17, -5, DECK + 2.4]); I.bal.push([S, zs[0][0], 0, 1, zs[0][1]], [S, zs[1][0], 0, 1, zs[1][1]]);
   const n = zs[0][0], q = zs[1][0], R1 = NT[0], R2 = ST[0]; if (tier) { bt(n, -6, R1, NT[1] + 2, 7); bt(g, -34, 0, DECK + 4, 5); bt(q, -4, R2 + 1, ST[1] + 2, 7); } if (tier > 1) { bt(n, 4, R1, NT[1] * 0.62, 7); bt(q, 6, R2, ST[1] * 0.7, 8); bt(K, 14, 6, 20, 8); bt(g, 33, 0, DECK - 1, 6); I.burn.push(K.p(12, 5, 18)); } if (tier > 2) { bt(n, -9, R1 - 4, NT[1] - 4, 12); bt(n, 2, R1, 16, 7); bt(q, -2, R2, ST[1] * 0.34, 8); bt(K, -15, 6, 20, 8); bt(g, -20, 0, DECK + 3, 6); }
   // the causeway: under a low sun it is painted unlit and takes the ground's shadow afterwards (build), as the board's road beside it does
@@ -151,7 +152,7 @@ const gate = (S, gy, tier, I) => {
   S.road = S.field(732, gy - 80, 859, gy + 40, (X, by) => { const d = by - gy; return (d < -34 ? inTunnel(X, d) : X > roadX(d) && d < 34) ? 0.4 : null; }, { mat: "h1cause", max: 6, noline: true, noshadow: true, notuft: true, nolight: DAY.on, tone: DAY.on ? 4.25 * (0.724 - flat) : 0 });
   for (let x = 741; x < 806; x += 8.4) { const r = rnd(cl(x), 1, 73); if (r < 0.14) continue; const f = S.at(x + 4, gy + 35, (r - 0.5) * 8); f.box(0, 0, 0, 7.6, 4.4, 2.2 + r * 1.8, { ...STONE, sw: 9, seed: cl(x) }); PEG.push([...f.p(0, 1, 0), 4]); }
   const lane = footX(-21), arc = []; for (let i = 0; i <= 24; i++) { const x = -HALF + (i / 24) * 2 * HALF; arc.push(g.p(x, 0, i === 0 || i === 24 ? GATE.SPRING - 1 : archZ(x))); } const N = g.p(-HALF, 0, 0), E = g.p(HALF, 0, 0);
-  I.pass = [[[N[0] - 16, gy - 36], N, ...arc, E, [E[0] - 4, E[1] - 3], [E[0] - 14, gy + 37], [N[0] - 16, gy + 37]], [[N[0] - 40, gy - 31], [lane, gy - 31], [lane, gy - 72], [752, gy - 72], [752, gy - 58], [N[0] - 40, gy - 58]]];
+  I.pass = [[[N[0] - 16, gy - 36], N, ...arc, E, [E[0] - 4, E[1] - 3], [E[0] - 14, gy + 37], [N[0] - 16, gy + 37]], [[N[0] - 40, gy - 31], [lane, gy - 31], [lane, gy - 98], [N[0] - 40, gy - 98]]];
 };
 
 // ---- the rampart ---- old stone below, stakes above, a plank walk behind them
@@ -316,19 +317,26 @@ const HERONS = [[743, 112, 0], [779, 206, 1], [745, -246, 0], [742, 322, 0]];
 const herons = (ctx, time, gy) => HERONS.forEach(([x, y, f], i) => { const dip = mod(time + i * 3.7, 9) < 0.8; HERON.forEach((r, j) => [...r].forEach((q, k) => { if (q === ".") return; const up = j < 8 && dip, X = (up ? k - 2 : k), Y = up ? j + 5 : j; ctx.fillStyle = HC[q]; ctx.fillRect(x + (f ? 10 - X : X) / 2, gy + y - 8 + Y / 2, 0.5, 0.5); })); });
 
 let LAST = null;
+// The north tower's front is laid in the ground pass (heads go over it), and there the red moon's heavy ground shade falls on it: this is the same piece brightened by what that shade takes, so by night the tower keeps one tone.
+let WEATHER = null;
+const northOf = (P, open, src) => { const cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height; return { P, open, src, cv, k: -1 }; };
+const northAt = (N, ya, k) => { if (N.k === k) return N.cv; N.k = k; const X = N.P.map((q) => (q[0] - BX) * 2), Y = N.P.map((q) => (q[1] - ya) * 2), x0 = Math.max(0, cl(Math.min(...X))), x1 = Math.ceil(Math.max(...X)), y0 = Math.max(0, cl(Math.min(...Y))), y1 = Math.ceil(Math.max(...Y)), c = N.cv.getContext("2d"); if (x1 <= x0 || y1 <= y0) return N.cv; const im = c.createImageData(x1 - x0, y1 - y0), S0 = [74, 22, 44].map((v) => 1 / (1 - 0.78 * 0.85 * k * (1 - v / 255)));
+  const inOpen = (x, y) => { let k = false; const A = N.open; for (let i = 0, j = A.length - 1; i < A.length; j = i++) if (A[i][1] > y !== A[j][1] > y && x < ((A[j][0] - A[i][0]) * (y - A[i][1])) / (A[j][1] - A[i][1]) + A[i][0]) k = !k; return k; };
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (inOpen(BX + (x + 0.5) / 2, ya + (y + 0.5) / 2)) continue; const q = (y * N.src.width + x) * 4, o = ((y - y0) * (x1 - x0) + x - x0) * 4; if (!N.src.data[q + 3]) continue; const f = Math.min(1, 255 / Math.max(1, N.src.data[q] * S0[0], N.src.data[q + 1] * S0[1], N.src.data[q + 2] * S0[2])); for (let m = 0; m < 3; m++) im.data[o + m] = N.src.data[q + m] * S0[m] * f; im.data[o + 3] = 255; } c.clearRect(0, 0, N.cv.width, N.cv.height); c.putImageData(im, x0, y0); return N.cv; };
 const ROAD0 = ["h1road", "h1pave"].map((n) => [PAL[n], PAL[n].map((c) => [...c])]);
 const build = (gy, tier, ya, yb) => {
   // lab only: the board's own trees that stand where the gate now is are felled (in the game the realm's decor would keep clear of its footprint)
   for (let i = DECOR.length - 1; i >= 0; i--) { const d = DECOR[i]; if (d.x > 712 && (d.x > 730 || (d.x > footX(d.y - gy) - 28 && Math.abs(d.y - gy) < 62))) DECOR.splice(i, 1); }
   { const w = DAY.on ? DAY.warm : 0, sun = DAY.on ? [1, 3, 5].map((q) => parseInt(DAY.col.slice(q, q + 2), 16) / 255) : [1, 1, 1]; for (const [P, P0] of ROAD0) P.forEach((c, i) => { for (let m = 0; m < 3; m++) c[m] = Math.min(255, P0[i][m] / (1 + (sun[m] - 1) * 0.3 * w)); }); }
   const S = scene({ x0: BX, y0: ya, x1: 850, y1: yb, pitch: PITCH, tufts: null }), info = plan(S, { gy, tier, ya, yb }); for (const [x, y, s, v] of WILLOWS) S.sprite(willow(s, v), x, y + 2, { sink: 0 });
-  const R = S.render(), h = R.cv.height, src = R.cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, R.cv.width, h), me = { ya, yb, gy, tier, strings: STRINGS, smoke: SMOKE.filter((_, i) => i % 2 === 0).slice(0, 10), lamps: LAMPS }; me.water = waterOf(me, src); info.over = live(me); LAST = me;
+  const R = S.render(), h = R.cv.height, src = R.cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, R.cv.width, h), me = { ya, yb, gy, tier, strings: STRINGS, smoke: SMOKE.filter((_, i) => i % 2 === 0).slice(0, 10), lamps: LAMPS }; me.water = waterOf(me, src); me.north = northOf(info.pass[1], info.pass[0], src); info.over = live(me); LAST = me;
   const thin = (cv) => { const c = cv.getContext("2d"); if (DAY.side > 0) { const im = c.getImageData(0, 0, cv.width, h), d = im.data; for (let y = 0; y < h; y++) for (let x = 0; x < 196; x++) { const k = (y * im.width + x) * 4 + 3; if (d[k]) { const a = Math.max(0, Math.min(1, (BX + x / 2 - 668 + (lump(x, y, 9, 5) - 0.5) * 14) / 52)); d[k] = Math.round((d[k] * Math.round(a * 5)) / 5); } } c.putImageData(im, 0, 0); } return cv; };
   if (DAY.on) { thin(R.shade); S.objs[S.road.id] = null; const q = thin(S.render().shade), a = Math.round((gy - 80 - ya) * 2), H1 = 240, c = R.cv.getContext("2d"), m = document.createElement("canvas"); m.width = R.cv.width; m.height = h; m.getContext("2d").drawImage(q, 0, a, m.width, H1, 0, a, m.width, H1); c.save(); c.globalCompositeOperation = "source-atop"; c.drawImage(m, 0, 0); c.restore(); }
   return { R, info };
 };
 const Kit = makeCastle({ reach: 0, tufts: false, build });
-export const { drawCastle, drawCastleWorks, resetWorksBakes, resetCastleBakes, piece, blockEdges, finishStone, bakeMs } = Kit;
+export const { drawCastle, resetWorksBakes, resetCastleBakes, piece, blockEdges, finishStone, bakeMs } = Kit;
+export const drawCastleWorks = (ctx, g) => { WEATHER = g.weather || null; Kit.drawCastleWorks(ctx, g); };
 const none = document.createElement("canvas").getContext("2d"); none.canvas.width = none.canvas.height = 1;
-export const drawCastleGround = (ctx, time, hp) => { Kit.drawCastleGround(none, time, hp); const L = LAST, W = L?.water; if (W) { const f = W.frames[mod(cl(time * 6), NF)]; ctx.drawImage(f, X0, L.ya, W0 / 2, f.height / 2); L.bows = poling(ctx, time, L.gy); } Kit.drawCastleGround(ctx, time, hp); };
+export const drawCastleGround = (ctx, time, hp) => { Kit.drawCastleGround(none, time, hp); const L = LAST, W = L?.water; if (W) { const f = W.frames[mod(cl(time * 6), NF)]; ctx.drawImage(f, X0, L.ya, W0 / 2, f.height / 2); L.bows = poling(ctx, time, L.gy); } Kit.drawCastleGround(ctx, time, hp); if (L && WEATHER?.kind === "bloodmoon" && nightOn(time)) { const k = Math.round(sunCurves(Math.min(1, Math.max(0, WEATHER.k || 0))).shade * 16) / 16; if (k > 0) { const cv = northAt(L.north, L.ya, k); ctx.drawImage(cv, BX, L.ya, cv.width / 2, cv.height / 2); } } };
 export const bakeCastleRun = (ya, yb) => { const keep = LAST, g = GY, R = Kit.bakeCastleRun(ya, yb), L = LAST; LAST = keep; GY = g; if (!R) return R; const cv = document.createElement("canvas"); cv.width = R.cv.width; cv.height = R.cv.height; const c = cv.getContext("2d"); if (L?.water) c.drawImage(L.water.frames[0], (X0 - R.x0) * 2, 0); c.drawImage(R.cv, 0, 0); return { ...R, cv }; };
