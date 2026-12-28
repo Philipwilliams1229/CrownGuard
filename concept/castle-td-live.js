@@ -288,14 +288,16 @@ const cutPass = (R, polys) => {
     const a = m.getImageData(px0, py0, px1 - px0, py1 - py0), b = c.getImageData(px0, py0, px1 - px0, py1 - py0); for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) { const i = (y * a.width + x) * 4; if (!a.data[i + 3] || !inside(R.x0 + (px0 + x + 0.5) / sx, R.y0 + (py0 + y + 0.5) / sy, P)) continue; for (let k = 0; k < 4; k++) b.data[i + k] = a.data[i + k]; a.data[i + 3] = 0; }
     m.putImageData(a, px0, py0); c.putImageData(b, px0, py0); }
   return cv; };
+// the masonry of the lifted part only (R.bare = the same castle drawn without its road strip; a castle gives it under a low sun): the ground's own dusk is laid over the ground pass and must not darken stone, so this goes on again just after it
+const masonry = (pass, R) => { const cv = document.createElement("canvas"); cv.width = pass.width; cv.height = pass.height; const c = cv.getContext("2d"); c.drawImage(pass, 0, 0); c.globalCompositeOperation = "destination-in"; c.drawImage(R.bare, 0, 0); return cv; };
 export const makeCastle = ({ build: own = null, plan, spots, nose = 737, half = 27, reach = 22, tufts = true }) => {
   let B = null; const keyOf = (gy, tier) => `${gy}|${tier}|${REALM.id}|${DAY.id}`;
   const build = (gy, tier, ya, yb) => { if (own) { const { R, info } = own(gy, tier, ya, yb); if (info.stamps) { const c = R.cv.getContext("2d"); c.save(); c.scale(2, 2); c.translate(-R.x0, -R.y0); info.stamps(c); c.restore(); } return { R, info }; } const S = scene(X0, ya, X1, yb), info = plan(S, { gy, tier, ya, yb }) || {}, R = S.render(); if (info.stamps) { const c = R.cv.getContext("2d"); c.save(); c.scale(2, 2); c.translate(-X0, -ya); info.stamps(c); c.restore(); } return { R, info }; };
-  const bake = (gy, tier) => { const key = keyOf(gy, tier); if (!B || B.key !== key) { const t = performance.now(), { R, info } = build(gy, tier, TOP, BOT); B = { key, R, info, pass: info.pass ? cutPass(R, info.pass) : null, under: reach ? bakeUnder(R, gy, nose, half, reach) : R.shade, over: tufts ? bakeTufts(R, gy, half) : null }; B.ms = performance.now() - t; } return B; };
+  const bake = (gy, tier) => { const key = keyOf(gy, tier); if (!B || B.key !== key) { const t = performance.now(), { R, info } = build(gy, tier, TOP, BOT); B = { key, R, info, pass: info.pass ? cutPass(R, info.pass) : null, under: reach ? bakeUnder(R, gy, nose, half, reach) : R.shade, over: tufts ? bakeTufts(R, gy, half) : null }; if (B.pass && R.bare) B.stone = masonry(B.pass, R); B.ms = performance.now() - t; } return B; };
   const lay = (ctx, cv, R) => ctx.drawImage(cv, R.x0, R.y0, R.w, R.h);
   const gate = () => PTS[PTS.length - 1];
   return {
-    drawCastleGround: (ctx, time, hpPct) => { if (!PTS.length) return; const b = bake(gate()[1], tierOf(hpPct)); lay(ctx, b.under, b.R); if (b.pass) lay(ctx, b.pass, b.R); },
+    drawCastleGround: (ctx, time, hpPct) => { if (!PTS.length) return; const b = bake(gate()[1], tierOf(hpPct)); lay(ctx, b.under, b.R); if (b.pass) lay(ctx, b.pass, b.R); globalThis.__castlePass = b.stone ? (k) => lay(k, b.stone, b.R) : null; },
     drawCastle: (ctx, time, hpPct) => {
       const [, gy] = gate(), tier = tierOf(hpPct), { R, info, over } = bake(gy, tier); lay(ctx, R.cv, R); if (over) lay(ctx, over, R);
       const dark = (REALM.light?.amount ?? 0) >= 0.15;
