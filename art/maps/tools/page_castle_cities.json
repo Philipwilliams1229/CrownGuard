@@ -1,6 +1,15 @@
 {
  "intro": "First, the Walled Town you liked, with its gate now spanning the whole road. Then eight more cities, two for each part of the campaign, all with that same gate. None is in your game yet, and all of them used 0 PixelLab generations. You don't have to choose just one: I'd give each part of the campaign its own city and save the Royal City for the last level. Drag the slider to compare with today's castle, then pick or comment under each one.",
- "order": ["g2", "g3", "r1", "r2", "h1", "h2", "i1", "i2"],
+ "order": [
+  "g2",
+  "g3",
+  "r1",
+  "r2",
+  "h1",
+  "h2",
+  "i1",
+  "i2"
+ ],
  "all": [
   "In your real game foes still vanish just before the archway. The marching clip on this page has that point moved into the gate, and I would do the same when a city goes in.",
   "The archers, wizards and guards on the walls are the older drawings, and at sunset and sunrise they turn too orange.",
@@ -9,22 +18,231 @@
   "The damage pictures all stand on Greenwood grass, because that is the only map my damage test runs on.",
   "Not tried yet: a real phone, a blizzard, and every single level. I checked each city with the road ending high, in the middle and low."
  ],
- "gate": {"name": "The Walled Town, with a proper gate", "desc": "The arch now covers the whole width of the road, with a tower standing on the grass at each side, and foes walk in under it. The largest ones fit too, siege ram and trolls included.",
-  "weak": ["The stone ring round the arch gets thin on its steep right side.", "The gate is bigger, so any trees standing where it goes must be moved on each map.", "The lower gate tower touches the right edge of the map."]},
- "g2": {"chapter": "Greenwood Vale", "short": "Forest Town", "name": "The Forest Town", "desc": "The younger, humbler one. Thatched cottages under great oaks, a wall of sharpened logs, a long hall with a blue roof, a duck pond, beehives, and a lookout house up in the biggest oak with a rope bridge to the wall.",
-  "a": "The Vale Road (Greenwood 1)", "b": "Wolfrun Ford (Greenwood 9)", "live": 300, "close": [["m", 1420, 230, "The gate"], ["m", 1420, 660, "The lookout oak"]], "weak": []},
- "g3": {"chapter": "Greenwood Vale", "short": "Hill City", "name": "The Hill City", "desc": "The proud one. Three terraces climb a green hill to a small blue-roofed keep and a golden-rimmed dome. Water runs from a spring along tall arches and down to a fountain in the market.",
-  "a": "The Vale Road (Greenwood 1)", "b": "Millrace (Greenwood 4)", "live": 280, "close": [["m", 1420, 230, "The gate"], ["m", 1420, 620, "Dome and fountain"]], "weak": []},
- "r1": {"chapter": "The Rimewater", "short": "Harbour", "name": "The Harbour of the North", "desc": "Dark stone sea walls under snow, painted houses with warm windows, icicles, and a harbour with ships below a striped lighthouse with a real fire on top.",
-  "a": "Frostwake Strand (Rimewater 1)", "b": "Whalebone Bay (Rimewater 4)", "live": 230, "close": [["m", 1420, 230, "The gate"], ["m", 1420, 480, "The harbour"]], "weak": []},
- "r2": {"chapter": "The Rimewater", "short": "Timber Hold", "name": "The Timber Hold", "desc": "A great log fort in the snow. Pointed log walls, roofs of turf and shingle, a tall blue hall, and a huge fire burning in the square.",
-  "a": "The Skerry Way (Rimewater 3)", "b": "Frostmere (Rimewater 11)", "live": 310, "close": [["m", 1420, 250, "The gate"], ["m", 1420, 800, "Hall and fire"]], "weak": ["The straight parts of the log wall show only their tips and the walkway.", "The lowest of the three guards on the road stands close to the wall tower's roof."]},
- "h1": {"chapter": "The Hollowfen", "short": "Stilt Town", "name": "The Stilt Town", "desc": "Crooked timber houses on posts over black water, joined by plank walks and strings of lanterns, with reed roofs, willows and small boats. The gate itself is sinking a little.",
-  "a": "Bellmarsh (Hollowfen 4)", "b": "The Stillmere (Hollowfen 5)", "live": 280, "close": [["m", 1420, 250, "The gate"], ["m", 1420, 700, "Houses on the water"]], "weak": []},
- "h2": {"chapter": "The Hollowfen", "short": "Lantern City", "name": "The Lantern City", "desc": "Old violet stone, tall narrow houses packed together, and hundreds of lit windows facing the dead land. A tower burning blue-white stands above it all. It looks its best under the red moon.",
-  "a": "The Lichgate (Hollowfen 13)", "b": "The Grave Road (Hollowfen 1)", "live": 130, "close": [["m", 1420, 470, "The gate"], ["m", 1420, 230, "The lantern tower"]], "weak": []},
- "i1": {"chapter": "The Iron Marches", "short": "Forge City", "name": "The Forge City", "desc": "Red brick and grey stone. A great foundry pours glowing iron into moulds, two chimneys smoke, a water wheel turns a hammer, and soldiers drill in the yard.",
-  "a": "Ironford (Iron 13)", "b": "The King's Road (Iron 1)", "live": 230, "close": [["m", 1420, 180, "The gate"], ["m", 1420, 560, "The foundry"]], "weak": ["Small marks in the yard, like cart ruts and oil stains, fade at game size.", "Where the south wall breaks, a tower hides part of the rubble."]},
- "i2": {"chapter": "The Iron Marches", "short": "Royal City", "name": "The Royal City", "desc": "The capital, made for the last level. White and gold walls, rows of blue roofs, a domed palace, a fountain square, and two giant stone knights guarding the gate.",
-  "a": "The Citadel Gate (Iron 15)", "b": "Stonewatch (Iron 3)", "live": 230, "close": [["m", 1420, 60, "The gate and its knights"], ["m", 1420, 470, "The palace"]], "weak": []}
+ "gate": {
+  "name": "The Walled Town, with a proper gate",
+  "desc": "The arch now covers the whole width of the road, with a tower standing on the grass at each side, and foes walk in under it. The largest ones fit too, siege ram and trolls included.",
+  "weak": [
+   "The stone ring round the arch gets thin on its steep right side.",
+   "The gate is bigger, so any trees standing where it goes must be moved on each map.",
+   "The lower gate tower touches the right edge of the map."
+  ]
+ },
+ "g2": {
+  "chapter": "Greenwood Vale",
+  "short": "Forest Town",
+  "name": "The Forest Town",
+  "desc": "The younger, humbler one. Thatched cottages under great oaks, a wall of sharpened logs, a long hall with a blue roof, a duck pond, beehives, and a lookout house up in the biggest oak with a rope bridge to the wall.",
+  "a": "The Vale Road (Greenwood 1)",
+  "b": "Wolfrun Ford (Greenwood 9)",
+  "live": 300,
+  "close": [
+   [
+    "m",
+    1420,
+    230,
+    "The gate"
+   ],
+   [
+    "m",
+    1420,
+    660,
+    "The lookout oak"
+   ]
+  ],
+  "weak": [
+   "It has fewer houses than the others, so it is greener and quieter. That is partly on purpose.",
+   "The straight parts of the log wall show only their tips and the walkway.",
+   "The townsfolk stand still. Only the hens, ducks, bees, leaves, smoke and flags move."
+  ]
+ },
+ "g3": {
+  "chapter": "Greenwood Vale",
+  "short": "Hill City",
+  "name": "The Hill City",
+  "desc": "The proud one. Three terraces climb a green hill to a small blue-roofed keep and a golden-rimmed dome. Water runs from a spring along tall arches and down to a fountain in the market.",
+  "a": "The Vale Road (Greenwood 1)",
+  "b": "Millrace (Greenwood 4)",
+  "live": 280,
+  "close": [
+   [
+    "m",
+    1420,
+    230,
+    "The gate"
+   ],
+   [
+    "m",
+    1420,
+    620,
+    "Dome and fountain"
+   ]
+  ],
+  "weak": [
+   "The arches that carry the water hide part of the garden behind them.",
+   "When the road ends high on the map, the hill below the city is mostly forest."
+  ]
+ },
+ "r1": {
+  "chapter": "The Rimewater",
+  "short": "Harbour",
+  "name": "The Harbour of the North",
+  "desc": "Dark stone sea walls under snow, painted houses with warm windows, icicles, and a harbour with ships below a striped lighthouse with a real fire on top.",
+  "a": "Frostwake Strand (Rimewater 1)",
+  "b": "Whalebone Bay (Rimewater 4)",
+  "live": 230,
+  "close": [
+   [
+    "m",
+    1420,
+    230,
+    "The gate"
+   ],
+   [
+    "m",
+    1420,
+    480,
+    "The harbour"
+   ]
+  ],
+  "weak": [
+   "The way out to sea is narrow and sits right at the edge of the map.",
+   "Snow looks a little tan at sunset."
+  ]
+ },
+ "r2": {
+  "chapter": "The Rimewater",
+  "short": "Timber Hold",
+  "name": "The Timber Hold",
+  "desc": "A great log fort in the snow. Pointed log walls, roofs of turf and shingle, a tall blue hall, and a huge fire burning in the square.",
+  "a": "The Skerry Way (Rimewater 3)",
+  "b": "Frostmere (Rimewater 11)",
+  "live": 310,
+  "close": [
+   [
+    "m",
+    1420,
+    250,
+    "The gate"
+   ],
+   [
+    "m",
+    1420,
+    800,
+    "Hall and fire"
+   ]
+  ],
+  "weak": [
+   "The straight parts of the log wall show only their tips and the walkway.",
+   "The lowest of the three guards on the road stands close to the wall tower's roof."
+  ]
+ },
+ "h1": {
+  "chapter": "The Hollowfen",
+  "short": "Stilt Town",
+  "name": "The Stilt Town",
+  "desc": "Crooked timber houses on posts over black water, joined by plank walks and strings of lanterns, with reed roofs, willows and small boats. The gate itself is sinking a little.",
+  "a": "Bellmarsh (Hollowfen 4)",
+  "b": "The Stillmere (Hollowfen 5)",
+  "live": 280,
+  "close": [
+   [
+    "m",
+    1420,
+    250,
+    "The gate"
+   ],
+   [
+    "m",
+    1420,
+    700,
+    "Houses on the water"
+   ]
+  ],
+  "weak": [
+   "The houses on the right are cut by the edge of the map.",
+   "The smallest clutter blurs together at game size.",
+   "At sunrise the inside of the gate goes grey."
+  ]
+ },
+ "h2": {
+  "chapter": "The Hollowfen",
+  "short": "Lantern City",
+  "name": "The Lantern City",
+  "desc": "Old violet stone, tall narrow houses packed together, and hundreds of lit windows facing the dead land. A tower burning blue-white stands above it all. It looks its best under the red moon.",
+  "a": "The Lichgate (Hollowfen 13)",
+  "b": "The Grave Road (Hollowfen 1)",
+  "live": 130,
+  "close": [
+   [
+    "m",
+    1420,
+    470,
+    "The gate"
+   ],
+   [
+    "m",
+    1420,
+    230,
+    "The lantern tower"
+   ]
+  ],
+  "weak": [
+   "It is dim at sunset.",
+   "It is packed tight, so it is the busiest city after the Walled Town."
+  ]
+ },
+ "i1": {
+  "chapter": "The Iron Marches",
+  "short": "Forge City",
+  "name": "The Forge City",
+  "desc": "Red brick and grey stone. A great foundry pours glowing iron into moulds, two chimneys smoke, a water wheel turns a hammer, and soldiers drill in the yard.",
+  "a": "Ironford (Iron 13)",
+  "b": "The King's Road (Iron 1)",
+  "live": 230,
+  "close": [
+   [
+    "m",
+    1420,
+    180,
+    "The gate"
+   ],
+   [
+    "m",
+    1420,
+    560,
+    "The foundry"
+   ]
+  ],
+  "weak": [
+   "Small marks in the yard, like cart ruts and oil stains, fade at game size.",
+   "Where the south wall breaks, a tower hides part of the rubble."
+  ]
+ },
+ "i2": {
+  "chapter": "The Iron Marches",
+  "short": "Royal City",
+  "name": "The Royal City",
+  "desc": "The capital, made for the last level. White and gold walls, rows of blue roofs, a domed palace, a fountain square, and two giant stone knights guarding the gate.",
+  "a": "The Citadel Gate (Iron 15)",
+  "b": "Stonewatch (Iron 3)",
+  "live": 230,
+  "close": [
+   [
+    "m",
+    1420,
+    60,
+    "The gate and its knights"
+   ],
+   [
+    "m",
+    1420,
+    470,
+    "The palace"
+   ]
+  ],
+  "weak": [
+   "On Crowstair (Iron 11) one guard stands partly in front of a wizard.",
+   "The ground under the right knight is hidden behind the wall."
+  ]
+ }
 }

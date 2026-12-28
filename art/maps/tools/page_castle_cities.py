@@ -49,10 +49,10 @@ def build(out):
     right = (840, 0, 1680, 1120)
     box = (1320, 230, 1680, 720)
     for n in ('old', 'new'): N['g' + n] = pic(Z(g(n).crop(box), 2), 88); N['w' + n] = loop(f'gate_{n}walk', 30, 1)
-    N['gm'] = pic(g('new'), 84); N['gw'] = pic(g('wolf').crop(right), 82); N['gg'] = pic(g('gold').crop(right), 82)
+    N['gm'] = pic(g('new'), 84); N['gw'] = pic(g('wolf').crop(right), 82); N['gg'] = pic(g('gold').crop(right), 82); N['gt'] = pic(O('kgate_troll.png'), 86)
     opts = f'''<section class="opt" id="gate"><h2>{G['name']}</h2><p>{G['desc']}</p><h3>The gate: before, and now</h3><div class="grid two">{fig('gold', 'Before')}{fig('gnew', 'Now')}</div>
 <h3>Goblins marching in (playing)</h3><div class="grid two">{fig('wold', 'Before: they walk beside it')}{fig('wnew', 'Now: they walk under it')}</div>
-<h3>The Vale Road (Greenwood 1)</h3>{im('gm', 'The Vale Road with the Walled Town')}
+<h3>Trolls and Warchiefs fit too</h3><div class="grid two">{fig('gt', 'Three trolls going in, one in each lane')}</div><h3>The Vale Road (Greenwood 1)</h3>{im('gm', 'The Vale Road with the Walled Town')}
 <h3>Elsewhere</h3><div class="grid two">{fig('gw', 'Wolfrun Ford (Greenwood 9)')}{fig('gg', 'Sunset, The Vale Road (Greenwood 1)')}</div><h3>Still weak</h3><ul>{''.join(f'<li>{x}</li>' for x in G['weak'])}</ul></section>'''
     side = ''
     for v in W['order']:
