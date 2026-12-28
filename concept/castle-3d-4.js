@@ -19,9 +19,12 @@ MATS.t4wall = (c) => { const h = c.o.sh ?? 4.4, w = c.o.sw ?? 9, row = cl(c.v / 
 // tiles: courses with a lip, a few lighter and darker, never busy
 // a broken roof: brown rafters and laths over a dark loft, the tiles torn along the rim (HOLES = every bite, in the world)
 const HOLES = [], bt = (g, x, y, z, r) => { const c = Math.cos(g.r), q = Math.sin(g.r); g.bite(x, y, z, r); HOLES.push([g.ox + x * c - y * q, g.oy + x * q + y * c, g.z + z, r]); };
-const holed = (c) => { for (const b of HOLES) { const dx = c.x - b[0], dy = c.y - b[1], dz = c.z - b[2], q = dx * dx + dy * dy + dz * dz; if (q > (b[3] * 1.15 + 2) ** 2) continue; const k = b[3] * (0.8 + 0.34 * lump(c.x + c.z, c.y * 1.3 + c.z * 0.7, 2.5, 91)), e = Math.sqrt(q) - k; if (e > 1.4) continue; const r = rnd(cl(c.u / 1.3), cl(c.v / 1.6), 77);
-  if (e > 0) return e < 0.6 || r < 0.3 ? ["t4beam", r < 0.5 ? 0 : 1.4] : null;
-  const f = mod(c.u, 3.6), l = mod(c.v, 4.2); if (f < 1.1) return ["wood", f < 0.55 ? 1 : -0.4]; if (l < 0.65 && rnd(cl(c.u / 3.6), cl(c.v / 4.2), 79) < 0.75) return ["wood", -0.8]; return ["t4hole", l > 3.5 || e > -1 ? -2 : 0]; } return null; };
+// (its edge steps along the tile courses and wanders, never a disc; boards of all lengths stick out into the gap; two or three rafters run up the pitch, some snapped)
+const holed = (c) => { let m = 9; for (const b of HOLES) m = Math.min(m, Math.hypot(c.x - b[0], c.y - b[1], c.z - b[2]) / b[3]); if (m > 1.75) return null;
+  const row = cl(c.v / 2.4), q = m + (lump(c.u, c.v * 0.8, 6, 91) - 0.5) * 1.1 + (rnd(cl(c.u / 2.4 + (row & 1) * 0.5), row, 92) - 0.5) * 0.34; if (q > 1.1) return null;
+  const fv = c.v - row * 2.4; if (q > 0.62 + 0.5 * rnd(row, cl(c.u / 7), 93)) return fv < c.pv ? ["t4hole", -1] : ["t4beam", rnd(row, cl(c.u / 5), 94) < 0.4 ? 1.2 : 0.2];
+  const f = mod(c.u + 1.5, 5.4), k = cl((c.u + 1.5) / 5.4); if (f < 1.3 && !(rnd(k, 5, 95) < 0.4 && q < 0.45)) return ["wood", f < 0.65 ? 0.8 : -0.8];
+  return ["t4hole", q < 0.4 ? -2 : q < 0.65 ? -1 : 0]; };
 MATS.t4slate = (c) => holed(c) || MATS.slate(c);
 MATS.t4tile = (c) => { const hl = HOLES.length && holed(c); if (hl) return hl; const h = c.o.th ?? 2.1, w = 2, row = cl(c.v / h), fv = c.v - row * h, a = c.u / w + (row % 2 ? 0.5 : 0), k = cl(a), fu = mod(a, 1), r = rnd(k, row, c.seed), p = lump(c.u, c.v, 5, c.seed); return [c.o.pal || "t4orange", (fv < c.pv ? -1 : 0) + (fu < c.pu / w * 0.9 && r > 0.35 ? -0.5 : 0) + (r < 0.07 ? -1 : r > 0.94 ? 1 : 0) + (p > 0.68 ? 0.5 : p < 0.3 ? -0.5 : 0)]; };
 // half-timber: posts, a rail, braces at the corners only; the plaster between is plain
@@ -51,7 +54,7 @@ const CLOCK = (c) => { const v = c.v - 4.6, r = Math.hypot(c.u, v); if (r > 4.6)
 //   SPRING + RISE = the crown's height (true units; drawn x cos pitch: 68 -> 50); DECK the walk above it; NT / ST = [radius, height] of the north and south towers
 // WALL ENDS: LAND's two points round y 0. South: tower(1)'s middle. North: the BACK corner of the gate's body (local -(HALF + PIER), about -30), never the tower itself: a wall run to the tower would cross the tunnel.  What stood nearer than the gate allows is not moved piece by piece: `warp` slides the whole
 //   town north of the gate up by NS and everything south of it down by SS (unwarp is its way back, for the ground's own maths), and the strip between, SQUARE, lies flat at the road's level.
-// CREWS: bowmen at (+-16, -5, DECK + 2.4), ballistae on the towers' middles.   PASS (foes walk through): 1 the opening itself, the arch's curve on y 0 closed along the foot line, with the floor before it; 2 the north tower's
+// CREWS: bowmen at (+-17, -10, DECK + 2.4), ballistae on the towers' middles.   PASS (foes walk through): 1 the opening itself, the arch's curve on y 0 closed along the foot line, with the floor before it; 2 the north tower's
 //   face up to a troll's head (lower toward the left, where the board's own trees may stand before it), as far right as the north lane is still outside the arch (x where the foot line crosses gy - 21).  All of them come out of g.p, so they follow any new TURN or MID.
 const GATE = { TURN: 56, MID: [773, 0], ROAD: 33, PIER: 20, BACK: 10, SPRING: 18, RISE: 50, RING: 7.5, DECK: 84, DEEP: 48, NT: [16, 97], ST: [16.5, 103], NS: 26, SS: 14, SQUARE: 40 };
 GATE.HALF = GATE.ROAD / (Math.sin(GATE.TURN * Math.PI / 180) * Math.sin(42 * Math.PI / 180));
@@ -175,7 +178,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
     // the crown's shield on the keystone
     g.box(0, 2.4, GATE.SPRING + GATE.RISE - 3.5, 17, 1.4, 15, { mat: SHIELD, noshadow: true });
     torches.push(g.p(-HALF - Rg - 2, 2.5, 26), S.at(tower(1).ox, tower(1).oy * sn, -8).p(0, ST[0] + 1, 34)); flags.push([...k.p(0, 0, 35), "pennant"]);
-    bow.unshift([S, g, -17, -5, DECK + 2.4], [S, g, 17, -5, DECK + 2.4]); bal.push([S, tower(-1), 0, 1, zs[0]], [S, tower(1), 0, 1, zs[1]]);
+    bow.unshift([S, g, -17, -10, DECK + 2.4], [S, g, 17, -10, DECK + 2.4]); bal.push([S, tower(-1), 0, 1, zs[0]], [S, tower(1), 0, 1, zs[1]]);
     // the horde's work: corners out of the towers and the walk, the chamber's roof holed; the opening itself always stays clear
     const n = tower(-1), q = tower(1), R1 = NT[0], R2 = ST[0]; if (tier) { bt(n, -6, R1, NT[1] + 2, 7); bt(g, -34, 0, DECK + 4, 5); bt(q, -4, R2 + 1, ST[1] + 2, 7); }
     if (tier > 1) { bt(n, 4, R1, NT[1] * 0.62, 7); bt(q, 6, R2, ST[1] * 0.7, 8); bt(k, 14, 4, 24, 9); bt(g, 33, 0, DECK - 1, 6); burn.push(k.p(12, 3, 20)); }

@@ -14,10 +14,10 @@ def ground(realm, fac): return f'realm={realm}&faction={fac}&px=0&works=1' if fa
 TOWN = lambda g: ground(g, 0)
 def jobs(v):
     if v == 'gate':
-        g = TOWN('greenwood'); m = 'through=1&towers=&secs=60&wave=8&frames=20&dt=150&sun=noon&x=600&w=240&y=%d&h=230'
+        g = TOWN('greenwood'); m = 'through=1&towers=&secs=70&wave=8&frames=30&dt=150&sun=noon&x=640&w=200&y=%d&h=230'
         out = []
         for n, c in (('old', '3d-4-v1'), ('new', '3d-4')):
-            out += [(f'gate_{n}', f'{g}&calm=1&frames=1&sun=noon&newcastle={c}'), (f'gate_{n}walk', f'realm=greenwood&tone=7&wood=1&{m % 230}&newcastle={c}')]
+            out += [(f'gate_{n}', f'{g}&calm=1&frames=1&sun=noon&newcastle={c}'), (f'gate_{n}walk', f'realm=greenwood&tone=7&wood=1&{m % 120}&newcastle={c}')]
         return out + [('gate_wolf', f'{TOWN("wolfrun")}&calm=1&frames=1&sun=noon&newcastle=3d-4'), ('gate_gold', f'{g}&calm=1&frames=1&light=1&sun=golden&newcastle=3d-4')]
     a, f, b = C[v]; A = ground(a, f); B = ground(b, f); n = f'&newcastle=city-{v}'; e = '&towers=' if f else ''
     q = [(f'{v}_today', f'{A}{e}&calm=1&frames=1&sun=noon'), (f'{v}_map', f'{A}{e}&calm=1&frames=1&sun=noon{n}'), (f'{v}_two', f'{B}{e}&calm=1&frames=1&sun=noon{n}'),
@@ -34,7 +34,7 @@ def shoot(vs, only=None):
             r = subprocess.run(['node', R + 'art/maps/tools/shot.mjs', p + f'&tag=k{t}'], capture_output=True, text=True, cwd=R)
             if os.path.exists(f) and os.path.getmtime(f) > t0: return print('ok', t, *[l[:200] for l in r.stdout.split('\n') if l.startswith('ERR')], flush=True)
         print('FAILED', t, r.stdout[-300:], flush=True)
-    with ThreadPoolExecutor(3) as ex: list(ex.map(go, q))
+    with ThreadPoolExecutor(2) as ex: list(ex.map(go, q))
     if not only or 'damage' in only:
         for v in vs:
             if v != 'gate':
@@ -47,8 +47,8 @@ def slide(k, a, alt, l, r): return f'<div class="ba">{im(k, alt)}<img class="px 
 def build(out):
     N = {}; G = W['gate']; g = lambda n: O(f'pxmap_kgate_{n}_0.png')
     right = (840, 0, 1680, 1120)
-    box = (1380, 460, 1680, 940)
-    for n in ('old', 'new'): N['g' + n] = pic(Z(g(n).crop(box), 2), 88); N['w' + n] = loop(f'gate_{n}walk', 20, 1)
+    box = (1320, 230, 1680, 720)
+    for n in ('old', 'new'): N['g' + n] = pic(Z(g(n).crop(box), 2), 88); N['w' + n] = loop(f'gate_{n}walk', 30, 1)
     N['gm'] = pic(g('new'), 84); N['gw'] = pic(g('wolf').crop(right), 82); N['gg'] = pic(g('gold').crop(right), 82)
     opts = f'''<section class="opt" id="gate"><h2>{G['name']}</h2><p>{G['desc']}</p><h3>The gate: before, and now</h3><div class="grid two">{fig('gold', 'Before')}{fig('gnew', 'Now')}</div>
 <h3>Goblins marching in (playing)</h3><div class="grid two">{fig('wold', 'Before: they walk beside it')}{fig('wnew', 'Now: they walk under it')}</div>
