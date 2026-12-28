@@ -279,14 +279,23 @@ const bakeTufts = (R, gy, half) => {
   return cv;
 };
 
+// A GATE FOES WALK THROUGH: info.pass = [polygon, ...] in board units: the opening (its floor, its dark, the inner walls) and whatever stands just NORTH of the road where a walker's head shows against it.
+// Those castle pixels are lifted out of the castle (drawn after everyone) into the ground pass (drawn before everyone), so walkers show over them and pass UNDER the rest: the arch, the near tower.
+const cutPass = (R, polys) => {
+  const cv = document.createElement("canvas"); cv.width = R.cv.width; cv.height = R.cv.height; const c = cv.getContext("2d"), inside = (x, y, P) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) k = !k; } return k; };
+  const sx = R.cv.width / R.w, sy = R.cv.height / R.h, m = R.cv.getContext("2d");
+  for (const P of polys) { const X = P.map((q) => q[0]), Y = P.map((q) => q[1]), px0 = Math.max(0, Math.floor((Math.min(...X) - R.x0) * sx)), px1 = Math.min(cv.width, Math.ceil((Math.max(...X) - R.x0) * sx)), py0 = Math.max(0, Math.floor((Math.min(...Y) - R.y0) * sy)), py1 = Math.min(cv.height, Math.ceil((Math.max(...Y) - R.y0) * sy)); if (px1 <= px0 || py1 <= py0) continue;
+    const a = m.getImageData(px0, py0, px1 - px0, py1 - py0), b = c.getImageData(px0, py0, px1 - px0, py1 - py0); for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) { const i = (y * a.width + x) * 4; if (!a.data[i + 3] || !inside(R.x0 + (px0 + x + 0.5) / sx, R.y0 + (py0 + y + 0.5) / sy, P)) continue; for (let k = 0; k < 4; k++) b.data[i + k] = a.data[i + k]; a.data[i + 3] = 0; }
+    m.putImageData(a, px0, py0); c.putImageData(b, px0, py0); }
+  return cv; };
 export const makeCastle = ({ build: own = null, plan, spots, nose = 737, half = 27, reach = 22, tufts = true }) => {
   let B = null; const keyOf = (gy, tier) => `${gy}|${tier}|${REALM.id}|${DAY.id}`;
   const build = (gy, tier, ya, yb) => { if (own) { const { R, info } = own(gy, tier, ya, yb); if (info.stamps) { const c = R.cv.getContext("2d"); c.save(); c.scale(2, 2); c.translate(-R.x0, -R.y0); info.stamps(c); c.restore(); } return { R, info }; } const S = scene(X0, ya, X1, yb), info = plan(S, { gy, tier, ya, yb }) || {}, R = S.render(); if (info.stamps) { const c = R.cv.getContext("2d"); c.save(); c.scale(2, 2); c.translate(-X0, -ya); info.stamps(c); c.restore(); } return { R, info }; };
-  const bake = (gy, tier) => { const key = keyOf(gy, tier); if (!B || B.key !== key) { const t = performance.now(), { R, info } = build(gy, tier, TOP, BOT); B = { key, R, info, under: reach ? bakeUnder(R, gy, nose, half, reach) : R.shade, over: tufts ? bakeTufts(R, gy, half) : null }; B.ms = performance.now() - t; } return B; };
+  const bake = (gy, tier) => { const key = keyOf(gy, tier); if (!B || B.key !== key) { const t = performance.now(), { R, info } = build(gy, tier, TOP, BOT); B = { key, R, info, pass: info.pass ? cutPass(R, info.pass) : null, under: reach ? bakeUnder(R, gy, nose, half, reach) : R.shade, over: tufts ? bakeTufts(R, gy, half) : null }; B.ms = performance.now() - t; } return B; };
   const lay = (ctx, cv, R) => ctx.drawImage(cv, R.x0, R.y0, R.w, R.h);
   const gate = () => PTS[PTS.length - 1];
   return {
-    drawCastleGround: (ctx, time, hpPct) => { if (!PTS.length) return; const b = bake(gate()[1], tierOf(hpPct)); lay(ctx, b.under, b.R); },
+    drawCastleGround: (ctx, time, hpPct) => { if (!PTS.length) return; const b = bake(gate()[1], tierOf(hpPct)); lay(ctx, b.under, b.R); if (b.pass) lay(ctx, b.pass, b.R); },
     drawCastle: (ctx, time, hpPct) => {
       const [, gy] = gate(), tier = tierOf(hpPct), { R, info, over } = bake(gy, tier); lay(ctx, R.cv, R); if (over) lay(ctx, over, R);
       const dark = (REALM.light?.amount ?? 0) >= 0.15;
