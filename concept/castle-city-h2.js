@@ -7,6 +7,7 @@ import { makeCastle } from "/concept/castle-td-live.js";
 import { DAY } from "/src/data/sun.js";
 import { inRiver, DECOR } from "/src/data/terrain.js";
 import { noteLamp, lampsOn, nightOn } from "/src/render/nightlight.js";
+import { sunCurves } from "/src/render/sunset.js";
 import { stampTorch, torchLate } from "/src/render/torchflame.js";
 const hx = (l) => l.split(" ").map((s) => [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16))), cl = Math.floor;
 PAL.h2wall = hx("17141f 35303f 4e485a 696273 878090 a59eaa c2bcc3 dfdadb"); PAL.h2base = hx("12111a 292633 3e3a4a 565163 706a7c 8d8696 aaa4b0 c8c3c9"); PAL.h2trim = hx("1c1826 484155 665e72 877e90 a79fac c4bdc4 dcd7d8 f3efe9");
@@ -230,4 +231,15 @@ const plan = (S, { gy, tier, ya, yb }) => {
 };
 // a low eastern sun's shadow thins out over the field in dithered steps
 const build = (gy, tier, ya, yb) => { const S = scene({ x0: 640, y0: ya, x1: 850, y1: yb, pitch: 36, tufts: null }), info = plan(S, { gy, tier, ya, yb }), R = S.render(), c = R.shade.getContext("2d"), w = R.shade.width, im = c.getImageData(0, 0, w, R.shade.height), d = im.data; for (let k = 3, i = 0; k < d.length; k += 4, i++) if (d[k]) { const x = i % w, f = (R.x0 + x / 2 - 660) / 66; if (f < 1) d[k] = Math.round((cl(Math.max(0, f) * 5 + bay([x, cl(i / w)])) / 5) * d[k]); } c.putImageData(im, 0, 0); return { R, info }; };
-export const { drawCastleGround, drawCastle, drawCastleWorks, bakeCastleRun, resetWorksBakes, resetCastleBakes, piece, blockEdges, finishStone, bakeMs } = makeCastle({ reach: 0, tufts: false, build });
+// The north tower's front lies in the ground pass (tall heads go over it), where the red moon's heavy GROUND shade falls on it: the same piece is laid there brightened by what that shade takes, so by night the tower keeps one tone (from castle-city-h1.js)
+let WEATHER = null, LAST = null;
+const within = (A, x, y) => { let k = false; for (let i = 0, j = A.length - 1; i < A.length; j = i++) if (A[i][1] > y !== A[j][1] > y && x < ((A[j][0] - A[i][0]) * (y - A[i][1])) / (A[j][1] - A[i][1]) + A[i][0]) k = !k; return k; };
+const northAt = (N, k) => { if (N.k === k) return N.cv; N.k = k; const { src, x0, y0 } = N, c = N.cv.getContext("2d"), im = c.createImageData(src.width, src.height), S0 = [74, 22, 44].map((v, i) => (1 - [0.17, 0.12, 0][i] * k) / (1 - 0.78 * 0.85 * k * (1 - v / 255)));   // the first factor is measured off lichgate: the moon's red light warms the ground pass a little more than the stone above
+  for (const P of N.P) { const X = P.map((q) => (q[0] - x0) * 2), Y = P.map((q) => (q[1] - y0) * 2); for (let y = Math.max(0, cl(Math.min(...Y))); y < Math.min(src.height, Math.ceil(Math.max(...Y))); y++) for (let x = Math.max(0, cl(Math.min(...X))); x < Math.min(src.width, Math.ceil(Math.max(...X))); x++) { const o = (y * src.width + x) * 4, bx = x0 + (x + 0.5) / 2, by = y0 + (y + 0.5) / 2, d = src.data; if (!d[o + 3] || !within(P, bx, by) || within(N.open, bx, by)) continue; const f = Math.min(1, 255 / Math.max(1, d[o] * S0[0], d[o + 1] * S0[1], d[o + 2] * S0[2])); for (let m = 0; m < 3; m++) im.data[o + m] = d[o + m] * S0[m] * f; im.data[o + 3] = 255; } }
+  c.putImageData(im, 0, 0); return N.cv; };
+const lit = (gy, tier, ya, yb) => { const B = build(gy, tier, ya, yb), { R, info } = B, st = info.stamps; info.stamps = (c) => { st(c); if (!info.pass) { LAST = null; return; } const cv = document.createElement("canvas"); cv.width = R.cv.width; cv.height = R.cv.height; LAST = { P: info.pass.slice(1), open: info.pass[0], src: c.canvas.getContext("2d").getImageData(0, 0, cv.width, cv.height), cv, x0: R.x0, y0: R.y0, k: -1 }; }; return B; };
+const Kit = makeCastle({ reach: 0, tufts: false, build: lit });
+export const { drawCastle, resetWorksBakes, resetCastleBakes, piece, blockEdges, finishStone, bakeMs } = Kit;
+export const drawCastleWorks = (ctx, g) => { WEATHER = g.weather || null; Kit.drawCastleWorks(ctx, g); };
+export const drawCastleGround = (ctx, time, hp) => { Kit.drawCastleGround(ctx, time, hp); if (!LAST || WEATHER?.kind !== "bloodmoon" || !nightOn(time)) return; const k = Math.round(sunCurves(Math.min(1, Math.max(0, WEATHER.k || 0))).shade * 16) / 16; if (k > 0) { const cv = northAt(LAST, k); ctx.drawImage(cv, LAST.x0, LAST.y0, cv.width / 2, cv.height / 2); } };
+export const bakeCastleRun = (ya, yb) => { const keep = LAST, R = Kit.bakeCastleRun(ya, yb); LAST = keep; return R; };
