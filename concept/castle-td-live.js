@@ -167,7 +167,7 @@ const ballistaAim = (g, k, spot, gate, range, time, wa) => {
   const time = g.time;
   const cd = g.castleCd || {};
   const guild = works && workTier(works, "masons"), bows = works && workTier(works, "archers");
-  const SP = spots(gy), masonAt = guild ? SP.mason.slice(0, guild.mend > 1 ? 2 : 1) : [];
+  const SP = spots(gy), masonAt = [];   // no mason at his block up on the walls (owner, 2026-12-29: "we can drop the knife sharpening guy from the top he's unnecessary up there")
   drawIdleLife(ctx, g, gy, SP, perches);
   if (!works) return;
   // the masons first: farthest from the gate, and nothing stands in front of

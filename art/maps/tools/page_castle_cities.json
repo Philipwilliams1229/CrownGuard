@@ -20,9 +20,8 @@
  ],
  "gate": {
   "name": "The Walled Town, with a proper gate",
-  "desc": "The arch now covers the whole width of the road, with a tower standing on the grass at each side, and foes walk in under it. The largest ones fit too, siege ram and trolls included. New: the gate is turned a little less steeply, so its lower tower no longer touches the edge of the map. All eight cities have the same change.",
+  "desc": "The arch now covers the whole width of the road, with a tower standing on the grass at each side, and foes walk in under it. The largest ones fit too, siege ram and trolls included.",
   "weak": [
-   "The stone ring round the arch gets thin on its steep right side.",
    "The gate is bigger, so any trees standing where it goes must be moved on each map."
   ]
  },
@@ -50,8 +49,7 @@
   ],
   "weak": [
    "It has fewer houses than the others, so it is greener and quieter. That is partly on purpose.",
-   "The straight parts of the log wall show only their tips and the walkway.",
-   "The townsfolk stand still. Only the hens, ducks, bees, leaves, smoke and flags move."
+   "The straight parts of the log wall show only their tips and the walkway."
   ]
  },
  "g3": {
@@ -131,8 +129,7 @@
    ]
   ],
   "weak": [
-   "The straight parts of the log wall show only their tips and the walkway.",
-   "The lowest of the three guards on the road stands close to the wall tower's roof."
+   "The straight parts of the log wall show only their tips and the walkway."
   ]
  },
  "h1": {
@@ -159,8 +156,7 @@
   ],
   "weak": [
    "The houses on the right are cut by the edge of the map.",
-   "The smallest clutter blurs together at game size.",
-   "At sunrise the inside of the gate goes grey."
+   "The smallest clutter blurs together at game size."
   ]
  },
  "h2": {
@@ -186,7 +182,6 @@
    ]
   ],
   "weak": [
-   "It is dim at sunset.",
    "It is packed tight, so it is the busiest city after the Walled Town."
   ]
  },
@@ -240,8 +235,15 @@
    ]
   ],
   "weak": [
-   "On Crowstair (Iron 11) one guard stands partly in front of a wizard.",
    "The ground under the right knight is hidden behind the wall."
   ]
- }
+ },
+ "new": [
+  "The gate is turned a little less steeply, so its lower tower stands clear of the edge.",
+  "The knife sharpening guy is gone from the walls.",
+  "The striped stone ring round the arch is thicker on its steep side.",
+  "The guard on the wall no longer stands right behind a wizard (Royal City).",
+  "The Forest Town's townsfolk walk about.",
+  "The Stilt Town and the Lantern City are calmer, with fewer tiny bits."
+ ]
 }

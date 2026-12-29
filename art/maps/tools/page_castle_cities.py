@@ -72,7 +72,7 @@ def build(out):
 <meta name="claude:search" content="Review page for a tower defence game: the Walled Town castle with its gate now spanning the whole road, and eight pixel-art cities for the four chapters (forest, frozen sea, swamp, iron lands), each beside the castle the game has today, with a comment box and a pick button under each. Green page.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Figtree:wght@400;600&display=swap"><style>
 {css}.eight{{grid-template-columns:repeat(8,minmax(0,1fr))}}.eight a{{text-decoration:none}}.two{{grid-template-columns:repeat(2,minmax(0,1fr))}}.two,.three{{align-items:start}}.ch{{margin:0;font-weight:600;opacity:.75}}section>img.px{{width:100%;height:auto;display:block}}@media(max-width:760px){{.eight{{grid-template-columns:repeat(4,minmax(0,1fr))}}}}
-</style></head><body><main><h1>The gate and the cities</h1><p>{W['intro']}</p><div class="grid eight">{side}</div>
+</style></head><body><main><h1>The gate and the cities</h1><p>{W['intro']}</p><section><h2>New since you last looked</h2><ul>{''.join(f'<li>{x}</li>' for x in W['new'])}</ul></section><div class="grid eight">{side}</div>
 {opts}
 <section id="weak"><h2>True of all of them</h2><ul>{''.join(f'<li>{x}</li>' for x in W['all'])}</ul></section></main>
 {js}</body></html>'''
