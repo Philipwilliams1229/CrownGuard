@@ -1,7 +1,7 @@
 # The maps' art from PixelLab (concept round 1, the Greenwood, 2026-12-27)
 
 Owner: "get pixel lab to start generating the elements ... for the actual game maps ... Trees, road textures, WATERRRR, broken
-castles, set pieces". Nothing is in `src/`: a lab page swaps the scenery inside the real running game. Awaiting the owner's picks.
+castles, set pieces". Nothing is in `src/`: a lab page swaps the scenery inside the real running game. The owner has now picked every Greenwood map piece (2026-12-29); the castle is still being drawn in its own session.
 Page: private Artifact "Greenwood maps by PixelLab" (slug 4f62794f-34c1-4673-a4bd-5922c7b17e79, comment boxes).
 
 ## How pictures follow a layout that is data
@@ -127,12 +127,12 @@ Spent: 448 + 125 (castles) + 103 (animals) = 676; 2,701 left.
 - **The five castles below are turned down too** (owner: "Yeah I don't really like that").
 - **Castles A, B and C are turned down** (owner: "Castles are bad and need a while fresh round"). Diagnosis: they were drawn nearly from overhead to fit today's layout, a floor plan beside towers, trees and
   cottages that all show their fronts. Don't offer them again. `castle.py`, `castle_run.py`, `drums.mjs` belong to them.
-- **Five new ones, awaiting the pick** (`tries/castle2/D|G|H|E|F` = Castle 1 twin gate towers | 2 timber gate (recommended) | 3 great keep | 4 white castle | 5 hill castle; `jobs/castle3.json`, 25 generations each, right almost first time).
+- **Five new ones, TURNED DOWN** (the castle is now the castle session's, branch `claude/castle-topdown`: the owner likes its Walled Town and cities) (`tries/castle2/D|G|H|E|F` = Castle 1 twin gate towers | 2 timber gate (recommended) | 3 great keep | 4 white castle | 5 hill castle; `jobs/castle3.json`, 25 generations each, right almost first time).
   What made them good: the approved HALLS and cottages as the look-and-camera reference (`castle_raw/cas3_style.png`), a place picture with an empty strip (`cas3_place.png`), "towers STAND UP, NOT a floor plan", and no layout to follow.
   Lab `castle=D|E|F|G|H`: the gate stood on the road's end, archers on the open tops, our wood filling the rest of the strip (the castle need not run the board's full height).
 - The pick still needs: a gate as wide as the road (54 units; all five are ~20), its foot (the picture ends behind trees), spots for every crew, what a high gate does (Gullwick Sands (Greenwood 3) cuts its top off), light maps, damage looks,
   flags, torches; the engine's `wallSlots` / `towerDeck` / shot points then move to it. The lab lays fresh ground at the gate over figures (x from 704): not for films of goblins going in.
-- **Villagers and dogs** (owner: "get some doggies in there too. And some village people no? They would also run and hide when the goblins come"): farmer, farm wife, child, collie, hound, three moves each (`jobs/villagers.json`,
+- **Villagers and dogs, APPROVED 2026-12-29** ("Love the villagers and dogs very nice"; first asked: "get some doggies in there too. And some village people no? They would also run and hide when the goblins come"): farmer, farm wife, child, collie, hound, three moves each (`jobs/villagers.json`,
   `villagers_moves.json`). In `concept/pixellab-animals.js` (`HIDES`): one sees a foe, the whole house runs; round the cottage to its door, never through the walls; a dog barks 2 s first; out again 7 to 11 s after the last foe. Foes ignore them.
   People are taller than the cottage doors, so they fade at the step.
 - **For later** (owner): sometimes the farmer helps fight, "he becomes a militia man basically". On the wishlist in CLAUDE.md; not built.
