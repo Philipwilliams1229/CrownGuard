@@ -20,11 +20,10 @@
  ],
  "gate": {
   "name": "The Walled Town, with a proper gate",
-  "desc": "The arch now covers the whole width of the road, with a tower standing on the grass at each side, and foes walk in under it. The largest ones fit too, siege ram and trolls included.",
+  "desc": "The arch now covers the whole width of the road, with a tower standing on the grass at each side, and foes walk in under it. The largest ones fit too, siege ram and trolls included. New: the gate is turned a little less steeply, so its lower tower no longer touches the edge of the map. All eight cities have the same change.",
   "weak": [
    "The stone ring round the arch gets thin on its steep right side.",
-   "The gate is bigger, so any trees standing where it goes must be moved on each map.",
-   "The lower gate tower touches the right edge of the map."
+   "The gate is bigger, so any trees standing where it goes must be moved on each map."
   ]
  },
  "g2": {
