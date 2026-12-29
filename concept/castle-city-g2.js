@@ -165,7 +165,7 @@ const hut = (S, g, s, R) => {
 };
 
 // ============ THE GATE THAT SPANS THE ROAD ============ (Castle 4's block, dressed as the wood would have it) local x along the foot line, y toward the field, z up
-const GATE = { TURN: 56, MID: [773, 0], ROAD: 33, PIER: 20, BACK: 10, SPRING: 18, RISE: 50, RING: 7.5, DECK: 84, DEEP: 48, NT: [16, 96], ST: [16.5, 100], SQUARE: 40 }, TR = (GATE.TURN * Math.PI) / 180;
+const GATE = { TURN: 62, MID: [773, 0], ROAD: 33, PIER: 20, BACK: 10, SPRING: 18, RISE: 50, RING: 7.5, DECK: 84, DEEP: 48, NT: [16, 96], ST: [16.5, 100], SQUARE: 40 }, TR = (GATE.TURN * Math.PI) / 180;
 GATE.HALF = GATE.ROAD / (Math.sin(TR) * SN);
 const footX = (dy) => GATE.MID[0] + dy / SN / Math.tan(TR), roadX = (dy) => Math.min(footX(dy) - 14, 750), archZ = (x) => GATE.SPRING + GATE.RISE * Math.sqrt(Math.max(0, 1 - (x / GATE.HALF) ** 2));
 const inTunnel = (x, dy, m = 2) => { const X = x - GATE.MID[0], V = dy / SN, a = X * Math.cos(TR) + V * Math.sin(TR), b = -X * Math.sin(TR) + V * Math.cos(TR); return Math.abs(a) < GATE.HALF + m && b < (m > 2 ? 5 : 0) && b > -GATE.DEEP; };
@@ -174,7 +174,7 @@ MATS.g2rd = (c) => { const dy = c.y * SN - GY, x0 = roadX(dy), a = c.x - x0; if 
 const gate = (S, gy, tier, I) => {
   const { TURN, MID, HALF, PIER, BACK, DECK, DEEP, NT, ST } = GATE, g = S.at(MID[0], gy + MID[1], TURN), W = 2 * (HALF + PIER), tower = (k) => g.at(k * (HALF + PIER), -BACK), co = Math.cos(TR), si = Math.sin(TR), ox = MID[0], oy = (gy + MID[1]) / SN, Rg = GATE.RING;
   const lx = (c) => (c.x - ox) * co + (c.y - oy) * si, inner = (c) => { const d = (c.x - ox) * si - (c.y - oy) * co, h = 5, r = cl(c.z / h), f = c.z - r * h, m = mod(d + (r % 2) * 4.5, 9); return ["g2deep", (d < 4 ? 2.2 : d < 9 ? 0.6 : d < 15 ? -0.6 : -2) + (f < 0.7 || m < 0.7 ? -1 : 0)]; };
-  const stones = (c) => { if (c.n[2] > 0.5) return MATS.g2walk(c); if (c.n[0] * -si + c.n[1] * co < 0.8) return inner(c); const x = lx(c), z = c.z, up = Math.max(0, z - GATE.SPRING), q = Math.hypot(x / HALF, up / GATE.RISE), out = up > 0 ? ((q - 1) * q) / Math.hypot(x / HALF / HALF, up / GATE.RISE / GATE.RISE) : Math.abs(x) - HALF;
+  const stones = (c) => { if (c.n[2] > 0.5) return MATS.g2walk(c); if (c.n[0] * co + c.n[1] * si > 0.8 && (c.x - ox) * co + (c.y - oy) * si > HALF + PIER - 1) return MATS.g2wall({ ...c, u: (c.x - ox) * si - (c.y - oy) * co + 200, v: c.z, seed: 5, o: { sw: 10, sh: 5, moss: 0.2, ivy: 0.3 } }); if (c.n[0] * -si + c.n[1] * co < 0.8) return inner(c); const x = lx(c), z = c.z, up = Math.max(0, z - GATE.SPRING), q = Math.hypot(x / HALF, up / GATE.RISE), out = up > 0 ? ((q - 1) * q) / Math.hypot(x / HALF / HALF, up / GATE.RISE / GATE.RISE) : Math.abs(x) - HALF;
     if (out < Rg) { const a = up > 0 ? Math.atan2(up / GATE.RISE, x / HALF) : 0, along = up > 0 ? (a < Math.PI / 2 ? a : Math.PI - a) * 9.6 + GATE.SPRING / 9 : z / 9, k = cl(along), f = along - k; if (out < 0.8) return ["g2deep", 0]; if (out > Rg - 0.8) return ["g2foot", -2]; if (f < 0.09) return ["g2foot", -2.4]; if (lump(c.W[0], c.W[1], 6, 71) < 0.17) return ["g2moss", k % 2 ? 0.4 : -0.8]; return k % 2 ? ["g2pale", 1.4] : ["g2foot", out > Rg - 2 ? -1.6 : -1.1]; }
     // ivy climbs the north pier, hangs from the walk in two curtains
     const hang = Math.max(0, 1 - Math.abs(x + 34) / 16) * 0.62 * (z > 52 ? 1 : 0.3) + Math.max(0, 1 - Math.abs(x - 40) / 13) * 0.6 * (z > 46 ? 1 : 0), iv = Math.min(0.62, 0.1 + hang); return MATS.g2wall({ ...c, u: x + 200, v: z, seed: 5, o: { sw: 10, sh: 5, moss: 0.2, ivy: iv } }); };
@@ -208,8 +208,8 @@ const gate = (S, gy, tier, I) => {
 const layout = (gy) => {
   const rw = []; for (let y = 70; y < 150; y++) if (inRiver(738, gy + y, 0)) rw.push(y); const yr = rw.length ? (rw[0] + rw[rw.length - 1]) / 2 : 0, river = yr > 0, north = gy >= 236, far = gy > 350;
   const N = [[750, -770], [750, -700, "watch"], [778, -654], [750, -610, "deck"], [750, -540, "yard"], [778, -494], [750, -450, "watch"], [750, -384, "deck"], [778, -338], [750, -296, far ? "watch" : "yard"], [750, -212, far ? "yard" : "watch"], [752, -128, "deck"], [781, -84], [757, -57]];
-  const S = river ? [[826, 42], [757, Math.min(76, yr - 26), "deck"], [751, yr - 4, 0, 1], [783, yr + 16], [752, Math.max(164, yr + 52), "yard"], [767, 200], [750, 250, "watch"], [750, 316, "deck"], [778, 360], [750, 404, "yard"], [750, 474, "watch"], [778, 520], [750, 566], [750, 700]]
-    : [[826, 42], [756, 104, "deck"], [764, 146], [751, 188, "watch"], [751, 262, "yard"], [779, 306], [750, 348, "watch"], [750, 420, "deck"], [778, 464], [750, 508, "yard"], [750, 570, "watch"], [778, 616], [750, 700]];
+  const S = river ? [[817, 42], [757, Math.min(76, yr - 26), "deck"], [751, yr - 4, 0, 1], [783, yr + 16], [752, Math.max(164, yr + 52), "yard"], [767, 200], [750, 250, "watch"], [750, 316, "deck"], [778, 360], [750, 404, "yard"], [750, 474, "watch"], [778, 520], [750, 566], [750, 700]]
+    : [[817, 42], [756, 104, "deck"], [764, 146], [751, 188, "watch"], [751, 262, "yard"], [779, 306], [750, 348, "watch"], [750, 420, "deck"], [778, 464], [750, 508, "yard"], [750, 570, "watch"], [778, 616], [750, 700]];
   const hall = north ? [811, -152] : [815, river ? 196 : 176], oak = north ? (far ? [815, -292] : [824, 182]) : [813, river ? 326 : 306];
   return { path: [...N, ...S], croft: north && !far, hall, oak, river, yr, pond: north ? (far ? [815, -436] : [815, 262]) : [815, -152], garden: north ? [798, -258] : [806, 84], orchard: north ? (far ? [812, -520] : [825, 222]) : [812, river ? 402 : 384] };
 };

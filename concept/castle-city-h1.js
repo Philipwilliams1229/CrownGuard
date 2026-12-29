@@ -108,7 +108,7 @@ const boom = (S, pts, seed, tier) => {
 };
 
 // ---- the ground plan ----
-const N0 = [[752, -440, "hut"], [782, -398], [752, -350, "bastion"], [752, -304], [784, -262, "end"]], NODES = [[784, -730], ...N0.map(([x, y, k]) => [x, y - 234, k]), ["gap"], ...N0, ["gap"], [753, -204, "stump"], [752, -160], [780, -112], [748, -64], ["gate"], [822, 54], [755, 100, "stump"], [785, 152, "end"], ["gap"], [752, 214, "bastion"], [752, 264], [783, 308, "end"], ["gap"], [752, 368, "hut"], [782, 414], [752, 460, "stump"], [752, 540], [784, 590]];
+const N0 = [[752, -440, "hut"], [782, -398], [752, -350, "bastion"], [752, -304], [784, -262, "end"]], NODES = [[784, -730], ...N0.map(([x, y, k]) => [x, y - 234, k]), ["gap"], ...N0, ["gap"], [753, -204, "stump"], [752, -160], [780, -112], [748, -64], ["gate"], [815, 54], [755, 100, "stump"], [785, 152, "end"], ["gap"], [752, 214, "bastion"], [752, 264], [783, 308, "end"], ["gap"], [752, 368, "hut"], [782, 414], [752, 460, "stump"], [752, 540], [784, 590]];
 const wallX = (y) => { for (let i = 0; i < NODES.length - 1; i++) { const a = NODES[i], b = NODES[i + 1]; if (a.length < 2 || b.length < 2) continue; if (y >= a[1] && y < b[1]) return a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]); } return 742; };
 const walkX = (y) => 795 + 8 * Math.sin(y / 47 + 0.6);
 const shoreX = (y) => 739 + (lump(y, 7, 34, 104) - 0.5) * 9 + (lump(y, 9, 12, 105) - 0.5) * 5;
@@ -117,7 +117,7 @@ const dryAt = (x, y) => Math.abs(y - GY) < 34.5;
 const isWet = (x, y) => x > shoreX(y) && !dryAt(x, y);
 
 // ---- THE GATE ---- the shared gate that spans the whole road (its numbers and how-to: castle-3d-4.js "THE GATE THAT SPANS THE ROAD"), here in drowned mossy stone, its south tower sinking, a crooked timber watch-house on its back
-const GATE = { TURN: 56, MID: [773, 0], ROAD: 33, PIER: 20, BACK: 10, SPRING: 18, RISE: 50, RING: 7.5, DECK: 84, DEEP: 48, NT: [16, 97], ST: [16.5, 92] }, TR = (GATE.TURN * Math.PI) / 180;
+const GATE = { TURN: 62, MID: [773, 0], ROAD: 33, PIER: 20, BACK: 10, SPRING: 18, RISE: 50, RING: 7.5, DECK: 84, DEEP: 48, NT: [16, 97], ST: [16.5, 92] }, TR = (GATE.TURN * Math.PI) / 180;
 GATE.HALF = GATE.ROAD / (Math.sin(TR) * SN);
 const footX = (dy) => GATE.MID[0] + dy / SN / Math.tan(TR), roadX = (dy) => Math.min(footX(dy) - 14, 746), archZ = (x) => GATE.SPRING + GATE.RISE * Math.sqrt(Math.max(0, 1 - (x / GATE.HALF) ** 2));
 const inTunnel = (x, dy) => { const X = x - GATE.MID[0], V = dy / SN, a = X * Math.cos(TR) + V * Math.sin(TR), b = -X * Math.sin(TR) + V * Math.cos(TR); return Math.abs(a) < GATE.HALF + 2 && b < 0 && b > -GATE.DEEP; };
@@ -129,7 +129,7 @@ const SHIELD = (c) => { const x = c.u, v = c.v, hw = v > 7 ? 8 : 8 * Math.sqrt(M
 const gate = (S, gy, tier, I) => {
   const { TURN, MID, HALF, PIER, BACK, DECK, DEEP, NT, ST } = GATE, g = S.at(MID[0], gy + MID[1], TURN), W = 2 * (HALF + PIER), tower = (k) => g.at(k * (HALF + PIER), -BACK), co = Math.cos(TR), si = Math.sin(TR), ox = MID[0], oy = (gy + MID[1]) / SN, miss = 0.05 + tier * 0.13, Rg = GATE.RING;
   const lx = (c) => (c.x - ox) * co + (c.y - oy) * si, inner = (c) => { const d = (c.x - ox) * si - (c.y - oy) * co, h = 5, r = cl(c.z / h), f = c.z - r * h, m = mod(d + (r % 2) * 4.5, 9); return ["h1deep", (d < 4 ? 2.2 : d < 9 ? 0.6 : d < 15 ? -0.6 : -2) + (f < 0.7 || m < 0.7 ? -1 : 0)]; };
-  const stones = (c) => { if (c.n[2] > 0.5) return MATS.h1cap(c); if (c.n[0] * -si + c.n[1] * co < 0.8) return inner(c); const x = lx(c), z = c.z, up = Math.max(0, z - GATE.SPRING), q = Math.hypot(x / HALF, up / GATE.RISE), out = up > 0 ? ((q - 1) * q) / Math.hypot(x / HALF / HALF, up / GATE.RISE / GATE.RISE) : Math.abs(x) - HALF;
+  const stones = (c) => { if (c.n[2] > 0.5) return MATS.h1cap(c); if (c.n[0] * co + c.n[1] * si > 0.8 && (c.x - ox) * co + (c.y - oy) * si > HALF + PIER - 1) return MATS.h1wall({ ...c, u: (c.x - ox) * si - (c.y - oy) * co + 200, v: c.z, seed: 5, o: { sw: 10, sh: 5, moss: 0.24 } }); if (c.n[0] * -si + c.n[1] * co < 0.8) return inner(c); const x = lx(c), z = c.z, up = Math.max(0, z - GATE.SPRING), q = Math.hypot(x / HALF, up / GATE.RISE), out = up > 0 ? ((q - 1) * q) / Math.hypot(x / HALF / HALF, up / GATE.RISE / GATE.RISE) : Math.abs(x) - HALF;
     if (out < Rg) { const a = up > 0 ? Math.atan2(up / GATE.RISE, x / HALF) : 0, along = up > 0 ? (a < Math.PI / 2 ? a : Math.PI - a) * 9.6 + GATE.SPRING / 9 : z / 9, k = cl(along), f = along - k; if (out < 0.8) return ["h1deep", 0]; if (out > Rg - 0.8) return ["h1stone", -2]; if (f < 0.09) return ["h1stone", -2.4]; if (lump(c.W[0], c.W[1], 6, 71) < 0.24) return ["h1moss", k % 2 ? 0.6 : -0.6]; return k % 2 ? ["h1pale", 1.6] : ["h1stone", out > Rg - 2 ? -1.6 : -1.1]; } return MATS.h1wall({ ...c, u: x + 200, v: z, seed: 5, o: { sw: 10, sh: 5, moss: 0.24 } }); };
   for (let x = -HALF + 0.5; x < HALF; x += 1) { const z = archZ(x); g.box(x, -DEEP / 2, z, 1.04, DEEP, DECK - z, { mat: stones, top: "h1cap", pal: "h1stone" }); }
   for (const k of [-1, 1]) g.box(k * (HALF + PIER / 2), -DEEP / 2, 0, PIER, DEEP, DECK, { mat: stones, top: "h1cap", pal: "h1stone" });
