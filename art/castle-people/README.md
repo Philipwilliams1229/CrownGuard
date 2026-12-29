@@ -3,7 +3,7 @@
 Owner: "Pixel lab generations for the minor characters. Gate guards, militia, archers and mages on the castle." While the first pictures were
 being laid out: **"Gate guards should follow cpt hales design or inspired by. Not exactly the same. He is their captain after all"** and
 **"Militia soldiers following more aldrics style"**. Private Artifact "Crownguard Castle People (PixelLab)"
-(slug b70ed825-ad20-4a06-80ca-5edee2769aba, a comment box and a pick button under every option). AWAITING THE PICKS. Nothing in `src/`.
+(slug b70ed825-ad20-4a06-80ca-5edee2769aba, a comment box and a pick button under every option). PICKED and ANIMATED the same day (below); awaiting the owner's look at the moves. Nothing in `src/`.
 
 | Who | Drawn in the game for | 1 | 2 | 3 |
 |---|---|---|---|---|
@@ -30,3 +30,19 @@ being laid out: **"Gate guards should follow cpt hales design or inspired by. No
 - **After the picks:** walk (side / front / back) and attack for the guards and militia, aim / shoot for the wall archers, cast for the mages; the castle's people face LEFT.
   The masons on the wall are still the old figure (not asked for).
 - Spent: 430 generations.
+
+## The picks and their moves (2026-12-29)
+Owner's picks, finished stills in `picks/`: guard 1, plate guard 1, farmer 1 ("Actually no women": no farm wife), swordsman 1, militia archer 1 ("Add bowstring"), levy knight 1,
+wall archer 3, wall crossbowman 1 "in the royal blue", court wizard 1 "with purple in the staff. Remove his hat", archmage 1 with a purple staff too. OPEN: the court wizard's head,
+A white hair swept back (`court`) or B bald (`court_bald`; easier to tell from the archmage).
+- Stills: `round1/tools/picks1.py` (PixelLab: the bare heads; it would not draw a bowstring), `picks2.py` (colours), `picks3.py` (the string by hand, clean-up).
+- **Moves:** `frames/<who>/<clip>/` + `frames/clips.json` (frames, ms, feet at ox / oy): guards and militia idle, walk, front, back, attack; wall men idle, attack.
+  All face RIGHT (the wall's people are mirrored in the game). `tools/prep.py` (every prompt; its paths are a scratch folder's), `tools/frames.py` (which take, which frames are left out),
+  `tools/shield.py`, `tools/page.py` + `scripts/page-comments.py` (the page, same link).
+- **What went wrong and the cure:** `rotate_image` (1 generation, all eight views) loses small faces: the guard came round young and clean-shaven, so his front face was inpainted with
+  his moustache (owner: "the gate guard who's face changes completely"); compare every turned view's FACE with the side's before animating. Turned swordsmen got a second blade
+  (owner saw it too): check each view for two swords. A shield turns its painted face in a walk from behind (his own brown shield was put back on every frame), and a crown
+  drifts into a cross-like star in a swing: say "its small gold crown unchanged". Swings draw a white smear whatever the prompt says: leave that frame out. Casters: say "no flash, no glow, no magic".
+- Spent on this step: 180 generations (1,167 left, reset 2027-01-23).
+- **Next:** wire in behind a switch (castle.js crews, pixrigs.js halberdier / farmer / yeoman / squire / bowman for the militia only: the Garrison, followers and Hale's levy share those keys),
+  the shot points (muzzles.js), a plate guard's sweep. The wall's archers aim up and down by angle today; these draw level only.
