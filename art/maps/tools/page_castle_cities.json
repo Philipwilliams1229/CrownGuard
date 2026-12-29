@@ -49,8 +49,11 @@
   ],
   "weak": [
    "It has fewer houses than the others, so it is greener and quieter. That is partly on purpose.",
-   "The straight parts of the log wall show only their tips and the walkway."
-  ]
+   "The straight parts of the log wall show only their tips and the walkway.",
+   "On Gullwick Sands (Greenwood 3) and Millrace (Greenwood 4) a big flag often hides one of the walkers.",
+   "The walkers cast no shadow, and look a little bright at sunset."
+  ],
+  "frames": 40
  },
  "g3": {
   "chapter": "Greenwood Vale",
@@ -155,9 +158,9 @@
    ]
   ],
   "weak": [
-   "The houses on the right are cut by the edge of the map.",
-   "The smallest clutter blurs together at game size."
-  ]
+   "A few decks on the right still touch the edge of the map."
+  ],
+  "calm": 600
  },
  "h2": {
   "chapter": "The Hollowfen",
@@ -182,8 +185,10 @@
    ]
   ],
   "weak": [
-   "It is packed tight, so it is the busiest city after the Walled Town."
-  ]
+   "It is still the busiest city after the Walled Town.",
+   "The house rows are a little darker under the Blood Moon than before."
+  ],
+  "calm": 640
  },
  "i1": {
   "chapter": "The Iron Marches",

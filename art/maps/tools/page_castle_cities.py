@@ -21,7 +21,7 @@ def jobs(v):
         return out + [('gate_wolf', f'{TOWN("wolfrun")}&calm=1&frames=1&sun=noon&newcastle=3d-4'), ('gate_gold', f'{g}&calm=1&frames=1&light=1&sun=golden&newcastle=3d-4')]
     a, f, b = C[v]; A = ground(a, f); B = ground(b, f); n = f'&newcastle=city-{v}'; e = '&towers=' if f else ''
     q = [(f'{v}_today', f'{A}{e}&calm=1&frames=1&sun=noon'), (f'{v}_map', f'{A}{e}&calm=1&frames=1&sun=noon{n}'), (f'{v}_two', f'{B}{e}&calm=1&frames=1&sun=noon{n}'),
-         (f'{v}_live', f'{A}{e}&calm=1&frames=16&dt=150&sun=noon&x=700&w=140&y={W.get(v, {}).get("live", 110)}&h=250{n}')]
+         (f'{v}_live', f'{A}{e}&calm=1&frames={W.get(v, {}).get("frames", 16)}&dt=150&sun=noon&x=700&w=140&y={W.get(v, {}).get("live", 110)}&h=250{n}')]
     if f == 'hollow': return q + [(f'{v}_moon', f'{A}{e}&frames=1&blood=1&light=1{n}')]
     return q + [(f'{v}_{s}', f'{A}{e}&calm=1&frames=1&light=1&sun={s}{n}') for s in ('golden', 'sunrise')]
 W = json.load(open(R + 'art/maps/tools/page_castle_cities.json')) if os.path.exists(R + 'art/maps/tools/page_castle_cities.json') else {}
@@ -54,17 +54,22 @@ def build(out):
 <h3>Goblins marching in (playing)</h3><div class="grid two">{fig('wold', 'The first castle: they walk beside it')}{fig('wnew', 'Now: they walk under it')}</div>
 <h3>Trolls and Warchiefs fit too</h3><div class="grid two">{fig('gt', 'Three trolls going in, one in each lane')}</div><h3>The Vale Road (Greenwood 1)</h3>{im('gm', 'The Vale Road with the Walled Town')}
 <h3>Elsewhere</h3><div class="grid two">{fig('gw', 'Wolfrun Ford (Greenwood 9)')}{fig('gg', 'Sunset, The Vale Road (Greenwood 1)')}</div><h3>Still weak</h3><ul>{''.join(f'<li>{x}</li>' for x in G['weak'])}</ul></section>'''
+    # the towns that were calmed: as last seen, and now
+    def prev(v):
+        if 'calm' not in W[v]: return ''
+        y = W[v]['calm']; b = (1380, y, 1680, y + 480); N['p' + v] = pic(Z(O(f'prev62/pxmap_k{v}_map_0.png').crop(b), 2), 80); N['q' + v] = pic(Z(O(f'pxmap_k{v}_map_0.png').crop(b), 2), 80)
+        return f'<h3>Calmer: last time, and now</h3><div class="grid two">{fig("p" + v, "Last time")}{fig("q" + v, "Now")}</div>'
     side = ''
     for v in W['order']:
         w = W[v]; full = O(f'pxmap_k{v}_map_0.png'); two = O(f'pxmap_k{v}_two_0.png'); hol = v[0] == 'h'
-        N[f'm{v}'] = pic(full, 72); N[f't{v}'] = pic(O(f'pxmap_k{v}_today_0.png'), 62); N[f's{v}'] = pic(full.crop((1380, 0, 1680, 1120)), 84); N[f'b{v}'] = pic(two.crop(right), 74); N[f'l{v}'] = loop(f'{v}_live', 16, 2)
+        N[f'm{v}'] = pic(full, 72); N[f't{v}'] = pic(O(f'pxmap_k{v}_today_0.png'), 62); N[f's{v}'] = pic(full.crop((1380, 0, 1680, 1120)), 84); N[f'b{v}'] = pic(two.crop(right), 74); N[f'l{v}'] = loop(f'{v}_live', w.get('frames', 16), 2)
         lights = [('moon', 'Under the Blood Moon')] if hol else [('golden', 'Sunset'), ('sunrise', 'Sunrise')]
         for s, _ in lights: N[s + v] = pic(O(f'pxmap_k{v}_{s}_0.png').crop((0, 0, 1680, 1120) if hol else right), 72)
         for i in '123': N[f'd{v}{i}'] = pic(O(f'cnew_kd{v}{i}.png'), 74)
         for i, c in enumerate(w['close']): N[f'c{v}{i}'] = pic(Z({'m': full, 't': two}[c[0]].crop((c[1], c[2], c[1] + 260, c[2] + 260)), 3), 76)
         side += f'<a href="#city-{v}">{fig("s" + v, w["short"])}</a>'
         opts += f'''<section class="opt" id="city-{v}"><p class="ch">{w['chapter']}</p><h2>{w['name']}</h2><p>{w['desc']}</p><h3>{w['a']}. Drag to compare with today.</h3>{slide('m' + v, 't' + v, w['a'], 'Today', w['short'])}
-<h3>Up close, and moving</h3><div class="grid three">{''.join(fig(f'c{v}{i}', c[3]) for i, c in enumerate(w['close']))}{fig('l' + v, 'Moving')}</div>
+{prev(v)}<h3>Up close, and moving</h3><div class="grid three">{''.join(fig(f'c{v}{i}', c[3]) for i, c in enumerate(w['close']))}{fig('l' + v, 'Moving')}</div>
 ''' + (f'<h3>Under the Blood Moon</h3>{im("moon" + v, "Under the Blood Moon")}<h3>{w["b"]}</h3><div class="grid two">{fig("b" + v, w["b"])}</div>' if hol else f'<h3>Other light, and another map</h3><div class="grid three">{fig("golden" + v, "Sunset")}{fig("sunrise" + v, "Sunrise")}{fig("b" + v, w["b"])}</div>') + f'''
 <h3>As you lose hearts</h3><div class="grid three">{fig('d' + v + '1', 'Scratched')}{fig('d' + v + '2', 'Hurt')}{fig('d' + v + '3', 'Nearly lost')}</div><h3>Still weak</h3><ul>{''.join(f'<li>{x}</li>' for x in w['weak'])}</ul></section>'''
     old = open(R + 'art/maps/tools/page_castle_td.py').read(); css = old[old.index(':root{{'):old.index('</style>')].replace('{{', '{').replace('}}', '}').replace('\\\\', '\\'); js = old[old.index('<script>{{const P='):old.index("</body></html>'''")].replace('{json.dumps(N)}', '@@N').replace("{W.get('start', 50)}", '50').replace('{{', '{').replace('}}', '}').replace('@@N', json.dumps(N))
@@ -72,7 +77,7 @@ def build(out):
 <meta name="claude:search" content="Review page for a tower defence game: the Walled Town castle with its gate now spanning the whole road, and eight pixel-art cities for the four chapters (forest, frozen sea, swamp, iron lands), each beside the castle the game has today, with a comment box and a pick button under each. Green page.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Figtree:wght@400;600&display=swap"><style>
 {css}.eight{{grid-template-columns:repeat(8,minmax(0,1fr))}}.eight a{{text-decoration:none}}.two{{grid-template-columns:repeat(2,minmax(0,1fr))}}.two,.three{{align-items:start}}.ch{{margin:0;font-weight:600;opacity:.75}}section>img.px{{width:100%;height:auto;display:block}}@media(max-width:760px){{.eight{{grid-template-columns:repeat(4,minmax(0,1fr))}}}}
-</style></head><body><main><h1>The gate and the cities</h1><p>{W['intro']}</p><section><h2>New since you last looked</h2><ul>{''.join(f'<li>{x}</li>' for x in W['new'])}</ul></section><div class="grid eight">{side}</div>
+</style></head><body><main><h1>The gate and the cities</h1><p>{W['intro']}</p><section style="margin-bottom:24px"><h2>New since you last looked</h2><ul>{''.join(f'<li>{x}</li>' for x in W['new'])}</ul></section><div class="grid eight">{side}</div>
 {opts}
 <section id="weak"><h2>True of all of them</h2><ul>{''.join(f'<li>{x}</li>' for x in W['all'])}</ul></section></main>
 {js}</body></html>'''
