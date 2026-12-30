@@ -773,7 +773,7 @@ style updated, one fresh take each"): 13 halls (level 3) and 17 crew, Today | A 
 
 **The castle's own people, round 1** (2026-12-29, owner: "Gate guards, militia, archers and mages on the castle"; then "Gate guards should follow cpt hales design or inspired by. Not exactly the
 same. He is their captain after all", "Militia soldiers following more aldrics style"): ten people, two or three options each, concepts only. `art/castle-people/README.md` (table, recipe, weak spots), private Artifact
-"Crownguard Castle People (PixelLab)" (slug b70ed825-ad20-4a06-80ca-5edee2769aba). All ten PICKED and animated the same day (`picks/`, `frames/`; the same page now plays every move), nothing in `src/` yet; open: the court wizard's head, A hair or B bald. Rule from it: a hero's men wear his family look, plainer, and stand shorter than he does.
+"Crownguard Castle People (PixelLab)" (slug b70ed825-ad20-4a06-80ca-5edee2769aba). All ten PICKED and animated the same day (`picks/`, `frames/`; the same page now plays every move), nothing in `src/` yet; the court wizard is head A, the white hair (`court`; `court_bald` is set aside). Rule from it: a hero's men wear his family look, plainer, and stand shorter than he does.
 
 ## The new towers are in the game (2026-12-24, owner: "get everything into the game")
 

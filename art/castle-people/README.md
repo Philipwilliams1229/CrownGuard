@@ -33,8 +33,8 @@ being laid out: **"Gate guards should follow cpt hales design or inspired by. No
 
 ## The picks and their moves (2026-12-29)
 Owner's picks, finished stills in `picks/`: guard 1, plate guard 1, farmer 1 ("Actually no women": no farm wife), swordsman 1, militia archer 1 ("Add bowstring"), levy knight 1,
-wall archer 3, wall crossbowman 1 "in the royal blue", court wizard 1 "with purple in the staff. Remove his hat", archmage 1 with a purple staff too. OPEN: the court wizard's head,
-A white hair swept back (`court`) or B bald (`court_bald`; easier to tell from the archmage).
+wall archer 3, wall crossbowman 1 "in the royal blue", court wizard 1 "with purple in the staff. Remove his hat", archmage 1 with a purple staff too. The court wizard's head: A,
+white hair swept back (`court`; owner, 2026-12-30); the bald one (`court_bald`) is set aside. Moves approved so far (same day): wall archer, wall crossbowman.
 - Stills: `round1/tools/picks1.py` (PixelLab: the bare heads; it would not draw a bowstring), `picks2.py` (colours), `picks3.py` (the string by hand, clean-up).
 - **Moves:** `frames/<who>/<clip>/` + `frames/clips.json` (frames, ms, feet at ox / oy): guards and militia idle, walk, front, back, attack; wall men idle, attack.
   All face RIGHT (the wall's people are mirrored in the game). `tools/prep.py` (every prompt; its paths are a scratch folder's), `tools/frames.py` (which take, which frames are left out),
