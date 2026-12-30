@@ -2160,7 +2160,9 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   2026-12-12 pick restyled), B the Barrow King, C the Dragon's Champion, D the Boulder-Bearer; `art/hordes/greenwood/warlord/`, brief `art/briefs/troll-warlord-r1.md`, private Artifact "Crownguard: the Troll
   Warlord, options" (slug c15f6fd7-0461-40ea-a185-868b5640b13b). The owner: goblin-forged "is probably closest", with "the nasty black hair the trolls have", "the crispy pixel feel I like" and "some variation in the armor".
   **Round 2** (`r2/`, private Artifact "Crownguard: the Troll Warlord, round 2", slug 0138f129-9282-48ca-91e0-660a81878be3): 1 horned helm, 2 chains and trophies, 3 rusted plate and anvil. **The way to get a crisp big foe
-  first time:** `create_image_pro` with a LOCKED `palette` of the approved foe's own hard ramps and his still as the only style image (soft share 7-13; round 1 without it 23-39). Nothing in `src/`. Awaiting the pick.
+  first time:** `create_image_pro` with a LOCKED `palette` of the approved foe's own hard ramps and his still as the only style image (soft share 7-13; round 1 without it 23-39). **Picked: 2** ("Yeah 2 is dope"), with two stolen helmets on the
+  back of his belt (the owner's idea), and ANIMATED the same day: walk in three views, attack, ground slam, rock throw, war-cry (`pick/`, `frames/`, `clips.py`, `build.py`), private Artifact "Crownguard: the Troll
+  Warlord, moving" (slug 54411a3a-3e80-4a09-93c6-4727fd22bad0). Nothing in `src/`: awaiting the owner's look, then their word to wire him in (what that takes: the end of the brief).
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in

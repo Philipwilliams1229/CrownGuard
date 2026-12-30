@@ -45,3 +45,17 @@ Shown `r2/1.png` (tries/a1), `r2/2.png` (b1, the lead's recommendation), `r2/3.p
 approved foe's own hard ramps plus one ramp a new material (r2/ids.json), the approved crisp still ALONE as the style, the crisp wording FIRST in the
 prompt. Nothing needs re-cutting by script afterwards. Weak: about one try in three drops or doubles the weapon.
 **Awaiting the pick.**
+
+## The pick and his moves (2026-12-30)
+
+The owner picked round 2's **number 2, "Chains and trophies"** ("Yeah 2 is dope"), then asked for "some of the helmets [on] the back part of the belt": a dented bucket helm and a snout helm with
+a torn red plume hang there in the back view only. Stills: `pick/{side,front,back}.png`. Moves: `frames/` (walk in three views; attack, slam, throw, war-cry from the side), timings and the
+frame each blow lands on in `clips.json`. `clips.py` lists the rolls (`raw/`), the frames kept and what is wiped; `python3 build.py` rebuilds; `anim-page.py` makes the owner's page (private
+Artifact "Crownguard: the Troll Warlord, moving", slug 54411a3a-3e80-4a09-93c6-4727fd22bad0). Crispness 7-15 on every clip (`scripts/crisp-measure.py`; the approved troll is 13).
+
+- Front and back views: `rotate_image` from the side still, then `inpaint_image_pro_flash` for lost eyes and for the helmets. Two round helmets side by side read as a steel backside and one had a
+  cross-like seam: ask for two DIFFERENT helms and look for crosses.
+- PixelLab paints dust, streaks, ground cracks and a dug hole into a big blow whatever the prompt says. Wipe them with parts of a clean frame of the SAME roll (`patch`, `put`), never by painting.
+- **To put him in the game** (not done, waits for the owner): the slam, throw and war-cry have no clips on the board today (he plays the attack), so each needs a picture-only stamp in
+  `src/engine/lieutenants.js` and an entry under `casts`; the rock in the throw leaves his hand at the clip's `hit` frame, where the game's own boulder should start; the attack reaches ~75 art px
+  ahead of him, so he will want a `ROOM` entry (render/enemies.js). Weak: attacks side-on only; the rock is as round and smooth as his own iron ball.
