@@ -54,3 +54,12 @@ baked is in front of it: test it against the renderer's depth buffer at bake tim
 drawn over) c (roofs under 4 apart) d (walk out of sight) e (on the street), pictures `.shots/town/overlap_city-g2_<realm>.png`. The live town: 74-86
 fails a board (The Vale Road (Greenwood 1) 83, Thornbrook 74, Gullwick 83, Millrace 84, Foxmere 81, Oakmere 81, Bramblewick 86). Every new solid gets
 an `S.tag("name#")` (the kit's header). Goal: under 10 a board, no `a` and no `e` left, each one that stays named and defended.
+
+## Done (2026-12-30), and the recipe for the other seven cities
+1. `town-shot.mjs` of every board it stands on; five critics side by side, each ONE lens (solids through solids; walk the walls; density at phone size; scale and draw order; Fable's fresh eye), given the pictures, not
+   the lead's opinions. All five found the same three causes here.
+2. `S.tag` every solid (kit header), then `city-overlap.mjs` for a number to bring down.
+3. ONE owner of the city's file rebuilds: wall and towers, then the hand-set places, then sizes. Set pieces (the oak) and the finish go to other artists in files of their own, so nobody waits.
+4. The finish: `crisp(2)`; the city's own materials need crisp twins in castle-crisp.js (the `g2*` ones are done).
+5. Look at the strip at true phone size before any close-up. Sims before / after (crews' spots move): here identical on six levels, Foxmere 396 -> 392.
+What it came to: The Vale Road (Greenwood 1) 83 -> 1, Thornbrook 74 -> 1, Gullwick 83 -> 3, Millrace 84 -> 1, Foxmere 81 -> 1, Oakmere 81 -> 1, Bramblewick 86 -> 1 (the one left: the walk passes behind the tall gate).

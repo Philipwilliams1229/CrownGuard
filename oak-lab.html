@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>The Watch Oak</title><style>body{margin:0;background:#222;color:#eee;font:12px sans-serif}</style><div id="o"></div>
+<script type="module">
+// The Forest Town's Watch Oak (concept/castle-g2-oak.js) on a plain lawn, cut at the board's right edge (x 840). window.shot({ sun, versions: [{ house, tier, kind }] }) -> { big, ipad, phone } data URLs
+import { scene, MATS, PAL, rnd, lump } from "/concept/castle-3d-kit.js";
+import { watchOak, OAK_BOX } from "/concept/castle-g2-oak.js";
+import { setDay } from "/src/data/sun.js";
+const load = (u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
+const hxs = (l) => l.split(" ").map((s) => [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)));
+PAL.lawn = hxs("10240e 24501a 397323 4d9030 5aa334 6ab53b 86c94c aadd6c");
+MATS.lawn = (c) => { const g = lump(c.W[0], c.W[1], 26, 46); return ["lawn", g > 0.6 ? 0.2 : -0.8]; };
+const oakA = await load("/art/maps/greenwood/round1/tone7/tries/oakA/1.png"), Q = new URLSearchParams(location.search), { watchOak: oakOf } = await import(Q.get("m") || "/concept/castle-g2-oak.js");
+const one = (o) => { const y = 200, X0 = 690, Y0 = 78, Y1 = 225, S = scene({ x0: X0, y0: Y0, x1: 840, y1: Y1, pitch: 42, tufts: null });
+  S.tag("ground"); S.sprite(oakA, 724, 190, { sink: 0 }); S.field(600, 40, 859, 260, (x) => (x > 760 ? 7 : 1.2), { mat: "lawn", max: 8, noline: true });
+  const w = S.at(766, 160); w.box(0, 0, 0, 10, 260, 21, { mat: "planks", top: "planks" }); for (let k = 0; k < 60; k++) w.cyl(-6, -128 + k * 4.4, 0, 1.8, 28, { mat: "wood", r2: 1.6, top: "gold" });
+  oakOf(S, { x: 829, y, z: 7, ...o }); return S.render(); };
+window.shot = ({ sun = "noon", versions, seeBox }) => { setDay(sun); const Rs = versions.map(one), w = Rs[0].cv.width, h = Rs[0].cv.height, base = document.createElement("canvas"); base.width = (w + 8) * Rs.length; base.height = h; const b = base.getContext("2d"); b.fillStyle = "#222"; b.fillRect(0, 0, base.width, h);
+  Rs.forEach((R, i) => { b.drawImage(R.cv, i * (w + 8), 0); b.drawImage(R.shade, i * (w + 8), 0);
+    if (seeBox) { const q = OAK_BOX[versions[i].house ? "house" : "plain"]; b.strokeStyle = "#f0f"; b.strokeRect(i * (w + 8) + (829 + q.x0 - 690) * 2, (200 - 5.2 + q.y0 - 78) * 2, (q.x1 - q.x0) * 2, (q.y1 - q.y0) * 2); } });
+  const at = (k) => { const c = document.createElement("canvas"); c.width = Math.round(base.width * k); c.height = Math.round(h * k); const x = c.getContext("2d"); x.imageSmoothingEnabled = k < 1; x.imageSmoothingQuality = "high"; x.drawImage(base, 0, 0, c.width, c.height); return c.toDataURL(); };
+  return { big: at(3), ipad: at(0.7), phone: at(0.42), ms: Rs.map((R) => R.ms) }; };
+window.ready = true;
+</script>

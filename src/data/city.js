@@ -15,6 +15,10 @@ const footX = (dy) => 773 + dy / 0.669 / 1.881;
 const TOWER = { x: 746, y: -48, r: 19 };
 // no tree or rock where the gate stands, nor in front of its north tower (it would hide the way in)
 export const underGate = (x, dy) => (x > footX(dy) - 28 && x > 722 && Math.abs(dy) < 62) || (x > 708 && dy > -104 && dy < -30);
+// The wall's own towers stand on the field side of it, at these distances south of the road's middle (castle-city-g2.js,
+// `L.towers`): no tree's crown in front of one (owner, 2026-12-30: "lots of overlapping elements")
+const TOWERS = [-655, -540, -425, -310, -195, 104, 219, 334, 449, 564, 679], CROWN = { tree: 25, pine: 16 };
+export const hidesTower = (d, dy) => !!CROWN[d.t] && d.x + CROWN[d.t] * (d.s || 1) > 736 && TOWERS.some((t) => dy > t - 50 && dy - 72 * (d.s || 1) < t + 6);
 // does a hall's footing (half width rx, from `up` above its point to `down` below) touch the north tower's foot?
 export const onGateTower = (x, dy, rx, up, down) => {
   const ny = Math.max(dy - up, Math.min(dy + down, TOWER.y)), nx = Math.min(x + rx, TOWER.x);

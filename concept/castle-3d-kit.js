@@ -66,7 +66,8 @@ export const MATS = {
 };
 const EMB = { crown: ["g...g...g", "g..ggg..g", "ggggggggg", ".ggggggg.", ".ggggggg."], none: null, oak: ["....g....", "..ggggg..", ".ggggggg.", "..ggggg..", "....g....", "....g...."], sword: ["....g....", "....g....", "....g....", "....g....", "..ggggg..", "....g....", "....g...."] };
 
-export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) => {
+// (crisp: the hard-edged finish of concept/castle-crisp.js, a city's own choice; left out, nothing changes)
+export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null, crisp = null }) => {
   const crew = [], tags = [{ name: "untagged", kind: "untagged", note: "" }], nth = {}, marks = [], walks = [], joins = []; let now = 0, lane = null;
   const tagOf = (name, note = "") => { if (typeof name === "number") return name; const kind = name.replace(/[ #\d]+$/, ""); if (name.endsWith("#")) name = `${kind} ${(nth[kind] = (nth[kind] || 0) + 1)}`; const i = tags.findIndex((t) => t.name === name); return i < 0 ? tags.push({ name, kind, note }) - 1 : i; };
   const sn = Math.sin(pitch * RAD), cs = Math.cos(pitch * RAD), VW = Math.round((x1 - x0) * 2), VH = Math.round((y1 - y0) * 2), objs = [null], bites = [], sprites = [];
@@ -99,7 +100,7 @@ export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) =>
     sprite: (img, bx, by, o = {}) => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const k = c.getContext("2d", { willReadFrequently: true }); if (o.flip) { k.translate(c.width, 0); k.scale(-1, 1); } k.drawImage(img, 0, 0); sprites.push({ tag: o.tag ? tagOf(o.tag) : now, d: k.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height, X: bx, Y: by / sn, x: Math.round((bx - x0) * 2 - c.width / 2), y: Math.round((by - y0) * 2 - c.height + (o.sink ?? 2)) }); },
     // a man, ballista or mason standing at (x, y, z) of frame g: returns his feet [bx, by]; everything of the castle nearer the viewer than he is (the battlement before him) is laid over him again. w, h = his size
     stand: (g, x, y, z, w = 26, h = 34) => { const c = Math.cos(g.r), s = Math.sin(g.r), X = g.ox + x * c - y * s, Y = g.oy + x * s + y * c, Z = g.z + z, at = [X, Y * sn - Z * cs]; crew.push({ X, Y, at, w, h, tag: now }); return at; },
-    render: () => render() };
+    render: () => (crisp ? crisp.run(render, MATS) : render()) };
 
   // ---- hitting one solid with a ray p + t d (world) ---- writes H: t, normal, which face
   const H = { t: 0, nx: 0, ny: 0, nz: 0, f: null, t2: 0 };
@@ -175,7 +176,7 @@ export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) =>
         if (mat === "glow") em = 1;
         Zb[k] = H.t; Id[k] = q.id; Part[k] = part; Pl[k] = pi[pal] ?? 0; Em[k] = em; Wz[k] = z; Nr[k * 3] = nx; Nr[k * 3 + 1] = ny; Nr[k * 3 + 2] = nz; Spr[k] = -1;
         if (em === 1) { Tn[k] = dt; continue; } if (em === 2) { Tn[k] = dt + 0.5; continue; }
-        const df = Math.max(0, (nx * LD[0] + ny * LD[1] + nz * LD[2]) / LK), sh = o.nolight ? false : !lit(x, y, z, nx, ny, nz); let t = 1.75 + df * 4.25 + tone + (o.tone || 0) + dt; if (sh) t = Math.min(t, 1.95 + df * 1.6 + (o.tone || 0) + dt * 0.8) - 0.15; if (deep) t -= 0.7; Tn[k] = t; if (sh) Em[k] = 3;
+        const df = Math.max(0, (nx * LD[0] + ny * LD[1] + nz * LD[2]) / LK), sh = o.nolight ? false : !lit(x, y, z, nx, ny, nz); let t = 1.75 + df * 4.25 + tone + (o.tone || 0) + dt; if (sh) t = Math.min(t, 1.95 + df * 1.6 + (o.tone || 0) + dt * 0.8) - 0.15; if (deep) t -= 0.7; Tn[k] = t; if (sh) Em[k] = 3; if (crisp) crisp.px(k, n, df, dt, tone + (o.tone || 0) - (deep ? 1 : 0));
       }
     }
     for (const s of sprites) { const T = 400 * 1; for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const X = s.x + i, Y = s.y + j; if (X < 0 || Y < 0 || X >= VW || Y >= VH || s.d[(j * s.w + i) * 4 + 3] < 128) continue; const k = Y * VW + X, yy = (y0 + (Y + 0.5) / 2) / sn, t = (s.Y - (yy - 400 * D[1])) / D[1]; if (own) note(k, -1 - sprites.indexOf(s), t, t); if (t < Zb[k]) { if (own) own.spr[k] = s.tag; Zb[k] = t; Id[k] = -1; Part[k] = -1 - Math.round(s.Y * 7); Spr[k] = (s.d[(j * s.w + i) * 4] << 16) | (s.d[(j * s.w + i) * 4 + 1] << 8) | s.d[(j * s.w + i) * 4 + 2]; } } }
@@ -186,7 +187,9 @@ export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) =>
       const o = objs[Id[k]].o; if (o.noline) continue;
       for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const X = i + a, Y = j + b; if (X < 0 || Y < 0 || X >= VW || Y >= VH) continue; const q = Y * VW + X; if (!Id[q]) { ink[k] = 2; break; } if (Part[q] === Part[k]) continue; const d = Zb[q] - z; if (d < -2.2 && Id[q] > 0) ink[k] = Math.max(ink[k], d < -5 ? 2 : 1); else if (d > 2.2 && (b === -1 || a === -1) && !ink[k] && Em[k] !== 3) ink[k] = 9; else if (Math.abs(d) <= 2.2 && Id[q] === Id[k] && !ink[k] && Em[k] !== 3 && b === 1 && Nr[k * 3 + 2] > Nr[q * 3 + 2] + 0.3) ink[k] = 9; } }
     const cv = document.createElement("canvas"), sc = document.createElement("canvas"); cv.width = sc.width = VW; cv.height = sc.height = VH; const cx = cv.getContext("2d"), im = cx.createImageData(VW, VH), d = im.data, c2 = sc.getContext("2d"), im2 = c2.createImageData(VW, VH), d2 = im2.data, w = DAY.on ? DAY.warm : 0, sun = DAY.on ? [1, 3, 5].map((q) => parseInt(DAY.col.slice(q, q + 2), 16) / 255) : [1, 1, 1], shc = DAY.shade;
+    const CC = crisp && crisp.finish({ VW, VH, Zb, Id, Pl, Tn, Nr, Wz, Part, Em, Spr, objs, PAL, names, DAY });   // the crisp colours, one number a pixel (-1: as ever)
     for (let k = 0; k < n; k++) { const q = k * 4;
+      if (CC && CC[k] >= 0) { d[q] = CC[k] >> 16; d[q + 1] = (CC[k] >> 8) & 255; d[q + 2] = CC[k] & 255; d[q + 3] = 255; continue; }
       if (!Id[k]) { const X = x0 + ((k % VW) + 0.5) / 2, Y = (y0 + (Math.floor(k / VW) + 0.5) / 2) / sn; if (!lit(X, Y, 0, 0, 0, 1)) { d2[q] = 14 + shc[0] * 0.3 * w; d2[q + 1] = 34; d2[q + 2] = 26 + shc[2] * 0.4 * w; d2[q + 3] = 92 + 26 * w; } continue; }
       if (Id[k] < 0) { const s = Spr[k]; d[q] = s >> 16; d[q + 1] = (s >> 8) & 255; d[q + 2] = s & 255; d[q + 3] = 255; continue; }
       const P = PAL[names[Pl[k]]]; let t = Math.max(1, Math.min(7, Math.round(T2[k]))); if (ink[k] === 2) t = 0; else if (ink[k] === 1) t = Math.max(0, Math.min(2, t - 2)); else if (ink[k] === 9) t = Math.min(7, t + 1); if (Em[k] === 2 && !ink[k]) t = Math.max(0, Math.min(3, Math.round(Tn[k])));
@@ -194,7 +197,9 @@ export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) =>
     cx.putImageData(im, 0, 0); c2.putImageData(im2, 0, 0);
     if (tufts) for (let j = 1; j < VH - 1; j++) for (let i = 1; i < VW - 1; i++) { const k = j * VW + i; if (!(Id[k] > 0) || Id[k + VW] || Wz[k] > 1.2 || objs[Id[k]].o.notuft || rnd(i, j, 81) > 0.3 || !tufts(x0 + i / 2, y0 + j / 2)) continue; const nb = 2 + Math.floor(rnd(i, 4) * 3); for (let b = 0; b < nb; b++) { const h = 2 + Math.floor(rnd(i, b, 5) * 5), t = 3 + Math.floor(rnd(i, b, 6) * 4), ox = i - 2 + b * 2; for (let y = 0; y < h; y++) { const q = PAL.grass[y < h - 2 ? Math.max(2, t - 1) : t]; cx.fillStyle = `rgb(${q})`; cx.fillRect(ox + (y > h - 2 ? (b % 2 ? 1 : -1) : 0), j + 1 - y, 1, 1); } } }
     let front = null; if (crew.length) { front = document.createElement("canvas"); front.width = VW; front.height = VH; const f = front.getContext("2d"), src = cx.getImageData(0, 0, VW, VH), out = f.createImageData(VW, VH); for (const m of crew) { const bx = Math.round((m.at[0] - x0) * 2), by = Math.round((m.at[1] - y0) * 2); for (let j = Math.max(0, by - m.h * 2); j <= Math.min(VH - 1, by + 4); j++) for (let i = Math.max(0, bx - m.w); i <= Math.min(VW - 1, bx + m.w); i++) { const k = j * VW + i; if (!Id[k]) continue; const yy = (y0 + (j + 0.5) / 2) / sn, t = (m.Y + 0.8 - (yy - 400 * D[1])) / D[1]; if (Zb[k] < t) { const q = k * 4; out.data[q] = src.data[q]; out.data[q + 1] = src.data[q + 1]; out.data[q + 2] = src.data[q + 2]; out.data[q + 3] = 255; } } } f.putImageData(out, 0, 0); }
-    const R = { cv, shade: sc, front, x0, y0, w: VW / 2, h: VH / 2, ms: performance.now() - t00 };
+    const R = { cv, shade: sc, front, x0, y0, w: VW / 2, h: VH / 2, ms: performance.now() - t00,
+      // the share of a w x h box standing at the board point (bx, by), at true depth Y, that something nearer the viewer covers (so nothing live is drawn over what stands before it)
+      hid: (bx, by, bw, bh, Y, tol = 1) => { let m = 0, q = 0; for (let j = Math.round((by - bh - y0) * 2); j < Math.round((by - y0) * 2); j++) for (let i = Math.round((bx - bw / 2 - x0) * 2); i < Math.round((bx + bw / 2 - x0) * 2); i++) { if (i < 0 || j < 0 || i >= VW || j >= VH) continue; m++; if (Zb[j * VW + i] < (Y - (y0 + (j + 0.5) / 2) / sn) / D[1] + 400 - tol) q++; } return m ? q / m : 0; } };
     if (own) { R.ids = Int16Array.from(Id, (id, k) => (id > 0 ? objs[id].tag : id < 0 ? own.spr[k] : -1)); R.survey = { tags, marks, walks, lane, joins, crew, objs: [...objs], sprites, hits: own, VW, VH, sn, cs }; }
     return R;
   };
