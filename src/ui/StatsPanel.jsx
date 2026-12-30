@@ -12,7 +12,7 @@ import { btn, panel } from "./theme.js";
 import { useViewport } from "./fit.jsx";
 
 const safePad = (t, r, b, l) =>
-  `max(env(safe-area-inset-top), ${t}px) max(env(safe-area-inset-right), ${r}px) max(env(safe-area-inset-bottom), ${b}px) max(env(safe-area-inset-left), ${l}px)`;
+  `max(var(--safe-top, 0px), ${t}px) max(env(safe-area-inset-right), ${r}px) max(env(safe-area-inset-bottom), ${b}px) max(env(safe-area-inset-left), ${l}px)`;
 
 const StatRow = ({ label, value }) => (
   <div style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 11, padding: "3px 0", borderBottom: "1px solid #363c48" }}>

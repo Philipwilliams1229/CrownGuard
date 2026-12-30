@@ -196,7 +196,7 @@ export default function HomeScreen({ progress, profile, setProfile, resume, cove
   };
 
   // the safe area (the notch sits on a side when the phone lies down), plus a margin
-  const pad = (m) => `max(env(safe-area-inset-top), ${m}px) max(env(safe-area-inset-right), ${m}px) max(env(safe-area-inset-bottom), ${m}px) max(env(safe-area-inset-left), ${m}px)`;
+  const pad = (m) => `max(var(--safe-top, 0px), ${m}px) max(env(safe-area-inset-right), ${m}px) max(env(safe-area-inset-bottom), ${m}px) max(env(safe-area-inset-left), ${m}px)`;
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", background: "#1c2450", color: "#e8e0c8", fontFamily: FONT }}>

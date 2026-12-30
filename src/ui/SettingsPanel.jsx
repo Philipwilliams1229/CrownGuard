@@ -231,7 +231,7 @@ export default function SettingsPanel({ onClose, onCampaignReset, onForget, inBa
   const { Body } = tabs.find((t) => t.id === tab);
   return (
     <div onClick={onClose} className="cg-hud" style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(22,14,26,0.8)", display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box",
-      padding: "max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))" }}>
+      padding: "max(12px, var(--safe-top, 0px)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))" }}>
       <div onClick={(e) => e.stopPropagation()} className="cg-frame cg-pop" style={{ width: 380, maxWidth: "100%", maxHeight: "100%", boxSizing: "border-box", padding: "16px 18px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="cg-display" style={{ fontSize: 22, fontWeight: 700, letterSpacing: 3, color: "var(--gold)", textAlign: "center", textShadow: "2px 2px 0 var(--ink)" }}>SETTINGS</div>
         <div className="sbs-tabs" role="tablist" style={{ flexShrink: 0 }}>

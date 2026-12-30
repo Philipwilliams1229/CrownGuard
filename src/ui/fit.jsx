@@ -32,7 +32,7 @@ function readSafe() {
   if (!PROBE) {
     PROBE = document.createElement("div");
     PROBE.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;"
-      + "padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+      + "padding:var(--safe-top, 0px) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
     document.body.appendChild(PROBE);
   }
   const cs = getComputedStyle(PROBE);
@@ -65,7 +65,12 @@ export function useViewport() {
     window.addEventListener("orientationchange", on);
     window.screen?.orientation?.addEventListener?.("change", on);
     window.visualViewport?.addEventListener("resize", on);
+    // iOS may settle the insets after the last resize and say nothing: the probe's own padding tells
+    readSafe();
+    const ro = new ResizeObserver(on);
+    ro.observe(PROBE, { box: "border-box" });
     return () => {
+      ro.disconnect();
       window.removeEventListener("resize", on);
       window.removeEventListener("orientationchange", on);
       window.screen?.orientation?.removeEventListener?.("change", on);

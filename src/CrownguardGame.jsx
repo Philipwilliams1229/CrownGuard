@@ -784,7 +784,7 @@ export default function Crownguard() {
     // in the screen's upper right corner, only in a battle. Its own element, so no panel re-renders for it.
     const meter = document.createElement("div");
     meter.setAttribute("aria-hidden", "true");
-    meter.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top, 0px) + 2px);right:calc(env(safe-area-inset-right, 0px) + 3px);z-index:9999;pointer-events:none;font:700 9px/1 ui-monospace,Menlo,monospace;color:#5cff5c;text-shadow:0 0 2px #000,0 1px 0 #000;display:none";
+    meter.style.cssText = "position:fixed;top:calc(var(--safe-top, 0px) + 2px);right:calc(env(safe-area-inset-right, 0px) + 3px);z-index:9999;pointer-events:none;font:700 9px/1 ui-monospace,Menlo,monospace;color:#5cff5c;text-shadow:0 0 2px #000,0 1px 0 #000;display:none";
     document.body.appendChild(meter);
     let painted = 0, meterAt = 0, meterOn = false;
     // where the time goes (render/perfmark.js), and a sample of it kept in the crash log once per battle, plus
@@ -2001,7 +2001,7 @@ export default function Crownguard() {
             // a tap on the dark around the menu is Resume too
             <div onClick={closeMenu} style={{
               position: "fixed", inset: 0, zIndex: 50, background: "rgba(22,14,26,0.8)", boxSizing: "border-box",
-              padding: "max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))",
+              padding: "max(12px, var(--safe-top, 0px)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))",
             }}>
               <Fit max={1} deps={[two]}>
                 <div onClick={(e) => e.stopPropagation()} className="cg-frame cg-pop"

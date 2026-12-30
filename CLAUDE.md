@@ -85,7 +85,7 @@ Xcode, so keep edits under `ios/` few and plain, and say they're unbuilt).
   page out one UPRIGHT status bar short (340 of 402 px) with the phone on its side; nothing can be drawn there until iOS grows the page.
   `src/ui/fullGlass.js` (started by main.jsx) measures the page and puts on the iPad's rule (`html.cg-tall`, index.html) only while it is short;
   always on, it pushed a healthy phone's HUD down. Each short launch and what iOS answered is in the crash report (`cg-screen`, kind
-  "short-screen": "filled" = cured, "no answer" = not). Not yet seen on a phone. Fallback if iOS never answers: drop `black-translucent`,
+  "short-screen": "filled" = cured, "no answer" = not). Seen filled on the owner's iPhone the same day, but iOS then claimed the upright status bar's 62 px along the top and the battle menu stood that far down: so NOTHING reads `env(safe-area-inset-top)` any more, only `var(--safe-top)` (index.html), which is 0 on a phone on its side; `useViewport` also watches the insets themselves, since they can change with no resize. Fallback if iOS never answers: drop `black-translucent`,
   but that is thought to need the icon added again, and a new icon starts with an EMPTY save (copy the save code first).
 - **"Play offline" (owner, 2026-12-21: a flight; a SETTING, off for everyone unless turned on)**: Settings > Display
   (web build only; hidden in the iOS app, which always has its files, and on the dev server). On, `src/native/offline.js`
