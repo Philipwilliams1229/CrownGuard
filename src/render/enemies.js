@@ -107,10 +107,12 @@ export const edgeFade = (x, y) => {
 // (his long shadow in sunset.js, his eyes under the Blood Moon).
 //   gryphon: the 1.2x Gryphon Knight's lance beside a war-eagle (update.js gangOnEagle: 30 off her), not while she holds him
 //   crypt: the Crypt Warden rams his hammer 36 ahead of him, his man stands about 14 off (update.js runMelee: within 17)
+//   armored: the scrap Ironclad's shield stands 20 ahead of him and his chop lands 29 ahead
 //   amalgam: the Grave Amalgam's great fist comes down ~33 ahead of him
 const ROOM = {
   gryphon: { back: 12, down: 4, ease: 90, when: (e) => e.airFight && e.blockedBy !== e.airFight },
   crypt: { back: 24, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
+  armored: { back: 14, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
   amalgam: { back: 22, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
 };
 const fightRoom = (e, tms) => {

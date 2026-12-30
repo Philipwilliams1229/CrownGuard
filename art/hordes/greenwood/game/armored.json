@@ -1,41 +1,30 @@
 {
- "base": "art/hordes/greenwood/frames/armored-big",
- "note": "The Ironclad redrawn big (owner, 2026-12-23: big foes are big; ~69 art px, wider than a hero). Walk and attack share the 112 canvas and one anchor; the front's ground line is read off the feet (the falchion tip hangs lower); the attack skips stored frame 0 (a stub blade).",
+ "base": "art/hordes/greenwood/frames/armored-scrap",
+ "note": "The scrap Ironclad (owner, 2026-12-30: today's was \"too well dressed for the goblins aesthetic\"; the pick: \"Yeah this is it\"), ~75 art px. Built by redo/ironclad-scrap/build.py; the old plate one is frames/armored-big. Side walk and attack share one still, so one anchor (the attack's canvas is 20 right, 24 down).",
  "clips": {
   "walk": {
    "dir": "walk/south-east",
    "ms": 900,
-   "ox": 45,
-   "oy": 92
+   "ox": 55,
+   "oy": 94
   },
   "front": {
    "dir": "walk/south",
    "ms": 900,
    "anchor": "mass",
-   "oy": 84
+   "oy": 93
   },
   "back": {
    "dir": "walk/north",
    "ms": 900,
    "anchor": "mass",
-   "oy": 89
+   "oy": 93
   },
   "attack": {
    "dir": "attack/south-east",
    "ms": 900,
-   "ox": 45,
-   "oy": 92,
-   "order": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9
-   ]
+   "ox": 75,
+   "oy": 118
   }
  }
 }
