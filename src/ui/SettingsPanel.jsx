@@ -81,7 +81,7 @@ function DisplayPanel() {
         The five heroes in their new hand-drawn style. Turn it off to see them as they were.
       </Switch>
       <Switch label="New towers" on={prefs.newHalls !== false} onFlip={() => setPrefs({ newHalls: prefs.newHalls === false })}>
-        Every tower and its crew in the new style. Turn it off to see them as they were.
+        Every tower and its crew, and the castle's guards, militia, archers and wizards, in the new style. Turn it off to see them as they were.
       </Switch>
       <Switch label="Lighting effects" on={prefs.spellLight} onFlip={() => setPrefs({ spellLight: !prefs.spellLight })}>
         Spell and fire glows, lamps, the time of day's colour and shadows, and the Blood Moon's night. Turn it off if this device runs hot or slow: the board is lit plainly.

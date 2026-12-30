@@ -21,6 +21,7 @@ import { lightingOn } from "../data/prefs.js";
 import { nightOn } from "./nightlight.js";
 import { stampTorch, torchLate } from "./torchflame.js";
 import { wallFeet } from "../engine/muzzles.js";
+import { WALLMEN, newWallmen, shotClip, staffTip } from "./pix/newunits/castlewall.js";   // the wall's people as PixelLab drew them
 import { REALM } from "../data/maps.js";
 import * as TERRAIN from "../data/terrain.js";
 import { groundKind } from "./groundblend.js";
@@ -2617,6 +2618,8 @@ export const drawCastle = (ctx, time, hpPct) => {
 // off when the horde comes near. All of it a stamp or a handful of pixels a
 // frame.
 const HALB = crew("halberdier", halberdierFig), BOWMAN = crew("bowman", bowmanFig), MASON = crew("mason", masonFig), MAGE = crew("mage", mageFig);
+// ...and as PixelLab drew them ("New towers" on): newunits/castlewall.js
+const SENTRY_STEP = 12;   // board units of beat to a walk cycle of 8 frames
 const BIRDS = { calm: true, since: -99, flushed: -99, last: 0 };
 
 // The sentry keeps the inner wall's walk: it runs on unbroken behind every
@@ -2673,9 +2676,9 @@ const drawIdleLife = (ctx, g, gy) => {
     } else y = (a + b) / 2;
     // the halberdier (pix/fig-halberdier.js): walking, a cycle of 8 frames takes ~12 units of the beat;
     // at each end of his beat he looks out; facing the horde he stands, breathing
-    const clip = moving ? "walk" : "idle";
-    const f = moving ? Math.floor(((time * v) / 12 % 1) * 8) % 8 : loopFrame(HALB, "idle", time);
-    drawCrewPix(ctx, HALB, SENTRY_X, S2(y), dir, clip, f, { variant: "sentry" });
+    const clip = moving ? "walk" : "idle", who = newWallmen() ? WALLMEN.guard : HALB;
+    const f = moving ? Math.floor(((time * v) / SENTRY_STEP % 1) * 8) % 8 : loopFrame(who, "idle", time);
+    drawCrewPix(ctx, who, SENTRY_X, S2(y), dir, clip, f, { variant: "sentry" });
   }
   // the birds on the battlements
   const perches = CASTLE.perches || [];
@@ -2739,11 +2742,12 @@ const ballistaAim = (g, k, spot, gate, range, time, wa) => {
 // every ten degrees of aim, and in a wave's first minute the wall asked for one or two hundred of them, on the busiest frames
 // of the level. So they are made in the quiet of a build phase, a few milliseconds at a time (pixrigs.js warmOnce).
 const warmCrews = (works) => {
+  const fresh = newWallmen();   // (PixelLab's people are ready-made frames: nothing to bake ahead)
   const bows = workTier(works, "archers"), bal = workTier(works, "ballista"), wiz = workTier(works, "wizards");
-  if (bows) { const big = !!bows.pierce, clip = big ? "shootLong" : "shoot", base = big ? "wall|long" : "wall";
+  if (bows && !fresh) { const big = !!bows.pierce, clip = big ? "shootLong" : "shoot", base = big ? "wall|long" : "wall";
     warmOnce("wall " + base, () => { const L = [[BOWMAN, clip, true, base], [BOWMAN, "stow", true, base]]; for (let a = AIM_STEP; a <= AIM_MAX; a += AIM_STEP) L.push([BOWMAN, clip, true, `${base}@${a}`], [BOWMAN, clip, true, `${base}@${-a}`]); return L; }); }
   if (bal) warmOnce("ballista", () => { const L = []; for (let p = 0; p < PITCHES.length; p++) for (let s = 0; s < 5; s++) L.push(() => ballistaSprite(s, p, !!bal.burn)); return L; });
-  if (wiz) { const v = `${wiz.chain ? 3 : 2}|base`; warmOnce("court " + v, () => [[MAGE, "cast", true, v], [MAGE, "hold", true, v]]); }
+  if (wiz && !fresh) { const v = `${wiz.chain ? 3 : 2}|base`; warmOnce("court " + v, () => [[MAGE, "cast", true, v], [MAGE, "hold", true, v]]); }
 };
 const ballistaSprite = (state, pitch, burn) => pixSprite(`cbal|${state}|${pitch}|${burn ? 1 : 0}`, () => ballistaPix(state, pitch, burn));
 export const drawCastleWorks = (ctx, g) => {
@@ -2789,8 +2793,16 @@ export const drawCastleWorks = (ctx, g) => {
   if (bows) {
     const big = !!bows.pierce;
     const spots = bowmenSpots(gy, bows.count);
-    const tms = time * 1000;
+    const tms = time * 1000, fresh = newWallmen();
     for (let i = 0; i < spots.length; i++) {
+      if (fresh) {
+        // PixelLab's archer (tiers 1-3) or crossbowman (tier 4): the shot off his own last loose, aimed up, level or down as the
+        // engine holds his aim (castlemarks.js aimPose); with nothing to shoot he stands easy
+        const W = big ? WALLMEN.cross : WALLMEN.bow, ago = tms - (cd.loosed?.[i] ?? -1e9), on = ago < bows.rate * 1.35;
+        const nm = on ? shotClip(cd.aimDeg?.[i]) : "idle";
+        drawCrewPix(ctx, W, ...wallFeet(BOW_X, spots[i]), -1, nm, on ? shotFrame(W, nm, bows.rate - ago, bows.rate) : loopFrame(W, "idle", time + (spots[i] % 7) * 0.3, i));
+        continue;
+      }
       // A bowman who has loosed within the last beat or so is in the fight,
       // on the archer halls' cycle (folk-archer.js ARCHER_FRAMES), timed off
       // his own shot (engine: castleCd.loosed) and scaled to the works' rate:
@@ -2838,7 +2850,7 @@ export const drawCastleWorks = (ctx, g) => {
     // mage, his cast clip run off his own last cast (engine: castleCd.wizAt), the orb in his
     // staff's fork swelling as his next cast gathers; at ease (idle) once the wall has nothing to hit
     const spots = wizardSpots(gy, wiz.count, bows ? bows.count : 0);
-    const tms = time * 1000, rate = wiz.rate, lvl = wiz.chain ? 3 : 2;
+    const tms = time * 1000, fresh = newWallmen(), rate = wiz.rate, lvl = wiz.chain ? 3 : 2;
     for (let k = 0; k < spots.length; k++) {
       const [x, y] = spots[k];
       const since = tms - (cd.wizAt?.[k] ?? -1e9);
@@ -2849,6 +2861,16 @@ export const drawCastleWorks = (ctx, g) => {
         else { clip = "hold"; f = loopFrame(MAGE, "hold", time, k); }
       } else f = loopFrame(MAGE, "idle", time + k * 0.7, k);
       shadow(ctx, x, y + 1, 6, 1.6, 0.3);
+      if (fresh) {
+        // PixelLab's court wizard (tiers 1-2) or archmage (3-4): his staff's own crystal or flame is drawn, so only its light
+        // swells as the next cast gathers
+        const who = wiz.chain ? "archmage" : "court", W = WALLMEN[who], nm = since < rate * 1.35 ? "attack" : "idle";
+        const ff = nm === "attack" ? shotFrame(W, nm, rate - since, rate) : loopFrame(W, "idle", time + k * 0.7, k);
+        drawCrewPix(ctx, W, x, y, -1, nm, ff);
+        const [tx, ty] = staffTip(who, nm, ff, -1);
+        glow(ctx, x + tx, y + ty, 5 + charge * 4, "#b08ad8", 0.12 + charge * 0.25);
+        continue;
+      }
       const rec = drawCrewPix(ctx, MAGE, x, y, -1, clip, f, { variant: `${lvl}|base`, fx: false });
       const [tx, ty] = markOf(rec, "tip", -1) || [0, 0];
       const ox = x + tx, oy = y + ty + (clip === "idle" ? Math.sin(time * 2.5 + k) * 0.8 : 0);

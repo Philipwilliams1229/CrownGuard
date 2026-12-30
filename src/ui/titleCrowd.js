@@ -18,6 +18,7 @@ import { rigFrame, hasPix } from "../render/rigs.js";
 import * as halberdierFig from "../render/pix/fig-halberdier.js";
 import * as bowmanFig from "../render/pix/fig-bowman.js";
 import { crew, crewRec, loopFrame, fracFrame } from "../render/pix/crews.js";
+import { WALLMEN, newWallmen } from "../render/pix/newunits/castlewall.js";   // the garrison as PixelLab drew them ("New towers")
 import { PX, bakeSprite, part, lighten, darken, blobBall, cylinder, hash } from "../render/paint.js";
 import { Pix, mat, flat, toCanvas } from "../render/pix/pix.js";
 import { flame } from "../render/buildkit.js";
@@ -235,6 +236,14 @@ const HALB_FIG = crew("halberdier", halberdierFig), BOW_FIG = crew("bowman", bow
 const STEP_NEW = 12 * WALL_S;           // one walk cycle (8 frames) carries him 12 board units of beat
 // who stands where, and in which frame, at time t
 const wallMan = (p, i, t) => {
+  if (newWallmen()) {
+    const G = WALLMEN.guard, B = WALLMEN.bow;
+    if (p.who === "sentry") { const s = sentryAt(t, p.beat); return { fig: G, x: s.x, face: s.face, clip: s.moving ? "walk" : "idle", f: s.moving ? Math.floor(((s.ph / STEP_NEW) % 1) * 8) % 8 : loopFrame(G, "idle", t, i) }; }
+    if (p.who === "guard") return { fig: G, x: p.x, face: p.face, clip: "idle", f: loopFrame(G, "idle", t, i + 2) };
+    // the archer: at ease, then he draws, holds a while, and lowers the bow again by the same frames (he looses at nobody)
+    const P = 14 + i * 2.5, u = (t + i * 5.3) % P, up = P - 6, k = Math.min(1, (u - up) / 1.1, (P - u) / 1.1);
+    return { fig: B, x: p.x, face: p.face, ...(u < up ? { clip: "idle", f: loopFrame(B, "idle", t, i) } : { clip: "attack", f: Math.round(9 * k) }) };
+  }
   if (p.who === "sentry") {
     const s = sentryAt(t, p.beat);
     if (s.moving) return { fig: HALB_FIG, clip: "walk", f: Math.floor(((s.ph / STEP_NEW) % 1) * 8) % 8, x: s.x, face: s.face, variant: "guard" };
@@ -274,7 +283,7 @@ const drawGarrison = (ctx, D, t) => {
     ctx.translate(Math.round(m.x * D), Math.round(p.on.feet * D));
     if (m.face < 0) ctx.scale(-1, 1);
     // (rounded as the figure's whole box, then the part of it that is drawn: `cut`, pix/bake.js)
-    const B = m.fig.BOX, [cx, cy] = rec.cut || [0, 0], qx = Math.round(B.w * kk) / B.w, qy = Math.round(B.h * kk) / B.h;
+    const B = m.fig.BOX, [cx, cy] = rec.cut || [B.ox - rec.ox, B.oy - rec.oy], qx = Math.round(B.w * kk) / B.w, qy = Math.round(B.h * kk) / B.h;
     ctx.drawImage(rec.cv, cx * qx - Math.round(B.ox * kk), cy * qy - Math.round(B.oy * kk), rec.cv.width * qx, rec.cv.height * qy);
     ctx.restore();
   });

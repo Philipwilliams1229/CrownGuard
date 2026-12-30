@@ -478,9 +478,11 @@ for (const k of ["bonesetter", "widow"]) OLD_HEROES[k] = { ...NEW_HEROES[k] };
 import garrisonUnits from "./newunits/garrison.js";
 import covertUnits from "./newunits/covert.js";
 import waterUnits from "./newunits/water.js";
+import castleUnits from "./newunits/castle.js";   // (the Gate Guard and the militia, 2026-12-30)
 import { newUnits } from "./newhalls/on.js";
 const HELP = { sheetFoe, sheetStill, blow, sheetHero };
-const NEW_UNITS = { ...garrisonUnits(HELP), ...covertUnits(HELP), ...waterUnits(HELP) };
+const NEW_UNITS = { ...garrisonUnits(HELP), ...covertUnits(HELP), ...waterUnits(HELP), ...castleUnits(HELP) };
+PIX.gatePlate = { ...PIX.halberdier };   // (the plate guard has no old figure of his own)
 const OLD_UNITS = Object.fromEntries(Object.keys(NEW_UNITS).map((k) => [k, { ...PIX[k] }]));
 // the packs (sheetpacks.js) that carry a foe with no old figure to stand in for him: no battle opens without one (ui/Muster.jsx)
 export const MUST_PACKS = new Set(Object.keys(NEW_HEROES).filter((k) => OLD_HEROES[k].fig === NEW_HEROES[k].fig).map((k) => NEW_HEROES[k].fig.pack));

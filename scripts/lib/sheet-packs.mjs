@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 // read the data modules whole. What stays in the code: every clip's numbers, the clips the title's people play (TITLE:
 // titleCrowd.js WALKERS and STAYERS stand and walk), and each figure's standing frame, for the menus' portraits and icons.
 const PIXDIR = path.resolve("src/render/pix");
-const TITLE = ["newheroes/aldric", "newheroes/wren", "newheroes/osric", "newheroes/hale", "newheroes/ysolde", "newunits/knight", "newunits/paladin", "newunits/errant"];
+const TITLE = ["newheroes/aldric", "newheroes/wren", "newheroes/osric", "newheroes/hale", "newheroes/ysolde", "newunits/knight", "newunits/paladin", "newunits/errant", "newunits/cp_farmer", "newunits/cp_guard", "newunits/cp_wallbow"];
 // (the crossbowman is the crown's too: Captain Hale's levy brings two, in any chapter. The necromancer marches for the Hollowfen)
 export const packOf = (id) => (!id.startsWith("newfoes/") || id === "newfoes/ir_crossbow" ? "crown" : /\/ir_/.test(id) ? "iron" : /\/hl_|\/necro$/.test(id) ? "hollow" : /\/rm_/.test(id) ? "rime" : "greenwood");
 let ids = null;

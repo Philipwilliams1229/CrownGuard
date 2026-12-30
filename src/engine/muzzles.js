@@ -26,6 +26,7 @@ import * as musketeerFig from "../render/pix/fig-musketeer.js";
 import * as engineerFig from "../render/pix/fig-engineer.js";
 import { formOf, HALL_DATA, newUnits, newHalls } from "../render/pix/newhalls/on.js";   // the new towers: where THEIR people stand (null in the sims and with "New towers" off)
 import { notedSkiff } from "../render/pix/newunits/skiff-muzzle.js";
+import { WALL_SHOT, LEVY_BOW, STAFF, aimPose } from "../render/pix/newunits/castlemarks.js";   // the castle's own people (the same switch)
 export { MUSKET_LIFE } from "../render/musketfx.js";
 
 export const facing = (t) => (Math.cos(t.lastAim || 0) >= 0 ? 1 : -1);
@@ -63,6 +64,7 @@ export const arrowFrom = (t, [dx, dy]) => {
 // A castle bowman on the walk (castle.js: his feet at BOW_X + 2, a step
 // forward or back every other man, 8 below his slot; he faces west).
 export const wallArrowFrom = (bowX, slotY, big) => {
+  if (newUnits()) { const [fx, fy] = wallFeet(bowX, slotY), [mx, my] = WALL_SHOT[big ? "cross" : "bow"].level; return [fx - mx / 2, fy + my / 2]; }
   const [gx, gy] = bowHand(big);
   const fx = bowX + 2 + (Math.round(slotY / 24) % 2 ? 4 : -1);
   return [fx - gx, slotY + 8 + gy];
@@ -159,6 +161,8 @@ export const bandArrowFrom = (u, hero, ret) => {
   // a Crossbow Company crossbowman (rigs-iron.js errantBow): the arbalest's nose, further out
   // (PixelLab's, "New towers" on: the nose of the crossbow at his cheek, 15.5 art px out and 32 up from his feet, drawn level)
   if (u.rig === "errantBow") return newUnits() ? [u.x + f * 7.75, u.y + 9 - 16] : [u.x + f * 13, u.y + 9 - 18];
+  // the militia's archer (PixelLab's, "New towers" on): the arrow on his bow fist, drawn level
+  if (u.rig === "bowman" && !ret && !hero && newUnits()) return [u.x + f * LEVY_BOW[0] / 2, u.y + 9 + LEVY_BOW[1] / 2];
   // Wren herself is the redrawn figure now (render/pix/fig-archer.js): her bow hand at the loose,
   // 7.3 out and 14.3 up (solve(CLIPS.attack.pose(0.62)).hdF, in board units)
   if (hero) return [u.x + f * 7.3, u.y + 9 - 14.3];
@@ -247,6 +251,8 @@ export const flaskFrom = (t) => {
 // AIM export is picked up the moment it exists.
 const level = (p) => ({ pivot: p, muzzle: p });
 const AIM_OF = {
+  // (the wall's archers and crossbowmen, drawn in three aims: the shot leaves the one that is drawn)
+  wallbow: () => ({ ...level(WALL_SHOT.bow.level), poses: WALL_SHOT.bow }), wallcross: () => ({ ...level(WALL_SHOT.cross.level), poses: WALL_SHOT.cross }),
   newbow: () => level(HALL_DATA.archer.forms["3"].fist), newsiege: () => level(HALL_DATA.archer.forms.ba.siege.nose),   // (drawn level: pivot = muzzle)
   bow: () => bowmanFig.AIM, long: () => bowmanFig.AIM_LONG, hero: () => archerFig.AIM, field: () => fieldbowFig.AIM,
   bonesheet: () => BONE_SHEET.side, "bonesheet:F1": () => BONE_SHEET.F1, "bonesheet:F-1": () => BONE_SHEET["F-1"], "bonesheet:B1": () => BONE_SHEET.B1, "bonesheet:B-1": () => BONE_SHEET["B-1"], skiff: () => skiffFig.AIM, siege: () => engineerFig.SIEGE_AIM, bone: () => bonearcherFig.AIM, crossbow: () => crossbowFig.AIM, errant: () => errantbowFig.AIM,
@@ -268,7 +274,7 @@ export const planShot = (foe, tms, feet, f, key, old, speed, mark, hold) => {
   // `hold`: the shooter's eased (tracking) angle; the shot leaves the bow as it is DRAWN, then flies straight to the aim point
   const deg = hold != null ? quantAim(hold) : quantAim(aimDeg(Math.atan2(ay - piv[1], ax - piv[0]), f));
   if (!T) return { mx: old[0], my: old[1], ax, ay, deg };
-  const [rx, ry] = rotAbout(T.pivot, T.muzzle, deg);
+  const [rx, ry] = T.poses ? T.poses[aimPose(deg)] : rotAbout(T.pivot, T.muzzle, deg);
   return { mx: feet[0] + f * rx / 2, my: feet[1] + ry / 2, ax, ay, deg };
 };
 // the feet of each shooter (the same standing points the painters use)
@@ -276,7 +282,9 @@ export const bowKey = (t) => { const F = formOf(t, "archer"); return F ? (F.sieg
 export const bowFeet = (t, [dx, dy]) => { const N = newBowman(t, [dx, dy]); if (N) return N.feet; const lay = archerLayout(t); return [t.x + dx, t.y - lay.h + dy + 3]; };
 // A Court Wizard's bolt (castle works) leaves the head of his staff as he drives it at the foe:
 // the wall's mage is the Wizard Spire's figure, drawn at his feet (render/castle.js).
-export const courtWizardTip = ([x, y], dir = -1) => { const [tx, ty] = mageTip(2, "strike"); return [x + dir * tx, y + ty]; };
+export const courtWizardTip = ([x, y], dir = -1, who = "court") => { if (newUnits()) { const S = STAFF[who], m = S.attack[S.hit]; return [x + dir * m[0] / 2, y + m[1] / 2]; } const [tx, ty] = mageTip(2, "strike"); return [x + dir * tx, y + ty]; };
+// which AIM table a wall archer uses
+export const wallKey = (big) => (newUnits() ? (big ? "wallcross" : "wallbow") : big ? "long" : "bow");
 export const wallFeet = (bowX, slotY) => [bowX + 2 + (Math.round(slotY / 24) % 2 ? 4 : -1), slotY + 8];
 // Ysolde's apprentices (data/heroes/ysolde.js retinue): the orb leaves the open palm as he thrusts it
 // at the foe (the Spire's level-1 mage, folk-casters.js mageTip(1, "strike"), from his feet)
@@ -285,7 +293,7 @@ export const bandFeet = (u) => [u.x, u.y + 9];
 export const foeFeet = (e) => [e.x, e.y + (e.size || 14) * 0.55];
 export const musketFeet = (t) => { if (formOf(t, "gunpowder")) return muzzleFrom(t); /* (drawn level: pivot = muzzle, NEW_GUN) */ const lvl = t.branch ? 3 : t.level; return [t.x + powderHome(t) * 6.5, t.y - 9 - lvl - 2.5]; };
 // which table a band shooter / foe archer uses
-export const bandKey = (u, hero, ret) => (sheetBow(u, hero, ret) ? "sheet" : hero ? "hero" : u.rig === "errantBow" ? (newUnits() ? "sheet" : "errant") : u.rig === "crossbow" ? "crossbow" : "field");
+export const bandKey = (u, hero, ret) => (sheetBow(u, hero, ret) ? "sheet" : hero ? "hero" : u.rig === "errantBow" ? (newUnits() ? "sheet" : "errant") : u.rig === "crossbow" ? "crossbow" : u.rig === "bowman" && newUnits() ? "sheet" : "field");
 // the Hollowfen's PixelLab Barrow Archer (pix/pixrigs.js, "New heroes" on): the arrow rests on the drawn bow's grip at the
 // loose (art/hordes/hollow/frames/bonearcher/shoot frame 7), measured in art px from the clip's anchor; the
 // drawing does not turn to its aim, so pivot = muzzle (the shot still flies straight to its mark)

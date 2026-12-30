@@ -1,0 +1,33 @@
+{
+ "base": "art/castle-people/frames/court",
+ "note": "The castle's own people, PixelLab (tools/game.py writes this): walk = the side view (mirrored facing left), front = south, back = north.",
+ "clips": {
+  "idle": {
+   "dir": "idle",
+   "ms": 1800,
+   "ox": 30,
+   "oy": 60
+  },
+  "attack": {
+   "dir": "attack",
+   "ms": 1100,
+   "ox": 30,
+   "oy": 60,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    13,
+    14,
+    15
+   ]
+  }
+ }
+}

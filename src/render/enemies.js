@@ -570,7 +570,7 @@ export const drawKnightUnit = (ctx, u, t, time) => {
 export const drawBandUnit = (ctx, u, b, time) => {
   if (u.state === "dead") return;
   const hero = b.kind === "hero";
-  const kind = hero ? (HEROES[b.hero]?.rig || "heroKnight") : b.kind === "gateguard" ? "halberdier" : b.kind === "retinue" ? retinueKey(u.rig || b.rig) : b.rig ? (u.rig || b.rig) : "farmer";
+  const kind = hero ? (HEROES[b.hero]?.rig || "heroKnight") : b.kind === "gateguard" ? (b.st?.armor ? "gatePlate" : "halberdier") : b.kind === "retinue" ? retinueKey(u.rig || b.rig) : b.rig ? (u.rig || b.rig) : "farmer";
   const fighting = u.state === "fighting";
   // Wren's Arrow Volley: the "sky" sheet, her draw raised high, cycling
   // loose → quiver → nock → draw once a flight (actions.js u.volley)

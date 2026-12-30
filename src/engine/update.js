@@ -31,7 +31,7 @@ import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
 import { within } from "./near.js";
 import { slowFoe, settleSlow } from "./slow.js";
-import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
+import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, wallKey, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
 // A cast bird reaches its prey STOOP_HIT ms later (following it down) and is
@@ -2478,7 +2478,7 @@ const castleWorks = (g, sdt, tms) => {
             const sp = bowmenSpots(gy, bows.count), ar = cd._ar || (cd._ar = {});
             for (let k = 0; k < sp.length; k++) {
               const sy2 = sp[k] ?? gy;
-              const W = planShot(near, tms, wallFeet(BOW_X, sy2), -1, bows.pierce ? "long" : "bow", wallArrowFrom(BOW_X, sy2, !!bows.pierce), 460);
+              const W = planShot(near, tms, wallFeet(BOW_X, sy2), -1, wallKey(!!bows.pierce), wallArrowFrom(BOW_X, sy2, !!bows.pierce), 460);
               (cd.aimDeg || (cd.aimDeg = []))[k] = quantAim(easeAim(ar, "w" + k, W.deg, sdt));
             }
           }
@@ -2497,7 +2497,7 @@ const castleWorks = (g, sdt, tms) => {
             (cd.loosed || (cd.loosed = []))[cd.shot % spots.length] = tms;
             const [wx, wy] = wallArrowFrom(BOW_X, sy, !!bows.pierce);   // from his bow hand
             // aimed: `cd.aimDeg[slot]` is the angle the wall bowman at that slot holds (castle.js draws it)
-            const P = planShot(best, tms, wallFeet(BOW_X, sy), -1, bows.pierce ? "long" : "bow", [wx, wy], 460, undefined, cd._ar?.["w" + (cd.shot % spots.length)]);
+            const P = planShot(best, tms, wallFeet(BOW_X, sy), -1, wallKey(!!bows.pierce), [wx, wy], 460, undefined, cd._ar?.["w" + (cd.shot % spots.length)]);
             (cd.aimDeg || (cd.aimDeg = []))[cd.shot % spots.length] = quantAim(cd._ar?.["w" + (cd.shot % spots.length)] ?? P.deg);
             g.projectiles.push({ id: nextId(), x: P.mx, y: P.my, straight: true, targetId: best.id, tx: P.ax, ty: P.ay, speed: 460, delay: 0, dmg: bows.dmg, dtype: "phys", pierce: !!bows.pierce, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0, kind: "arrow", src: null, big: !!bows.pierce });
             sfx.play("arrow");
@@ -2614,7 +2614,7 @@ const castleWorks = (g, sdt, tms) => {
           wcd[k] = wiz.rate;
           wat[k] = tms;
           g.wallCasts = (g.wallCasts || 0) + 1;
-          const [sx, sy] = courtWizardTip(spots[k], -1);
+          const [sx, sy] = courtWizardTip(spots[k], -1, wiz.chain ? "archmage" : "court");
           g.projectiles.push({
             id: nextId(), x: sx, y: sy, targetId: best.id, tx: best.x, ty: best.y, speed: 300, delay: 0,
             dmg: wiz.dmg, dtype: "magic", pierce: false, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0,

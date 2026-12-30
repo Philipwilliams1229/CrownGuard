@@ -1,0 +1,32 @@
+<!doctype html>
+<!--
+  The castle's own people, big: every wall figure (idle, then the frame its shot leaves on, both as the wall draws it, facing west) with a red dot where
+  the engine starts the shot; and the men of the road standing, walking three ways and at the blow.   /castle-people-lab.html?tag=x   -> .shots/cplab_<tag>.png
+-->
+<html><head><meta charset="utf-8" /><title>castle people</title></head><body><div id="status">running…</div>
+<script type="module">
+  import "/src/render/draw.js";
+  import { WALLMEN } from "/src/render/pix/newunits/castlewall.js";
+  import { drawCrewPix } from "/src/render/pix/crews.js";
+  import { drawRig } from "/src/render/rigs.js";
+  import { planShot, wallKey, courtWizardTip, wallArrowFrom, wallFeet, bandArrowFrom } from "/src/engine/muzzles.js";
+  import { quantAim } from "/src/engine/aim.js";
+  const Z = 6, cv = document.createElement("canvas"); cv.width = 330 * Z; cv.height = 150 * Z;
+  const c = cv.getContext("2d"); c.imageSmoothingEnabled = false; c.scale(Z, Z); c.fillStyle = "#78965a"; c.fillRect(0, 0, 330, 150);
+  const dot = (x, y) => { c.fillStyle = "#ff2020"; c.fillRect(x - 0.5, y - 0.5, 1, 1); };
+  let x = 25;
+  for (const [k, big] of [["bow", false], ["cross", true]]) for (const [nm, dy] of [["attack", 0], ["attack_up", -200], ["attack_down", 200]]) {
+    const W = WALLMEN[k], n = W.CLIPS[nm].n - 1, feet = [x, 40];
+    drawCrewPix(c, W, x, 40, -1, nm, Math.round(W.CLIPS[nm].hit * n) - 1);
+    const P = planShot({ x: x - 200, y: 20 + dy, speed: 0 }, 0, feet, -1, wallKey(big), wallArrowFrom(0, 0, big), 460); dot(P.mx, P.my); x += 38;
+  }
+  for (const k of ["court", "archmage"]) { const W = WALLMEN[k]; drawCrewPix(c, W, x, 40, -1, "attack", Math.round(W.CLIPS.attack.hit * (W.CLIPS.attack.n - 1))); dot(...courtWizardTip([x, 40], -1, k)); x += 38; }
+  x = 20;
+  for (const k of ["halberdier", "gatePlate", "farmer", "yeoman", "bowman", "squire"]) {
+    drawRig(c, k, x, 85, 1, "idle", 0); drawRig(c, k, x + 22, 85, 1, "walkFront", 1); drawRig(c, k, x, 125, 1, "walkBack", 1);
+    drawRig(c, k, x + 24, 125, 1, "atk", k === "bowman" ? 9 / 12 : k === "halberdier" ? 7 / 12 : k === "gatePlate" ? 0.5 : k === "farmer" ? 7 / 11 : 5 / 11);
+    if (k === "bowman") dot(...bandArrowFrom({ rig: k, x: x + 24, y: 116, face: 1 }, false, false)); x += 54;
+  }
+  await fetch(`/__shot?name=cplab_${new URLSearchParams(location.search).get("tag") || "x"}`, { method: "POST", body: cv.toDataURL("image/png").slice(22) });
+  document.title = "DONE"; document.getElementById("status").textContent = "saved";
+</script></body></html>

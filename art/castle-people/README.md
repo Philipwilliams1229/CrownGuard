@@ -3,7 +3,7 @@
 Owner: "Pixel lab generations for the minor characters. Gate guards, militia, archers and mages on the castle." While the first pictures were
 being laid out: **"Gate guards should follow cpt hales design or inspired by. Not exactly the same. He is their captain after all"** and
 **"Militia soldiers following more aldrics style"**. Private Artifact "Crownguard Castle People (PixelLab)"
-(slug b70ed825-ad20-4a06-80ca-5edee2769aba, a comment box and a pick button under every option). PICKED and ANIMATED the same day (below); awaiting the owner's look at the moves. Nothing in `src/`.
+(slug b70ed825-ad20-4a06-80ca-5edee2769aba, a comment box and a pick button under every option). PICKED and ANIMATED the same day (below); approved and IN THE GAME 2026-12-30 (last section).
 
 | Who | Drawn in the game for | 1 | 2 | 3 |
 |---|---|---|---|---|
@@ -44,5 +44,15 @@ white hair swept back (`court`; owner, 2026-12-30); the bald one (`court_bald`) 
   (owner saw it too): check each view for two swords. A shield turns its painted face in a walk from behind (his own brown shield was put back on every frame), and a crown
   drifts into a cross-like star in a swing: say "its small gold crown unchanged". Swings draw a white smear whatever the prompt says: leave that frame out. Casters: say "no flash, no glow, no magic".
 - Spent on this step: 180 generations (1,167 left, reset 2027-01-23).
-- **Next:** wire in behind a switch (castle.js crews, pixrigs.js halberdier / farmer / yeoman / squire / bowman for the militia only: the Garrison, followers and Hale's levy share those keys),
-  the shot points (muzzles.js), a plate guard's sweep. The wall's archers aim up and down by angle today; these draw level only.
+
+## In the game (2026-12-30, owner: "Yep looks good! I think they're ready for the game")
+On the "New towers" switch (`prefs.newHalls`; `?oldhalls=1`), the old sculpted folk the fallback. Look only: Ironford (Iron 13) `--endure` with every work at tier 4 is identical before and after.
+- **The road:** `tools/game.py` (which frames play, feet, writes `game/<who>.json`) -> `scripts/build-castle-people.sh` -> `src/render/pix/newunits/cp_<who>.js` (GENERATED).
+- **On the road:** `newunits/castle.js` lays them over the PIX keys `halberdier` (Gate Guard 1-2; Captain Hale's levy calls out the same men), `gatePlate` (Gate Guard 3-4, picked in
+  enemies.js by the tier's `armor`), `farmer`, `yeoman`, `squire`, `bowman` (the militia's only: followers wear their own `ret...` keys).
+- **On the wall:** `newunits/castlewall.js` (`WALLMEN`), drawn by castle.js (sentry, archers, crossbowmen, wizards; the staff's own crystal is the orb, only its glow swells) and by the title screen (ui/titleCrowd.js).
+- **The wall's shooters aim:** three drawn aims, up / level / down (`castlemarks.js aimPose`, past 25 degrees), not turned by degrees. PixelLab drew the two new ones right first time
+  (`tools/aimframes.py` has the prompts, 16 generations), kept in the same beats as the level shot, so a man who turns mid-draw stays in step.
+- **Shots leave the drawing:** `newunits/castlemarks.js` (bow fist, crossbow nose, staff head), read by engine/muzzles.js. `castle-people-lab.html?tag=` shows every figure big with a red dot
+  where each shot starts; `levy-lab.html?tier=0..4` the militia on the real engine; `works-lab.html?works=archers:4,wizards:4,guards:4` the wall.
+- **Weak / not done:** the militia archer shoots level (as Wren's follower does); the masons on the wall are still the old figure;. Not seen on a phone.

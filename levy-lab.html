@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+  The militia horn on the real engine: the Levy at the tier you name (0 = nothing bought), called where you say, against foes up the road.
+    /levy-lab.html?tier=3&realm=thornbrook&at=0.45&foes=orc,goblin&back=90&frames=8&every=8&warm=1&scale=3&crop=170,130&set=hp:900&tag=x   &pre=1 (no foes: idle)
+  Saved to .shots/levylab_<tag>.png.
+-->
+<html><head><meta charset="utf-8" /><title>levy lab</title></head><body><div id="status">running…</div>
+<script type="module">
+  import { W, H } from "/src/data/constants.js";
+  import { selectRealm } from "/src/data/maps.js";
+  import { selectFaction } from "/src/data/factions.js";
+  import { TOTAL_LEN, posAt } from "/src/engine/path.js";
+  import { updateGame, spawnAt } from "/src/engine/update.js";
+  import { callMilitia } from "/src/engine/actions.js";
+  import { emptyWorks } from "/src/data/castle.js";
+  import { draw } from "/src/render/draw.js";
+  const q = new URLSearchParams(location.search), num = (k, d) => Number(q.get(k) ?? d);
+  const SC = num("scale", 3), N = num("frames", 8), EVERY = num("every", 8), [CW, CH] = (q.get("crop") || "170,130").split(",").map(Number);
+  selectRealm(q.get("realm") || "thornbrook"); selectFaction(q.get("faction") || "greenwood");
+  const castle = emptyWorks(); castle.militia = num("tier", 0);
+  const g = { run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: 20, wave: 1, freeplay: true, phase: "combat", towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false,
+    selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null, castle, cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, bands: [], militiaCd: 0 };
+  const d = TOTAL_LEN * num("at", 0.45), [mx, my] = posAt(d), DT = 1 / 60;
+  updateGame(g, DT); callMilitia(g, mx, my); g.militiaCd = 1e9;
+  (q.get("foes") ?? "orc,goblin,orc,goblin").split(",").filter(Boolean).forEach((t, i) => spawnAt(g, t, 1, d - num("back", 90) - i * 12, 0));
+  if (!g.enemies.length) spawnAt(g, "goblin", 1, 0, 0);
+  for (const kv of (q.get("set") || "").split(",").filter(Boolean)) { const [k, v] = kv.split(":"); for (const e of g.enemies) { e[k] = Number(v); if (k === "hp") e.maxHp = Number(v); } }
+  for (let i = 0; i < num("warm", 1) * 60; i++) updateGame(g, DT);
+  const go = (q.get("go") || "").split(",").map(Number); if (go.length === 2) { for (const b of g.bands) b.rally = { x: b.rally.x + go[0], y: b.rally.y + go[1] }; for (const b of g.bands) if (b.slots) b.slots = b.slots.map(([x, y]) => [x + go[0], y + go[1]]); }
+  const cols = Math.min(4, N), out = document.createElement("canvas"); out.width = CW * SC * cols; out.height = CH * SC * Math.ceil(N / cols);
+  const o = out.getContext("2d"); o.imageSmoothingEnabled = false; const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  for (let f = 0; f < N; f++) {
+    draw(g, cv, { current: null }); const k = cv.width / W, cx = Math.max(0, Math.min(W - CW, mx - CW / 2)), cy = Math.max(0, Math.min(H - CH, my - CH / 2));
+    o.drawImage(cv, cx * k, cy * k, CW * k, CH * k, (f % cols) * CW * SC, Math.floor(f / cols) * CH * SC, CW * SC, CH * SC);
+    for (let i = 0; i < EVERY; i++) updateGame(g, DT);
+  }
+  await fetch(`/__shot?name=levylab_${q.get("tag") || "x"}`, { method: "POST", body: out.toDataURL("image/png").slice(22) });
+  document.title = "DONE"; document.getElementById("status").textContent = "saved";
+</script></body></html>
