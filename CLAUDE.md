@@ -846,6 +846,10 @@ contract: `art/briefs/newhalls-build.md`.
   seen on a phone. Asked of the owner: the Lancer's longer lance, Champion and Errants planting their weapons at rest, whether
   the Paladin helm's gold brow and nose piece reads as a cross.
 
+**A new operator for the Bladewheel** (2026-12-30, owner: "it uses the same engineer as the catapult, I want a different engineer for it, and I want him to be more on the front of it"): CONCEPTS, awaiting the
+pick. Five PixelLab people each with a machine, in front of the tower: `art/halls/bladewheel-operator/README.md`, private Artifact "Crownguard Bladewheel Operators" (slug 1853dfa8-dbf5-46df-81d7-1f6e02b0b2c7).
+RULE from it (owner: "Remember we're like in a medieval setting"): crews wear medieval clothes: no goggles, spectacles, waistcoats or brass gearboxes; say so in every prompt.
+
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 
 All five heroes were signed off in their own sessions (Aldric, Wren, Osric, Hale, Ysolde; finals `concept/hero-rig-<hero>.js`
