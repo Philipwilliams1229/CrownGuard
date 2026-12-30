@@ -19,6 +19,7 @@ const CASES = [
   { name: "short, iOS never answers", short: true, ms: 0, page: SHORT, tall: false },
   { name: "short, then a bar on top that goes without the rule", short: true, ms: 500, bar: true, page: GLASS, tall: false },
   { name: "short, a bar on top, short again without the rule", short: true, ms: 500, bar: true, relapse: true, page: GLASS, tall: true },
+  { name: "short, a bar on top that never goes", short: true, ms: 500, bar: true, stuck: true, page: GLASS, tall: false },
   { name: "opened right", short: false, page: GLASS, tall: false, quiet: true },
   { name: "a Safari tab", short: true, tab: true, ms: 500, page: SHORT, tall: false, quiet: true },
 ];
@@ -35,8 +36,8 @@ const play = async (c, i) => {
     sets++;
     if (!c.ms) return;
     await new Promise((r) => setTimeout(r, c.ms));
-    if (tall) { await page.setViewportSize({ width: 874, height: GLASS }); if (c.bar) await bar(62); }
-    else { await bar(0); if (c.relapse) await page.setViewportSize({ width: 874, height: SHORT }); }
+    if (tall) { if (c.bar) await bar(62); await page.setViewportSize({ width: 874, height: GLASS }); }
+    else { if (!c.stuck) await bar(0); if (c.relapse) await page.setViewportSize({ width: 874, height: SHORT }); }
   });
   await page.addInitScript((tab) => {
     Object.defineProperty(screen, "width", { get: () => 402 }); Object.defineProperty(screen, "height", { get: () => 874 });
@@ -47,10 +48,10 @@ const play = async (c, i) => {
   await page.goto(BASE + "/", { waitUntil: "load" });
   await page.waitForFunction(() => /FREE PLAY/i.test(document.body.innerText), null, { timeout: 60000 });
   await page.waitForTimeout(c.ms === 0 && c.short ? 16000 : 6500);
-  const got = await page.evaluate(() => ({ page: innerHeight, root: Math.round(document.getElementById("root").getBoundingClientRect().height), tall: document.documentElement.classList.contains("cg-tall"), scroll: scrollY, log: JSON.parse(localStorage.getItem("cg-screen") || "[]") }));
-  const ok = got.page === c.page && got.root === c.page && got.tall === c.tall && !got.scroll && !errs.length && (c.quiet ? !got.log.length && !sets : got.log.length === 1);
+  const got = await page.evaluate(() => ({ page: innerHeight, pad: (() => { const d = document.createElement("i"); d.style.cssText = "position:fixed;padding-top:var(--safe-top)"; document.body.append(d); const v = getComputedStyle(d).paddingTop; d.remove(); return v; })(), root: Math.round(document.getElementById("root").getBoundingClientRect().height), tall: document.documentElement.classList.contains("cg-tall"), scroll: scrollY, log: JSON.parse(localStorage.getItem("cg-screen") || "[]") }));
+  const ok = got.page === c.page && got.root === c.page && got.tall === c.tall && got.pad === "0px" && !got.scroll && !errs.length && (c.quiet ? !got.log.length && !sets : got.log.length === 1);
   if (!ok) bad++;
-  console.log(`${ok ? "ok   " : "FAULT"} ${c.name}: page ${got.page}, root ${got.root}, rule ${got.tall ? "on" : "off"}, switched ${sets}x  [${got.log.flatMap((r) => r.steps.map((s) => `${s.what} ${s.page} top ${s.top}`)).join(" | ")}] ${errs.join(" ")}`);
+  console.log(`${ok ? "ok   " : "FAULT"} ${c.name}: page ${got.page}, root ${got.root}, rule ${got.tall ? "on" : "off"}, switched ${sets}x, top kept clear ${got.pad}  [${got.log.flatMap((r) => r.steps.map((s) => `${s.what} ${s.page} top ${s.top}`)).join(" | ")}] ${errs.join(" ")}`);
   if (arg.shots) await page.screenshot({ path: `${arg.shots}/screen_${i}.png` });
   await ctx.close();
 };

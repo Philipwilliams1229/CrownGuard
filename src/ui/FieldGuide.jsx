@@ -363,7 +363,7 @@ const TABS = [
 ];
 
 // the notch sits on a side when the phone lies down; keep clear of it
-const safe = (side, min) => `max(${min}px, env(safe-area-inset-${side}))`;
+const safe = (side, min) => `max(${min}px, ${side === "top" ? "var(--safe-top, 0px)" : `env(safe-area-inset-${side})`})`;
 
 export default function FieldGuide({ onClose, start = null, run = null }) {
   const [tab, setTab] = useState(start?.tab || "towers");

@@ -87,7 +87,7 @@ const posOf = (lv) => {
 };
 // padding that keeps clear of a notch or the home bar
 const safePad = (t, r, b, l) =>
-  `max(${t}px, env(safe-area-inset-top)) max(${r}px, env(safe-area-inset-right)) max(${b}px, env(safe-area-inset-bottom)) max(${l}px, env(safe-area-inset-left))`;
+  `max(${t}px, var(--safe-top, 0px)) max(${r}px, env(safe-area-inset-right)) max(${b}px, env(safe-area-inset-bottom)) max(${l}px, env(safe-area-inset-left))`;
 
 // The hero is no longer chosen on the level's card (owner, 2026-11-25: on a
 // phone the row hid the weather): he is changed in the battle before the
