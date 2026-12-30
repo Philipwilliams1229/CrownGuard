@@ -657,7 +657,7 @@ const makeEnemy = (type, mult) => {
     // Iron Kingdom traits: shields, discipline, charges, volleys, wards, banners
     drain: d.drain || 0,
     flying: !!d.flying, haunts: !!d.haunts, holyOnly: !!d.holyOnly, raisesOnKill: !!d.raisesOnKill, swarms: d.swarms || 0, guard: d.guard || 0, guardMax: d.guard || 0, guardFlash: 0,
-    roadBlock: d.roadBlock || 0, packRange: d.packRange || 0, capDist: Infinity,
+    roadBlock: d.roadBlock || 0, packRange: d.packRange || 0, paceMax: d.paceMax || 1.6, capDist: Infinity,
     airAtk: d.airAtk || 0, airReach: d.airReach || 0, airFight: null, airOx: 0, airOy: 0,
     heavy: !!d.heavy, blubber: d.blubber || 0, haul: d.haul || 0,
     immSlow: !!d.immSlow, immStun: !!d.immStun, crush: !!d.crush, crushDmg: d.crushDmg || 0, heroCrush: d.heroCrush || 0, mounted: !!d.mounted,
@@ -665,7 +665,7 @@ const makeEnemy = (type, mult) => {
     rangedAtk: d.rangedAtk || 0, rangedRange: d.rangedRange || 0, rangedRate: d.rangedRate || 0, rangedCd: 0,
     wardEvery: d.wardEvery || 0, wardHits: d.wardHits || 0, wardStep: d.wardStep || 0, wardRange: d.wardRange || 0, wardCd: null, wardFx: d.wardFx || null, wardSelf: d.wardSelf !== false,
     bannerRange: d.bannerRange || 0, bannerSpeedAmt: d.bannerSpeed || 0, bannerArmorAmt: d.bannerArmor || 0,
-    bannerSpeed: 0, bannerArmor: 0,
+    bannerSpeed: 0, bannerArmor: 0, rouse: d.rouse || null, rousedUntil: 0, calmAtk: null,
     // Hollow Court traits: bells that summon, bodies that split or burst
     summonEvery: d.summonEvery || 0, summonType: d.summonType || null, summonCount: d.summonCount || 0, summonAhead: !!d.summonAhead, summonAtStart: !!d.summonAtStart, summonHalt: d.summonHalt || null, summonCd: d.summonFirst ?? null,
     setRange: d.setRange || 0, wailEvery: d.wailEvery || 0, wailRange: d.wailRange || 0,   // (the Bonesetter, the Keening Widow: court.js)
@@ -2185,13 +2185,14 @@ const moveFoes = (g, sdt, tms) => {
         e.summonCd = (e.summonCd ?? e.summonEvery * 0.6) - sdt * 1000;
         if (e.summonCd <= 0) {
           e.summonCd = e.summonEvery;
+          if (e.rouse) e.rousedUntil = tms + e.rouse.ms;
           if (e.summonAtStart) {
             // a horn: the party streams out of the wood at the head of the road,
             // each a tenth of a second behind the last, paying half
             const at0 = g.spawnTimer;
             for (let i = 0; i < e.summonCount; i++) g.spawnQueue.push({ type: e.summonType, at: at0 + 200 + i * 110, mult: e.mult, pay: 0.5 });
             g.spawnQueue.sort((p, q) => p.at - q.at);
-            g.effects.push({ type: "toll", x: e.x, y: e.y - 12, ttl: 550, r: 52 });
+            g.effects.push({ type: "toll", x: e.x, y: e.y - 12, ttl: 550, r: 52, horn: true });   // (a horn or a war-cry: the rings, no bell)
             sfx.play("horn");
           } else {
           // (a toll ahead packs its dead into ~80 of road, so a caller standing
@@ -2319,7 +2320,7 @@ const moveFoes = (g, sdt, tms) => {
             if (!within(o.x - e.x, o.y - e.y, e.packRange)) continue;
             n++; sum += o.speed * (1 + (o.bannerSpeed || 0));
           }
-          if (n >= 2) pace = Math.min(1.6, (sum / n) / Math.max(1, e.speed * (1 + (e.bannerSpeed || 0))));
+          if (n >= 2) pace = Math.min(e.paceMax, (sum / n) / Math.max(1, e.speed * (1 + (e.bannerSpeed || 0))));
         }
         // a foe a step slower than his company (`paceK`, the necromancer 0.87: owner, 2026-11-27,
         // he kept ending up in front of his horde) drifts back into it instead of leading it
@@ -2404,7 +2405,7 @@ const moveFoes = (g, sdt, tms) => {
               g.effects.push({ type: "flash", x: mark.x, y: mark.y - 6, ttl: 300 });
             } else {
               const was = mark.hp;
-              mark.hp -= e.rangedAtk;
+              mark.hp -= e.rangedAtk * (e.calmAtk ? e.atk / e.calmAtk : 1);   // (a slinger under the Warchief's horn)
               drainOn(e, was - Math.max(0, mark.hp), tms);   // the Head Necromancer's beam drinks what it takes
               g.effects.push({ type: "hit", x: mark.x, y: mark.y - 10, ttl: 200 });
               if (mark.hp <= 0) killUnit(g, markTower, mark);
@@ -3852,11 +3853,18 @@ export function updateGame(g, dt) {
     if (!g.corpses) g.corpses = []; // fresh kills a necromancer may raise
     // auraCold / auraDrag only say WHICH kind of slow it is, for the picture (fx.js drawStatus: the cold mist or the
     // dust and drag); the rules read auraSlow alone
-    for (const e of g.enemies) { e.auraSlow = 0; e.auraCold = 0; e.auraDrag = 0; e.bannerSpeed = 0; e.bannerArmor = 0; e.shredAura = 0; }
+    for (const e of g.enemies) { e.auraSlow = 0; e.auraCold = 0; e.auraDrag = 0; e.bannerSpeed = 0; e.bannerArmor = 0; e.shredAura = 0; if (e.calmAtk != null) { e.atk = e.calmAtk; e.calmAtk = null; } }
     // A Lord Marshal's banner drives everything marching near it: quicker feet
     // and harder plate for as long as he is on his.
     for (const b of g.enemies) {
-      if (b.dead || !b.bannerRange || b.silencedUntil > tms) continue;
+      if (b.dead || b.silencedUntil > tms) continue;
+      // the Warchief's horn, still ringing: his goblins everywhere (two horns are no more than one)
+      if (b.rousedUntil > tms) for (const e of g.enemies) {
+        if (e.dead || !b.rouse.types.includes(e.type)) continue;
+        e.bannerSpeed = Math.max(e.bannerSpeed, b.rouse.speed);
+        if (e.calmAtk == null) { e.calmAtk = e.atk; e.atk *= 1 + b.rouse.dmg; }
+      }
+      if (!b.bannerRange) continue;
       for (const e of g.enemies) {
         if (e.dead || e.neutral || !within(e.x - b.x, e.y - b.y, b.bannerRange)) continue;
         e.bannerSpeed = Math.max(e.bannerSpeed, b.bannerSpeedAmt);

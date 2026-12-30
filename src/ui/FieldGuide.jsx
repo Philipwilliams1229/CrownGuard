@@ -289,6 +289,7 @@ function EnemyDetail({ type }) {
         {e.healPct ? <Row label="Heals allies">{Math.round(e.healPct * 100)}% of their health every {(e.healEvery / 1000).toFixed(1)}s, within {e.healRange}</Row> : null}
         {e.wardHits ? <Row label="Wards allies">{e.wardStep ? `+${e.wardStep} shield every ${(e.wardEvery / 1000).toFixed(1)}s, up to ${e.wardHits}, within ${e.wardRange}` : <>{e.wardHits} blow{e.wardHits > 1 ? "s" : ""} each, within {e.wardRange} / {(e.wardEvery / 1000).toFixed(1)}s</>}</Row> : null}
         {e.bannerRange ? <Row label="Banner">+{Math.round(e.bannerSpeed * 100)}% speed{e.bannerArmor ? `, +${Math.round(e.bannerArmor * 100)}% armor` : ""}</Row> : null}
+        {e.rouse ? <Row label="Horn">every goblin on the field: +{Math.round(e.rouse.speed * 100)}% speed, +{Math.round(e.rouse.dmg * 100)}% damage for {e.rouse.ms / 1000}s</Row> : null}
         {e.summonEvery ? <Row label="Summons">{e.summonCount} {ENEMIES[e.summonType]?.name || e.summonType}{e.summonCount > 1 && e.summonType !== "skeleton" ? "s" : ""} / {(e.summonEvery / 1000).toFixed(1)}s</Row> : null}
         {e.splitInto ? <Row label="On death">{ENEMIES[e.splitInto[0]]?.boss ? "the rider fights on, afoot" : <>{e.splitChance === 0.5 ? "half the time, " : ""}{e.splitDrop ? "drops" : "splits into"} {e.splitInto[1] > 1 ? `${e.splitInto[1]} ` : "its "}{ENEMIES[e.splitInto[0]]?.name || e.splitInto[0]}{e.splitInto[1] > 1 ? "s" : ""}</>}</Row> : null}
         {e.raiseEvery ? <Row label="Raises">up to {RAISE_MOST} of the fallen / {(e.raiseEvery / 1000).toFixed(1)}s, at full health; they drop when it dies</Row> : null}
@@ -296,7 +297,7 @@ function EnemyDetail({ type }) {
         {e.setRange ? <Row label="Sets bones">Risen felled within {e.setRange} get back up once at any hour ({Math.round(e.setMoon * 100)}% health under a blood moon), unless magic or holy</Row> : null}
         {e.lob ? <Row label="Lobs bombs">silences a hall within {e.lob.range} for {(e.lob.shock / 1000).toFixed(1)}s / {(e.lob.every / 1000).toFixed(0)}s</Row> : null}
         {e.wailEvery ? <Row label="Wails">soldiers within {e.wailRange} let go and back away {(e.wailCow / 1000).toFixed(1)}s / {(e.wailEvery / 1000).toFixed(0)}s; holy men stand fast</Row> : null}
-        {e.slam ? <Row label="Ground slam">{e.slam.dmg} to soldiers within {e.slam.r}, knocked flat {(e.slam.down / 1000).toFixed(1)}s / {(e.slam.every / 1000).toFixed(0)}s</Row> : null}
+        {e.slam ? <Row label="Ground slam">{e.slam.dmg} to soldiers within {e.slam.r}, {e.slam.downMax ? "stunned until he is past them" : `knocked flat ${(e.slam.down / 1000).toFixed(1)}s`} / {(e.slam.every / 1000).toFixed(0)}s</Row> : null}
         {e.hurl ? <Row label={e.hurl.fx === "dive" ? "Dives on halls" : "Hurls at halls"}>stuns one {(e.hurl.shock / 1000).toFixed(1)}s, within {e.hurl.range} / {(e.hurl.every / 1000).toFixed(0)}s</Row> : null}
         {e.drain ? <Row label="Life drain">heals {Math.round(e.drain * 100)}% of the harm its blows do</Row> : null}
         {e.raisesOnKill ? <Row label="Its kills">rise as {e.raisesAs ? `a ${ENEMIES[e.raisesAs]?.name || e.raisesAs}` : "another of its kind"}</Row> : null}

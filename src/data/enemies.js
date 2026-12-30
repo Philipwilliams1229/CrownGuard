@@ -38,6 +38,8 @@
 //                  and claws at it, however many are already on him
 //   haunts         flies, but knights can still reach out and fight it
 //   banner*        it buffs the speed and armor of everything around it
+//   rouse          {ms, speed, dmg, types} — each call (summon*) sets these types running and hitting harder, the whole
+//                  board over, for ms (while the caller lives and is not silenced)
 //   summon*        it conjures fresh enemies onto the road as it walks (summonFirst: ms to
 //                  its first toll — 0 = the instant it spawns; default a beat in)
 //   splitInto      [type, count] — cut it down and it comes apart into these
@@ -102,16 +104,19 @@ export const ENEMIES = {
   hobgoblin: {
     faction: "greenwood", hp: 330, speed: 64, bounty: 32, armor: 0.2, size: 20,
     name: "Hobgoblin Warchief", atk: 30, atkRate: 900, castleDmg: 3,
-    bannerRange: 130, bannerSpeed: 0.22, bannerArmor: 0.12,
-    // he never marches alone (waves.js partyOf) and keeps the pace of his party;
+    // his horn rouses every goblin on the board, wherever it stands: quicker feet and harder blows for a few seconds,
+    // no armor, never himself, and over at once if he falls or is silenced (owner, 2026-12-30; it was a standing aura)
+    rouse: { ms: 8000, speed: 0.25, dmg: 0.5, types: ["goblin", "slinger"] },
+    // he never marches alone (waves.js partyOf);
     // every 20 s his horn calls 25 more goblins out of the wood at the start of
     // the road (owner, 2026-10-03). Silence or kill him to stop the horn.
-    packRange: 110,
+    // (he slows for a slow company but never hurries for a fast one: his goblins run on past him; owner, 2026-12-30)
+    packRange: 110, paceMax: 1,
     summonEvery: 20000, summonFirst: 12000, summonType: "goblin", summonCount: 25, summonAtStart: true,
     // he always stops for it (owner, 2026-12-24: "always be stopped when he does it cause he plants the banner first"):
     // ms before the call and after it, his horn clip's own window (pixrigs.js casts)
     summonHalt: [956, 744],
-    note: "The big one with the totem stick. Every goblin, wolf and boar marching near him is faster and harder to kill, and he marches in the thick of a goblin party. Every twenty seconds his horn calls twenty-five more goblins out of the wood. Break the totem and the party breaks with it.",
+    note: "The big one with the totem stick. He marches in the thick of a goblin party. Every twenty seconds he stops to blow his horn: twenty-five more goblins come out of the wood, and for eight seconds every goblin on the field runs faster and hits harder. Kill him and the frenzy dies with him.",
   },
   // MOTHBALLED, not retired: the raft goblin is built, drawn and working —
   // it simply isn't fielded. To bring it back, add ["rafter", 5, 900] to a
@@ -129,10 +134,10 @@ export const ENEMIES = {
   trollwarlord: {
     faction: "greenwood", hp: 2500, speed: 35, bounty: 80, armor: 0.25, regen: 8, size: 25,
     name: "THE TROLL WARLORD", boss: true, lieutenant: true, atk: 100, atkRate: 1250, castleDmg: 5, immSlow: true,
-    slam: { every: 7000, r: 56, dmg: 30, down: 2200 },
-    hurl: { every: 12000, first: 6000, range: 160, shock: 3500, fx: "boulder" },
-    summonEvery: 22000, summonFirst: 10000, summonAtStart: true, summonType: "troll", summonCount: 2,
-    note: "The dragon's war-leader: a troll in goblin-beaten plate with a chained boulder. He slams it down among your soldiers and walks on past them while they lie flat; he hurls it at a hall and stuns it; and his war-cry brings more trolls out of the wood. Nothing slows him, and unlike his trolls he mends as he walks.",
+    slam: { every: 7000, r: 72, near: 26, dmg: 30, down: 3000, downMax: 7000, wind: 600, hold: 600 },
+    hurl: { every: 12000, first: 6000, range: 160, shock: 3500, fx: "boulder", wind: 1250, hold: 480, fly: 650 },
+    summonEvery: 22000, summonFirst: 10000, summonAtStart: true, summonType: "troll", summonCount: 5, summonHalt: [500, 1000],
+    note: "The dragon's war-leader: a troll hung with chains and stolen helmets, swinging a great iron ball. He slams it down among your soldiers and walks on past them while they reel, stunned until he is out of their reach; he rips a boulder out of the road and hurls it at a hall, which stuns it; and his war-cry brings more trolls out of the wood. Nothing slows him, and unlike his trolls he mends as he walks.",
   },
 
   // ---- THE IRON KINGDOM ----

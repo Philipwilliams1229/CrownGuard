@@ -18,7 +18,7 @@ quoted, because the words are the test.
   the shared rig `concept/hero-rig.js`. Their pages: Aldric https://claude.ai/artifact/Dm6qs4RFW63379xU75JX3w,
   Wren https://claude.ai/artifact/8cv2sMfFYkpQdcf6ncgSXj, Osric https://claude.ai/artifact/JsdVneuzQ46StZfEodiNik,
   Hale https://claude.ai/artifact/KTYokfR4Yu3NZy51brdMWQ, Ysolde https://claude.ai/artifact/LsyAggSwAdf7P68jQrSiqB.
-- The five followers, FINAL (the soldier-size examples): `concept/hero-rig-<squire|archer|templar|watchman|apprentice>.js`,
+- (Since 2026-12-30 the game wears PixelLab's followers instead, `art/helpers/`; these files stay as drawn.) The five followers, FINAL (the soldier-size examples): `concept/hero-rig-<squire|archer|templar|watchman|apprentice>.js`,
   stills `concept/roster-<name>.js`. Page: https://claude.ai/artifact/LbFx551A3naREt1PWmeqH2. A soldier, crewman or
   man-sized foe starts from the follower nearest it, not from a hero.
 - Everything else in the game (halls, scenery, effects) still follows `art/STYLE-GUIDE.md`.

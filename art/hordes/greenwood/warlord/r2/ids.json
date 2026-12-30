@@ -1,0 +1,4 @@
+{ "round": 2, "date": "2026-12-30", "tool": "create_image_pro 168 x 168, 4 candidates for 15 generations a job (45 in all), locked 27-28 colour palette of hard ramps, style = the approved crisp troll still alone",
+  "jobs": { "a (1)": "123e062b-a80a-4b96-86cb-7bfa01816534", "b (2)": "641265ce-78bc-4494-9038-f2ea6e7f14cb", "c (3)": "ad0134cb-17cd-43cf-a929-590ceacaac79" },
+  "palette": "131325 1b1c2f 27324c 3a4a6b 50658c 3f3f31 54523b 6f6d4c 898760 a5a17a 372727 49312b 5d3f30 76513a cbc59f f8f5e0 ebe21b 2a2d38 444956 636a78 8a919d b6bcc4 e2e6e8 4a0f1c 7d1626 ae2a2c d8503c (c also a8622f, rust)",
+  "shown": { "1": "tries/a1", "2": "tries/b1", "3": "tries/c2" }, "soft share": { "1": 10, "2": 9, "3": 10, "round 1 A": 28, "approved troll": 13 } }

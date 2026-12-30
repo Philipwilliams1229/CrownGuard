@@ -21,7 +21,7 @@
 //   the setter  picks from the pile and pitches a stone at each piece he
 //               feeds, which lands just as the piece swings in
 //
-// Every frame of every look is baked once (pix/fig-builder.js) and mirrored once; per frame this is a few drawImage stamps
+// Every frame of every look is baked once (PixelLab's drawings, pix/newunits/buildcrew.js; pix/fig-builder.js is the fallback) and mirrored once; per frame this is a few drawImage stamps
 // per builder and no allocation beyond the plan's first sight. Positions are
 // snapped to art pixels. In water (a River Watch plot, a river or pond or
 // the sea on the run) they wade: the stamp is sunk and cut at the waterline,
@@ -31,6 +31,7 @@ import { buildPlan, pumpCut, retirePlan } from "./buildanim.js";
 import { bakeSprite, PX, hash, shadow } from "./paint.js";
 import * as builderFig from "./pix/fig-builder.js";
 import { crew, crewRec } from "./pix/crews.js";
+import { newCrew, crewHere, crewFrame, crewStone, runFrames, CLIMB_FRAMES, THROW, MALLET_Y } from "./pix/newunits/buildcrew.js";   // the crew as PixelLab drew them
 import { RIVERS, PONDS, BRIDGES, bridgeLift, seaDepthAt } from "../data/terrain.js";
 import { ovhOn, OVH } from "./overhaul/index.js";
 import { onBoard } from "../data/sun.js";
@@ -58,9 +59,19 @@ const BUILDER = { ...crew("builder", builderFig), whole: true };   // (stamped a
 const clipOf = (look, pose, load) => (pose === "run" ? (look === "mason" ? "runM" : !load ? "run" : look === "hod" ? "runH" : "runS") : pose);
 // A worker's baked frame facing `dir` (a mirrored copy of the +x bake).
 export const workerSprite = (look, pose, frame, load, dir = 1) => {
-  const key = `${look}|${pose}|${frame}|${load ? 1 : 0}|${dir < 0 ? -1 : 1}`;
+  const fresh = newCrew(), key = `${fresh ? "n" : ""}${look}|${pose}|${frame}|${load ? 1 : 0}|${dir < 0 ? -1 : 1}`;
   let cv = SPR.get(key);
   if (cv) return cv;
+  if (fresh) {
+    // PixelLab's drawing, its feet on the box's feet (the beam on the hod's shoulder just fits the box's width)
+    const F = crewFrame(look, pose, frame, load), W = BW * PX, slip = look === "hod" && pose === "run" && load ? 1 : 0;
+    cv = document.createElement("canvas"); cv.width = W; cv.height = BH * PX;
+    const c = cv.getContext("2d");
+    if (dir < 0) { c.translate(W, 0); c.scale(-1, 1); }
+    c.drawImage(F.cv, AX * PX - F.ox - slip, AY * PX - F.oy);
+    if (crewHere()) SPR.set(key, cv);
+    return cv;
+  }
   // a left-facing frame is baked for the light from the right, then mirrored: the sun stays upper-left
   const clip = clipOf(look, pose, load), n = builderFig.CLIPS[clip].n;
   const src = crewRec(BUILDER, clip, frame % n, dir < 0, look).cv;
@@ -73,26 +84,31 @@ export const workerSprite = (look, pose, frame, load, dir = 1) => {
   return cv;
 };
 export const WORKER_BOX = { w: BW, h: BH, ax: AX, ay: AY };
+// how high over his feet the mason's mallet lands (buildanim.js throws its chips there)
+export const malletY = () => (newCrew() ? MALLET_Y : 14);
 // Every frame a build uses, in the order a build needs them. A bake is a
 // few milliseconds; builderDrawables bakes the rest of this list a couple
 // of milliseconds a frame once a build starts (whatever is needed sooner
 // bakes on the spot), and warmBuilders(Infinity) at a quiet moment — a
 // level's load — takes the whole cost off the board.
+const OLD_RUN = 6, runOf = (look, load) => (newCrew() ? runFrames(look, load) : OLD_RUN);
 const WARM = [];
-for (const look of ROLES) for (let f = 0; f < 6; f++) WARM.push([look, "run", f, true, -1]);   // (out of the gate, which stands in the east: a mirrored copy)
+for (const look of ROLES) for (let f = 0; f < 8; f++) WARM.push([look, "run", f, true, -1]);   // (out of the gate, which stands in the east: a mirrored copy)
 WARM.push(["mason", "stand", 0], ["mason", "climb", 0], ["mason", "climb", 1], ["mason", "climb", 2], ["mason", "climb", 3],
   ["mason", "hammer", 0], ["mason", "hammer", 1], ["mason", "hammer", 2], ["hod", "stand", 0], ["setter", "stand", 0]);
 for (let f = 0; f < 4; f++) WARM.push(["hod", "hand", f], ["setter", "pick", f]);
 WARM.push(["mason", "cheer", 0], ["mason", "cheer", 1], ["mason", "jump", 0], ["mason", "jump", 1], ["mason", "jump", 2], ["mason", "land", 0], ["mason", "land", 1]);
-for (const look of ROLES) for (let f = 0; f < 6; f++) WARM.push([look, "run", f, false]);
+for (const look of ROLES) for (let f = 0; f < 8; f++) WARM.push([look, "run", f, false]);
+for (let f = 4; f < 8; f++) WARM.push(["mason", "climb", f]);
 let warmAt = 0, soon = () => {};
 // a new level's start hands every figure's picture back (rigs.js dropFigures), the crew's with them, though their board may
 // have been laid, and this list gone through, on the map: so it is gone through again
 export const coldBuilders = () => { warmAt = 0; soon(); };
 export const warmBuilders = (ms = 2) => {
   if (warmAt >= WARM.length || typeof document === "undefined") return true;
+  if (newCrew() && !crewHere()) return false;   // (their frames are still coming in behind the title)
   const t0 = performance.now();
-  do { const [look, pose, f, load, dir] = WARM[warmAt++]; workerSprite(look, pose, f, !!load, dir || 1); } while (warmAt < WARM.length && performance.now() - t0 < ms);
+  do { const [look, pose, f, load, dir] = WARM[warmAt++]; if (f < (pose === "run" ? runOf(look, load) : pose === "climb" && !newCrew() ? 4 : 99)) workerSprite(look, pose, f, !!load, dir || 1); } while (warmAt < WARM.length && performance.now() - t0 < ms);
   return warmAt >= WARM.length;
 };
 // ...and on its own, one frame per idle moment a while after the page loads
@@ -102,7 +118,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
   const idle = window.requestIdleCallback ? (fn) => window.requestIdleCallback(fn, { timeout: 400 }) : (fn) => setTimeout(fn, 40);
   let turn = 0;
   soon = () => {
-    const mine = ++turn, step = () => { if (mine !== turn) return; try { if (!warmBuilders(0)) idle(step); } catch (e) { /* baked on demand instead */ } };
+    const mine = ++turn, step = () => { if (mine !== turn) return; try { if (!warmBuilders(0)) { if (newCrew() && !crewHere()) setTimeout(step, 1500); else idle(step); } } catch (e) { /* baked on demand instead */ } };
     setTimeout(() => idle(step), 2500);
   };
   soon(); onBoard(coldBuilders);
@@ -266,7 +282,7 @@ const dash = (C, B, a, b, t0, time, dir, load, wp, lane) => {
   B.x = sn(a.x + (b.x - a.x) * u); B.y = sn(a.y + (b.y - a.y) * u);
   B.dir = dir; B.pose = "run"; B.load = load;
   const s = time - t0, ph = B.i * 2 + lane;
-  B.frame = Math.floor(s * RUN_FPS + ph) % 6;
+  const nf = runOf(B.look, load); B.frame = Math.floor((s * RUN_FPS + ph) * nf / 6) % nf;
   if (wp) { const k = Math.round(u * wp.n); B.wet = wp.wet[k]; B.lift = wp.lift[k]; } else { B.wet = 0; B.lift = 0; }
   // the last two footfalls (the contact frames) kick up dust, or spray in water
   const k = Math.floor((s * RUN_FPS + ph) / 3);
@@ -321,7 +337,7 @@ const mason = (C, B, time) => {
       const u = cl((time - c0) / climbT), y = sn(B.to.y + (yP - B.to.y) * u);
       B.x = sn(B.to.x + 0.5); B.y = y; B.dir = 1; B.shadow = 0;
       if (time < c0) { B.pose = "stand"; B.frame = 0; B.dir = dir; B.shadow = 1; B.y = B.to.y; return; }
-      B.pose = "climb"; B.frame = Math.floor((B.to.y - y) / 1.5) % 4;
+      B.pose = "climb"; B.frame = Math.floor((B.to.y - y) / 1.5) % (newCrew() ? CLIMB_FRAMES : 4);
       return;
     }
     B.x = px; B.y = yP; B.dir = dir; B.shadow = 0;
@@ -389,7 +405,7 @@ const hod = (C, B, time) => {
   if (c.step === 3) {
     // the block goes up to the mason's hands (a toss once he's up high)
     const M = C.b[0], yP = P.platformY(time), mx = sn(M.ps.x ?? P.ladder), mdir = M.ps.dir || -1;
-    const sx = B.x + B.dir * 2.8, sy = B.y + B.wet - 25.4, tx = mx + mdir * 3, ty = yP - 17;
+    const [ox, oy] = newCrew() ? THROW.hod : [2.8, -25.4], sx = B.x + B.dir * ox, sy = B.y + B.wet + oy, tx = mx + mdir * 3, ty = yP - 17;
     const u = cl(c.u), h = Math.max(3, (sy - ty) * 0.35);
     B.fly = 1; B.flyX = sn(sx + (tx - sx) * u); B.flyY = sn(sy + (ty - sy) * u - h * 4 * u * (1 - u));
   }
@@ -405,7 +421,7 @@ const setter = (C, B, time) => {
     // a stone pitched at the piece he feeds, arriving as it swings in
     const pi = C.beatPiece[c.k], pc = pi >= 0 && P.pieces ? P.pieces[pi] : null;
     const tx = pc ? pc.cx : P.x, ty = pc ? pc.y + pc.h * 0.5 - 5 : P.platformY(time) - 4;
-    const sx = B.x + B.dir * 7, sy = B.y + B.wet - 18;
+    const [ox, oy] = newCrew() ? THROW.setter : [7, -18], sx = B.x + B.dir * ox, sy = B.y + B.wet + oy;
     const u = cl(c.u), h = 6 + Math.max(0, sy - ty) * 0.25;
     B.fly = 1; B.flyX = sn(sx + (tx - sx) * u); B.flyY = sn(sy + (ty - sy) * u - h * 4 * u * (1 - u));
   }
@@ -449,7 +465,10 @@ const drawBuilder = (C, B) => {
     puff(B.dust, B.dustX, B.dustY, false);
     puff(B.dust2, B.dust2X, B.dust2Y, false);
   }
-  if (B.fly) stamp(ctx, blockCv(), B.flyX - 4, B.flyY - 3.5, 8, 7);
+  if (B.fly) {
+    if (newCrew()) { const st = crewStone(B.look), w = st.width / PX, h = st.height / PX; stamp(ctx, st, sn(B.flyX - w / 2), sn(B.flyY - h / 2), w, h); }
+    else stamp(ctx, blockCv(), B.flyX - 4, B.flyY - 3.5, 8, 7);
+  }
 };
 
 // Drawables ({ y, fn }) for tower t's builders at `time`, for draw.js's

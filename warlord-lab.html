@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+  The Troll Warlord on his own road, on the real engine and draw(): held by a Knight Garrison beside an Archer Tower, he slams, throws and
+  cries on his own clocks (engine/lieutenants.js). /warlord-lab.html?at=0.4&every=6&n=40&skip=0&old=1&crop=230,170&scale=2&tag=
+  Snaps every `every` ticks of 1/60 s -> .shots/warlord_<tag>.png, each labelled with what he is doing. `film=1`: window.film(ticks) gives a PNG a call.
+  `walk=1`: nobody holds him.  `tough=1`: the knights cannot die.  `slam=` `hurl=` `cry=`: ms to his first of each.  `troll=1`: a troll beside him, for size.  `head=up|across|down`: starts him on a stretch heading that way.
+-->
+<html><head><meta charset="utf-8" /><title>warlord lab</title></head><body style="background:#20242c;color:#e8e0c8;font-family:monospace">
+<div id="status">running…</div>
+<script type="module">
+  import { W, H, CASTLE_HP } from "/src/data/constants.js";
+  import { selectRealm } from "/src/data/maps.js";
+  import { selectFaction } from "/src/data/factions.js";
+  import { TOTAL_LEN, posAt, angleAt } from "/src/engine/path.js";
+  import { updateGame, spawnAt } from "/src/engine/update.js";
+  import { placeTower, buildableAt, upgradeTower } from "/src/engine/actions.js";
+  import { draw } from "/src/render/draw.js";
+  import { loadHalls } from "/src/render/pix/newhalls/index.js";
+  const q = new URLSearchParams(location.search), num = (k, d) => Number(q.get(k)) || d, TAG = q.get("tag") || "x", SC = num("scale", 2);
+  const [CW, CH] = (q.get("crop") || "230,170").split(",").map(Number);
+  await loadHalls();
+  selectRealm(q.get("realm") || "barrowfields"); selectFaction("greenwood");
+  const g = { run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: CASTLE_HP, wave: 1, freeplay: true, phase: "combat", towers: [], enemies: [], projectiles: [], effects: [], corpses: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false, selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null, cam: { zoom: 1, x: 0, y: 0 }, bands: [], militiaCd: 0 };
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const run = (n) => { for (let i = 0; i < n; i++) { updateGame(g, 1 / 60); if (q.get("tough")) for (const t of g.towers) for (const u of t.units || []) if (u.state !== "dead") u.hp = u.maxHp; if (i % 2 === 0) draw(g, cv, { current: null }); } draw(g, cv, { current: null }); };
+  let d0 = TOTAL_LEN * num("at", 0.4); const want = q.get("head");
+  if (want) for (let k = 80; k < TOTAL_LEN - 200; k += 4) if ([0, 20, 40, 60, 80].every((j) => { const s = Math.sin(angleAt(k + j)); return want === "up" ? s < -0.9 : want === "down" ? s > 0.9 : Math.cos(angleAt(k + j)) > 0.9; })) { d0 = k; break; }
+  const [hx, hy] = posAt(d0 + 45);
+  const put = (kind) => { for (let r = num("far", 44); r < 170; r += 6) for (let a = 0; a < 24; a++) { const x = hx + Math.cos(a / 24 * 6.283) * r, y = hy + Math.sin(a / 24 * 6.283) * r; if (y < H - 40 && buildableAt(g, x, y, kind)) return placeTower(g, kind, x, y); } };
+  if (!q.get("walk")) put("knight"); for (const k of (q.get("halls") || "archer,wizard").split(",")) put(k);
+  for (let i = 0; i < 2; i++) for (const t of g.towers) upgradeTower(g, t);
+  run(300); g.phase = "combat";
+  const e = spawnAt(g, "trollwarlord", 400, d0, 0); e.mult = 1; if (q.get("troll")) spawnAt(g, "troll", 400, d0 - 40, 0); window.__g = g; window.__e = e;
+  if (q.get("slam")) e.slamCd = +q.get("slam"); if (q.get("hurl")) e.hurlCd = +q.get("hurl"); if (q.get("cry")) e.summonCd = +q.get("cry");
+  const say = () => (e.slamming ? "slam " + Math.round(e.slamLeft) : e.hurling ? "throw " + Math.round(e.hurlLeft) : e.summonCd <= 500 || e.summonEvery - e.summonCd < 1000 ? "cry " + Math.round(e.summonCd) : e.blockedBy ? "fights" : "walks") + (g.bombs?.length ? " ROCK" : "") + (g.towers.some((t) => t.shockLeft > 0) ? " hall struck" : "");
+  let fx = null, fy;
+  const shot = () => { const c = document.createElement("canvas"); c.width = CW * SC; c.height = CH * SC; const k = cv.width / W, o = c.getContext("2d"); o.imageSmoothingEnabled = false;
+    if (fx == null) { fx = Math.max(0, Math.min(W - CW, e.x + num("ahead", 20) - CW / 2)); fy = Math.max(0, Math.min(H - CH, e.y - CH * 0.6)); }
+    if (q.get("follow")) { fx = e.x - CW / 2; fy = e.y - CH * 0.6; }
+    o.drawImage(cv, fx * k, fy * k, CW * k, CH * k, 0, 0, c.width, c.height); return c; };
+  if (q.get("film")) { window.film = (n) => { run(n); return shot().toDataURL("image/png"); }; document.title = "READY"; }
+  else {
+    run(num("skip", 1)); const N = num("n", 40), cols = num("cols", 8), out = document.createElement("canvas"); out.width = cols * CW * SC; out.height = Math.ceil(N / cols) * CH * SC; const o = out.getContext("2d");
+    for (let i = 0; i < N; i++) { const c = shot(), x = (i % cols) * CW * SC, y = Math.floor(i / cols) * CH * SC; o.drawImage(c, x, y); o.fillStyle = "#fff"; o.font = "14px monospace"; o.fillText(`${(g.time).toFixed(1)} ${say()}`, x + 5, y + 16); run(num("every", 6)); }
+    await fetch(`/__shot?name=warlord_${TAG}`, { method: "POST", body: out.toDataURL("image/png").slice(22) });
+    document.title = "DONE"; document.getElementById("status").textContent = "saved";
+  }
+</script></body></html>

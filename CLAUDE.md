@@ -779,7 +779,12 @@ style updated, one fresh take each"): 13 halls (level 3) and 17 crew, Today | A 
 
 **The castle's own people, round 1** (2026-12-29, owner: "Gate guards, militia, archers and mages on the castle"; then "Gate guards should follow cpt hales design or inspired by. Not exactly the
 same. He is their captain after all", "Militia soldiers following more aldrics style"): ten people, two or three options each, concepts only. `art/castle-people/README.md` (table, recipe, weak spots), private Artifact
-"Crownguard Castle People (PixelLab)" (slug b70ed825-ad20-4a06-80ca-5edee2769aba). All ten PICKED and animated the same day (`picks/`, `frames/`; the same page now plays every move), the court wizard is head A, the white hair. **IN THE GAME** (2026-12-30, owner: "ready for the game"; on the "New towers" switch, on the title screen too): `scripts/build-castle-people.sh` -> `src/render/pix/newunits/cp_*.js`, `castle.js` (road), `castlewall.js` (wall), `castlemarks.js` (where shots start; the wall's shooters have three drawn aims). Labs `castle-people-lab.html`, `levy-lab.html`. Not seen on a phone; the masons are still the old figure. Rule from it: a hero's men wear his family look, plainer, and stand shorter than he does.
+"Crownguard Castle People (PixelLab)" (slug b70ed825-ad20-4a06-80ca-5edee2769aba). All ten PICKED and animated the same day (`picks/`, `frames/`; the same page now plays every move), the court wizard is head A, the white hair. **IN THE GAME** (2026-12-30, owner: "ready for the game"; on the "New towers" switch, on the title screen too): `scripts/build-castle-people.sh` -> `src/render/pix/newunits/cp_*.js`, `castle.js` (road), `castlewall.js` (wall), `castlemarks.js` (where shots start; the wall's shooters have three drawn aims). Labs `castle-people-lab.html`, `levy-lab.html`. Not seen on a phone.
+
+**The little helpers** (2026-12-30, owner; IN THE GAME, not seen on a phone): `art/helpers/README.md`, private Artifact "Crownguard Helpers (PixelLab)" (slug e4945707-73cf-4d3f-87e9-ba96fe7c1df0). Hale's followers are his gate guards
+(`retWatchman`); Aldric's squire, Wren's ranger, Osric's templar and Ysolde's apprentice (a young man; his orb is pale blue, his bolts stay PURPLE, owner's word) are PixelLab's on the "New heroes" switch (`retSquire|retArcher|retTemplar|retApprentice`, pixrigs.js), and
+the building crew and the castle's masons on "New towers" (`newunits/buildcrew.js`: which drawing answers each of builders.js's old pose names; builders.js keeps every timing). `art/helpers/tools/game.py`, then `scripts/build-helpers.sh` -> `newunits/hp_<who>.js` (GENERATED). The old
+sculpts are the fallback; the drawings of 2026-12-14 left the game (`concept/hero-rig-<squire|archer|templar|apprentice>.js` stay). `helpers-lab.html`; `raise-lab.html?board=1&bps=`. Rule: a hero's men wear his family look, plainer, and stand shorter than he does.
 
 ## The maps' art from PixelLab: the Greenwood, round 1 (2026-12-27, owner: "start generating the elements ... for the actual game maps")
 
@@ -873,7 +878,7 @@ published with publish_files, all files but the webmanifests, vp.html, privacy.h
   them (gw1 sim identical).
 - **Facing left stays a mirror for now** (owner, same day, after true left-facing drawings were started: "lets drop it ... ive never
   noticed it lol"; `art/briefs/hero-left.md`): weapons swap hands when a figure turns, as every figure always has. "maybe well do the five later": the drawings for Aldric, Wren and Osric are in git history (7f63f45). Don't redo unasked.
-- **The heroes' followers are in too** (2026-12-14, owner: signed off, "Yes, wire them in"): Aldric's squire, Wren's
+- **The heroes' followers are in too** (their drawings were replaced by PixelLab's on 2026-12-30: "The little helpers"; the keys and the engine's side below still hold) (2026-12-14, owner: signed off, "Yes, wire them in"): Aldric's squire, Wren's
   archer, Osric's templar, Hale's watchman, Ysolde's apprentice (finals `concept/hero-rig-<name>.js`, records
   `art/briefs/roster-plan.md`). The same road: `build-hero-sheets.mjs` (FOLLOWERS) writes `newheroes/<name>.js`; the
   retinue draws its OWN keys `retSquire|retArcher|retTemplar|retWatchman|retApprentice` (pixrigs.js `RETINUE_KEY`,
@@ -2065,6 +2070,14 @@ Ironclad `speed` 47 -> 35, troll 40 -> 35 (enemies.js, so Free Play's too; strid
 goblins, wolves and trolls; Millrace is now the orc companies' level and Wolfrun's wave 4 is the first Ironclads, alone. A level's `window.swap` ({ armored: "orc" } = `NO_PLATE`, campaign.js, on levels 1-8) keeps them out of the Endless March after a win too (waves.js). Free Play
 still sends them early. `troll > armored` now arrives as one block; orcs overtake Ironclads again. Bramblewick's (7) wave 19, which the owner could not beat (11 trolls, 5 shamans, 44 Ironclads), sends 36 orcs for the Ironclads. 6 ordinary players, up to 2 tries: first tries won 84 -> 85 of 90;
 Bramblewick 6 of 6 both ways (stars 3.3 -> 4.0), so these players never met the wall the owner did: his word counts, not theirs. `resume-test.mjs` passed only by luck of its dice (its test wave ran out before its clock); its `stay` keeps the wave going now.
+**The Warchief walks at his own pace** (owner, same day: "Hobgoblin warchief walks too fast"): his `packRange` took his goblins' pace AND his own banner's on top, so he covered ground faster than they did (~85 to their 72, measured). `paceMax` 1 (enemies.js, read in update.js; every
+other `packRange` foe keeps 1.6) lets him slow for a slow company but never hurry for a fast one: ~61, still inside his party on the road, his later goblins running past him; `speed` 64 and stride untouched, Free Play too. Next lever if still too fast: `speed`. Not simmed.
+**The Warchief's standing aura is gone; his horn rouses the goblins** (owner, same day: "The boost only happens for like 5-10 seconds after he blows the horn. It only affects goblins, and it goes across the whole map ... No damage reduction, but instead the goblins do more damage and move
+faster. Leave him out of the buffs"): `rouse` { ms 8000, speed 0.25, dmg 0.5, types goblin + slinger } (enemies.js; update.js beside the Marshal's banner, `rousedUntil` on him, `calmAtk` keeps a goblin's own blow). Every horn (12 s after he enters, then every 20 s), board-wide, the 25 he calls included;
+over at once if he falls or is silenced; two horns are no more than one. Wolves, orcs, trolls, bats and he himself get nothing (his old `bannerRange` 130, +22% speed, +12 armor). The numbers are the lead's, provisional; rule kept by `rules-test.mjs`. Not simmed.
+**A roused goblin trails a faint red glow** (owner, same day: "a little red glow on their backsides like they're leaving a very faint trail"): statusfx.js `statusRouse` (baked off the frame drawn, like the dust): behind his back side-on, above him walking down, below him walking up; short when he stands to a fight; it
+fades in and out over a third of a second. A frame of 60 foes 10.3 -> 10.7 ms. `rouse-lab.html` (`battle=1`: a real board with the horn blown). **The Warchief's red is darker** (same words: "too vibrant"): `art/hordes/greenwood/scripts/hob-dark-red.py`, one fixed colour table over every finished
+frame in `frames/hobgoblin-big/`, nothing redrawn; run it again after `casts-build.py` or any new frame of his. Neither seen on a phone.
 **Orcs are tougher and slower still** (owner, same day: "Give orcs 175 points health. Make them walk 25% slower. No need to change the animation"): `hp` 148 -> 175, `speed` 62 -> 46.5 (enemies.js, so Free Play's too); stride (`per`) untouched.
 They now walk at the Ironclads' pace (47): in the ~38 "armored > orc" waves they no longer run through the plate but join the back half of its column and arrive with it (marchOut works it out; no wave line changed; lint.mjs lets an equal pace pass).
 Wolves, goblins and bats behind orcs leave later, to still catch them half way. Not simmed. Pending the owner's play.
@@ -2144,7 +2157,7 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   lt-gryphon-r2-1, lt-necro-b-fix, lt-maiden-r2; side view only, no views); PIX `trollwarlord`, `gryphonmarshal` (+ riderless
   `gryphonmarshalMount`), `marshalknight` (afoot: the unhorsed knight's figure), `headnecro`, `shieldmaiden` (+ `shieldmaidenBear`),
   `maidenfoot` (afoot: the huscarl's figure). Enemies (enemies.js, `boss` + `lieutenant`, so the boss theme plays): Troll Warlord
-  2500 hp (`slam` downs soldiers 2.2 s and frees whoever they held, `hurl` stuns a hall 3.5 s, calls 2 trolls every 22 s), Gryphon
+  2500 hp (`slam` downs soldiers 2.2 s and frees whoever they held, `hurl` stuns a hall 3.5 s, calls 5 trolls every 22 s (2 until 2026-12-30; owner: "Make it 5 trolls"; about two calls a battle, 16 ordinary players' hearts unchanged, sim +9 castle damage at most)), Gryphon
   Marshal 2000 + 1300 afoot (dive `hurl`, calls 2 gryphon riders, always survives the fall), Head Necromancer 2900 (16 Risen a
   toll every 9 s, a 120-reach beam that heals him for all it takes: `drain` now works on ranged blows), Shield-maiden 2600 + 1500
   afoot (bear tramples 2, frost song, afoot she rages). `src/engine/lieutenants.js` runs `slam` / `hurl` (after rimeTick).
@@ -2156,6 +2169,14 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   gw4 1515 -> 1776, Kestrel 3888 -> 4495, Wightwood 3388 -> 4411, Glacier Foot 3154 -> 3538; all held, none stuck (the sims field
   one hero). Not seen in a live battle in a browser (rigshot.html shows every figure drawing). Weak: the specials have no clips
   of their own on the board (slam / dive / mass raising play the attack), no front / back views, the afoot forms borrow figures.
+  **The Troll Warlord redone with PixelLab, round 1** (2026-12-30, owner: "some options for the troll boss at lvl 8 in the greenwood"; the Barrowfields, Greenwood 8): four stills, A goblin-forged (the
+  2026-12-12 pick restyled), B the Barrow King, C the Dragon's Champion, D the Boulder-Bearer; `art/hordes/greenwood/warlord/`, brief `art/briefs/troll-warlord-r1.md`, private Artifact "Crownguard: the Troll
+  Warlord, options" (slug c15f6fd7-0461-40ea-a185-868b5640b13b). The owner: goblin-forged "is probably closest", with "the nasty black hair the trolls have", "the crispy pixel feel I like" and "some variation in the armor".
+  **Round 2** (`r2/`, private Artifact "Crownguard: the Troll Warlord, round 2", slug 0138f129-9282-48ca-91e0-660a81878be3): 1 horned helm, 2 chains and trophies, 3 rusted plate and anvil. **The way to get a crisp big foe
+  first time:** `create_image_pro` with a LOCKED `palette` of the approved foe's own hard ramps and his still as the only style image (soft share 7-13; round 1 without it 23-39). **Picked: 2** ("Yeah 2 is dope"), with two stolen helmets on the
+  back of his belt (the owner's idea), and ANIMATED the same day: walk in three views, attack, ground slam, rock throw, war-cry (`pick/`, `frames/`, `clips.py`, `build.py`), private Artifact "Crownguard: the Troll
+  Warlord, moving" (slug 54411a3a-3e80-4a09-93c6-4727fd22bad0). **IN THE GAME** the same day (owner: "That's awesome yeah put him in"; branch `claude/nice-maxwell-wme2zz`):
+  he stands and winds up for each special, one at a time (`wind` / `hold` / `fly`, engine/lieutenants.js), his boulder flies to the hall (render/bombs.js `rock`); his slam stuns the whole knot of soldiers until he is out of their reach (`near`, `downMax`), under the stunned foe's thin gold stars; every boss's white hit flash is rationed (`FLASH_REST`, render/enemies.js). `warlord-lab.html`; the brief's last section has the rest.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
@@ -3369,7 +3390,7 @@ know with these changes").
   and raisers are placed, before `escortOf`) gives every wave that holds one a
   goblin party of `PARTY_BASE` 7 + `PARTY_PER` 0.3 x war-wave goblins a chief
   (the wave's own goblin group if it is big enough, else grown or appended),
-  and marks him `amid` it; `packRange` 110 keeps his pace with it. His horn is
+  and marks him `amid` it; `packRange` 110 slows him to a slow company's pace (`paceMax` 1 since 2026-12-30: he never hurries for a fast one). His horn is
   the summon engine with `summonAtStart` (enemies.js): every 20 s (first at
   12 s) 25 goblins are queued into `g.spawnQueue`, 110 ms apart, so they stream
   out of the wood at the head of the road at half bounty; a toll ring and the

@@ -33,11 +33,6 @@ import wren2 from "./newheroes/wren.js";
 import osric2 from "./newheroes/osric.js";
 import hale2 from "./newheroes/hale.js";
 import ysolde2 from "./newheroes/ysolde.js";
-import squire2 from "./newheroes/squire.js";
-import archer2 from "./newheroes/archer.js";
-import templar2 from "./newheroes/templar.js";
-import watchman2 from "./newheroes/watchman.js";
-import apprentice2 from "./newheroes/apprentice.js";
 import * as knight from "./fig-knight.js";
 import * as archer from "./fig-archer.js";
 import * as goblin from "./fig-goblin.js";
@@ -110,6 +105,7 @@ import gw_armored from "./newfoes/armored.js";
 import gw_troll from "./newfoes/troll.js";
 import gw_shaman from "./newfoes/shaman.js";
 import gw_hobgoblin from "./newfoes/hobgoblin.js";
+import gw_trollwarlord from "./newfoes/trollwarlord.js";
 import gw_necro from "./newfoes/necro.js";
 import gw_wolf from "./newfoes/wolf.js";
 import gw_boarrider from "./newfoes/boarrider.js";
@@ -330,17 +326,9 @@ const NEW_HEROES = {
 };
 // The heroes' followers (owner, 2026-12-14: signed off, "Yes, wire them in"): the retinue draws its own keys, so the
 // Paladin Order, the Levy, the Gate Guard and Hale's levy, which share the old figures, keep them. The old figure is
-// each key's fallback ("New heroes" off). Frame counts, `hit` and `legacy` are the game figures' own (the followers
-// were animated on the same keys and timing).
+// each key's fallback ("New heroes" off). The new ones are set below, after the units.
 export const RETINUE_KEY = { squire: "retSquire", bowman: "retArcher", paladin: "retTemplar", halberdier: "retWatchman", apprentice: "retApprentice" };
 for (const [old, key] of Object.entries(RETINUE_KEY)) PIX[key] = { ...PIX[old] };
-Object.assign(NEW_HEROES, {
-  retSquire: sheetHero("squire2", squire2, { hit: 0.5, legacy: [0, 4, 6, 7] }),
-  retArcher: sheetHero("archer2", archer2, { atk: "shoot", hit: 0.62, legacy: [7, 9, 10, 12], nofx: ["shoot"] }),
-  retTemplar: sheetHero("templar2", templar2, { hit: 0.5, legacy: [0, 4, 6, 7] }),
-  retWatchman: sheetHero("watchman2", watchman2, { atk: "thrust", hit: 0.5, legacy: [0, 3, 6, 9] }),
-  retApprentice: sheetHero("apprentice2", apprentice2, { atk: "cast", hit: 7 / 13, legacy: [6, 7, 9, 12] }),
-});
 // The Greenwood horde redone with PixelLab (owner, 2026-12-21: "put the horde in the game"; art/hordes/greenwood/PICKS.md,
 // art/briefs/pixellab-hordes.md): PixelLab's frames AS GENERATED (scripts/build-greenwood-horde.sh -> ./newfoes/<foe>.js),
 // side = south-east (mirrored facing left), front walking down, back walking up. They ride the same "New heroes" switch;
@@ -373,6 +361,12 @@ Object.assign(NEW_HEROES, {
   shaman: sheetFoe("gw-shaman", gw_shaman, { ...blow(3, 7), per: 2.4, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 611, hold: 489, once: true }] }),
   // the horn: plant the banner, blow (frame 9 of 17 on the summons), pick it up again
   hobgoblin: sheetFoe("gw-hobgoblin", gw_hobgoblin, { ...blow(4, 10), per: 5, casts: [{ clip: "horn", clock: "summonCd", every: "summonEvery", lead: 956, hold: 744, once: true }] }),
+  // the Troll Warlord (art/briefs/troll-warlord-r1.md): his slam, throw and war-cry each stand still, from the side in every heading.
+  // slam: down on frame 7 of 15; throw: the rock leaves his hand on 13 of 19; cry: the roar breaks out on 4 of 13 (engine/lieutenants.js)
+  trollwarlord: sheetFoe("gw-trollwarlord", gw_trollwarlord, { ...blow(6, 14), per: 3, casts: [
+    { clip: "slam", clock: "slamLeft", every: "slamEvery", when: "slamming", lead: 600, hold: 600, once: true },
+    { clip: "throw", clock: "hurlLeft", every: "hurlEvery", when: "hurling", lead: 1250, hold: 480, once: true },
+    { clip: "cry", clock: "summonCd", every: "summonEvery", lead: 500, hold: 1000, once: true }] }),
   necro: sheetFoe("gw-necro", gw_necro, { ...blow(5, 9), per: 3, casts: [{ clip: "raise", clock: "raiseCd", every: "raiseEvery", lead: -1, hold: 1100, once: true }] }),
   wolf: sheetFoe("gw-wolf", gw_wolf, { ...blow(4, 10), per: 3.4, eyes: { amber: true, cols: ["#936c51"] } }),
   boarrider: sheetFoe("gw-boarrider", gw_boarrider, { ...blow(3, 8), per: 2.9 }),
@@ -479,9 +473,26 @@ import garrisonUnits from "./newunits/garrison.js";
 import covertUnits from "./newunits/covert.js";
 import waterUnits from "./newunits/water.js";
 import castleUnits from "./newunits/castle.js";   // (the Gate Guard and the militia, 2026-12-30)
+import hp_squire from "./newunits/hp_squire.js";
+import hp_ranger from "./newunits/hp_ranger.js";
+import hp_templar from "./newunits/hp_templar.js";
+import hp_apprentice from "./newunits/hp_apprentice.js";
 import { newUnits } from "./newhalls/on.js";
 const HELP = { sheetFoe, sheetStill, blow, sheetHero };
 const NEW_UNITS = { ...garrisonUnits(HELP), ...covertUnits(HELP), ...waterUnits(HELP), ...castleUnits(HELP) };
+// Captain Hale's follower is one of his own gate guards (owner, 2026-12-30: "in the style of the gate guards (base level)"; he had a figure
+// of his own before, concept/hero-rig-watchman.js). On "New heroes", as every follower
+NEW_HEROES.retWatchman = NEW_UNITS.halberdier;
+OLD_HEROES.retWatchman = { ...PIX.retWatchman };
+// The other four heroes' followers as PixelLab drew them (owner's picks, 2026-12-30; art/helpers/, scripts/build-helpers.sh), in place of
+// the drawings of 2026-12-14. The ranger's arrow is away on 9 (muzzles.js SHEET_BOW.ret), the apprentice's orb on 8 (bandOrbFrom)
+Object.assign(NEW_HEROES, {
+  retSquire: sheetFoe("hp-squire", hp_squire, { ...blow(6, 12), per: 3.6 }),
+  retArcher: sheetFoe("hp-ranger", hp_ranger, { ...blow(9, 13), per: 3.6 }),
+  retTemplar: sheetFoe("hp-templar", hp_templar, { ...blow(5, 13), per: 3.6 }),
+  retApprentice: sheetFoe("hp-apprentice", hp_apprentice, { ...blow(8, 13), per: 3.6 }),
+});
+for (const k of ["retSquire", "retArcher", "retTemplar", "retApprentice"]) OLD_HEROES[k] = { ...PIX[k] };
 PIX.gatePlate = { ...PIX.halberdier };   // (the plate guard has no old figure of his own)
 const OLD_UNITS = Object.fromEntries(Object.keys(NEW_UNITS).map((k) => [k, { ...PIX[k] }]));
 // the packs (sheetpacks.js) that carry a foe with no old figure to stand in for him: no battle opens without one (ui/Muster.jsx)

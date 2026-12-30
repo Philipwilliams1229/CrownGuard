@@ -9,7 +9,7 @@
     /raise-lab.html?how=all&tag=v1            every how, one sheet each
     &kinds=archer,wizard  &realm=<id>
     &board=1   also a sheet through the real draw() with the engine's effects
-               (raise_board_<tag>.png); &bx=&by= move where it looks
+               (raise_board_<tag>.png); &bx=&by= move where it looks, &bps=0.16,0.2 which moments
 -->
 <html>
   <head><meta charset="utf-8" /><title>raise lab…</title>
@@ -191,7 +191,7 @@
           ascend: (x, y) => [{ type: "evolve", x, y, ttl: 900 }, { type: "burst", x, y: y - 12, ttl: 1300, life: 1300, gold: true }, { type: "flash", x, y: y - 10, ttl: 550 }],
         };
         const cx = Number(q.get("bx")) || 330, cy = Number(q.get("by")) || 150, Z = 2;
-        const PS = [0.1, 0.3, 0.5, 0.7, 0.9];
+        const PS = (q.get("bps") || "0.1,0.3,0.5,0.7,0.9").split(",").map(Number);
         const FW = 720, FH = 360;
         const sheet = document.createElement("canvas"); sheet.width = FW * PS.length; sheet.height = FH * 4;
         const sc = sheet.getContext("2d"); sc.imageSmoothingEnabled = false;

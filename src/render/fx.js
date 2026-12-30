@@ -19,7 +19,7 @@ import { hasRig, rigFrame } from "./rigs.js";
 import { onHeroStyle } from "./pix/pixrigs.js";
 import { canvasFont, typeEpoch } from "../ui/fonts.js";
 import * as PJ from "./pix/proj-sprites.js";
-import { statusBurn, statusPoison, statusSlow, statusDust, statusStun, statusCrack } from "./statusfx.js";   // look B
+import { statusBurn, statusPoison, statusSlow, statusDust, statusRouse, wearRouse, statusStun, statusCrack } from "./statusfx.js";   // look B
 import { ovhOn, OVH } from "./overhaul/index.js";
 import { shared, asked } from "./release.js";   // (what a whole level never asked for goes back at the next)
 import { FLIGHT, drawFireball, drawStoneFire } from "./flightfire.js";   // fire in flight, Round 20 A
@@ -1372,6 +1372,7 @@ export const drawStatus = (ctx, e, time, tms, feet, top) => {
   const lvOf = (v) => v <= 0 ? 0 : v < 0.3 ? 1 : v < 0.6 ? 2 : 3;
   const coldLv = lvOf(Math.max(e.chillUntil > tms ? e.chillPct || 0 : 0, e.immSlow ? 0 : e.auraCold || 0));   // (chillUntil: Ysolde's Freeze Blast on a foe it can only slow)
   const dragLv = e.immSlow ? 0 : lvOf(Math.max(e.slowUntil > tms ? e.slowPct || 0.3 : 0, e.auraDrag || 0));
+  if (!frozen && (e.calmAtk != null || e._hot > 0)) { const s = statusRouse(ctx, e, time, e.calmAtk != null); if (s) wearRouse(ctx, s, e, feet); }   // the Warchief's horn (never on a foe turned to ice)
   if (e.brittleUntil > tms) statusCrack(ctx, e, time, feet, hr);
   if (e.burnUntil > tms) statusBurn(ctx, e, time, feet, hr);
   if (e.poisonUntil > tms) statusPoison(ctx, e, time, feet, hr);

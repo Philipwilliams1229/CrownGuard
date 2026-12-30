@@ -1,0 +1,5 @@
+{ "round": 1, "date": "2026-12-30", "tool": "create_image_pro, 15 generations a job for 4 candidates (75 in all)",
+  "style": "approved big troll + Warchief side by side (outline, detail, shading; not the palette)",
+  "jobs": { "A": "e89bbb34-c430-4c90-9d24-93ea96260042", "B": "bc90073b-0ec0-434e-9f17-4a1a3c2e0f2d", "C (cut off at the edges)": "56e45e07-7364-47a8-94e3-4c73bd645f5d",
+    "D": "1e67c01b-c6e2-4667-956e-96816c8fff21", "Cr (C redone from C1 at 168 x 168, brighter hide)": "19159e5a-b800-48e8-961f-2b0c9ab16283" },
+  "shown": { "A": "tries/A1", "B": "tries/B1", "C": "tries/Cr2", "D": "tries/D0" } }
