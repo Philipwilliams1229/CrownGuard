@@ -13,6 +13,15 @@ const rounded = (t) => {
   return st;
 };
 
+// The card's own copy of the numbers (getStats hands out the hall's kept block: never write to that one). A Gold Works
+// pays its wage AND what it has compounded (`mintBonus`, update.js clearWave; it survives an upgrade), so that is its
+// Pay. The Hoard's doubling is left to its description: it is only paid for a wave that never hurt the castle.
+const cardStats = (t) => {
+  const st = { ...getStats(t) };
+  if (t.kind === "goldworks" && st.income > 0) st.income += t.mintBonus || 0;
+  return st;
+};
+
 // The hall's working numbers, one short phrase per tag.
 export function towerTags(t) {
   const st = rounded(t);
@@ -53,7 +62,7 @@ const DELTAS = [
   ["reach", "Reach given", (v) => `+${Math.round(v * 100)}%`],
   ["swell", "Blasts given", (v) => `+${Math.round(v * 100)}%`],
   ["count", "Swords", (v) => v],
-  ["dmg", "Damage", (v) => Math.round(v)],
+  ["dmg", "Damage", (v, st) => (st.breath ? `${Math.round(v)}/s` : Math.round(v))],   // (Dragonbreath burns by the second)
   ["trapDmg", "Trap dmg", (v) => Math.round(v)],
   ["dps", "Beam", (v) => `${Math.round(v)}/s`],
   ["rate", "Fire rate", perSec, true],
@@ -79,13 +88,13 @@ const DELTAS = [
   ["colddps", "Cold", (v) => `${Math.round(v)}/s`],
   ["heal", "Mending", (v) => `${Math.round(v)}/s`],
   ["income", "Pay", (v) => `${Math.round(v)}g`],
-  ["compound", "Grows", (v) => `+${v}g a wave`],
+  ["compound", "Each wave", (v) => `+${v}g`],
   ["bountyAura", "Kill bounty", (v) => `+${Math.round(v * 100)}%`],
   ["maxCharges", "Traps", (v) => v],
   ["trapHits", "Hits each", (v) => v],
   ["layCount", "Per throw", (v) => v],
   ["trapCatches", "Catches", (v) => v],
-  ["chargeEvery", "Recharge", (v) => `${(v / 1000).toFixed(0)}s`, true],
+  ["chargeEvery", "Recharge", sec, true],
   // a Grapeshot fan reads "4 × 170", weighed as the whole fan
   ["mDmg", "Musket", (v, st) => (st.mShots > 1 ? `${st.mShots} × ${Math.round(v)}` : Math.round(v)), false, "mShots"],
   ["mRate", "Musket rate", perSec, true],
@@ -146,7 +155,7 @@ const labelFor = (k, label, kind) => (k === "range" && kind === "band" ? "Earsho
 // Everything a form has, for the finished card: [{ label, value }] in the
 // DELTAS order, then its traits as words.
 export function formStats(t) {
-  const st = getStats(t);
+  const st = cardStats(t);
   const rows = [];
   for (const [k, label, fmt] of DELTAS) {
     if (!has(st[k])) continue;
@@ -174,7 +183,7 @@ export function levelDeltas(t) {
 // What changes if tower `t` becomes `form` ({ level, branch, rank4 } — any of
 // them): the stats that move, each from ▸ to, marked better or worse.
 export function formDeltas(t, form) {
-  const a = getStats(t), b = getStats({ ...t, ...form });
+  const a = cardStats(t), b = cardStats({ ...t, ...form });
   const out = [];
   // a mechanic the form gains shows as "— ▸ 9/s", one it loses as "70 ▸ —"
   for (const [k, label, fmt, lower, k2] of DELTAS) {

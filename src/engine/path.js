@@ -89,9 +89,18 @@ export function angleAt(dist) {
 // smoothed heading there — the tangent across a short stretch, so a lane
 // offset doesn't jitter through a corner's short segments.
 export function lanePos(dist, lane) {
-  const [px, py] = posAt(dist);
-  const [ax, ay] = posAt(Math.max(0, dist - 6));
-  const [bx, by] = posAt(Math.min(TOTAL_LEN, dist + 6));
+  // the three points lie within 12 steps of each other: one search, then a step or two either way (segAt's own rule)
+  const n = SEGS.length - 1, end = SEGS[n];
+  let i = n;
+  if (dist < TOTAL_LEN) { let lo = 0, hi = n; while (lo < hi) { const mid = (lo + hi) >> 1; if (dist <= SEGS[mid].start + SEGS[mid].len) hi = mid; else lo = mid + 1; } i = lo; }
+  let s = SEGS[i], t, px, py, ax, ay, bx, by, k;
+  if (dist <= 0) { px = SEGS[0].x1; py = SEGS[0].y1; } else if (dist >= TOTAL_LEN) { px = end.x2; py = end.y2; }
+  else { t = (dist - s.start) / s.len; px = s.x1 + (s.x2 - s.x1) * t; py = s.y1 + (s.y2 - s.y1) * t; }
+  const da = Math.max(0, dist - 6), db = Math.min(TOTAL_LEN, dist + 6);
+  if (da <= 0) { ax = SEGS[0].x1; ay = SEGS[0].y1; } else if (da >= TOTAL_LEN) { ax = end.x2; ay = end.y2; }
+  else { k = i; while (k > 0 && da <= SEGS[k - 1].start + SEGS[k - 1].len) k--; s = SEGS[k]; t = (da - s.start) / s.len; ax = s.x1 + (s.x2 - s.x1) * t; ay = s.y1 + (s.y2 - s.y1) * t; }
+  if (db <= 0) { bx = SEGS[0].x1; by = SEGS[0].y1; } else if (db >= TOTAL_LEN) { bx = end.x2; by = end.y2; }
+  else { k = i; while (k < n && db > SEGS[k].start + SEGS[k].len) k++; s = SEGS[k]; t = (db - s.start) / s.len; bx = s.x1 + (s.x2 - s.x1) * t; by = s.y1 + (s.y2 - s.y1) * t; }
   const a = Math.hypot(bx - ax, by - ay) > 0.01 ? Math.atan2(by - ay, bx - ax) : angleAt(dist);
   return [px + Math.cos(a + Math.PI / 2) * lane, py + Math.sin(a + Math.PI / 2) * lane, a];
 }
@@ -111,15 +120,19 @@ export function airPos(dist, lane = 0) {
 export const foePos = (e, dist, lane = 0) => (e.airline ? airPos(dist, lane) : lanePos(dist, lane));
 
 export function nearestOnPath(x, y) {
-  let best = { d: Infinity, x: 0, y: 0 };
-  for (const s of SEGS) {
-    const vx = s.x2 - s.x1, vy = s.y2 - s.y1;
-    const t = Math.max(0, Math.min(1, ((x - s.x1) * vx + (y - s.y1) * vy) / (s.len * s.len)));
-    const px = s.x1 + vx * t, py = s.y1 + vy * t;
-    const d = Math.hypot(x - px, y - py);
-    if (d < best.d) best = { d, x: px, y: py, dist: s.start + t * s.len };
+  // (a level's ground bake asks this tens of thousands of times: the squares pass over a segment that is plainly further
+  // off, and Math.hypot still decides anything close, so the answer is the old one to the last bit)
+  let d = Infinity, bx = 0, by = 0, dist, lim = Infinity;
+  for (let i = 0; i < SEGS.length; i++) {
+    const s = SEGS[i], vx = s.x2 - s.x1, vy = s.y2 - s.y1;
+    let t = ((x - s.x1) * vx + (y - s.y1) * vy) / (s.len * s.len);
+    t = t > 0 ? (t < 1 ? t : 1) : 0;
+    const px = s.x1 + vx * t, py = s.y1 + vy * t, ex = x - px, ey = y - py;
+    if (ex * ex + ey * ey > lim) continue;
+    const h = Math.hypot(ex, ey);
+    if (h < d) { d = h; bx = px; by = py; dist = s.start + t * s.len; lim = h * h * (1 + 1e-9); }
   }
-  return best;
+  return dist === undefined ? { d, x: 0, y: 0 } : { d, x: bx, y: by, dist };
 }
 
 // The hero's post is always ON the road (owner, 2026-11-07: a ranged hero

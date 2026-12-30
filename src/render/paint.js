@@ -8,6 +8,7 @@
 // underneath, so a 2px pebble comes out with real curved edges at any zoom.
 
 // Where the light comes from, as a direction across the board.
+import { release } from "./release.js";
 import { inkTint } from "./inktint.js";   // part()'s tinted inner line (inktint.js imports INK_LINE back: used only at call time)
 
 export const SUN = { x: -0.42, y: -0.58 };
@@ -22,7 +23,7 @@ export const PIXEL = true;
 // none); `bands` is how many flat tones a shaded shape gets (0 = keep each
 // shape's own stops). The lab pages turn these; the game keeps PX = RES.
 export const STYLE = { line: 2, bands: 3, inner: 1 };
-export const setStyle = (o) => { Object.assign(STYLE, o); if (o.px) PX = o.px; };
+export const setStyle = (o) => { Object.assign(STYLE, o); BALLS.clear(); GLOWS.clear(); if (o.px) PX = o.px; };   // (the kept gradients are cut by STYLE.bands)
 // the lab pages try other densities; the game itself keeps PX = RES
 export const setPX = (v) => { PX = v; };
 export const INK_LINE = "#241a26";
@@ -118,17 +119,35 @@ export const soft = (ctx, x, y, rx, ry, stops, fx = 0, fy = 0, inner = 0) => {
   ctx.restore();
 };
 
+// The three that are drawn hundreds of times a frame (every foot shadow, gold stud and lamp's glow) keep their gradients: soft() works
+// in unit space, so a gradient hangs on its colours alone, never on where or how big it is laid. They are made on a 1 x 1 canvas of
+// their own, so none is tied to a board or a bake that is released later. (A pulsing glow asks for a new one each frame, but eight or
+// nine in ten are steady; a full shelf is simply emptied.)
+const SHADES = new Map(), BALLS = new Map(), GLOWS = new Map(), KEEP = 400;
+let OWN = null, DISC = null;
+const own = () => { if (!OWN) { const c = document.createElement("canvas"); c.width = c.height = 1; OWN = c.getContext("2d"); } return OWN; };
+const keep = (M, key, g) => { if (M.size >= KEEP) M.clear(); M.set(key, g); return g; };
+const lay = (ctx, x, y, rx, ry, g) => {
+  if (!DISC) { DISC = new Path2D(); DISC.arc(0, 0, 1, 0, Math.PI * 2); }
+  ctx.save(); ctx.translate(x, y); ctx.scale(rx, ry); ctx.fillStyle = g; ctx.fill(DISC); ctx.restore();
+};
+
 // A soft ground shadow. Caller places it already offset away from the sun.
-export const shadow = (ctx, x, y, rx, ry, a = 0.28) =>
-  soft(ctx, x, y, rx, ry, [[0, `rgba(28,20,30,${a})`], [0.55, `rgba(28,20,30,${a * 0.6})`], [1, "rgba(28,20,30,0)"]]);
+export const shadow = (ctx, x, y, rx, ry, a = 0.28) => {
+  if (rx <= 0 || ry <= 0) return;
+  lay(ctx, x, y, rx, ry, SHADES.get(a) || keep(SHADES, a, rad(own(), 0, 0, 0, 0, 0, 1, [[0, `rgba(28,20,30,${a})`], [0.55, `rgba(28,20,30,${a * 0.6})`], [1, "rgba(28,20,30,0)"]])));
+};
 
 // A lit ball (or ellipsoid): bright where the sun touches it, sinking to a
 // coloured dark on the far side. The plush look in one call.
-export const ball = (ctx, x, y, rx, ry, col, o = {}) => {
+const PLAIN = {};
+export const ball = (ctx, x, y, rx, ry, col, o = PLAIN) => {
   const hi = o.hi ?? 0.55, lo = o.lo ?? 0.5;
   const fx = o.fx ?? SUN.x * 0.62, fy = o.fy ?? SUN.y * 0.62;
   if (PIXEL) {
-    soft(ctx, x, y, rx, ry, [[0.1, lighten(col, hi * 0.8)], [0.5, col], [0.92, darken(col, lo * 0.8)]], fx, fy, 0);
+    if (rx <= 0 || ry <= 0) return;
+    const key = o === PLAIN ? col : `${col}|${hi}|${lo}|${fx}|${fy}`;
+    lay(ctx, x, y, rx, ry, BALLS.get(key) || keep(BALLS, key, rad(own(), fx, fy, 0, 0, 0, 1, [[0.1, lighten(col, hi * 0.8)], [0.5, col], [0.92, darken(col, lo * 0.8)]])));
     return;
   }
   soft(ctx, x, y, rx, ry, [
@@ -140,8 +159,11 @@ export const ball = (ctx, x, y, rx, ry, col, o = {}) => {
 };
 
 // A translucent glow.
-export const glow = (ctx, x, y, r, col, a = 0.5) =>
-  soft(ctx, x, y, r, r, [[0, rgba(col, a)], [0.5, rgba(col, a * 0.45)], [1, rgba(col, 0)]]);
+export const glow = (ctx, x, y, r, col, a = 0.5) => {
+  if (r <= 0) return;
+  const key = col + a;
+  lay(ctx, x, y, r, r, GLOWS.get(key) || keep(GLOWS, key, rad(own(), 0, 0, 0, 0, 0, 1, [[0, rgba(col, a)], [0.5, rgba(col, a * 0.45)], [1, rgba(col, 0)]])));
+};
 
 export const roundRect = (ctx, x, y, w, h, r) => {
   const rr = Math.min(r, w / 2, h / 2);
@@ -335,9 +357,13 @@ export const masonry = (ctx, x, top, w, h, col, o = {}) => {
 // where a full ring would cut the thing into balls.
 export const inkOutline = (cv, ink = INK_LINE, passes = STYLE.line, only = null) => {
   const c = cv.getContext("2d");
-  const w = cv.width, h = cv.height;
-  const img = c.getImageData(0, 0, w, h);
-  const d = img.data;
+  const img = c.getImageData(0, 0, cv.width, cv.height);
+  inkPixels(img.data, cv.width, cv.height, ink, passes, only);
+  c.putImageData(img, 0, 0);
+  return cv;
+};
+// the same on w x h pixels still in an array (RGBA bytes)
+export const inkPixels = (d, w, h, ink = INK_LINE, passes = STYLE.line, only = null) => {
   const solid = new Uint8Array(w * h);
   // translucent ground shadows are not part of the silhouette
   for (let i = 0; i < w * h; i++) solid[i] = d[i * 4 + 3] > 110 ? 1 : 0;
@@ -358,8 +384,6 @@ export const inkOutline = (cv, ink = INK_LINE, passes = STYLE.line, only = null)
     }
     ring = next;
   }
-  c.putImageData(img, 0, 0);
-  return cv;
 };
 
 // While a sprite bakes, `part()` can ink each piece of it separately.
@@ -377,6 +401,28 @@ export const bakeSprite = (w, h, draw, outline = true) => {
   if (outline && PIXEL && STYLE.line > 0) inkOutline(cv);
   return cv;
 };
+// The same in steps (steps.js), for the biggest pieces: `draw` a generator, a stop at each of its yields. (Other sprites may
+// bake while this one waits, so what `part()` reads is put back at every stop; one left half drawn gives its canvas back.)
+export function* bakeSpriteSteps(w, h, draw, outline = true) {
+  let cv = null;
+  try {
+    cv = document.createElement("canvas"); cv.width = Math.ceil(w * PX); cv.height = Math.ceil(h * PX);
+    const c = cv.getContext("2d");
+    c.imageSmoothingEnabled = false; c.scale(PX, PX);
+    const it = draw(c);
+    for (const mine = { w: cv.width, h: cv.height }; ;) {
+      const outer = BAKING;
+      BAKING = mine;
+      let over;
+      try { over = it.next().done; } finally { BAKING = outer; }
+      if (over) break;
+      yield;
+    }
+    if (outline && PIXEL && STYLE.line > 0) inkOutline(cv);
+    const done = cv; cv = null;
+    return done;
+  } finally { if (cv) release(cv); }
+}
 
 // One piece of a sprite — a trunk, a leaf lobe, a roof, a limb. While
 // baking with the inner dial on, the piece is painted on its own layer,

@@ -13,8 +13,10 @@
 //    shadows are stamped into one mask (overlaps never darken twice), tinted DAY.shade, and baked into
 //    the ground layer (world.js groundLayer) once per sun; the apron does the same (apron.js).
 // Nothing here runs at noon (DAY.on false): the board is pixel-identical to before.
-import { DAY, onDay } from "../data/sun.js";
+import { DAY, onBoard } from "../data/sun.js";
 import { PX } from "./paint.js";
+import { release, releaseDeep } from "./release.js";
+import { finish } from "./steps.js";
 
 // ---- the warm edge ----
 // cv: a baked sprite (art px). sunLeft: the sun stands to the sprite's own left (as baked).
@@ -49,9 +51,30 @@ const hexRgb = (hx) => { const n = parseInt(hx.slice(1), 16); return [(n >> 16) 
 // sp: { cv, hw, top, bot } as scenery.js decorSprite bakes it (the anchor at (hw, top) units).
 // mirror: drawn mirrored. round: spread across the light (trees, rocks) or sheared along x (walls, houses).
 // Returns { cv, x0, y0, foot } in art px: the mask's top-left relative to (anchor x, foot y), and the foot
-// line's offset below the anchor (units). Cached per sprite canvas; cleared on a new sun.
-let SHADOWS = new WeakMap();
-onDay(() => { SHADOWS = new WeakMap(); });
+// line's offset below the anchor (units). Cached per sprite canvas; cleared on a new sun and on another board
+// (CUT: their canvases, since a WeakMap can't be walked to hand them back: 3-7 MB a board).
+let SHADOWS = new WeakMap(), CUT = [];
+onBoard(() => { SHADOWS = new WeakMap(); releaseDeep(CUT); CUT = []; });
+// The shadows are stamped a pixel at a time into a byte mask (w x h, its corner at art px (ox, oy)), then cut to
+// their own tight canvas. Lists of points, as it was, made some 200,000 numbers a tree for the collector to sweep up.
+let BUF = new Uint8Array(0);
+const maskBuf = (n) => { if (BUF.length < n) BUF = new Uint8Array(n); else BUF.fill(0, 0, n); return BUF; };
+const cutMask = (m, w, h, ox, oy) => {
+  let x0 = w, x1 = -1, y0 = -1, y1 = -1;
+  for (let j = 0, q = 0; j < h; j++, q += w) {
+    let a = 0; while (a < w && !m[q + a]) a++;
+    if (a === w) continue;
+    let b = w - 1; while (!m[q + b]) b--;
+    if (a < x0) x0 = a; if (b > x1) x1 = b; if (y0 < 0) y0 = j; y1 = j;
+  }
+  if (x1 < 0) return null;
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1, cv = document.createElement("canvas");
+  cv.width = cw; cv.height = ch;
+  const c = cv.getContext("2d"), img = c.createImageData(cw, ch), d = new Uint32Array(img.data.buffer);
+  for (let j = 0; j < ch; j++) for (let i = 0, q = (y0 + j) * w + x0, o = j * cw; i < cw; i++) if (m[q + i]) d[o + i] = 0xffffffff;
+  c.putImageData(img, 0, 0);
+  return { cv, x: x0 + ox, y: y0 + oy };
+};
 const FORE = 0.55;                    // how the camera squashes the ground: depth on screen per unit across
 const across = (fx, fy) => {          // the ground's perpendicular to the fall, as the camera sees it (y down)
   let gx = fx, gy = fy / FORE; const l = Math.hypot(gx, gy) || 1; gx /= l; gy /= l;
@@ -84,40 +107,34 @@ export const castShadow = (sp, mirror, round) => {
   for (let j = Math.max(0, F - 2); j <= F; j++) for (let i = 0; i < w; i++) if (solid(i, j)) { b0 = Math.min(b0, i); b1 = Math.max(b1, i); }
   const lift0 = round ? Math.max(0, (b1 - b0 + 1) / 2) * FORE : 0;          // a round piece flares to its width over hR
   const sub = Math.max(2, Math.ceil(L * 1.3) + 1);
-  const pts = [];
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (let j = topRow; j <= F; j++) for (let i = 0; i < w; i++) {
-    if (!solid(i, j)) continue;
-    const u0 = (i + 0.5 - ax) * (mirror ? -1 : 1);
-    for (let sh = 0; sh < sub; sh++) {
-      const hh = F - j + (sh + 0.5) / sub, frac = hh / Hmax;
-      const r = round ? Math.min(1, hh / hR) : 1;
-      for (const du of [-0.25, 0.25]) {
-        const u = u0 + du;
-        const X = Math.floor(round ? u * qx * r + hh * L * fx : u + hh * L * fx);
-        const Y = Math.floor(round ? u * qy * r + hh * L * fy - lift0 : hh * L * fy);
-        // the tip breaks up: a checker past three quarters of the height, one in four at the very top
-        if (frac > 0.74 && ((X + Y) & 1)) continue;
-        if (frac > 0.9 && ((X & 1) || (Y & 1))) continue;
-        pts.push(X, Y);
-        if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+  // (as far as any pixel of it can fall: the sprite's half width across the light, its height along it)
+  const U = Math.max(ax, w - ax) + 1, UX = round ? U * Math.abs(qx) : U, UY = round ? U * qy : 0, hx = (Hmax + 1) * L * fx, hy = (Hmax + 1) * L * fy;
+  const ox = Math.floor(Math.min(0, hx) - UX) - 1, oy = Math.floor(Math.min(0, hy) - UY - lift0) - 1;
+  const mw = Math.ceil(Math.max(0, hx) + UX) + 2 - ox, mh = Math.ceil(Math.max(0, hy) + UY) + 2 - oy, m = maskBuf(mw * mh);
+  for (let j = topRow; j <= F; j++) for (let sh = 0; sh < sub; sh++) {
+    const hh = F - j + (sh + 0.5) / sub, frac = hh / Hmax, r = round ? Math.min(1, hh / hR) : 1, sx = hh * L * fx, sy = hh * L * fy;
+    // the tip breaks up: a checker past three quarters of the height, one in four at the very top
+    const tip = frac > 0.9 ? 2 : frac > 0.74 ? 1 : 0;
+    for (let i = 0; i < w; i++) {
+      if (!solid(i, j)) continue;
+      const u0 = (i + 0.5 - ax) * (mirror ? -1 : 1);
+      for (let u = u0 - 0.25; u <= u0 + 0.25; u += 0.5) {
+        const X = Math.floor(round ? u * qx * r + sx : u + sx), Y = Math.floor(round ? u * qy * r + sy - lift0 : sy);
+        if (tip && (((X + Y) & 1) || (tip === 2 && ((X & 1) || (Y & 1))))) continue;
+        m[(Y - oy) * mw + X - ox] = 1;
       }
     }
   }
-  if (!pts.length) return (per[key] = null);
-  const sw = x1 - x0 + 1, shh = y1 - y0 + 1;
-  const out = document.createElement("canvas");
-  out.width = sw; out.height = shh;
-  const oc = out.getContext("2d"), img = oc.createImageData(sw, shh), od = img.data;
-  for (let p = 0; p < pts.length; p += 2) { const q = ((pts[p + 1] - y0) * sw + (pts[p] - x0)) * 4; od[q] = od[q + 1] = od[q + 2] = 255; od[q + 3] = 255; }
-  oc.putImageData(img, 0, 0);
-  return (per[key] = { cv: out, x0, y0, foot: (F + 1 - ay) / PX });
+  const out = cutMask(m, mw, mh, ox, oy);
+  if (out) CUT.push(out.cv);
+  return (per[key] = out && { cv: out.cv, x0: out.x, y0: out.y, foot: (F + 1 - ay) / PX });
 };
 
 // ---- many shadows into one mask, laid on a ground canvas ----
 // ctx: drawing in world units. items: [{ sp, x, y, mirror, round, lift }]. rect: the world rect the
-// mask covers, k: its pixels per unit (PX on the board: every art pixel whole).
-export const paintCastShadows = (ctx, items, x0, y0, x1, y1, k = PX) => {
+// mask covers, k: its pixels per unit (PX on the board: every art pixel whole). In steps (steps.js), a shadow at a time.
+export const paintCastShadows = (...a) => finish(castShadowSteps(...a));
+export function* castShadowSteps(ctx, items, x0, y0, x1, y1, k = PX) {
   if (!DAY.on || !(DAY.len > 0) || !items.length) return 0;
   const mw = Math.ceil((x1 - x0) * k), mh = Math.ceil((y1 - y0) * k);
   if (mw < 1 || mh < 1) return 0;
@@ -126,7 +143,8 @@ export const paintCastShadows = (ctx, items, x0, y0, x1, y1, k = PX) => {
   const m = mask.getContext("2d");
   m.imageSmoothingEnabled = false;
   let n = 0;
-  for (const it of items) {
+  try { for (const it of items) {
+    yield;
     if (it.pre) {   // a shadow already laid out in world space (spawn, bridges): { pre: { cv, x, y } } at PX
       const P = it.pre;
       if (k === PX) m.drawImage(P.cv, Math.round((P.x - x0) * k), Math.round((P.y - y0) * k));
@@ -154,90 +172,111 @@ export const paintCastShadows = (ctx, items, x0, y0, x1, y1, k = PX) => {
   ctx.drawImage(mask, x0, y0, mw / k, mh / k);
   ctx.globalAlpha = pa;
   ctx.imageSmoothingEnabled = ps;
+  } finally { release(mask); }   // (as big as the board; given back too when the bake is dropped half way)
   return n;
-};
+}
 
 // ---- big pieces drawn in place (the spawn's camp and gate, the bridges): shadows laid out in world space ----
-// A world-space mask helper: points in art px of the board (0..W*PX), kept as a tight canvas.
-const maskOf = (pts) => {
-  if (!pts.length) return null;
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (let p = 0; p < pts.length; p += 2) { const X = pts[p], Y = pts[p + 1]; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
-  const w = x1 - x0 + 1, h = y1 - y0 + 1, cv = document.createElement("canvas");
-  cv.width = w; cv.height = h;
-  const c = cv.getContext("2d"), img = c.createImageData(w, h), d = img.data;
-  for (let p = 0; p < pts.length; p += 2) { const q = ((pts[p + 1] - y0) * w + (pts[p] - x0)) * 4; d[q] = d[q + 1] = d[q + 2] = d[q + 3] = 255; }
-  c.putImageData(img, 0, 0);
-  return { cv, x: x0 / PX, y: y0 / PX };
-};
+// A world-space mask (art px of the board, 0..W*PX) as a tight canvas in world units. These masks are as big as what
+// casts, once a level: a buffer of their own each, not the trees' small one kept big.
+const maskOf = (m, w, h, ox, oy) => { const c = cutMask(m, w, h, ox, oy); return c && { cv: c.cv, x: c.x / PX, y: c.y / PX }; };
 const tipOff = (frac, X, Y) => (frac > 0.74 && ((X + Y) & 1)) || (frac > 0.9 && ((X & 1) || (Y & 1)));
-// paint `draw(ctx)` (world units) into a board-sized scratch at PX and read its solid pixels
+// paint `draw(ctx)` (world units) into a board-sized scratch at PX and read its solid pixels (x0..x1, y0..y1: the box they lie in)
 const scratchOf = (draw, W, H) => {
   const cv = document.createElement("canvas");
   cv.width = Math.ceil(W * PX); cv.height = Math.ceil(H * PX);
   const c = cv.getContext("2d", { willReadFrequently: true });
   c.imageSmoothingEnabled = false; c.scale(PX, PX);
   draw(c);
-  return { w: cv.width, h: cv.height, a: c.getImageData(0, 0, cv.width, cv.height).data };
+  const w = cv.width, h = cv.height, a = c.getImageData(0, 0, w, h).data;
+  release(cv);
+  let x0 = w, x1 = -1, y0 = h, y1 = -1;
+  for (let j = 0, o = 3; j < h; j++) for (let i = 0; i < w; i++, o += 4) if (a[o] >= 160) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; y1 = j; }
+  return { w, h, a, x0, x1, y0, y1 };
 };
 // Standing things (tents, a palisade, gate posts): each column's solid RUNS stand on their own lowest
 // pixel; a pixel h above its run's foot falls h x len along the light. A sheared copy, run by run.
-export const columnCast = (draw, W, H, maxH = 90) => {
+// (in steps, steps.js: the piece drawn, its columns, its mask)
+export function* columnCast(draw, W, H, maxH = 90) {
   if (!DAY.on || !(DAY.len > 0)) return null;
-  const S = scratchOf(draw, W, H), L = DAY.len, fx = DAY.fall[0], fy = DAY.fall[1], sub = Math.max(2, Math.ceil(L * 1.3) + 1);
-  const pts = [];
-  for (let i = 0; i < S.w; i++) {
-    let j = S.h - 1;
-    while (j >= 0) {
-      while (j >= 0 && S.a[(j * S.w + i) * 4 + 3] < 160) j--;
-      if (j < 0) break;
+  yield;
+  const S = scratchOf(draw, W, H);
+  yield;
+  const L = DAY.len, fx = DAY.fall[0], fy = DAY.fall[1], sub = Math.max(2, Math.ceil(L * 1.3) + 1);
+  if (S.x1 < 0) return null;
+  const top0 = S.y0, far = (Math.min(maxH * PX, S.y1 - S.y0) + 2) * L, ox = Math.floor(S.x0 + Math.min(0, fx * far)) - 1, oy = Math.floor(S.y0 + Math.min(0, fy * far)) - 1;
+  const mw = Math.ceil(S.x1 + Math.max(0, fx * far)) + 3 - ox, mh = Math.ceil(S.y1 + Math.max(0, fy * far)) + 3 - oy, m = new Uint8Array(mw * mh);
+  for (let i = S.x0; i <= S.x1; i++) {
+    let j = S.y1;
+    while (j >= top0) {
+      while (j >= top0 && S.a[(j * S.w + i) * 4 + 3] < 160) j--;
+      if (j < top0) break;
       const foot = j;
-      while (j >= 0 && S.a[(j * S.w + i) * 4 + 3] >= 160 && foot - j < maxH * PX) j--;
+      while (j >= top0 && S.a[(j * S.w + i) * 4 + 3] >= 160 && foot - j < maxH * PX) j--;
       const top = j + 1, Hr = foot - top + 1;
       if (Hr < 4) continue;
       for (let jj = top; jj <= foot; jj++) for (let sh = 0; sh < sub; sh++) {
         const hh = foot - jj + (sh + 0.5) / sub, X = Math.floor(i + 0.5 + hh * L * fx), Y = Math.floor(foot + hh * L * fy);
         if (tipOff(hh / Hr, X, Y)) continue;
-        pts.push(X, Y);
+        m[(Y - oy) * mw + X - ox] = 1;
       }
     }
   }
-  return maskOf(pts);
-};
+  yield;
+  return maskOf(m, mw, mh, ox, oy);
+}
 // Low things on legs (a bridge deck over the water): the whole silhouette lifted `hb` units, its shadow
 // the silhouette slid along the light from 0 to hb x len (short: a deck stands low).
 export const liftCast = (draw, W, H, hb) => {
   if (!DAY.on || !(DAY.len > 0)) return null;
   const S = scratchOf(draw, W, H), L = DAY.len, fx = DAY.fall[0], fy = DAY.fall[1];
-  const steps = Math.max(1, Math.ceil(hb * L * PX));
-  const pts = [];
-  for (let j = 0; j < S.h; j++) for (let i = 0; i < S.w; i++) {
+  if (S.x1 < 0) return null;
+  const steps = Math.max(1, Math.ceil(hb * L * PX)), far = steps + 1;
+  const ox = Math.floor(S.x0 + Math.min(0, fx * far)) - 1, oy = Math.floor(S.y0 + Math.min(0, fy * far)) - 1;
+  const mw = Math.ceil(S.x1 + Math.max(0, fx * far)) + 3 - ox, mh = Math.ceil(S.y1 + Math.max(0, fy * far)) + 3 - oy, m = new Uint8Array(mw * mh);
+  for (let j = S.y0; j <= S.y1; j++) for (let i = S.x0; i <= S.x1; i++) {
     if (S.a[(j * S.w + i) * 4 + 3] < 160) continue;
     // only the far edge needs stepping: interior pixels slide over each other
     const edge = S.a[(j * S.w + i + Math.sign(fx || 1)) * 4 + 3] < 160 || S.a[((j + 1) * S.w + i) * 4 + 3] < 160;
-    if (!edge) { pts.push(Math.floor(i + hb * L * PX * fx), Math.floor(j + hb * L * PX * fy)); continue; }
-    for (let t = 1; t <= steps; t++) pts.push(Math.floor(i + 0.5 + t * fx), Math.floor(j + 0.5 + t * fy));
+    if (!edge) { m[(Math.floor(j + hb * L * PX * fy) - oy) * mw + Math.floor(i + hb * L * PX * fx) - ox] = 1; continue; }
+    for (let t = 1; t <= steps; t++) m[(Math.floor(j + 0.5 + t * fy) - oy) * mw + Math.floor(i + 0.5 + t * fx) - ox] = 1;
   }
-  return maskOf(pts);
+  return maskOf(m, mw, mh, ox, oy);
 };
 // A mound with a height field (the gate's crag): every ground point q stands hAt(q) high and throws its
 // top hAt(q) x len along the light; a pixel p is in shadow if some q behind it along the light stands
-// tall enough to reach it. Box: the mound's ground [x0, y0, x1, y1] (world units), top: its height.
-export const heightCast = (hAt, x0, y0, x1, y1, top) => {
+// tall enough to reach it. Box: the mound's ground [x0, y0, x1, y1] (WHOLE world units), top: its height.
+// Thrown forward: each standing cell throws itself along the light, and a ground pixel keeps the NEAREST cell that
+// reaches it, the one a walk back toward the light would meet first (which asked every pixel for every step). With
+// a whole-unit corner a step moves every cell by the same whole pixels, so its offset is worked out once.
+// (in steps, steps.js)
+export function* heightCast(hAt, x0, y0, x1, y1, top) {
   if (!DAY.on || !(DAY.len > 0) || !hAt) return null;
   const L = DAY.len, fx = DAY.fall[0], fy = DAY.fall[1], g = 1 / PX;
   const gw = Math.ceil((x1 - x0) * PX), gh = Math.ceil((y1 - y0) * PX), Z = new Float32Array(gw * gh);
-  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) Z[j * gw + i] = Math.max(0, hAt(x0 + (i + 0.5) * g, y0 + (j + 0.5) * g) || 0);
-  const zAt = (x, y) => { const i = Math.floor((x - x0) * PX), j = Math.floor((y - y0) * PX); return i < 0 || j < 0 || i >= gw || j >= gh ? 0 : Z[j * gw + i]; };
-  const reach = L * top, pts = [];
+  let zm = 0;
+  const highRow = (j) => { for (let i = 0; i < gw; i++) { const z = Math.max(0, hAt(x0 + (i + 0.5) * g, y0 + (j + 0.5) * g) || 0); Z[j * gw + i] = z; if (z > zm) zm = z; } };
+  for (let j = 0; j < gh; j++) { highRow(j); if (!(j & 15)) yield; }
+  const reach = L * top;
   const X0 = Math.floor(Math.min(x0, x0 + fx * reach) * PX), X1 = Math.ceil(Math.max(x1, x1 + fx * reach) * PX);
   const Y0 = Math.floor(Math.min(y0, y0 + fy * reach) * PX), Y1 = Math.ceil(Math.max(y1, y1 + fy * reach) * PX);
-  for (let Y = Y0; Y <= Y1; Y++) for (let X = X0; X <= X1; X++) {
-    const px = (X + 0.5) * g, py = (Y + 0.5) * g;
-    for (let t = 0.5; t <= reach; t += 0.5) {
-      const z = zAt(px - fx * t, py - fy * t);
-      if (z > 0.6 && z * L >= t) { if (!tipOff(t / (z * L), X, Y)) pts.push(X, Y); break; }
+  // (a step is half a unit; `best` the nearest step to reach a pixel, 0 none, `zOf` how high that cell stands)
+  const bw = X1 - X0 + 1, bh = Y1 - Y0 + 1, best = new Float32Array(bw * bh), zOf = new Float32Array(bw * bh);
+  const n = Math.min(Math.floor(reach * 2), Math.ceil(zm * L * 2) + 1), dx = new Int32Array(n + 1), dy = new Int32Array(n + 1);
+  for (let q = 1; q <= n; q++) { dx[q] = Math.floor(0.5 - fx * (q / 2) * PX); dy[q] = Math.floor(0.5 - fy * (q / 2) * PX); }
+  const ox = Math.round(x0 * PX) - X0, oy = Math.round(y0 * PX) - Y0;
+  const castRow = (j) => { for (let i = 0; i < gw; i++) {
+    const z = Z[j * gw + i];
+    if (!(z > 0.6)) continue;
+    for (let q = 1, m = Math.min(n, Math.floor(z * L * 2)); q <= m; q++) {
+      const X = i + ox - dx[q], Y = j + oy - dy[q];
+      if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue;
+      const p = Y * bw + X;
+      if (best[p] === 0 || q < best[p]) { best[p] = q; zOf[p] = z; }
     }
-  }
-  return maskOf(pts);
-};
+  } };
+  for (let j = 0; j < gh; j++) { castRow(j); if (!(j & 31)) yield; }
+  const m = new Uint8Array(bw * bh);
+  for (let Y = 0, p = 0; Y < bh; Y++) for (let X = 0; X < bw; X++, p++) if (best[p] && !tipOff(best[p] / 2 / (zOf[p] * L), X + X0, Y + Y0)) m[p] = 1;
+  return maskOf(m, bw, bh, X0, Y0);
+}

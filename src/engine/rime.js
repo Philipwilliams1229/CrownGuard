@@ -274,7 +274,7 @@ const roster = (g, sdt, tms) => {
           sfx.play("rock");
           for (const [h, u] of hit) {
             u.atkCd = Math.max(u.atkCd || 0, st.daze);   // dazed: his next blow waits
-            u.dazedUntil = tms + st.daze;
+            u.dazedUntil = tms + st.daze; u.dazedBy = "stomp";   // (dazedBy: which stars the picture draws; no rule reads it)
             if (u.shield) { u.shield = false; u.shieldCd = 6500; continue; }
             u.hp -= st.dmg * Math.sqrt(e.mult || 1);
             if (u.hp <= 0) seaKill(g, h, u);

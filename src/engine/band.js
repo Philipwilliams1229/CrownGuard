@@ -25,7 +25,7 @@ export const BAND_WATCH = new Set(["goldworks", "trapsmith", "support", "roller"
 export const BEAT_MS = 600;   // one beat; the figures play two to a bar (1200 ms)
 
 // the stat keys each kind of buff touches
-const TEMPO_KEYS = ["rate", "mRate", "bowRate", "chargeEvery", "novaEvery", "eagleRate", "poolEvery", "groundRate"];
+const TEMPO_KEYS = ["rate", "mRate", "bowRate", "chargeEvery", "novaEvery", "eagleRate", "groundRate"];   // (not `poolEvery`: the Inferno's "every 5th fireball" is a count, and a count of 4.2 never comes round)
 const MIGHT_KEYS = ["dmg", "mDmg", "fragDmg", "bowDmg", "dps", "trapDmg", "logDmg", "logBlastDmg", "groundDmg", "eagleDmg", "income", "heal", "colddps", "nova", "poolDps"];
 const REACH_KEYS = ["range", "mRange", "bowRange", "auraRange"];
 const SWELL_KEYS = ["splash", "fragReach", "beamSplash", "poolR", "sporeR"];
@@ -64,9 +64,10 @@ export const soloOf = (band, st, towers) => {
 
 // The player tapped a hall while choosing: make it one of the band's halls.
 // Returns true if the tap landed on a hall the band can play for.
-export const pickSolo = (band, st, hall) => {
+// (`towers`, the halls that stand: a sold hall's id must not hold a place and push out one the player still wants)
+export const pickSolo = (band, st, hall, towers) => {
   if (!hall || !playable(hall) || Math.hypot(hall.x - band.x, hall.y - band.y) > st.range) return false;
-  const now = band.solo || [];
+  const now = (band.solo || []).filter((id) => towers.some((o) => o.id === id));
   if (now.includes(hall.id)) return true;
   // the newest pick pushes out the oldest
   band.solo = [...now, hall.id].slice(-st.picks);

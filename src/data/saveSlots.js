@@ -29,10 +29,12 @@ export const inFile = (k) => k.startsWith("crownguard.") && !DEVICE.has(k);
 
 const fileKeys = () => {
   const out = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (k && inFile(k)) out.push(k);
-  }
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && inFile(k)) out.push(k);
+    }
+  } catch { /* storage blocked (the box is drawn from this: three empty files, not a crashed screen) */ }
   return out;
 };
 const packLive = () => {

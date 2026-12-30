@@ -299,7 +299,8 @@ export const waveSpec = (w) => {
   if (!WINDOW) {
     const sp = archersAmid(gatherMore(escortOf(partyOf(raisersLast(shapeCompany(swell(dryLand(w <= scriptedWaves() ? FACTION.waves[a - 1] : genWave(w)), a), a)), a), a)));
     sp.overlap = overlap(a);
-    return landingsOf(SANDBOX ? sandboxShape(sp) : sp, a, 1);
+    const out = landingsOf(sp, a, 1);
+    return SANDBOX ? sandboxShape(out) : out;   // (last, so the run's sliders and its cap hold for a landing party too)
   }
   // a level may write every wave itself (`waves` in its window: waves-greenwood.js; owner, 2026-12-22): the heads
   // are the real heads, so no swell, push or finale, and the line says who marches with whom (marchOut)
@@ -535,6 +536,7 @@ const sandboxShape = (sp) => {
     const grp = [type, n, Math.max(60, Math.round(gap * SANDBOX.gapMul)), pay];
     if (sp[i].amid != null) grp.amid = sp[i].amid;   // an escort still walks amid its group
     if (sp[i].clock != null) grp.clock = sp[i].clock;   // a staggered wall keeps its clock
+    if (sp[i].landing != null) { grp.landing = sp[i].landing; grp.ship = sp[i].ship; }   // a landing party keeps its ship
     return grp;
   });
   // however the sliders are set, a wave stays something the road (and an

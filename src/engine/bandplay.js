@@ -11,6 +11,7 @@
 import { getStats } from "./towers.js";
 import { fights } from "./build.js";
 import { soloOf, rolling } from "./band.js";
+import { slowFoe } from "./slow.js";
 
 export function layBands(g, sdt, tms) {
   let any = false;
@@ -38,7 +39,7 @@ export function layBands(g, sdt, tms) {
           if (e.dead || e.neutral || Math.hypot(e.x - b.x, e.y - b.y) > h.r) continue;
           e.markAmp = Math.max(e.markUntil > tms ? e.markAmp || 0 : 0, h.amp);
           e.markUntil = Math.max(e.markUntil || 0, tms + h.ampMs);
-          if (!e.boss) { const was = e.slowUntil > tms ? e.slowPct || 0 : 0; e.slowPct = Math.max(was, h.slow); e.slowUntil = Math.max(e.slowUntil || 0, tms + h.slowMs); }
+          if (!e.boss) slowFoe(e, h.slow, tms + h.slowMs, tms);
         }
       }
     }

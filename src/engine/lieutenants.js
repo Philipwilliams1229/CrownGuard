@@ -7,17 +7,18 @@
 //         knocked flat `down` ms (u.downUntil, as a ram's trample), and every foe a flattened man was
 //         holding is let go, so the Warlord and his guard walk on past them
 //   hurl  { every, range, shock, first?, fx } a hall struck from afar: the nearest built hall within
-//         `range` stops `shock` ms (t.shockLeft, the storm's lightning stun: build.js `fights`).
+//         `range` that a blow can stop (build.js takesShock) stops `shock` ms (t.shockLeft, the storm's lightning stun).
 //         The Warlord's boulder throw, the Gryphon Marshal's dive. `fx` names the look
 // Neither works while the lieutenant is stunned, silenced, rising or held in a net.
 import { ENEMIES } from "../data/enemies.js";
-import { isBuilt } from "./build.js";
+import { isBuilt, takesShock } from "./build.js";
 import { seaToolsRef } from "./serpent.js";
 import { sfx } from "../audio/sfx.js";
 
 const hosts = (g) => (seaToolsRef.unitHosts ? seaToolsRef.unitHosts(g) : []);
 const kill = (g, h, u) => seaToolsRef.killUnit?.(g, h, u);
-const busy = (e, tms) => e.stunUntil > tms || e.silencedUntil > tms || e.riseAt !== undefined || e.net;
+const busy = (e, tms) => (e.stunUntil > tms && !e.immStun && !(e.guard > 0)) ||   // (a raised shield shrugs a stun off here too)
+  e.silencedUntil > tms || e.riseAt !== undefined || e.net;
 
 const slam = (g, e, st, ms, tms) => {
   e.slamCd = (e.slamCd ?? st.first ?? st.every * 0.5) - ms;
@@ -54,7 +55,7 @@ const hurl = (g, e, st, ms, tms) => {
   if (e.hurlCd > 0 || busy(e, tms)) return;
   let best = null, bd = st.range;
   for (const t of g.towers) {
-    if (!isBuilt(t, g) || t.shockLeft > 0) continue;
+    if (!isBuilt(t, g) || !takesShock(t) || t.shockLeft > 0) continue;   // (nor a hall whose men are out on the field: it would not notice)
     const d = Math.hypot(t.x - e.x, t.y - e.y);
     if (d <= bd) { bd = d; best = t; }
   }
@@ -72,7 +73,7 @@ const hurl = (g, e, st, ms, tms) => {
 
 export const lieutTick = (g, sdt, tms) => {
   const ms = sdt * 1000;
-  for (const e of g.enemies) {
+  if (g.phase !== "lost") for (const e of g.enemies) {   // (the castle has fallen: they strike no more behind the card)
     const d = ENEMIES[e.type];
     if (!d || !d.lieutenant) continue;
     if (!e.lieutSeen) { e.lieutSeen = true; g.lieutSeen = (g.lieutSeen || 0) + 1; }

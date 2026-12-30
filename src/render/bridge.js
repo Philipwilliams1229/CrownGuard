@@ -35,7 +35,7 @@
 // The time of day: a bridge is never mirrored. The bake reads DAY.side
 // (setBakeSun): under an eastern sun it is lit from the upper right (faces,
 // post edges, the ink's lit side, the short baked shadow). Sprites are keyed
-// by DAY.id and dropped on onDay. castBridges (sceneryday.js liftCast) draws
+// by DAY.id and dropped on onBoard. castBridges (sceneryday.js liftCast) draws
 // only the span itself (`body`, kept only while DAY.on), not its baked shade
 // or reflection on the water.
 //
@@ -48,13 +48,13 @@
 import { BRIDGES, RIVERS, CHEVRONS, archAt, inRiver, BRIDGE_HALF, BRIDGE_RISE, endsOver } from "../data/terrain.js";
 import { REALM } from "../data/maps.js";
 import { PX, SUN, rgb, rgba, hash } from "./paint.js";
-import { DAY, onDay } from "../data/sun.js";
+import { DAY, onBoard } from "../data/sun.js";
 import { release, releaseDeep } from "./release.js";
 
 // ---- the sun the bake works to ---------------------------------------------
 // A bridge is never mirrored: under an eastern sun (DAY.side > 0) the bake is
 // lit from the upper RIGHT instead (SN, the ink's lit side, faceEdges, the
-// short baked shadow K). Sprites are keyed by the side and dropped on onDay.
+// short baked shadow K). Sprites are keyed by the side and dropped on onBoard.
 const SN = { x: SUN.x, y: SUN.y };
 let EAST = false;
 let SNOWY = false;           // the Rimewater: snow on the coping, rails and deck edges
@@ -1929,13 +1929,16 @@ const pillarsStone = (S, R, F, P, posts, stoneT) => {
 // Baked spans are kept for the realm in play (a restart of the same board
 // finds them ready); baking another realm's spans lets the old ones go.
 const CACHE = new Map();
-onDay(() => { releaseDeep(CACHE); CACHE.clear(); for (const b of BRIDGES) b._spr = null; });
+// (a span let go loses its key as well as its pixels: a bridge object from an earlier visit may still hold it as
+// `_spr`, and must bake it again, not draw the 1 x 1 that is left)
+const drop = (s) => { releaseDeep(s); s.key = ""; };
+onBoard(() => { for (const s of CACHE.values()) drop(s); CACHE.clear(); for (const b of BRIDGES) b._spr = null; });
 const spriteOf = (b, pal) => {
   const key = [REALM.id, PX, b.x, b.y, b.a, b.d0, b.d1, DAY.id, pal ? JSON.stringify(pal) : ""].join("|");
   if (b._spr && b._spr.key === key) return b._spr;
   let spr = CACHE.get(key);
   if (!spr) {
-    for (const k of CACHE.keys()) if (!k.startsWith(REALM.id + "|")) CACHE.delete(k);
+    for (const [k, s] of CACHE) if (!k.startsWith(REALM.id + "|")) { drop(s); CACHE.delete(k); }
     setBakeSun();
     spr = bakeSpan(b, pal);
     spr.key = key;
@@ -1995,6 +1998,8 @@ export const drawBridges = (ctx, g) => {
 export const bakeBridges = () => {
   for (const b of BRIDGES) spriteOf(b);
 };
+// ...one a step (steps.js), for a board made ready before its level opens (ahead.js)
+export function* bridgeSteps() { for (const b of BRIDGES) { yield; spriteOf(b); } }
 
 // every span's still picture, for its shadow on the water under the level's sun (sceneryday.js liftCast)
 // (the span itself only: its rails, piers and deck, not the baked shade and reflection on the water)

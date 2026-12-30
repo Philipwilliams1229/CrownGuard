@@ -11,6 +11,8 @@ https://philipwilliams1229.github.io/CrownGuard/ (GitHub Pages, ~1 minute).
   kind of art lives, fonts, performance, and the lab pages for checking work.
 - **`art/BRIDGES.md`** (2026-11-30, owner: tired of sending bridges back) — the rules every bridge
   follows in every pass: load path, shore to shore, on the road, boats under, the report checklist.
+- **`CODE-RULES.md`** (2026-12-27): speed, memory, saves, launch and the tests to run. (What the speed pass changed in play, and the owner's open questions: `art/briefs/speed-pass-2026-12-27.md`.) Read it before touching `src/engine/`, `src/render/`,
+  the campaign map or anything saved.
 - `art/DESIGN-BRIEF.md` / `art/GEMINI-PROMPTS.md` — sprite sizes and prompts
   if AI-painted images are ever used.
 
@@ -61,7 +63,7 @@ Xcode, so keep edits under `ios/` few and plain, and say they're unbuilt).
 - **The web game opens the newest build** (owner, 2026-11-07: a home-screen
   icon kept showing the previous build after a push): GitHub Pages lets a
   browser reuse the page for 10 minutes. The build writes `version.json`
-  (vite.config.js `versionFile`, the same stamp as `__BUILD__`); at launch,
+  (vite.config.js `versionFile`, the same stamp as `window.__BUILD__`, which is written into index.html and kept OUT of the scripts so a push downloads only what changed); at launch,
   on the web only, `freshen()` (src/native/fresh.js, awaited by main.jsx)
   fetches it past every cache and, if it is newer than the running build,
   reloads once from `?v=<built>`, which no cache holds (sessionStorage guard,
@@ -73,7 +75,8 @@ Xcode, so keep edits under `ios/` few and plain, and say they're unbuilt).
   never runs. A plain inline script in index.html, before the bundle, watches
   for an `assets/` script or stylesheet that fails to load, a failed
   `import("./boot.jsx")` (main.jsx calls `window.__cgBootFailed`), or an
-  empty `#root` after 15 s, and reloads once a session from `?v=<now>`
+  empty `#root` after 15 s (since 2026-12-27 only until the entry script runs, `__cgAlive`: a slow download is never
+  thrown away), and reloads once a session from `?v=<now>`
   (sessionStorage `cg-stale`); if that was tried, or in the iOS app, it shows
   a "Reload Crownguard" button. Tested on a local build with a page whose
   bundle was missing. Pushing main twice inside 10 minutes is what strands a
@@ -362,7 +365,7 @@ crystal in an iron cage on the ridge drives it (`glow` pose: pulses with the rol
 dithered blue underglow and pool under the shed, glowing hubs and rune bands on the log, a blue flash at the head on
 `hit`; `draw` returns the crystal's light. Weak: the wheels' rune rings and the skirt's blue rim did not show (emissive
 dots over the wheel's wood came out dark), the BACK crystal is drawn over the nearer pennant pole. Pending the owner's look. **Its wheels** (owner, 2026-11-30: "a fourth row of wheels ... the body sat properly on those wheels ... that dark space underneath ... reads like a wall"; brief `art/briefs/ram-wheels.md`): four a side (`WX`); then (owner: "symmetrical on the coming and going", "drop the chassis a bit so it sits on those axles") everything above the wheels lowered by `DROP` 8 so the sill rests ON the axles (the hub line) and the wheels rise beside the body like a cart's; FRONT / BACK wheels built from one geometry mirrored about the centre (`mx`, fixed wheel tones); a darker far row set back and up (`FDX` / `FDY`) with axles across, and NO dark fill underneath (transparent, the ground shows through; a faint dithered glow and the pool). The attack's lurch now carries the wheels. Its `fx` had called `px.raw.dot` on the plain Pix bake.js passes, so every attack frame with sparks threw; fixed. Before | after: private Artifact "Crownguard: the Siege Ram's wheels" (slug b248bfba-5542-4705-8767-156255c1f164). Weak: the side's lowered wall hides most of the far row (dark rims), the FRONT ram's head hangs low over the underside. Pushed 2026-11-30 (owner: "push all!"); pending their play.
-**Deaths crumble in the view they died in** (owner, 2026-12-11): the death effect carries `mv`, the foe's last heading up / down the screen (render/march.js `vertOf`, `e._mv`; undefined in sims); draw.js picks `vertSheet(etype, "walk", mv)`, so the white flash and the crumble use the BACK view walking up, FRONT walking down (or the foreshortened walkU / walkD on a figure without views), never mirrored (`rigPixels(type, variant, sheet)`, rigs.js). The riderless `deathSkin`s (boar, cavalier, gryphon, rime wolf) are drawn by figures with views, so they turn too; a rider who rolls clear (update.js split drop) and a reassembling Risen take the fallen one's heading (`_mv`), so they land in the same view. `death-lab.html?foes=&realm=&faction=` kills each foe heading up / across / down a board on the real engine and draw() (`.shots/death_<tag>.png`).
+**Deaths crumble in the view they died in** (owner, 2026-12-11): the death effect carries `mv`, the foe's last heading up / down the screen (render/march.js `vertOf`, `e._mv`; undefined in sims); draw.js picks `vertSheet(etype, "walk", mv)`, so the white flash and the crumble use the BACK view walking up, FRONT walking down (or the foreshortened walkU / walkD on a figure without views), never mirrored (`rigCrumble(type, variant, sheet)`, rigs.js). The riderless `deathSkin`s (boar, cavalier, gryphon, rime wolf) are drawn by figures with views, so they turn too; a rider who rolls clear (update.js split drop) and a reassembling Risen take the fallen one's heading (`_mv`), so they land in the same view. `death-lab.html?foes=&realm=&faction=` kills each foe heading up / across / down a board on the real engine and draw() (`.shots/death_<tag>.png`).
 **Back views use their own depth stack** (Fable's diagnosis, same day, after the owner kept seeing
 arms "folded behind the back"): in BACK higher z is BEHIND him, so held things go at the bottom,
 arms just above the torso, back gear above them (art/briefs/views-artist.md, "The BACK stack").
@@ -768,6 +771,10 @@ style updated, one fresh take each"): 13 halls (level 3) and 17 crew, Today | A 
 (PixelLab)" (slug 29ee29d8-ccff-4c01-9e01-3fc1aa5c60c5). Files, prompts, the recipe that worked (`create_image_pro` with the approved archer tower
 / small green archers as the style, today's picture as a labelled reference) and weak spots: `art/halls/pixellab-round1/README.md`. **Picked** (owner, same day): the table is PICKS in that README, all together in `picks.png`. **Every form, the Knight Garrison and Wizard Spire first** (same day, owner's go): `art/halls/pixellab-forms/README.md` (the recipe: EDIT the picked building with `edit_image_pro_flash`, never describe it again), private Artifact "Crownguard Garrison and Spire, Every Form (PixelLab)" (slug 4c8b73b3-db48-4508-bbef-64ae38830c27). **Both halls are fully picked** (owner, 2026-12-24: the Grand Champion's roof white, two gold bolts behind the Thunder Sovereign; `picked/` is final). **Batch 1 of the other twelve** (same day: Archer Tower, Bladewheel, Catapult, Warden Mage, all forms and crews) is on the private Artifact "Crownguard Archer, Bladewheel, Catapult, Warden, Every Form (PixelLab)" (slug 219cebaf-de40-4153-b6a7-c1669ac1e090): kept, but for six changes, done (Hamstringer = Barbs, the Ballista's operator = the old gunner). **Batch 2** (same day: Trapsmith, Gold Works, River Watch, Falconry; private Artifact slug 117f4d5a-7072-40c8-aeca-e040c50d6624): kept but for the blue ("blue boat no likey"), the navy dock's mast and the Skyknight, who must be the falconer girl; all changed. **Batch 3, the last four** (same day: Covert, Powder Works, Sunforge, King's Band, plus those changes with two open picks, the Harbour Patrol's roof and the Skyknight's pose) is on the private Artifact "Crownguard Covert, Powder Works, Sunforge, King's Band, Every Form (PixelLab)" (slug 96caf738-f018-41e1-b3e4-90d3a4c5afb1): all kept (slate roof, sword ready), so EVERY HALL FORM IS PICKED; only the bombardier is open ("doesn't look like he belongs": a squat big-headed cartoon beside normally built crews), six new ones on the private Artifact "Crownguard New Bombardier (PixelLab)" (slug 2e67f22e-8505-4943-89a1-51fbdb3873f6): the owner picked the Old powder man, so every hall and crew is picked. **Men on a deck stand behind its front fence** (owner). Then into the game: "The new towers are in the game".
 
+**The castle's own people, round 1** (2026-12-29, owner: "Gate guards, militia, archers and mages on the castle"; then "Gate guards should follow cpt hales design or inspired by. Not exactly the
+same. He is their captain after all", "Militia soldiers following more aldrics style"): ten people, two or three options each, concepts only. `art/castle-people/README.md` (table, recipe, weak spots), private Artifact
+"Crownguard Castle People (PixelLab)" (slug b70ed825-ad20-4a06-80ca-5edee2769aba). All ten PICKED and animated the same day (`picks/`, `frames/`; the same page now plays every move), the court wizard is head A, the white hair. **IN THE GAME** (2026-12-30, owner: "ready for the game"; on the "New towers" switch, on the title screen too): `scripts/build-castle-people.sh` -> `src/render/pix/newunits/cp_*.js`, `castle.js` (road), `castlewall.js` (wall), `castlemarks.js` (where shots start; the wall's shooters have three drawn aims). Labs `castle-people-lab.html`, `levy-lab.html`. Not seen on a phone; the masons are still the old figure. Rule from it: a hero's men wear his family look, plainer, and stand shorter than he does.
+
 ## The maps' art from PixelLab: the Greenwood, round 1 (2026-12-27, owner: "start generating the elements ... for the actual game maps")
 
 CONCEPTS ONLY, nothing in `src/`, awaiting the owner's picks. `art/maps/README.md` has the method, costs, lessons and weak spots. In short: PixelLab paints ONE sample ground (road,
@@ -798,7 +805,7 @@ contract: `art/briefs/newhalls-build.md`.
   What did move are the points shots START from (muzzles.js), read off the drawings.
 - **The road:** `art/halls/game/<kind>/` holds `prep.py` (cleans the PixelLab pictures and frames), `pics/`, `clips/`,
   `hall.json`; `python3 scripts/build-newhalls.py` packs them into `src/render/pix/newhalls/<kind>.{webp,js}` + `sets.js`
-  (GENERATED). Sheets are separate files loaded before the game opens (`loadHalls()`, boot.jsx, 3 s at most; a missing sheet
+  (GENERATED). Sheets are separate files that come in behind the title (since 2026-12-27; a battle waits for the learned ones: `ui/Muster.jsx`; each is tried three times, a missing sheet
   keeps the old look). `hallPix()` (pix/halls.js) hands back the new record, so lamps, sun edge, shadows, frost, sparks and the
   build animation work unchanged; the crew part of each `halls/<kind>.js` has a new branch. Soldiers and blades:
   `art/halls/game/units/` -> `scripts/build-hall-units.sh` -> `src/render/pix/newunits/` (PIX entries swapped on the same switch).
@@ -1005,12 +1012,20 @@ Bay filled with the old wood) IS the campaign map. Pending the owner's look on a
   view is fetched) on a canvas the size of the window, 0.2 ms a redraw; nothing is painted at run time, so the old map's
   long first open is gone (mapArt.js and check-map-water.mjs are deleted). Chapters not reached lie under
   thick cloud (`public/map/lands.png` says whose land). Roads: `src/ui/mapRoads.js`. From far out names hide and flags / ribbons grow (`farK`).
+- **Nothing on the map animates in the DOM** (2026-12-26, owner: "World map rn is actually really laggy"): flags, shields, ribbons, stars,
+  wisps and rings were one continent-sized SVG with CSS / SMIL animations inside, so each step of each flag repainted all of it: 9 frames a
+  second AT REST. They are a second canvas the size of the window now (`src/ui/mapMarks.js`, its header has the rules; the walked road is
+  drawn on the land's canvas), under tap targets that draw nothing. The undiscovered land's sums run in a worker (`veilCore.js` the sums,
+  `veilWorker.js`, `mapVeil.js` asks and draws; the same code on the page, in slices, if a worker fails): a coarse picture of the whole
+  continent stands in for a tile on its way. Headless phone, 30 won: rest 9 -> 60 fps, drag 8 -> 55, opening's longest frame 1283 -> 200 ms.
+  Check a change with `scripts/map-identity.mjs` (44 hashes, against the server before), `map-check.mjs` (taps, drags, keys), `map-perf.mjs`,
+  `map-shot.mjs`. Not seen on a phone yet.
 - **Changing the map:** style guide, "The campaign map".
 - **The map opens level by level** (owner, 2026-12-21: "the first mission would clear that area, and then as the player advances
   to the next level, the clouds ( or whatever) clear from the map"): `src/ui/mapVeil.js`. Each level owns a patch (the country
   nearest its stop and road, inside its chapter's land); winning it opens the patch, the next stop has a small clearing, every
-  other stop is hidden (`inSight`). The Citadel's oval is always clear ("that is where the game will start in the story").
-  **The volcano isle stays undiscovered** even with all 60 won (owner, 2026-12-22: "for now"): `UNKNOWN` in mapVeil.js, the
+  other stop is hidden (`inSight`; the sums are in `veilCore.js`). The Citadel's oval is always clear ("that is where the game will start in the story").
+  **The volcano isle stays undiscovered** even with all 60 won (owner, 2026-12-22: "for now"): `UNKNOWN` in veilCore.js, the
   sheet's upper left corner; delete it when its zone comes.
 - **Undiscovered land is the mapmaker's chart** (owner's pick of four, 2026-12-21: "mapmaker is sick"; round 1, brief
   `art/briefs/map-undiscovered.md`, Artifact "Crownguard undiscovered map concepts"): `src/ui/mapChart.js`, a painter
@@ -1134,19 +1149,19 @@ its crown, a one-pixel tinted outline; unearned, the same star sunk into slate (
 `starArtSize` picks the art size (1 art px a CSS px on small icons, 2 on the victory card's big ones);
 StarIcon draws 1.12x its box with negative margins so layouts keep the old footprint. The map's
 marker stars are NOT on the map canvas (its coarse art grid made them blobs: owner, "they look terrible
-in the map"): they are SVG symbols in the map's overlay (CampaignMap.jsx `StarSymbols` / `WaypointStars`,
+in the map"): they are drawn hard-pixelled on the marks' canvas (mapMarks.js; SVG symbols until 2026-12-26,
 15 art px, 6.2 map units wide, 5.7 apart), crisp at every zoom. `starPixels(n, lit, socket)`: an unearned
 star on the level card's parchment is sunk into a parchment ramp (`socket="parch"`), not the dark slate. Concepts (A bevelled, B pillowy, C thick, then B1-B3)
 were drawn from a scratch lab; A was turned down for its dead dark bottom-right point.
 
 **The map's names are ribbons** (owner, 2026-11-26, after options A hung pennants / B oak signboards / C rolled
 scrolls: "I like this! Could we use that for the map level labels?", of A's chapter ribbon): every level's name and every
-chapter's name is the same folded ribbon (CampaignMap.jsx `Ribbon`: cloth edged in gold (red then; Aldric's royal blue since 2026-12-21), both ends tucked under,
-dropped and cut in a V, the band's gold trim carried round each tail and meeting at the V's point (`insetPath`); slate while sealed; `Scroll` and `Banner` size it). The level ribbons' tails (`tail` 5.5) are
+chapter's name is the same folded ribbon (mapMarks.js `ribbon`: cloth edged in gold (red then; Aldric's royal blue since 2026-12-21), both ends tucked under,
+dropped and cut in a V, the band's gold trim carried round each tail and meeting at the V's point (`inset`); slate while sealed; `nameTag` and `title` size it). The level ribbons' tails (`tail` 5.5) are
 held short so no two names touch with every level open (checked by bounding boxes on the real map: 64 labels, no
 overlap; at 7 Brinewick and Ironmouth touched).
 **The chapter titles** (owner, 2026-11-27, from A crested ribbon / B chart cartouche / C chapter colours: "love C, and
-those emblems ... put the emblem above like in A"): CampaignMap.jsx `Banner` is the same `Ribbon` in the chapter's own
+those emblems ... put the emblem above like in A"): mapMarks.js `title` is the same `ribbon` in the chapter's own
 colour (`CHAPTER_COL`, `src/ui/chapterArt.js`: Greenwood green, Iron steel blue, Hollow purple, Rime frost blue), with a
 shield standing on it bearing the chapter's gold sigil (`crestPixels(id, open, "shield")`: oak leaf, barred helm, skull,
 snowflake; a padlock on slate while sealed), and a small "CHAPTER II" under the ribbon (owner: "put the chapter 1 stuff below"). The map keeps its scenery off the whole piece
@@ -1155,11 +1170,10 @@ snowflake; a padlock on slate while sealed), and a small "CHAPTER II" under the 
 shields from 3"): `src/ui/markerArt.js` sculpts them pixel by pixel like the star (lit from the upper left, tinted
 one-pixel line): `flagPixels(style, frame)` (royal blue since 2026-12-21, gold edged, the crown from Aldric's shield, a gold ball on the pole; style 2
 WAVES over `FLAG_FRAMES` 6 frames) and `shieldPixels(style, kind)` (open crown, a sword until 2026-12-21 / boss skull / locked padlock / locked
-boss; style 3 has gold studs). Drawn crisp in the map's SVG overlay (CampaignMap.jsx `MarkerSymbols` /
-`WaypointMarkers`, `FLAG_STYLE` 2, `SHIELD_STYLE` 3), not on the map canvas (it keeps only their ground shadows): the
-flag at the stars' 2.42 art px a unit, the shield at 2.1 to stand as wide as the old one. Each won flag is its own
-small nested `<svg>` whose frame strip slides in CSS `steps()` (an animation inside a shared `<symbol>` may not play
-through `<use>` in WebKit), each at its own point in the ripple. Styles 1 (still) and 3 (spear point, fringe, cord and
+boss; style 3 has gold studs). Drawn crisp on the marks' canvas (mapMarks.js,
+`FLAG_STYLE` 2, `SHIELD_STYLE` 3), not on the land's (it keeps only their ground shadows): the
+flag at the stars' 2.42 art px a unit, the shield at 2.1 to stand as wide as the old one. Each won flag waves
+at its own point in the ripple. Styles 1 (still) and 3 (spear point, fringe, cord and
 tassel) of the flag, 1 of the shield, are drawn and unused. Seen animating in Chromium only, not yet on an iPhone.
 
 ## Tower XP and the hall unlocks (2026-10-05, owner request)
@@ -2200,7 +2214,7 @@ Bring these up with the owner; don't act on them unasked.
   for the next report: canvaswatch.js COUNTS canvases in every build now (`canvases` in the sample: alive, MB,
   made), the overhaul's tree bakes (`trees`), the scenery pass split out of "prep" (`parts.scenery`), and a
   `still-slow` sample if a battle stays under 20 fps for 30 s.
-  **Images are handed back now** (2026-11-27, owner: "GETTER DONE"; pending a phone check): `src/render/release.js`
+  (2026-12-27: canvases held as a level opens, first to tenth in one session, 51 to 76 MB, was 71 to 313; who hands back what: CODE-RULES.md, "Drawing".) **Images are handed back now** (2026-11-27, owner: "GETTER DONE"; pending a phone check): `src/render/release.js`
   `release(cv)` / `releaseDeep(cache)` shrink a dropped canvas to 1 x 1 (never 0: drawing a 0-wide canvas throws), so
   its pixels go at once instead of whenever WebKit collects it. Called where a level's bakes are replaced or a new sun
   clears them: the ground layer (world.js), daygrade's board, the castle's stone / ground / day bakes, the figures
@@ -2501,9 +2515,8 @@ Bring these up with the owner; don't act on them unasked.
   grave mist is still to be looked at by the owner. `wx-lab.html`'s `?rise=`
   reads the spell schedule, which the fog no longer has (storms etc. only).
 - **Tower menu is built** (see "The tower menu is the tray"), pending the
-  owner's playtest. Still open: the tray's Castle / Sandbox / Master row
-  crowds when all three show (the label "Castle" clips); that belongs to
-  the tower GRID's state, not the edit menu.
+  owner's playtest. (The Free Play tray's Castle / Sandbox / Master row shows
+  words only when all three stand there: 2026-12-27.)
 - **Waiting on the owner's playtest:** the range cut (every hall ×0.75),
   the pricier later levels, the hero xp curve, the Siege Ram rework, the
   Powder Works numbers (still the strongest on armor) and the Cairnfields'
@@ -3254,7 +3267,8 @@ Barrowdowns ~420 -> ~645, the Reedmaze ~620 -> ~890), all 15 held, none stuck.
 same at the beginning of the wave, and wave 16 was up next." `src/data/checkpoint.js` keeps ONE record
 (localStorage `crownguard.checkpoint.v1`, so it rides in the save code and the iOS mirror): the last
 unfinished campaign battle, as the engine's retry snapshot (actions.js `takeSnapshot`, which now also
-keeps a Gold Works' `mintBonus` / `paidTotal`) plus `g.run` and the weather's clock / soak. Written by
+keeps a Gold Works' `mintBonus` / `paidTotal`, and the weather; the one list of what it holds is
+in CODE-RULES.md) plus `g.run`. Written by
 CrownguardGame.jsx `tickCheckpoint` at every horn (the wave as it began) and at every wave cleared, and
 by `parkBattle` when the game is hidden or the battle left during a build phase (halls bought between
 waves are kept). Cleared on a win (and never kept in the Endless March), on a loss (a retried wave then

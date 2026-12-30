@@ -3,21 +3,30 @@
 // preview and the field guide. Rigged foes come from the baked rig; the few
 // still on pixel maps draw those.
 
-import { useRef, useEffect } from "react";
+import { memo, useRef, useEffect, useSyncExternalStore } from "react";
 import { SPRITES, drawSprite } from "../sprites/sprites.js";
 import { hasRig, rigDef, rigFrame, hasPix } from "../render/rigs.js";
-import { pixIcon } from "../render/pix/pixrigs.js";
+import { pixIcon, onHeroStyle } from "../render/pix/pixrigs.js";
 import { PX } from "../render/paint.js";
 
-export default function EnemyIcon({ type, box = 26 }) {
+// which set of figures is worn (Settings, "New heroes" / "New towers"): counted from load, so an icon drawn before a
+// switch knows to draw itself again
+let style = 0;
+onHeroStyle(() => { style++; });
+const styleNow = () => style;
+
+// `warm`: a foe about to march, its walk worth baking ahead (a wave's chips); see pixIcon.
+// (memo: the picture follows only the type, the size and the style, and the HUD asks again several times a second)
+export default memo(function EnemyIcon({ type, box = 26, warm = false }) {
   const ref = useRef(null);
+  useSyncExternalStore(onHeroStyle, styleNow);
   const rigged = hasRig(type);
   const spr = rigged ? null : SPRITES[type];
   // a foe with neither a rig nor a pixel map yet draws an empty box, never a crash
   const blank = !rigged && !spr?.frames;
   let w, h;
   // a redrawn figure is framed by its own pixels (its box has room for a swung sword)
-  const icon = rigged && hasPix(type) ? pixIcon(type) : null;
+  const icon = rigged && hasPix(type) ? pixIcon(type, warm) : null;
   if (icon) { w = icon.w; h = icon.h; }
   else if (rigged) { const b = rigDef(type).box; w = b.hw * 2; h = b.up + b.down; }
   else if (blank) { w = h = box; }
@@ -44,4 +53,4 @@ export default function EnemyIcon({ type, box = 26 }) {
       style={{ width: w * scale, height: h * scale, imageRendering: "pixelated", flexShrink: 0 }}
     />
   );
-}
+});

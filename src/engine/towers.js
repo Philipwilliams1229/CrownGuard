@@ -10,6 +10,7 @@ import { inFoot } from "./footing.js";
 import { RALLY_RANGE, LANE_OFF, PATH_HALF } from "../data/constants.js";
 import { WX, canSee } from "./weather.js";
 import { tuned } from "./band.js";
+import { within } from "./near.js";
 
 // Which stats the permanent skill trees are allowed to touch, and which way
 // is "better". `rate` is a reload time, so its multiplier goes DOWN to make a
@@ -32,6 +33,10 @@ const withPerks = (kind, st) => {
   // the Powder Works' shrapnel is most of its damage: "more powder in the
   // charge" drives the shards as hard as the charge
   if (mods.dmg && st.fragDmg != null) st.fragDmg *= mods.dmg;
+  // a node's words are kept under the names these two halls use: "+5% damage where it deals any" (Deep Frost) is the
+  // Warden's nova and Absolute Zero's cold, "+5% aura reach" (Longer Ledgers) the Transmuter's aura
+  if (kind === "support" && mods.dmg) { if (st.nova) st.nova *= mods.dmg; if (st.colddps) st.colddps *= mods.dmg; }
+  if (kind === "goldworks" && mods.range && st.auraRange) st.auraRange *= mods.range;
   // the Crossbow Company's bowmen are soldiers of the hall: the same perks
   // (damage, health, reach, pace) reach their numbers too
   for (const [bk, k] of BOW_PERK) if (mods[k] != null && st[bk] != null) st[bk] = st[bk] * mods[k];
@@ -41,7 +46,16 @@ const withPerks = (kind, st) => {
 // The active stats for a tower: its rank-4 form if ascended, else its branch
 // stats if evolved, else its level stats — with permanent upgrades applied,
 // and the weather's cut to its reach while it bites.
-export const getStats = (t) => inWeather(getStatsClear(t), t);
+// Kept on the hall between calls (the engine and the painters ask several times a frame each, and each answer was a
+// fresh 30-key copy): good for as long as everything it is made of stands. Read it, never write to it.
+export const getStats = (t) => {
+  const m = t._st, u = t.tune;
+  if (m && m.kind === t.kind && m.level === t.level && m.branch === t.branch && m.rank4 === t.rank4 && m.perks === PERK_MODS && m.tune === u
+    && m.charged === WX.charged && m.river === WX.riverReach && m.reach === WX.reach) return m.st;
+  const st = inWeather(getStatsClear(t), t);
+  t._st = { kind: t.kind, level: t.level, branch: t.branch, rank4: t.rank4, perks: PERK_MODS, tune: u, charged: WX.charged, river: WX.riverReach, reach: WX.reach, st };
+  return st;
+};
 // (the King's Band's tune, engine/band.js, goes on after the skill trees and before the weather)
 // The same in clear weather: the reach a hall has once the fog (or a squall)
 // is gone. draw.js rings it beside the shortened reach while weather bites.
@@ -182,10 +196,10 @@ export const PREY_FILTERS = {
 // named class and NOTHING else, and stands idle when none is on the board.
 // Only the Open Contract ascension will touch a common soldier.
 export const ASSASSIN_AIM = [
-  { id: "prey", label: "Support", hint: "ward-casters, frost-seers, banner-lords and war-chanters ONLY" },
+  { id: "prey", label: "Support", hint: "ward-casters, frost-seers, banner-lords, war-chanters and widows ONLY" },
   { id: "healer", label: "Healers", hint: "foes who heal their column ONLY" },
   { id: "raiser", label: "Raisers", hint: "raisers of the dead and callers of more foes ONLY" },
-  { id: "ranged", label: "Ranged", hint: "crossbowmen and archers ONLY" },
+  { id: "ranged", label: "Ranged", hint: "foes who strike from afar ONLY" },
 ];
 
 // what an Open Contract may be told instead: the ordinary orders any tower takes
@@ -252,7 +266,7 @@ export const isRising = (e, tms) => (e.riseAt !== undefined && tms - e.riseAt < 
 // How many foes a splash of radius r centred on `e` would also catch.
 const crowdAt = (g, e, r) => {
   let n = 0;
-  for (const o of g.enemies) if (!o.dead && Math.hypot(o.x - e.x, o.y - e.y) <= r) n++;
+  for (const o of g.enemies) if (!o.dead && within(o.x - e.x, o.y - e.y, r)) n++;
   return n;
 };
 
@@ -265,8 +279,8 @@ export const pickTarget = (g, t, st) => {
   const now = g.time * 1000;
   for (const e of g.enemies) {
     if (e.dead || isRising(e, now) || (st.groundOnly && e.flying && !(st.scorchHaunts && e.haunts) && !(st.dtype === "phys" && lowShield(e)) && !(WX.fliersLow && WX.groundHitsLow))) continue;
-    const d = Math.hypot(e.x - t.x, e.y - t.y);
-    if (d > st.range || d < min || !canSee(t, e, st.range)) continue;   // (canSee: fog and grave mist, weather.js)
+    const ex = e.x - t.x, ey = e.y - t.y;
+    if (!within(ex, ey, st.range) || (min > 0 && Math.hypot(ex, ey) < min) || !canSee(t, e, st.range)) continue;   // (canSee: fog and grave mist, weather.js)
     // shots already in the air will finish it: look past it, so a crowd
     // isn't met by six arrows into one goblin and none into the rest
     const sure = (e.incoming || 0) >= e.hp;

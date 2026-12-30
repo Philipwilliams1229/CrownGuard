@@ -13,12 +13,14 @@
 // FRAME: waterlive.js (flow dashes, foam at face feet, the weir's churn, rings), waterlife.js (reeds and
 // lilies swaying, ducks, a heron). Blits and fillRects only.
 import { register, OVH, ovhOn } from "./index.js";
+import { release } from "../release.js";
 import { DAY } from "../../data/sun.js";
 import { RIVERS, PONDS, COAST, inSea } from "../../data/terrain.js";
 import { W, H } from "../../data/constants.js";
 import { buildField, bodies, riverIndex, clipToBody, waterDist as fieldDist, openWater as fieldOpen, clamp, sstep, hs, vn, bay, HFACE } from "./field.js";
-import { buildLive, drawLive, liveMB } from "./waterlive.js";
-import { buildLife, drawLife, lifeMB } from "./waterlife.js";
+import { buildLive, dropLive, drawLive, liveMB } from "./waterlive.js";
+import { ovhBridgePiers } from "./bridges.js";
+import { buildLife, dropLife, drawLife, lifeMB } from "./waterlife.js";
 
 export const waterDist = fieldDist;
 export const openWater = fieldOpen;
@@ -36,6 +38,7 @@ const CLAY = pal("#6e5a44", "#8c765a", "#a89070");
 export const STONE = pal("#4a4842", "#666258", "#847e70", "#a49c8a", "#c4bca6", "#ddd6c0");
 export const TURF = pal("#2c4a22", "#3c6a2c", "#4f8a3a", "#6aa848", "#8cc45c", "#acd878");
 const LINE_LIP = hex("#22361e"), GRASS_W = hex("#4c7a3c"), SLACK = hex("#3e5636"), WEED = hex("#3a5a34"), SKY = hex("#a8ccc4");
+const WEEDY = hex("#3e5a30"), REED_FOOT = hex("#3a5a2c"), COPE_MOSS = hex("#7a8a50");
 const KI_LIP = 0, KI_CUT = 1, KI_REEDS = 2, KI_QUAY = 3;
 
 // the hour on the water: warm tint colour, glitter colour (null at noon / cool suns)
@@ -59,7 +62,7 @@ function facePixel(kind, hf, fw, e, X, Y, s, fnx, fny, HR) {
     const joint = ((e - 1) % 4) < 0.9 || ((s + off) % 12 + 12) % 12 < 1;
     const ti = clamp(Math.round(tone + (hs(bl, row, 71) - 0.5) * 1.2), 1, 5);
     let c = joint ? STONE[Math.max(0, ti - 2)] : STONE[ti];
-    if (hf > 0.78) c = lerp(c, hex("#3e5a30"), hf > 0.9 ? 0.75 : 0.45);   // weed and wet at the water
+    if (hf > 0.78) c = lerp(c, WEEDY, hf > 0.9 ? 0.75 : 0.45);   // weed and wet at the water
     if (hot) c = lerp(c, HR.hot, 0.28 * HR.warm);
     return c;
   }
@@ -85,14 +88,16 @@ function facePixel(kind, hf, fw, e, X, Y, s, fnx, fny, HR) {
 
 // ---------------- the colour pass: field -> RGBA overlay ----------------
 // returns { img: ImageData, live: per-pixel baked colour lookup (for the lanes' shade test) }
-function paintField(F) {
+// (a row at a time in a function of its own: the engine is slow with a loop inside a function this long until it has it
+// compiled, and a board's water is painted once. In steps, ../steps.js)
+function* paintField(F) {
   const { w, h, k, D, S, Q, NX, NY, BODY, KIND, KW, FW } = F;
   const out = new ImageData(w, h), P = out.data;
   const HR = hour(), fall = DAY.fall, slen = DAY.on ? DAY.len || 0 : 0;
   const weirs = F.bodies.map((B) => (B.plan.weir != null ? B.plan.weir : null));
   const put = (p, c, a = 1) => { const o = p * 4; P[o] = c[0]; P[o + 1] = c[1]; P[o + 2] = c[2]; P[o + 3] = Math.round(a * 255); };
   const ax0 = Math.round(F.x0 * 2), ay0 = Math.round(F.y0 * 2), sc = 2 / k;   // art px of the rect's corner; art px a buffer px
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+  const row = (j) => { for (let i = 0; i < w; i++) {
     const p = j * w + i, bi = BODY[p];
     if (bi < 0) continue;
     const nx = NX[p] / 127, ny = NY[p] / 127, kind = KIND[p], isNear = ny > 0.35, s = S[p] * 2;
@@ -111,10 +116,10 @@ function paintField(F) {
       else if (kind === KI_QUAY && d < (isNear ? 4 : 5) * sstep(0.1, 0.6, KW[p] / 255)) {
         const run = Math.floor((s + (isNear ? 0 : 3)) / 11), jt = ((s % 11) + 11) % 11 < 1;
         let c = STONE[4 - (hs(run, 1, 5) > 0.6 ? 1 : 0)]; if (jt) c = STONE[1]; if (d > (isNear ? 3 : 4)) c = STONE[1]; if (d < 1) c = STONE[5];
-        if (hs(X, Y, 7) > 0.93) c = lerp(c, hex("#7a8a50"), 0.5);
+        if (hs(X, Y, 7) > 0.93) c = lerp(c, COPE_MOSS, 0.5);
         const tone = faceTone(-nx, -ny); if (HR.warm > 0.4 && tone > 2.6) c = lerp(c, HR.hot, 0.18 * HR.warm);
         put(p, c);
-      } else if ((kind === KI_LIP || kind === KI_REEDS) && d < 3.5) put(p, kind === KI_REEDS ? hex("#3a5a2c") : TURF[1], (1 - d / 3.5) * 0.42);
+      } else if ((kind === KI_LIP || kind === KI_REEDS) && d < 3.5) put(p, kind === KI_REEDS ? REED_FOOT : TURF[1], (1 - d / 3.5) * 0.42);
       continue;
     }
     // ---- the water side ----
@@ -165,15 +170,16 @@ function paintField(F) {
       else if (dw >= 5 && dw < 46) { const fo = vn(dw / 3.2, X / 5, 63) * (1 - (dw - 5) / 41) * 1.5; if (fo > 0.82) c = FOAM; else if (fo > 0.62) c = lerp(c, FOAM2, 0.7); else if (fo > 0.5) c = lerp(c, WA[5], 0.6); }
     }
     if (HR.warm > 0) c = lerp(c, HR.tint, 0.12 * HR.warm);
-    if (HR.warm > 0.4 && !shade && ew > 5) {
+    if (HR.warm > 0.4 && !shade && ew > 5 && Y % 2 === 0) {
       // the low sun's glitter, gathered into broad bands (the live glints of daygrade lie on top)
       // gathered into broad patches on the sun's side of the board (west at golden, east at sunrise)
-      const g2 = vn(X / 6, Y / 1.4, 80), band = vn(X / 90, Y / 70, 81), sx = clamp(X / (W * 2), 0, 1), wt = DAY.side < 0 ? 1 - sx : sx;
-      if (band > 0.7 - wt * 0.18 && g2 > 0.86 && (Y % 2 === 0)) c = lerp(c, HR.glit, 0.55 * HR.warm);
+      const band = vn(X / 90, Y / 70, 81), sx = clamp(X / (W * 2), 0, 1), wt = DAY.side < 0 ? 1 - sx : sx;
+      if (band > 0.7 - wt * 0.18 && vn(X / 6, Y / 1.4, 80) > 0.86) c = lerp(c, HR.glit, 0.55 * HR.warm);
     }
     if (shade) c = lerp(mul(c, shade), HR.shadeTint, 0.12);
     put(p, c);
-  }
+  } };
+  for (let j = 0; j < h; j++) { row(j); if (!(j & 7)) yield; }
   return out;
 }
 
@@ -208,36 +214,41 @@ const boardRect = () => {
 const toCanvas = (img) => { const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height; cv.getContext("2d").putImageData(img, 0, 0); return cv; };
 export const STATS = { bakeMs: 0, fieldMs: 0, px: 0 };
 
-function bakeWater(ctx) {
-  buildLive(null); buildLife(null);
+function* bakeWater(ctx) {
+  dropLive(); dropLife();
   if (!bodies().length) return;   // a dry board (or only the sea, which coast.js paints as today)
   const T0 = performance.now();
   const [x0, y0, x1, y1] = boardRect();
-  let F = buildField(x0, y0, x1, y1, 2);
+  let F = yield* buildField(x0, y0, x1, y1, 2);
   STATS.fieldMs = performance.now() - T0; STATS.px = F.w * F.h;
-  const img = paintField(F);
+  const img = yield* paintField(F);
+  yield;
   dressStatic(F, img);
+  yield;
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(toCanvas(img), x0, y0, F.w / 2, F.h / 2);
+  { const t = toCanvas(img); ctx.drawImage(t, x0, y0, F.w / 2, F.h / 2); release(t); }
   ctx.imageSmoothingEnabled = sm;
-  buildLive(F, img);
-  buildLife(F);
+  yield;
+  yield* buildLive(F, img, ovhBridgePiers);
+  yield;
+  yield* buildLife(F);
   F = null;
   STATS.bakeMs = performance.now() - T0;
 }
 
-function apronRiver(ctx, rv, rect, k) {
+function* apronRiver(ctx, rv, rect, k) {
   // (rv may be the board's river or apron.js's copy run on past the board: the same points inside; the
   // field runs the body on along that same course, field.js bodies())
   const ri = riverIndex(rv), B = bodies()[ri]; if (!B) return;
   const cr = clipToBody(B, rect); if (!cr) return;
   const [a, b, c, e] = cr;
   const kk = Math.max(1, Math.min(4, Math.round(k)));
-  const F = buildField(a, b, c, e, kk, [B]);
-  const img = paintField(F);
+  const F = yield* buildField(a, b, c, e, kk, [B]);
+  const img = yield* paintField(F);
+  yield;
   dressStatic(F, img);
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(toCanvas(img), a, b, F.w / kk, F.h / kk);
+  { const t = toCanvas(img); ctx.drawImage(t, a, b, F.w / kk, F.h / kk); release(t); }
   ctx.imageSmoothingEnabled = sm;
 }
 

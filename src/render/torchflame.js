@@ -1,5 +1,5 @@
 // ============ TORCH FLAMES: the small fires on the buildings, in Dragonbreath's look ============
-// The owner's pick from Round 20 (row torch20, A; concept/fx-r20-torch.js). A leaf module (no imports).
+// The owner's pick from Round 20 (row torch20, A; concept/fx-r20-torch.js). A leaf module (it imports release.js only).
 // Every hall's "flame" (pix/halls.js), the Brazier Wheel's fire pots (halls/spiker.js), the castle's torches and
 // braziers (castle.js) and buildkit's `flame` draw through it.
 //
@@ -14,6 +14,7 @@
 //                                   is a light): the painter queues it with the transform it was drawn under, and the
 //                                   moon's painter (bloodmoon.js) lays the queue at its end
 // Baked once per (width, height, step, seed), at most TORCH_CAP kept (oldest dropped).
+import { release, shared, asked } from "./release.js";
 
 export const TORCH_N = 12;
 const TORCH_CAP = 700;
@@ -25,11 +26,11 @@ const per = (a, n) => ((a % n) + n) % n;
 const cell = (a, b, n) => H(per(a, n), b);                    // hashed cells, periodic in a (seamless loops)
 const px = (c, x, y, col, a = 1) => { if (a <= 0) return; c.globalAlpha = a; c.fillStyle = col; c.fillRect(Math.floor(x), Math.floor(y), 1, 1); c.globalAlpha = 1; };
 
-const SPR = new Map();
+const SPR = shared(new Map());
 export const torchSprite = (w, h, f, seed) => {
   w = Math.max(2, Math.round(w)); h = Math.max(3, Math.round(h)); f = per(f, TORCH_N); seed = per(Math.round(seed), 7);
   const key = w * 1e6 + h * 1e3 + f * 10 + seed;
-  let s = SPR.get(key); if (s) return s;
+  let s = SPR.get(key); if (s) return asked(s);
   const tiny = h <= 5, H0 = h, W0 = w, sd = seed * 1.7;
   const cw = W0 + 14, ch = H0 + 16, ox = Math.floor(cw / 2), oy = ch - 3;
   const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
@@ -85,8 +86,8 @@ export const torchSprite = (w, h, f, seed) => {
   }
   s = { cv, ox, oy };
   SPR.set(key, s);
-  if (SPR.size > TORCH_CAP) SPR.delete(SPR.keys().next().value);
-  return s;
+  if (SPR.size > TORCH_CAP) { const [k0, s0] = SPR.entries().next().value; SPR.delete(k0); release(s0.cv); }
+  return asked(s);
 };
 export const torchStep = (time, k = 0) => per(Math.floor(time * 11 + k), TORCH_N);
 export const stampTorch = (ctx, x, y, w, h, time, seed = 0, k = 0) => {
@@ -100,6 +101,7 @@ export const torchLate = (ctx, fn) => {
   if (LATE.length >= 256) LATE.shift();
   LATE.push({ m: ctx.getTransform(), a: ctx.globalAlpha, fn });
 };
+export const dropTorches = () => { LATE = []; };   // a new battle (weatherfx.js resetSky): none of the last one's
 export const drawTorchesLate = (ctx) => {
   if (!LATE.length) return;
   const q = LATE; LATE = [];

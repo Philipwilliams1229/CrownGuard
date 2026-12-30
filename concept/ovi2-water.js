@@ -465,11 +465,10 @@ function bakeSpan(sp, layer) {
 // the span plans, the slots, the bake
 // ---------------------------------------------------------------------------------------------------
 async function liveModule() {
-  // the game's approved live water (flow dashes, foam at the faces' feet, rings), with its bridge-pier import cut to
-  // OUR piers (a blob copy: the same field.js / world.js instances, nothing under src/ edited)
+  // the game's approved live water (flow dashes, foam at the faces' feet, rings), its buildLive handed (below)
+  // OUR piers (it runs from a blob copy: the same field.js / world.js instances, nothing under src/ edited)
   let src = await (await fetch("/src/render/overhaul/waterlive.js")).text();
   src = src.replace(/from "(\/[^"]+)"/g, (m, p) => `from "${location.origin}${p}"`);
-  src = src.replace(/import \{ ovhBridgePiers \} from "[^"]+";/, 'const ovhBridgePiers = () => (globalThis.__OVI1_PIERS ? globalThis.__OVI1_PIERS() : []);');
   return import(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
 }
 const boardRect = () => {
@@ -546,7 +545,7 @@ function bakeIron(ctx) {
   }
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   ctx.drawImage(toCanvas(img), x0, y0, Fd.w / 2, Fd.h / 2); ctx.imageSmoothingEnabled = sm;
-  STATE.live.buildLive(Fd, img);
+  STATE.live.buildLive(Fd, img, () => (globalThis.__OVI1_PIERS ? globalThis.__OVI1_PIERS() : []));
 }
 
 // the span plans: kind per bridge (plain | fort | ruin), measured from the river at each span

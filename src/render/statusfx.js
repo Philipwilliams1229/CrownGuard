@@ -14,9 +14,12 @@
 // carry the whole read.
 
 import { PX, INK_LINE } from "./paint.js";
-import { inkTint } from "./inktint.js";
-import { rigFrame } from "./rigs.js";
+import { inkTint, tintPixels } from "./inktint.js";
+import { boxPad } from "./trim.js";
+import { rigSil } from "./rigs.js";
 import { isViewSheet } from "./pix/pixrigs.js";
+import { shared, asked } from "./release.js";   // (what a whole level never asked for goes back at the next)
+import { release } from "./release.js";
 
 const FIRE = ["#fff3d2", "#f8d868", "#f0a040", "#d8683a", "#9a3a30", "#5a2430"];
 const ICE = ["#ffffff", "#d4f2fa", "#9fd4e8", "#62a4cc", "#3a6a98"];
@@ -33,7 +36,11 @@ const H = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const bay = (x, y) => (BAYER[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-const px = (c, x, y, col, a = 1) => { if (a < 1) c.globalAlpha = a; c.fillStyle = col; c.fillRect(Math.floor(x), Math.floor(y), 1, 1); if (a < 1) c.globalAlpha = 1; };
+// where px and ell have painted since boxNew(): left, top, right, bottom (bake below cuts a mark's canvas to it)
+let BL = 0, BT = 0, BR = 0, BB = 0;
+const boxNew = () => { BL = BT = 1e9; BR = BB = -1e9; };
+const seen = (x, y) => { if (x < BL) BL = x; if (x > BR) BR = x; if (y < BT) BT = y; if (y > BB) BB = y; };
+const px = (c, x, y, col, a = 1) => { x = Math.floor(x); y = Math.floor(y); seen(x, y); if (a < 1) c.globalAlpha = a; c.fillStyle = col; c.fillRect(x, y, 1, 1); if (a < 1) c.globalAlpha = 1; };
 const ell = (c, cx, cy, rx, ry, col, o = {}) => {
   const a = o.a ?? 1, dens = o.dens ?? 1, hole = o.hole ?? 0;
   if (rx < 0.5 || ry < 0.4) return;
@@ -42,7 +49,7 @@ const ell = (c, cx, cy, rx, ry, col, o = {}) => {
     const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry, d = nx * nx + ny * ny;
     if (d > 1 || d < hole * hole) continue;
     if (dens < 1 && bay(x, y) >= dens) continue;
-    c.fillRect(x, y, 1, 1);
+    seen(x, y); c.fillRect(x, y, 1, 1);
   }
   c.globalAlpha = 1;
 };
@@ -86,15 +93,15 @@ const jag = (c, pts, frac, col, col2) => {
 const stamp = (c, rows, map, x, y) => rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== "." && map[ch]) px(c, x + i, y + j, map[ch]); }));
 
 // ---- the sprite cache -------------------------------------------------------------------
-const CACHE = new Map();
+const CACHE = shared(new Map());
 const CAP = 900;
 const memo = (key, make) => {
   let s = CACHE.get(key);
   if (!s) {
-    if (CACHE.size >= CAP) { let n = CAP >> 2; for (const k of CACHE.keys()) { CACHE.delete(k); if (--n <= 0) break; } }
+    if (CACHE.size >= CAP) { let n = CAP >> 2; for (const [k, old] of CACHE) { CACHE.delete(k); release(old.cv); if (--n <= 0) break; } }
     s = make(); CACHE.set(key, s);
   }
-  return s;
+  return asked(s);
 };
 // sizes in art pixels, bucketed: half-width by 3, height by 6
 export const bucketHW = (worldSize) => Math.max(6, Math.min(30, Math.round((worldSize * 0.45 * PX) / 3) * 3));
@@ -102,19 +109,34 @@ export const bucketT = (worldH) => Math.max(18, Math.min(96, Math.round((worldH 
 const UP = 34, DOWN = 12, SIDE = 18;           // room above the crown, below the feet, beside the body
 
 // A sprite anchored on the foe's feet. `ground(c)` paints under; `marks(c)` is inked, then `over(c)` is not.
-// All three draw with the origin at the feet's centre, y up negative.
+// All three draw with the origin at the feet's centre, y up negative, through px and ell only (they keep the box) and with no
+// transform of their own. Painted on two shared sheets, then only the drawn part is kept (trim.js has why).
+const SHEET = [null, null];
+const sheet = (i, w, h) => {
+  let c = SHEET[i];
+  if (!c || c.canvas.width < w || c.canvas.height < h) { release(c?.canvas); c = SHEET[i] = mk(Math.max(w, 96), Math.max(h, 142)).getContext("2d", { willReadFrequently: true }); }   // (the biggest foe's: bucketHW 30, bucketT 96)
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+  return c;
+};
 const bake = (hw, T, ground, marks, over) => {
-  const cw = (hw + SIDE) * 2, ch = T + UP + DOWN, ax = cw >> 1, ay = T + UP;
-  const cv = mk(cw, ch), c = cv.getContext("2d", { willReadFrequently: true });
-  if (ground) { c.save(); c.translate(ax, ay); ground(c); c.restore(); }
+  const cw = (hw + SIDE) * 2, ch = T + UP + DOWN, ax = cw >> 1, ay = T + UP, c = sheet(0, cw, ch);
+  const paint = (k, fn) => { k.setTransform(1, 0, 0, 1, ax, ay); fn(k); k.setTransform(1, 0, 0, 1, 0, 0); };
+  let ink = null;
+  boxNew();
   if (marks) {
-    const m = mk(cw, ch), g = m.getContext("2d", { willReadFrequently: true });
-    g.translate(ax, ay); marks(g); g.setTransform(1, 0, 0, 1, 0, 0);
-    inkTint(m, INK_LINE, 1);
-    c.drawImage(m, 0, 0);
+    const g = sheet(1, cw, ch); paint(g, marks);
+    if (BR >= BL) {
+      const [x, y, r, b] = (ink = boxPad([BL + ax, BT + ay, BR + ax, BB + ay], cw, ch)), w = r - x + 1, h = b - y + 1;   // (the line is one pixel out)
+      const img = g.getImageData(x, y, w, h); tintPixels(img.data, w, h); g.putImageData(img, x, y);
+    }
   }
-  if (over) { c.save(); c.translate(ax, ay); over(c); c.restore(); }
-  return { cv, ax, ay };
+  boxNew();
+  if (ground) paint(c, ground);
+  if (ink) { const w = ink[2] - ink[0] + 1, h = ink[3] - ink[1] + 1; c.drawImage(SHEET[1].canvas, ink[0], ink[1], w, h, ink[0], ink[1], w, h); seen(ink[0] - ax, ink[1] - ay); seen(ink[2] - ax, ink[3] - ay); }
+  if (over) paint(c, over);
+  const [x, y, r, b] = boxPad([BL + ax, BT + ay, BR + ax, BB + ay], cw, ch), cv = mk(r - x + 1, b - y + 1);
+  cv.getContext("2d").drawImage(c.canvas, -x, -y);
+  return { cv, ax: ax - x, ay: ay - y };
 };
 const stampAt = (ctx, s, x, y) => {
   const X = Math.round(x * PX) / PX, Y = Math.round(y * PX) / PX;
@@ -211,13 +233,11 @@ const stunSprite = (hw, T, f) => memo(`stn|${hw}|${T}|${f}`, () => {
 // ---- ARMOR CRACK (concept A): a jagged split in the plate, a few chips dropping off ---------
 const CRACK = [[0, -7], [-2, -4], [1, -2], [-2, 1], [1, 3], [-1, 6]];
 const crackSprite = (hw, T, f) => memo(`crk|${hw}|${T}|${f}`, () => {
-  const y = Math.round(-T * 0.48), K = Math.max(1, Math.min(2.2, T / 40)), pts = CRACK.map(([a, b]) => [a * K, b * K]), t = f / FX_N;
+  const y = Math.round(-T * 0.48), K = Math.max(1, Math.min(2.2, T / 40)), pts = CRACK.map(([a, b]) => [a * K, y + b * K]), t = f / FX_N;
   return bake(hw, T, null, null, (c) => {
-    c.save(); c.translate(0, y);
     jag(c, pts, 1, ICE[1], ICE[4]);
     jag(c, pts.map(([a, b]) => [a + 1, b]), 1, ICE[1]);
-    for (let k = 0; k < 2; k++) { const q = (t + k * 0.5) % 1; px(c, (k ? 4 : -4) * K * 0.8, 3 * K + q * 10, k ? ICE[1] : ICE[2]); }
-    c.restore();
+    for (let k = 0; k < 2; k++) { const q = (t + k * 0.5) % 1; px(c, (k ? 4 : -4) * K * 0.8, y + 3 * K + q * 10, k ? ICE[1] : ICE[2]); }
   });
 });
 
@@ -251,23 +271,65 @@ const pipSprite = (n, flash) => memo(`pip|${n}|${flash ? 1 : 0}`, () => {
 // enemies.js leaves the frame it drew on `e._rf` = { skin, ps, pf }; draw.js adds a firelight.
 // Concept: concept/fx-r18-burn.js (row burn18).
 const BN = 16;                                  // steps in the loop, at 12 a second
-const MASKS = new WeakMap();
+let MASKS = new WeakMap();
+// The outlines live as long as the figure's frames do (a sheet figure's: the whole session), so they are kept small: the body as
+// one byte a pixel (`each` walks it), the edge and the top pixels as flat x, y, x, y (an array a pixel took ~110 KB a frame).
+// The figure is copied onto one shared canvas and read from there: s.cv is the very picture the board stamps every frame, and a
+// browser may take a canvas that is read back off the graphics chip.
+let READ = null;
+const alphaOf = (cv) => {
+  const w = cv.width, h = cv.height;
+  if (!READ || READ.canvas.width < w || READ.canvas.height < h) { const old = READ?.canvas; READ = mk(Math.max(128, w, old?.width || 0), Math.max(128, h, old?.height || 0)).getContext("2d", { willReadFrequently: true }); release(old); }
+  READ.clearRect(0, 0, w, h); READ.drawImage(cv, 0, 0);
+  return READ.getImageData(0, 0, w, h).data;
+};
 const maskOf = (s) => {
   let m = MASKS.get(s.cv); if (m) return m;
-  const w = s.cv.width, h = s.cv.height, d = s.cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+  const w = s.cv.width, h = s.cv.height, d = alphaOf(s.cv);
   const ox = Math.round(s.ax * PX), oy = Math.round(s.ay * PX), G = new Uint8Array(w * h);
   let top = 1e9, xl = 1e9, xr = -1e9;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { G[y * w + x] = 1; top = Math.min(top, y - oy); xl = Math.min(xl, x - ox); xr = Math.max(xr, x - ox); }
   if (xl > xr) { MASKS.set(s.cv, (m = { none: true })); return m; }
   const has = (x, y) => { x += ox; y += oy; return x >= 0 && y >= 0 && x < w && y < h && G[y * w + x] === 1; };
-  const list = [], open = [], tops = [];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (G[y * w + x]) {
-    const X = x - ox, Y = y - oy; list.push([X, Y]);
-    if (!has(X - 1, Y) || !has(X + 1, Y) || !has(X, Y - 1) || !has(X, Y + 1)) open.push([X, Y]);
-    if (!has(X, Y - 1)) tops.push([X, Y]);
-  }
-  m = { has, list, open, tops, top, xl, xr, T: Math.max(8, -top), cx: Math.round((xl + xr) / 2) };
+  const each = (fn) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (G[y * w + x]) fn(x - ox, y - oy); };
+  const open = [], tops = [];
+  each((X, Y) => {
+    if (!has(X - 1, Y) || !has(X + 1, Y) || !has(X, Y - 1) || !has(X, Y + 1)) open.push(X, Y);
+    if (!has(X, Y - 1)) tops.push(X, Y);
+  });
+  m = { has, each, open: Int16Array.from(open), tops: Int16Array.from(tops), top, xl, xr, T: Math.max(8, -top), cx: Math.round((xl + xr) / 2) };
   MASKS.set(s.cv, m); return m;
+};
+const pairs = (a, fn) => { for (let i = 0; i < a.length; i += 2) fn(a[i], a[i + 1]); };
+const some = (a, test) => { const out = []; for (let i = 0; i < a.length; i += 2) if (test(a[i], a[i + 1])) out.push([a[i], a[i + 1]]); return out; };
+
+// The three marks' bakes are painted a pixel at a time: the pixels are noted down first and laid at the end, so the canvas is no
+// bigger than what is on it (about a quarter less) and a run of one tone in a row goes down as one rect. Same picture.
+let NX = new Int16Array(8192), NY = new Int16Array(8192), NA = new Float64Array(8192), NN = 0;
+const NC = [];
+const note = (x, y, col, a = 1) => {
+  if (NN === NX.length) { const g = (o, T) => { const v = new T(NN * 2); v.set(o); return v; }; NX = g(NX, Int16Array); NY = g(NY, Int16Array); NA = g(NA, Float64Array); }
+  NX[NN] = Math.floor(x); NY[NN] = Math.floor(y); NC[NN] = col; NA[NN++] = a;
+};
+// lays what was noted inside the box x0..x1, y0..y1 (what falls outside is clipped, as the canvas's edge did)
+const laid = (x0, y0, x1, y1) => {
+  let l = 1e9, r = -1e9, u = 1e9, b = -1e9;
+  for (let i = 0; i < NN; i++) { const x = NX[i], y = NY[i]; if (x < x0 || x > x1 || y < y0 || y > y1) { NA[i] = 0; continue; } if (x < l) l = x; if (x > r) r = x; if (y < u) u = y; if (y > b) b = y; }
+  if (l > r) { l = r = x0; u = b = y0; }
+  const cv = mk(r - l + 1, b - u + 1), c = cv.getContext("2d");
+  let col = null, al = 1;
+  for (let i = 0; i < NN;) {
+    const a = NA[i], x = NX[i], y = NY[i], k = NC[i]; let n = 1;
+    if (a > 0) {
+      while (i + n < NN && NY[i + n] === y && NX[i + n] === x + n && NA[i + n] === a && NC[i + n] === k) n++;
+      if (k !== col) c.fillStyle = col = k;
+      if (a !== al) c.globalAlpha = al = a;
+      c.fillRect(x - l, y - u, n, 1);
+    }
+    i += n;
+  }
+  NN = 0;
+  return { cv, ax: -l, ay: -u };
 };
 const FIFTH = (a) => Math.ceil(Math.min(1, Math.max(0, a)) * 5 - 1e-6) / 5;
 const fr1 = (v) => v - Math.floor(v);
@@ -303,10 +365,8 @@ const T_HS = [4, 7, 10, 11, 9, 6], T_WS = [1.6, 2.4, 3, 3.2, 2.8, 2];   // a ton
 const burnBake = (m, f, view) => {
   const { T, cx, xl, xr, has } = m, t = f / BN, ph = t * TAU, amp = 0.9 + 0.1 * Math.sin(ph * 2), span = xr - xl, S = cl1(T / 35, 1, 1.7);
   const rx = Math.round(span * 0.8 + 16), x0 = Math.min(xl - 22, cx - rx - 1), x1 = Math.max(xr + 10, cx + rx + 1);
-  const up = Math.round(T * 1.2 + 14), dn = 9, cw = x1 - x0 + 1, ch = up + dn, ax = -x0, ay = up;
-  const cv = mk(cw, ch), c = cv.getContext("2d");
-  c.translate(ax, ay);
-  const free = (x, y, col, a = 1) => { if (!has(x, y)) px(c, x, y, col, a); };
+  const up = Math.round(T * 1.2 + 14), dn = 9;
+  const free = (x, y, col, a = 1) => { if (!has(x, y)) note(x, y, col, a); };
   // the ground pool: stepped glow (fifths), dithered rim, never over the body
   for (let y = -6; y <= 8; y++) for (let x = -rx; x <= rx; x++) {
     const X = cx - 3 + x, r = Math.hypot(x / rx, (y - 1) / 7); if (r > 1) continue;
@@ -316,8 +376,8 @@ const burnBake = (m, f, view) => {
   const isFace = view ? (x, y) => Math.abs(x - cx) < T * 0.2 && y < -T * 0.62 : (x, y) => x > cx + 1 && y < -T * 0.55;
   // the tongues: they pop up at top-edge spots (the face's left out), each with a smaller one a step behind it,
   // spread evenly round the loop (2-4 burning at once); over the body only in their lowest 30%, never over the face
-  const put = (x, y, col, tt) => { if (has(x, y) && (tt > 0.3 || isFace(x, y))) return; if (isFace(x, y) && y > -T - 1) return; px(c, x, y, col); };
-  const spots = m.tops.filter(([x, y]) => !isFace(x, y) && y < 0 && y > -T);
+  const put = (x, y, col, tt) => { if (has(x, y) && (tt > 0.3 || isFace(x, y))) return; if (isFace(x, y) && y > -T - 1) return; note(x, y, col); };
+  const spots = some(m.tops, (x, y) => !isFace(x, y) && y < 0 && y > -T);
   if (spots.length) for (let k = 0; k < 9; k++) {
     const start = Math.floor((k * BN) / 9 + H(k, 7) * 1.5) % BN, age = (f - start + BN) % BN;
     if (age >= T_HS.length) continue;
@@ -326,51 +386,107 @@ const burnBake = (m, f, view) => {
     tongue(put, x - Math.round(2.5 * rs), y + 1, Math.round(h * 0.62), T_WS[age] * 0.72 * rs, -0.35, f, k + 40, Math.max(0, lift - 1), hot);
     tongue(put, x, y + 1, h, T_WS[age] * rs, -0.3, f, k + 1, lift, hot);
   }
-  for (let k = 0; k < 3; k++) { const q = fr1(t + k / 3); px(c, cx - 6 - q * 8 + H(k, 1) * 6, -T * 0.4 - q * 22, q < 0.3 ? BFIRE[0] : q < 0.6 ? BFIRE[1] : q < 0.85 ? BFIRE[2] : BFIRE[4]); }
+  for (let k = 0; k < 3; k++) { const q = fr1(t + k / 3); note(cx - 6 - q * 8 + H(k, 1) * 6, -T * 0.4 - q * 22, q < 0.3 ? BFIRE[0] : q < 0.6 ? BFIRE[1] : q < 0.85 ? BFIRE[2] : BFIRE[4]); }
   // the edge pixels burn: a hot band, colours rolling round it; cooler and thinner round the face
-  for (const [x, y] of m.open) {
+  pairs(m.open, (x, y) => {
     const v = (Math.sin(ph + x * 0.9 + y * 0.6) + Math.sin(ph * 2 - y * 0.7)) * 0.25 + 0.5 + (H(x, y) - 0.5) * 0.4;
     const s = v * (cl1(1 - -y / (T + 2)) * 0.5 + 0.5) * (isFace(x, y) ? 0.55 : 1);
-    px(c, x, y, s > 0.62 ? FIRE[0] : s > 0.45 ? FIRE[1] : s > 0.3 ? FIRE[2] : FIRE[3]);
-  }
+    note(x, y, s > 0.62 ? FIRE[0] : s > 0.45 ? FIRE[1] : s > 0.3 ? FIRE[2] : FIRE[3]);
+  });
   // a second warm ring just outside on the back side
-  for (const [x, y] of m.list) { if (has(x - 1, y) || x > cx) continue; px(c, x - 1, y, bay(x + 64, y + 64) < 0.6 * amp ? FIRE[1] : FIRE[2], 0.8); if (bay(x + 66, y + 64) < 0.5 * amp && !has(x - 2, y)) px(c, x - 2, y, FIRE[3], 0.6); }
+  m.each((x, y) => { if (has(x - 1, y) || x > cx) return; note(x - 1, y, bay(x + 64, y + 64) < 0.6 * amp ? FIRE[1] : FIRE[2], 0.8); if (bay(x + 66, y + 64) < 0.5 * amp && !has(x - 2, y)) note(x - 2, y, FIRE[3], 0.6); });
   // a warm wash on the lower body (the flames below light it), dithered
-  for (const [x, y] of m.list) { const k = cl1(1 - -y / (T * 0.7)); if (k > 0 && bay(x + (f & 1), y) < FIFTH(k * 0.35 * amp)) px(c, x, y, FIRE[3], 0.28); }
-  return { cv, ax, ay };
+  m.each((x, y) => { const k = cl1(1 - -y / (T * 0.7)); if (k > 0 && bay(x + (f & 1), y) < FIFTH(k * 0.35 * amp)) note(x, y, FIRE[3], 0.28); });
+  return laid(x0, -up, x1, dn - 1);
 };
-// bakes are a few ms each in a crowd's first second: cap the new ones a frame (the rest wait a frame).
-// The bakes are kept per frame canvas, least recently used dropped first, to BURN_BUDGET bytes and 500 canvases.
-const BURNS = new Map();
-const BURN_BUDGET = 24 * 1024 * 1024;
-let burnBytes = 0, bakedAt = -1, bakedN = 0, burnBakes = 0, burnMs = 0;
-const dropOldest = () => { const k = BURNS.keys().next().value, per = BURNS.get(k); BURNS.delete(k); for (const s of per) if (s) burnBytes -= s.cv.width * s.cv.height * 4; };
-export const burnStats = () => ({ frames: BURNS.size, bytes: burnBytes, bakes: burnBakes, ms: burnMs });
-export const statusBurn = (ctx, e, time, feet, hr) => {
-  const rf = e._rf, sf = rf && rigFrame(rf.skin, rf.ps, rf.pf, "");
-  if (time !== bakedAt) { bakedAt = time; bakedN = 0; }
-  // a silhouette read or a bake each count against this frame's budget; past it the old mark stands in
-  const m = sf && sf.cv ? (MASKS.has(sf.cv) ? MASKS.get(sf.cv) : bakedN < 2 ? (bakedN++, maskOf(sf)) : null) : null;
-  if (sf && !m) return;                        // over this frame's budget: no fire for a frame or two (the old mark would flash)
-  if (m && !m.none) {
-    const f = ((Math.floor(time * 12 + (e.id || 0) * 3) % BN) + BN) % BN, view = isViewSheet(rf.ps), key = sf.cv, slot = f + (view ? BN : 0);
-    let per = BURNS.get(key);
-    if (per) { BURNS.delete(key); BURNS.set(key, per); }          // most recently used last
-    else { per = []; BURNS.set(key, per); if (BURNS.size > 500) dropOldest(); }
-    let s = per[slot];
-    if (!s && bakedN < 2) {
-      bakedN++; const t0 = performance.now(); s = per[slot] = burnBake(m, f, view); burnMs += performance.now() - t0; burnBakes++;
-      burnBytes += s.cv.width * s.cv.height * 4; while (burnBytes > BURN_BUDGET && BURNS.size > 1 && BURNS.keys().next().value !== key) dropOldest();
-    }
-    if (s) {
-      const X = Math.round(e.x * PX) / PX, Y = Math.round(feet * PX) / PX, flip = e.face < 0 && !view;
-      ctx.save(); ctx.translate(X, Y); if (flip) ctx.scale(-1, 1);
-      ctx.drawImage(s.cv, -s.ax / PX, -s.ay / PX, s.cv.width / PX, s.cv.height / PX);
-      ctx.restore();
-    }
-    return;
+// ---- where the three body marks' bakes are kept (burn, mist, dust) ----
+// One SET a figure frame, a picture a step of the mark's loop (and a strength, and a view) in it, made as they are first asked for: at
+// most 2 a frame, the second kept for a foe with less to show. Meanwhile a foe wears the nearest step of its own frame, or before its
+// first the last picture made of that figure's walk (kept for this even when its set goes): once on fire it never blinks out.
+// Each shelf is held to its `budget` in bytes, and the set unworn longest goes first. That will do while the bakes keep up. When they
+// don't (`pressed`: in more than half of the last STALE frames some foe had to make do) and even that set is still being worn, dropping
+// it only means making it again a step later, for ever. Then the loop is THINNED: every second step goes from every set alike, down to
+// one in `coarse`, and comes back once the crowd's pictures would fit twice over or hardly a foe has to wait.
+// Ages are counted in drawn frames, never in `time`: a battle's clock starts again from 0 while the shelves carry on.
+const STALE = 120;
+const shelf = (N, rate, coarse, budget, bake) => ({ N, rate, coarse, budget, bake, sets: new Map(), last: new Map(), bytes: 0, every: 1, at: -1, tick: 0, spent: 0, waited: false, short: 0, pressed: false, bare: false, none: false, bakes: 0, ms: 0 });
+const sizeOf = (s) => s.cv.width * s.cv.height * 4;
+// a picture off its set goes back at once, unless its figure's walk still falls back on it (`off`: then it goes when the next one is made)
+const toss = (sh, s) => { if (sh.last.get(s.look) === s) { s.off = true; return; } sh.bytes -= sizeOf(s); release(s.cv); };
+const dropSet = (sh, key) => { const set = sh.sets.get(key); sh.sets.delete(key); for (const s of set.steps) if (s) toss(sh, s); };
+const thin = (sh) => {
+  sh.every *= 2; sh.pressed = false;
+  for (const { steps } of sh.sets.values()) for (let i = 0; i < steps.length; i++) if (steps[i] && (i % sh.N) % sh.every) { toss(sh, steps[i]); steps[i] = undefined; }
+};
+const newFrame = (sh) => {
+  sh.spent = 0; sh.bare = sh.none; sh.none = false; if (sh.waited) { sh.waited = false; sh.short++; }
+  if (++sh.tick % STALE) return;
+  if (sh.every > 1) {
+    let worn = 0; for (const set of sh.sets.values()) if (sh.tick - set.at <= STALE) for (const s of set.steps) if (s) worn += sizeOf(s);
+    if (worn * 2 < sh.budget * 0.75 || sh.short < STALE / 10) sh.every /= 2;
   }
-  stampAt(ctx, burnSprite(bucketHW(e.size), bucketT(hr), frameOf(time, e.id || 0, 10), e.face < 0 ? 1 : -1), e.x, feet);
+  sh.pressed = sh.short > STALE / 2; sh.short = 0;
+};
+// room for one more picture? (`must`: for a foe with no step of its own at all)
+const room = (sh, must) => {
+  while (sh.bytes > sh.budget && sh.sets.size > 1) {
+    const [key, set] = sh.sets.entries().next().value;
+    if (!sh.pressed || sh.tick - set.at > STALE) dropSet(sh, key);
+    else if (sh.every < sh.coarse) thin(sh);
+    else { if (must) dropSet(sh, key); return must; }
+  }
+  return true;
+};
+const nearest = (set, v0, f, N) => { for (let d = 0; d <= N >> 1; d++) { const s = set.steps[v0 + ((f - d + N) % N)] || set.steps[v0 + ((f + d) % N)]; if (s) return s; } return null; };
+// the picture for foe `e` now (null: none yet), or false for a figure with no frame to read
+const pick = (sh, e, time, lv = 1) => {
+  if (time !== sh.at) { sh.at = time; newFrame(sh); }
+  const rf = e._rf, sf = rf && rigSil(rf.skin, rf.ps, rf.pf);
+  if (!sf?.cv) return false;
+  let m = MASKS.get(sf.cv), near = null, set = sh.sets.get(sf.cv);
+  if (m?.none) return false;
+  const N = sh.N, view = isViewSheet(rf.ps), v0 = ((lv - 1) * 2 + (view ? 1 : 0)) * N, f0 = ((Math.floor(time * sh.rate + (e.id || 0) * 3) % N) + N) % N;
+  let f = f0 - (f0 % sh.every);
+  if (set) {
+    if (set.at !== sh.tick) { set.at = sh.tick; sh.sets.delete(sf.cv); sh.sets.set(sf.cv, set); }      // most recently worn last
+    if (set.steps[v0 + f]) return set.steps[v0 + f];
+    near = nearest(set, v0, f, N);
+  }
+  // not made yet. Both bakes for a foe with no step of its own frame, unless some figure showed nothing at all last frame (`bare`)
+  const look = rf.skin + "|" + rf.ps, was = sh.last.get(look), most = near || (was && sh.bare) ? 1 : 2;
+  if (!m && sh.spent < most) { sh.spent++; m = maskOf(sf); if (m.none) return false; }        // (reading an outline counts as a bake)
+  if (m && sh.spent < most && room(sh, !near)) {
+    f = f0 - (f0 % sh.every);                                    // (room() may have thinned the loop)
+    if (set?.steps[v0 + f]) return set.steps[v0 + f];
+    const t0 = performance.now();
+    NN = 0; sh.spent++; const s = sh.bake(m, f, view, lv, rf); s.look = look;
+    if (!set) {
+      const [k0, old] = sh.sets.size >= 500 ? sh.sets.entries().next().value : [];
+      if (old && sh.tick - old.at > STALE) dropSet(sh, k0);
+      sh.sets.set(sf.cv, (set = { steps: [], at: sh.tick }));
+    }
+    set.steps[v0 + f] = s; sh.bytes += sizeOf(s);
+    if (s.cv.width > 1) { sh.last.set(look, s); if (was?.off) toss(sh, was); }   // (1 wide: nothing on it)
+    sh.bakes++; sh.ms += performance.now() - t0;
+    return s;
+  }
+  sh.waited = true; if (!near && !was) sh.none = true;
+  return near || was || null;
+};
+const wear = (ctx, s, e, feet) => {
+  const X = Math.round(e.x * PX) / PX, Y = Math.round(feet * PX) / PX, flip = e.face < 0 && !isViewSheet(e._rf.ps);
+  if (!flip) { ctx.drawImage(s.cv, X - s.ax / PX, Y - s.ay / PX, s.cv.width / PX, s.cv.height / PX); return; }
+  ctx.save(); ctx.translate(X, Y); ctx.scale(-1, 1);
+  ctx.drawImage(s.cv, -s.ax / PX, -s.ay / PX, s.cv.width / PX, s.cv.height / PX);
+  ctx.restore();
+};
+const BURNS = shelf(BN, 12, 8, 24 * 1024 * 1024, burnBake);
+const statsOf = (sh) => ({ frames: sh.sets.size, bytes: sh.bytes, bakes: sh.bakes, ms: sh.ms, every: sh.every });
+export const burnStats = () => statsOf(BURNS);
+export const statusBurn = (ctx, e, time, feet, hr) => {
+  const s = pick(BURNS, e, time);
+  if (s) wear(ctx, s, e, feet);                // (null: no fire for a frame or two; the old mark would flash)
+  else if (s === false) stampAt(ctx, burnSprite(bucketHW(e.size), bucketT(hr), frameOf(time, e.id || 0, 10), e.face < 0 ? 1 : -1), e.x, feet);
 };
 export const statusPoison = (ctx, e, time, feet, hr) => stampAt(ctx, poisonSprite(bucketHW(e.size), bucketT(hr), frameOf(time, e.id || 0, 8)), e.x, feet);
 // ---- SLOW, Round 6 pick C (owner): COLD MIST ------------------------------------------------------
@@ -382,78 +498,54 @@ export const statusPoison = (ctx, e, time, feet, hr) => stampAt(ctx, poisonSprit
 const MN = 6;
 const MICE = ["#f4fbff", "#cfeeff", "#9ad4f0", "#5fa8d8", "#3a6fb0"];
 const MGROW = [{ amp: 1.2, n: 9, g: 3 }, { amp: 1.7, n: 14, g: 4 }, { amp: 2.3, n: 20, g: 6 }];
-const MISTS = new Map();
-let mistBytes = 0, mistAt = -1, mistN = 0;
-export const mistStats = () => ({ keys: MISTS.size, bytes: mistBytes });
-const MIST_BUDGET = 20 * 1024 * 1024;
 const mistBake = (m, f, view, lv) => {
   const { T, cx, xl, xr, has } = m, t = f / MN, ph = t * TAU, g = MGROW[lv - 1], A = g.amp;
-  const x0 = xl - 20, x1 = xr + 8, up = T + 4, dn = 8, cw = x1 - x0 + 1, ch = up + dn, ax = -x0, ay = up;
-  const cv = mk(cw, ch), c = cv.getContext("2d");
-  c.translate(ax, ay);
-  const free = (x, y, col, a = 1) => { if (!has(x, y)) px(c, x, y, col, a); };
+  const x0 = xl - 20, x1 = xr + 8, up = T + 4, dn = 8;
+  const free = (x, y, col, a = 1) => { if (!has(x, y)) note(x, y, col, a); };
   const isFace = view ? (x, y) => Math.abs(x - cx) < T * 0.2 && y < -T * 0.62 : (x, y) => x > cx + 1 && y < -T * 0.55;
   // a faint pool at the feet, no wider than the feet
   const rx = Math.max(3, Math.round((xr - xl) / 2) - 1);
   for (let y = -1; y <= 4; y++) for (let x = -rx; x <= rx; x++) { const r = Math.hypot(x / rx, (y - 1.5) / 3.2); if (r > 1) continue; if (bay(x + f, y) < FIFTH((1 - r) * 0.9 * A) * 0.8) free(x + cx, y, r < 0.5 ? MICE[1] : MICE[2], 0.55); }
   // the vapour round the body
   const out = new Map();
-  for (const [x, y] of m.open) for (let dx = -4; dx <= 2; dx++) for (let dy = -2; dy <= 4; dy++) {
-    const X = x + dx, Y = y + dy; if (has(X, Y)) continue;
+  for (let i = 0; i < m.open.length; i += 2) for (let dx = -4; dx <= 2; dx++) for (let dy = -2; dy <= 4; dy++) {
+    const X = m.open[i] + dx, Y = m.open[i + 1] + dy; if (has(X, Y)) continue;
     const d = Math.max(Math.abs(dx), Math.abs(dy)) + (dx && dy ? 0.5 : 0); if (d > 4) continue;
     const k = X * 4096 + Y, o = out.get(k); if (!o || o[2] > d) out.set(k, [X, Y, d]);
   }
   for (const [X, Y, d] of out.values()) {
     if (isFace(X, Y) || Y < -T + 2) continue;
     const back = X < cx ? 1 : 0.8, lowK = 0.5 + 0.5 * cl1(1 - -Y / T), dens = 0.55 + 0.45 * Math.sin(Y * 0.5 - ph * 2 + X * 0.3);
-    if (bay(X + f, Y) < dens * back * lowK * A * (1.25 - d * 0.22)) px(c, X, Y, d < 1.6 ? MICE[0] : d < 2.6 ? MICE[1] : d < 3.4 ? MICE[2] : MICE[3], 0.95 - d * 0.08);
+    if (bay(X + f, Y) < dens * back * lowK * A * (1.25 - d * 0.22)) note(X, Y, d < 1.6 ? MICE[0] : d < 2.6 ? MICE[1] : d < 3.4 ? MICE[2] : MICE[3], 0.95 - d * 0.08);
   }
   // wisps trail behind the walk and sink
-  const edges = m.open.filter(([x, y]) => x <= cx + 3 && !isFace(x, y));
+  const edges = some(m.open, (x, y) => x <= cx + 3 && !isFace(x, y));
   if (edges.length) for (let k = 0; k < g.n + 4; k++) {
     const q = fr1(t + H(k, 2)), p0 = edges[Math.floor(H(k, 5) * edges.length) % edges.length];
     const x = p0[0] - 2 - q * 11 + Math.sin(q * 5 + k) * 1.5, y = Math.min(2, p0[1] + q * 13), r = 1 + q * 1.8;
     for (let yy = -2; yy <= 2; yy++) for (let xx = -3; xx <= 3; xx++) if ((xx * xx) / 2 + yy * yy <= r * r && bay(xx + k, yy + f) < 0.9 * (1 - q)) free(Math.round(x + xx), Math.round(y + yy), q < 0.45 ? MICE[0] : q < 0.75 ? MICE[1] : MICE[2], 1 - q * 0.4);
   }
   // glints on the edge: a plus that blinks for two steps
-  const gl = m.open.filter(([x, y]) => !isFace(x, y));
+  const gl = some(m.open, (x, y) => !isFace(x, y));
   if (gl.length) for (let k = 0; k < g.g; k++) {
     const start = Math.floor(H(k, 6) * MN), age = (f - start + MN) % MN; if (age > 2) continue;
     const [x, y] = gl[Math.floor(H(k, 1) * gl.length) % gl.length];
-    px(c, x, y, MICE[0]); if (age === 1) { free(x - 1, y, MICE[1]); free(x + 1, y, MICE[1]); free(x, y - 1, MICE[1]); free(x, y + 1, MICE[1]); }
+    note(x, y, MICE[0]); if (age === 1) { free(x - 1, y, MICE[1]); free(x + 1, y, MICE[1]); free(x, y - 1, MICE[1]); free(x, y + 1, MICE[1]); }
   }
   // a very faint rim: pale on the sunlit (top-left) edges, a tinted blue line low on the shaded ones
-  for (const [x, y] of m.open) {
+  pairs(m.open, (x, y) => {
     const sun = (!has(x - 1, y) || !has(x, y - 1)) ? 1 : 0.45, face = isFace(x, y) ? 0.6 : 1;
     const s = FIFTH(A * 0.22 * 1.25 * sun * face * (0.88 + 0.22 * Math.sin(ph + x * 0.8 + y * 0.5)));
-    if (s > 0.6) px(c, x, y, MICE[1], 0.9); else if (s > 0.4) px(c, x, y, MICE[2], 0.8); else if (s > 0.2) px(c, x, y, MICE[3], 0.7);
-  }
-  return { cv, ax, ay };
+    if (s > 0.6) note(x, y, MICE[1], 0.9); else if (s > 0.4) note(x, y, MICE[2], 0.8); else if (s > 0.2) note(x, y, MICE[3], 0.7);
+  });
+  return laid(x0, -up, x1, dn - 1);
 };
+const MISTS = shelf(MN, MN, 2, 20 * 1024 * 1024, mistBake);
+export const mistStats = () => statsOf(MISTS);
 export const statusSlow = (ctx, e, time, feet, hr, lv = 2) => {
-  const rf = e._rf, sf = rf && rigFrame(rf.skin, rf.ps, rf.pf, "");
-  if (time !== mistAt) { mistAt = time; mistN = 0; }
-  if (!(sf && sf.cv)) return void stampAt(ctx, slowSprite(bucketHW(e.size), bucketT(hr), frameOf(time, e.id || 0, 6)), e.x, feet);
-  const m = MASKS.has(sf.cv) ? MASKS.get(sf.cv) : mistN < 2 ? (mistN++, maskOf(sf)) : null;
-  if (!m) return;
-  if (m.none) return void stampAt(ctx, slowSprite(bucketHW(e.size), bucketT(hr), frameOf(time, e.id || 0, 6)), e.x, feet);
-  lv = Math.max(1, Math.min(3, lv));
-  const f = frameOf(time, e.id || 0, MN) % MN, view = isViewSheet(rf.ps), key = sf.cv, slot = ((lv - 1) * 2 + (view ? 1 : 0)) * MN + f;
-  let per = MISTS.get(key); if (!per) { per = []; MISTS.set(key, per); }
-  let s = per[slot];
-  if (!s && mistN < 2) {
-    mistN++; s = per[slot] = mistBake(m, f, view, lv); mistBytes += s.cv.width * s.cv.height * 4;
-    while (mistBytes > MIST_BUDGET && MISTS.size > 1) {      // over the memory cap: drop the oldest figure frame's mists
-      const [k0, v0] = MISTS.entries().next().value; if (k0 === key) break;
-      for (const q of v0) if (q) mistBytes -= q.cv.width * q.cv.height * 4;
-      MISTS.delete(k0);
-    }
-  }
-  if (!s) return;
-  const X = Math.round(e.x * PX) / PX, Y = Math.round(feet * PX) / PX, flip = e.face < 0 && !view;
-  ctx.save(); ctx.translate(X, Y); if (flip) ctx.scale(-1, 1);
-  ctx.drawImage(s.cv, -s.ax / PX, -s.ay / PX, s.cv.width / PX, s.cv.height / PX);
-  ctx.restore();
+  const s = pick(MISTS, e, time, Math.max(1, Math.min(3, lv)));
+  if (s) wear(ctx, s, e, feet);
+  else if (s === false) stampAt(ctx, slowSprite(bucketHW(e.size), bucketT(hr), frameOf(time, e.id || 0, 6)), e.x, feet);
 };
 // ---- SLOW, the PLAIN kind, Round 21 pick A (owner, 2026-11-27): DUST AND DRAG ------------------------------------
 // Every slow that is not frost (traps, caltrops, Hamstringer, Earthshaker, Harpooners, the Moon Prism, the War Horn,
@@ -467,32 +559,26 @@ export const statusSlow = (ctx, e, time, feet, hr, lv = 2) => {
 const DN = 6;
 const DIRT = ["#e6dab6", "#c6b186", "#9c8862", "#6c5c44", "#433a2c"];   // greyed khaki, apart from leather and fire
 const DGROW = [{ reach: 0.12, cap: 6, grit: 4, drift: 2 }, { reach: 0.2, cap: 9, grit: 6, drift: 4 }, { reach: 0.3, cap: 13, grit: 8, drift: 6 }];   // cap: art px, so a troll gets dusty shins, not a dusty belly
-const DUSTS = new Map();
-let dustBytes = 0, dustAt = -1, dustN = 0;
-export const dustStats = () => ({ keys: DUSTS.size, bytes: dustBytes });
-const DUST_BUDGET = 12 * 1024 * 1024;
-const dustBake = (m, f, view, lv, pf, walk) => {
-  const { T, xl, xr, has } = m, g = DGROW[lv - 1], t = f / DN;
-  const x0 = xl - 14, x1 = xr + 4, up = T + 2, dn = 3, cw = x1 - x0 + 1, ch = up + dn, ax = -x0, ay = up;
-  const cv = mk(cw, ch), c = cv.getContext("2d");
-  c.translate(ax, ay);
+const dustBake = (m, f, view, lv, rf) => {
+  const { T, xl, xr, has } = m, g = DGROW[lv - 1], t = f / DN, pf = rf.pf | 0, walk = /walk/i.test(rf.ps || "");
+  const x0 = xl - 14, x1 = xr + 4, up = T + 2, dn = 3;
   const top = -Math.round(Math.min(T * g.reach, g.cap));        // the dust climbs to here
   // 1. dust on the legs, PATCHY: mottled 2x2 patches, thick at the soles, thinning to nothing at the top line; the legs'
   //    own colour shows between them, the figure's line is kept (bar its sunward side)
-  for (const [x, y] of m.list) {
-    if (y < top) continue;
-    if ((!has(x - 1, y) || !has(x + 1, y) || !has(x, y + 1)) && has(x - 1, y)) continue;
+  m.each((x, y) => {
+    if (y < top) return;
+    if ((!has(x - 1, y) || !has(x + 1, y) || !has(x, y + 1)) && has(x - 1, y)) return;
     const d = (y - top) / (-top + 1), patch = H(Math.floor((x + 1) / 2), Math.floor((y + 1) / 2) + 17);
-    if (patch > 0.4 + d * 0.5) continue;
-    px(c, x, y, !has(x - 1, y) || !has(x - 1, y - 1) || patch < 0.18 ? DIRT[0] : DIRT[1], 0.92);
-  }
+    if (patch > 0.4 + d * 0.5) return;
+    note(x, y, !has(x - 1, y) || !has(x - 1, y - 1) || patch < 0.18 ? DIRT[0] : DIRT[1], 0.92);
+  });
   // 2. dust sifting off the shins: 2-px flakes leaving the legs' edges, falling and drifting back
-  const shin = m.open.filter(([x, y]) => y >= top - 3 && y <= -3 && (!has(x - 1, y) || !has(x + 1, y)));
+  const shin = some(m.open, (x, y) => y >= top - 3 && y <= -3 && (!has(x - 1, y) || !has(x + 1, y)));
   for (let k = 0; k < g.drift && shin.length; k++) {
     const q = fr1(t * 2 + H(k, 21)), [sx, sy] = shin[Math.floor(H(k, 23) * shin.length) % shin.length];
     const side = has(sx - 1, sy) ? 1 : -1, x = Math.round(sx + side * (1 + q * 2)), y = Math.round(sy + q * 3);
     if (y > 0 || has(x, y)) continue;
-    px(c, x, y, q < 0.5 ? DIRT[0] : DIRT[1], 1 - q * 0.4); px(c, x, y + 1, DIRT[2], 0.9 - q * 0.4);
+    note(x, y, q < 0.5 ? DIRT[0] : DIRT[1], 1 - q * 0.4); note(x, y + 1, DIRT[2], 0.9 - q * 0.4);
   }
   // 3 + 4. on a side walk: grit kicked off the trailing heel and a scuff at each push-off (walk frames 2 and 6, the
   //    first the lame foot's), kept within the feet's width behind the heel
@@ -507,44 +593,37 @@ const dustBake = (m, f, view, lv, pf, walk) => {
         const kk = k + (lame ? 0 : 40), vx = 0.9 + H(kk, 2) * 1.2, vy = 2.3 + H(kk, 5) * 1.3, tt = age + 0.7 + H(kk, 8) * 0.5;
         const x = Math.max(hx - fw, Math.round(hx - 1 - vx * tt)), y = Math.round(-1 - vy * tt + 0.75 * tt * tt);
         if (y > -1) continue;
-        if (lame && age < 3) { px(c, x, y, DIRT[0]); px(c, x + 1, y, DIRT[1]); px(c, x, y + 1, DIRT[2]); px(c, x + 1, y + 1, DIRT[3]); }
-        else if (H(kk, 9) > 0.5) { px(c, x, y, DIRT[0]); px(c, x + 1, y, DIRT[2]); }
-        else { px(c, x, y, DIRT[0]); px(c, x, y + 1, DIRT[2]); }
+        if (lame && age < 3) { note(x, y, DIRT[0]); note(x + 1, y, DIRT[1]); note(x, y + 1, DIRT[2]); note(x + 1, y + 1, DIRT[3]); }
+        else if (H(kk, 9) > 0.5) { note(x, y, DIRT[0]); note(x + 1, y, DIRT[2]); }
+        else { note(x, y, DIRT[0]); note(x, y + 1, DIRT[2]); }
       }
     }
     if (age <= (lame ? 2 : 1)) {
       const w0 = lame ? 4 : 2, k0 = lame ? 0.85 : 0.6, ag = Math.round(age);
       for (let x = hx - w0 + ag; x <= hx + 2 - ag; x++) for (let y = -1; y <= 0; y++) {
         const a = (k0 - age * 0.25) * (y === 0 ? 1 : 0.5);
-        if (bay(x + pf * 3, y) < a && !has(x, y)) px(c, x, y, y === 0 ? DIRT[1] : DIRT[0], 0.9);
+        if (bay(x + pf * 3, y) < a && !has(x, y)) note(x, y, y === 0 ? DIRT[1] : DIRT[0], 0.9);
       }
     }
   }
-  return { cv, ax, ay };
+  return laid(x0, -up, x1, dn - 1);
 };
+const DUSTS = shelf(DN, DN, 2, 12 * 1024 * 1024, dustBake);
+export const dustStats = () => statsOf(DUSTS);
 export const statusDust = (ctx, e, time, feet, hr, lv = 2) => {
-  const rf = e._rf, sf = rf && rigFrame(rf.skin, rf.ps, rf.pf, "");
-  if (time !== dustAt) { dustAt = time; dustN = 0; }
-  if (!(sf && sf.cv)) return;                                   // a figure with no frame to read: no dust
-  const m = MASKS.has(sf.cv) ? MASKS.get(sf.cv) : dustN < 2 ? (dustN++, maskOf(sf)) : null;
-  if (!m || m.none) return;
-  lv = Math.max(1, Math.min(3, lv));
-  const f = frameOf(time, e.id || 0, DN) % DN, view = isViewSheet(rf.ps), key = sf.cv, slot = ((lv - 1) * 2 + (view ? 1 : 0)) * DN + f;
-  let per = DUSTS.get(key); if (!per) { per = []; DUSTS.set(key, per); }
-  let s = per[slot];
-  if (!s && dustN < 2) {
-    dustN++; s = per[slot] = dustBake(m, f, view, lv, rf.pf | 0, /walk/i.test(rf.ps || "")); dustBytes += s.cv.width * s.cv.height * 4;
-    while (dustBytes > DUST_BUDGET && DUSTS.size > 1) {         // over the memory cap: drop the oldest figure frame's dust
-      const [k0, v0] = DUSTS.entries().next().value; if (k0 === key) break;
-      for (const q of v0) if (q) dustBytes -= q.cv.width * q.cv.height * 4;
-      DUSTS.delete(k0);
-    }
+  const s = pick(DUSTS, e, time, Math.max(1, Math.min(3, lv)));
+  if (s) wear(ctx, s, e, feet);                                 // (a figure with no frame to read: no dust)
+};
+// Every body mark handed back, for a new level: they hang on the last level's foes. (Not for a retried wave or level: the same foes
+// would only have to be read and baked again.)
+export const dropStatus = () => {
+  for (const sh of [BURNS, MISTS, DUSTS]) {
+    const last = [...sh.last.values()]; sh.last.clear();
+    for (const key of [...sh.sets.keys()]) dropSet(sh, key);
+    for (const s of last) release(s.cv);
+    sh.bytes = 0; sh.every = 1; sh.pressed = false; sh.short = 0;
   }
-  if (!s) return;
-  const X = Math.round(e.x * PX) / PX, Y = Math.round(feet * PX) / PX, flip = e.face < 0 && !view;
-  ctx.save(); ctx.translate(X, Y); if (flip) ctx.scale(-1, 1);
-  ctx.drawImage(s.cv, -s.ax / PX, -s.ay / PX, s.cv.width / PX, s.cv.height / PX);
-  ctx.restore();
+  MASKS = new WeakMap();
 };
 export const statusMist = (ctx, e, time, feet, hr, hwWorld) => stampAt(ctx, mistSprite(bucketHW(hwWorld || e.size), bucketT(hr), frameOf(time, e.id || 0, 6)), e.x, feet);
 export const statusStun = (ctx, e, time, feet, hr) => {

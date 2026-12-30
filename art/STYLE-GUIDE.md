@@ -914,8 +914,8 @@ actions.js `buildableAt`).
   (mapVeil.js): soft, lobed, dithered fronts that melt together (never a round blot or a splash of their own), a pale damp tint
   in the chapter's pigment first, the ink showing through until it dries.
 - **The crown's colours:** royal blue #132346 #1f396b #26447e #2f549b #3f6abb with gold, the crown as the charge.
-- **Over it** (CampaignMap.jsx, an SVG in map units): the walked road in gold (a boat's leg in dots), flags, shields, stars,
-  ribbons. A new chapter's ribbon goes in `BANNER_AT`, over sea, clear of the top right corner (the buttons).
+- **Over it** (mapMarks.js, a canvas the size of the window): the walked road in gold (a boat's leg in dots), flags, shields, stars,
+  ribbons, each from a picture baked once. Never an animated SVG or DOM element: one repaints the whole layer at every step. A new chapter's ribbon goes in `BANNER_AT`, over sea, clear of the top right corner (the buttons).
 
 ## The title screen (`src/ui/titleArt.js`)
 
@@ -1158,6 +1158,12 @@ ground), not chunky icons (owner: the bold C's were "pretty far off").
   a per-frame pixel pass. Foam is near-white and 2-3 art pixels: it is what the eye catches.
 - Glints sit on the sun's side and stop at pale gold (orange glints read as embers).
 
+- The rules a new painter must follow (steps, cut sprites, who hands back what, what is made ready ahead) are in `CODE-RULES.md`, "Drawing".
+- Where a few painters live since December 2026: the Rimewater's snow is ONE function, `snowField` (scenery-rime.js), used by the board
+  (`rimeTurf`) and by the land past it (apron.js); the castle's flags and birds are stamped from baked waves (castle.js `liveStamp`, `waveKey`);
+  the Hollowfen's sculpts take their light from `decorSun()`; world.js `paintToneMap(cover)` skips ground that something covers; the Rime and
+  Iron gates paint themselves at a fixed place and are in `NO_CAST`; the map's compass rose is painted by the map's worker.
+
 ## The time of day: one sun, but not always the same one (2026-11-22)
 
 "One sun" still holds on every board, but a level now picks WHERE it stands (`src/data/sun.js`:
@@ -1171,7 +1177,7 @@ Rules for any new art:
   piece that must not turn (writing, a door on the road, a wheel in water) in `NO_MIRROR`
   (scenery-gwpix.js). A piece's cast shadow is its own silhouette, made for it (sceneryday.js): do not
   bake a long shadow into a sprite.
-- **A new cache of sprites must clear on `onDay`** (or key on `DAY.v`), or it keeps the last level's sun.
+- **A new cache of sprites must clear on `onBoard`** (data/sun.js: another sun or another board; a figure's on `onDay`), or it keeps the last level's sun. CODE-RULES.md, "Drawing", has the three owners.
 - **The hour is told by the world, never by a tinted screen:** shadow direction and length, a lit edge
   on the sunward side in `DAY.col`, lit ground that warms while shade cools. Stepped and dithered in
   art pixels, no smooth gradients.

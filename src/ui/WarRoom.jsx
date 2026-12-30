@@ -39,7 +39,7 @@ import {
   nextCost, isMaxed, modSummary,
 } from "../data/skills.js";
 import {
-  starsEarned, starsFree, buyRank, refundTower, bankedTowerXp, resetHeroTalents, heroRecord, TIER_XP,
+  loadProfile, starsEarned, starsFree, buyRank, refundTower, bankedTowerXp, resetHeroTalents, heroRecord, TIER_XP,
 } from "../data/profile.js";
 import { loadCastle, hallRank, towerUnlocked, unlockLevel } from "../data/campaign.js";
 import { CASTLE_WORKS, nextWork, worksValue } from "../data/castle.js";
@@ -80,11 +80,21 @@ export const warRoomCan = (profile, treasury) => castleCan(treasury) || towersCa
 const hallXp = (profile, kind) => Math.max(Math.floor(profile.towerXp?.[kind] || 0), bankedTowerXp(kind));
 const num = (n) => Math.floor(n).toLocaleString("en-US");
 
-// the slow gold rim on a tab with something to buy
-const GLOW_CSS = "@keyframes cgRimGlow{0%,100%{box-shadow:inset 0 0 0 2px #d8b34a,0 0 3px 1px rgba(240,210,122,.35)}50%{box-shadow:inset 0 0 0 2px #f0d27a,0 0 9px 3px rgba(240,210,122,.75)}}"
-  + "@keyframes cgRimGlowOn{0%,100%{box-shadow:inset 0 -3px 0 #e8e0c8,inset 0 0 0 2px #d8b34a,0 0 3px 1px rgba(240,210,122,.35)}50%{box-shadow:inset 0 -3px 0 #e8e0c8,inset 0 0 0 2px #f0d27a,0 0 9px 3px rgba(240,210,122,.75)}}";
-const GLOW = { animation: "cgRimGlow 2.2s ease-in-out infinite" };
-const GLOW_ON = { animation: "cgRimGlowOn 2.2s ease-in-out infinite" };
+// The slow gold rim on a tab with something to buy. A shadow that itself changes is painted again on every frame of
+// the screen, for as long as the room is open, so nothing here changes but how much of two still pictures shows (which
+// the phone's graphics chip does alone): the rim at its faintest gives way to the rim at its brightest and back. The
+// open tab's cream line stays over the gold in both.
+const GLOW_CSS = "@keyframes cgRimLo{0%,100%{opacity:1}50%{opacity:0}}@keyframes cgRimHi{0%,100%{opacity:0}50%{opacity:1}}";
+const LINE = "inset 0 -3px 0 #e8e0c8", RIM_LO = "inset 0 0 0 2px #d8b34a", RIM_HI = "inset 0 0 0 2px #f0d27a";
+// (the same box as the button, border and all, so the light falls outside its ink edge)
+const rim = (name, boxShadow) => ({
+  position: "absolute", inset: -2, border: "2px solid transparent", pointerEvents: "none",
+  boxShadow, animation: `${name} 2.2s ease-in-out infinite`, willChange: "opacity",
+});
+const GLOW_LO = rim("cgRimLo", "0 0 3px 1px rgba(240,210,122,.35)");
+const GLOW_HI = rim("cgRimHi", `${RIM_HI}, 0 0 9px 3px rgba(240,210,122,.75)`);
+const GLOW_HI_ON = rim("cgRimHi", `${LINE}, ${RIM_HI}, 0 0 9px 3px rgba(240,210,122,.75)`);
+const GLOW = { boxShadow: RIM_LO }, GLOW_ON = { boxShadow: `${LINE}, ${RIM_LO}` };   // the button under it
 
 // The glow is a NOTIFICATION (owner, 2026-11-26): a tab looked at and left (another tab, or the room
 // closed) goes quiet, and lights again only once there is MORE of its money than when it was last
@@ -279,7 +289,9 @@ export default function WarRoom({ profile, setProfile, progress, treasury = 0, o
 
   // two taps to spend: the first arms the node, the second buys
   const arm = useArm();
-  const buy = (n) => arm.tap(`sk:${kind}:${n.id}`, () => setProfile({ ...buyRank(profile, kind, n) }));
+  // (both spend from the profile as STORED: this page's copy may be older than what another tab, or the battle, has
+  // banked since, and writing it back whole would take that away)
+  const buy = (n) => arm.tap(`sk:${kind}:${n.id}`, () => setProfile({ ...buyRank(loadProfile(), kind, n) }));
   const node = (n) => (
     <SkillNode key={n.id} n={n} owned={owned} free={free} tree={tree} onBuy={buy} z={z}
       armId={`sk:${kind}:${n.id}`} armed={arm.is(`sk:${kind}:${n.id}`)} />
@@ -309,7 +321,7 @@ export default function WarRoom({ profile, setProfile, progress, treasury = 0, o
   const refundArmed = arm.is(refundId);
   const doRefund = () => {
     if (tab === "castle") onRefundAll?.();
-    else if (tab === "towers") setProfile({ ...refundTower(profile, kind) });
+    else if (tab === "towers") setProfile({ ...refundTower(loadProfile(), kind) });
     else setProfile({ ...resetHeroTalents(hero) });
   };
   const refund = (
@@ -342,9 +354,11 @@ export default function WarRoom({ profile, setProfile, progress, treasury = 0, o
         <button key={id} onClick={() => { if (id !== tab) leave(tab); setTab(id); setHelp(false); arm.clear(); }} aria-pressed={tab === id}
           title={glows[id] ? "Something here can be bought" : undefined}
           style={{
-            ...btn, flex: upright ? 1 : "0 0 auto", width: upright ? "auto" : tabW, textAlign: "center", fontSize: phone ? 11 : 12, letterSpacing: 1,
+            // (every tab a layer of its own, in turn, so each still covers the light of the one before it)
+            ...btn, position: "relative", zIndex: 0, flex: upright ? 1 : "0 0 auto", width: upright ? "auto" : tabW, textAlign: "center", fontSize: phone ? 11 : 12, letterSpacing: 1,
             padding: phone ? "6px 8px" : "8px 14px", minHeight: 40, ...(tab === id ? PICKED : {}), ...(glows[id] ? (tab === id ? GLOW_ON : GLOW) : {}),
           }}>
+          {glows[id] && <><span aria-hidden="true" style={GLOW_LO} /><span aria-hidden="true" style={tab === id ? GLOW_HI_ON : GLOW_HI} /></>}
           {label}
         </button>
       ))}
@@ -442,9 +456,10 @@ export default function WarRoom({ profile, setProfile, progress, treasury = 0, o
   );
 
   // the body never scrolls: whatever does not fit is shrunk, whole, to fit
+  // (one string of what it hangs on: the layouts name a different number of things, and an effect's list may not change length)
   const fitted = (child, deps) => (
     <div style={{ flex: 1, minWidth: 0, minHeight: 0, position: "relative" }}>
-      <Fit min={0.5} align={top ? "top" : "center"} deps={deps}>{child}</Fit>
+      <Fit min={0.5} align={top ? "top" : "center"} deps={[deps.join("|")]}>{child}</Fit>
     </div>
   );
 
@@ -476,7 +491,7 @@ export default function WarRoom({ profile, setProfile, progress, treasury = 0, o
           <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: phone ? 8 : 14, flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: phone ? 8 : 14, minWidth: 0 }}>{backBtn}{heading}</div>
             {tabs}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: phone ? 8 : 14, minWidth: 0 }}>{purse}{refund}</div>
+            <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: phone ? 8 : 14, minWidth: 0 }}>{purse}{refund}</div>
           </div>
         )}
 

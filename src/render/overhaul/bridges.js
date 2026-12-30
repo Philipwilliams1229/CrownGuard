@@ -14,13 +14,13 @@
 // so today's bridge cast is off (OVH.flags.bridgeCast = false); bridgeShadowExtras() is [] for that.
 // ovhBridgePiers(): every foot standing in the water, for the water's painter (as bridge.js bridgePiers).
 //
-// Cost: three spans bake ~0.6 MB (a fresh bake on each sun: onDay drops them); a frame blits ~3
+// Cost: three spans bake ~0.6 MB (a fresh bake on each sun: onBoard drops them); a frame blits ~3
 // canvases a span plus a few pixels for wakes, flames, banners and falls.
 
 import { register, OVH } from "./index.js";
 import { BRIDGES, RIVERS, riverPast } from "../../data/terrain.js";
 import { REALM } from "../../data/maps.js";
-import { DAY, onDay } from "../../data/sun.js";
+import { DAY, onBoard } from "../../data/sun.js";
 import { lampsOn, noteLamp } from "../nightlight.js";
 import { prefs } from "../../data/prefs.js";
 import { planSpan, bakeSpan, LAMP } from "./bridge-bake.js";
@@ -47,8 +47,10 @@ const labKinds = () => {
 };
 
 // ---- the plan: one per realm load (BRIDGES is rebuilt by regenTerrain on every select) -------------
-let PLAN = null, PLAN_KEY = null;
+let PLAN = null, PLAN_KEY = null, PLAN_OF = null;
 const plans = () => {
+  if (PLAN && PLAN_OF === BRIDGES) return PLAN;
+  PLAN_OF = BRIDGES;
   const key = BRIDGES.length ? `${REALM.id}|${BRIDGES.map((b) => `${b.x},${b.y},${b.a},${b.d0},${b.d1}`).join(";")}` : REALM && REALM.id;
   if (PLAN && PLAN_KEY === key) return PLAN;
   PLAN_KEY = key;
@@ -60,19 +62,20 @@ const plans = () => {
     const kind = ovr[i] || set[i] || (!rv ? "flat" : up ? "farm" : rv.w >= 24 ? "toll" : "flat");
     return planSpan(b, kind);
   });
-  SPR.clear();
+  releaseDeep(SPR); SPR.clear();
   return PLAN;
 };
 
 // ---- the bakes, one per span and sun ---------------------------------------------------------------
 const SPR = new Map();
-onDay(() => { releaseDeep(SPR); SPR.clear(); });
+onBoard(() => { releaseDeep(SPR); SPR.clear(); });
 const spriteOf = (pl, k) => {
   const key = `${PLAN_KEY}|${k}|${DAY.id}`;
   let s = SPR.get(key);
   if (!s) { s = bakeSpan(pl); SPR.set(key, s); }
   return s;
 };
+register("bridgesReady", function* () { for (const [k, pl] of plans().entries()) { yield; spriteOf(pl, k); } });
 export const bridgeMB = () => { let n = 0; for (const s of SPR.values()) n += s.bytes; return n / 1048576; };
 
 let NOW = 0;

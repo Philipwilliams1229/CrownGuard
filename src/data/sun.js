@@ -41,7 +41,27 @@ export const setDay = (id) => {
   if (p === DAY.id) return;
   Object.assign(DAY, SUN_POS[p], { id: p, on: p !== "noon" });
   DAY.v++;
-  for (const fn of LISTEN) { try { fn(DAY); } catch (e) { console.error("onDay", e); } }
+  tell(LISTEN);
+};
+// onBoard: for what is baked for ONE board (its trees, rocks, bridges, places, the forms of the halls built on it): cleared
+// by a new sun as onDay's is, and by another board under the same sun, or a session piles board on board (the Hollowfen is
+// all noon). Whichever of the two is set first at a level's start (startLevel the board, Free Play the sun) clears before
+// the other is known, so a clearer only drops, never bakes, and may run twice. The figures stay on onDay: a level's start
+// drops them by itself (render/rigs.js dropFigures), and so it does the effects every level shares (render/release.js).
+const BOARD = [];
+export const onBoard = (fn) => { LISTEN.push(fn); BOARD.push(fn); };
+let PLACE = null;
+// (data/maps.js selectRealm; the same board again, a level started over, keeps its pictures)
+export const setPlace = (id) => { if (id === PLACE) return; PLACE = id; tell(BOARD); };
+const tell = (list) => { for (const fn of list) { try { fn(DAY); } catch (e) { console.error("onDay", e); } } };
+// Pictures that belong to no level (the title's crowd, the menus' portraits) are made under the noon sun whatever
+// sun the last level left behind: fn() runs with DAY at noon, and nobody is told, since the level's own bakes stay
+// good. DAY.aside marks it, so a cache that is only cleared by a new sun (pix/bake.js) keeps the two apart.
+export const atNoon = (fn) => {
+  if (!DAY.on) return fn();
+  const was = { ...DAY };
+  Object.assign(DAY, SUN_POS.noon, { id: "noon", on: false, aside: true });
+  try { return fn(); } finally { Object.assign(DAY, was, { aside: false }); }
 };
 // the sun in a SPRITE's own space, for the sculptor: null at noon (the sculptor's own default).
 // mirrored: the sprite will be drawn mirrored on the board (bake it with the light on the other side)

@@ -8,6 +8,7 @@
 //     deckLift, drawnSpans), registered in their modules; waterKey here
 // Every function is a no-op on any board but its own (each checks REALM / the set itself).
 import { register } from "../index.js";
+import { steps } from "../../steps.js";
 import * as T from "./trees.js";
 import * as C from "./crags.js";
 import * as P from "./places.js";
@@ -17,6 +18,7 @@ import * as WK from "./places-work.js";
 
 const I = "iron";
 const each = (...fns) => (...a) => { for (const f of fns) if (f) f(...a); };
+const eachStep = (...fns) => function* (...a) { for (const f of fns) if (f) { yield* steps(f(...a)); yield; } };   // (a BAKE slot: ../../steps.js)
 const crag = (d) => C.ownsCrag(d);
 const tree = (d) => T.ownsTree(d);
 const place = (d) => !!(P.ownsPlace && P.ownsPlace(d)) || !!WK.ownsWork(d);
@@ -25,8 +27,8 @@ register("owns", (d) => crag(d) || tree(d) || place(d), I);
 register("drawDecor", (ctx, d, t) => (crag(d) ? C.drawCrag(ctx, d, t) : tree(d) ? T.drawTreeDecor(ctx, d, t) : undefined), I);   // a place's decor piece is drawn by the place itself
 register("shadowItem", (d) => (crag(d) ? C.cragShadowItem(d) : tree(d) ? T.treeShadowItem(d) : null), I);   // a place casts through shadowExtras
 register("shadowExtras", () => [...(T.treeShadowExtras() || []), ...(P.placeShadowExtras() || []), ...(WK.workShadowExtras() || [])], I);
-register("ground", each(C.cragGround), I);
-register("groundMarks", each(C.cragGroundMarks, T.treeGroundMarks, P.placeGroundMarks, WK.workGroundMarks), I);   // cragGroundMarks paints the road too
+register("ground", eachStep(C.cragGround), I);
+register("groundMarks", eachStep(C.cragGroundMarks, T.treeGroundMarks, P.placeGroundMarks, WK.workGroundMarks), I);   // cragGroundMarks paints the road too
 register("frame", each(T.treeFrame), I);
 register("drawables", each(T.treeDrawables, P.placeDrawables, WK.workDrawables), I);
 register("key", () => [WTR.waterKey(), C.cragKey(), T.treeKey(), P.placeKey(), WK.workKey()].filter(Boolean).join("."), I);
@@ -37,6 +39,7 @@ register("stormFoot", S.stormStrikeFoot, I);
 register("stormFlash", S.stormFlash, I);
 register("stormGround", S.stormGround, I);
 register("stormWetRoad", S.stormWetRoad, I);
+register("stormWetJobs", S.stormWetJobs, I);
 register("stunSparks", S.stunSparks, I);
 register("unitSparks", S.unitSparks, I);
 register("stormNoteHall", S.stormNoteHall, I);

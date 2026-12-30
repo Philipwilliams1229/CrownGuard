@@ -1,6 +1,6 @@
 // ============ NIGHT LIGHT: lamps and torches as LIGHT, not a disc ============
-// The reusable piece for the Blood Moon and the night maps to come. A leaf module (no
-// imports), so a hall file, draw.js or any night painter may call it.
+// The reusable piece for the Blood Moon and the night maps to come. A leaf module (it imports
+// release.js only), so a hall file, draw.js or any night painter may call it.
 //
 //   nightTick(time)                       the night painter calls it every frame it paints
 //   nightOn(time)                         true while a night painter is running (callers gate on it)
@@ -18,6 +18,7 @@
 // halls.js notes each hall's torch lights; the lamps of a frame are those noted during it
 // (the pools run first in the NEXT frame, from the list kept: one frame late, never seen).
 
+import { release, shared, asked } from "./release.js";
 const PX = 2;                               // art pixels to a board unit
 let STAMP = -1e9;
 export const nightTick = (time) => { STAMP = time; };
@@ -37,6 +38,8 @@ export const noteLamp = (x, y, r, col, k, ground = 10, cool = false) => { if (CU
 // called once a frame by the night painter after the bloom: this frame's lamps become the pools' list
 export const swapLamps = () => { PREV = CUR; CUR = []; };
 export const clearLamps = () => { CUR = []; PREV = []; };
+// a new battle's clock starts from 0: the last one's stamps and lamps must not come alive in it (weatherfx.js resetSky)
+export const resetNight = () => { STAMP = FOG_STAMP = -1e9; clearLamps(); };
 
 // 4x4 ordered-dither thresholds, 0..1
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
@@ -49,12 +52,12 @@ const ramp = (col, cool) => {
   return [mix(c, [255, 250, 225], 0.55), mix(c, [255, 255, 255], 0.12), c, cool ? mix(c, [16, 12, 40], 0.5) : mix(c, [150, 40, 20], 0.55)];
 };
 
-const SPR = new Map();
+const SPR = shared(new Map());
 // kind "ground": a flat pool (rx wide, 0.55 x that tall); "bloom": a round glow
 const sprite = (rx, col, kind, cool = false) => {
   const key = `${kind}|${rx}|${col}|${cool ? 1 : 0}`;
   let s = SPR.get(key);
-  if (s) return s;
+  if (s) return asked(s);
   const ry = kind === "ground" ? Math.max(2, Math.round(rx * 0.55)) : rx;
   const w = Math.ceil(rx * 2 * PX) + 2, h = Math.ceil(ry * 2 * PX) + 2;
   const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
@@ -74,8 +77,8 @@ const sprite = (rx, col, kind, cool = false) => {
   c.putImageData(img, 0, 0);
   s = { cv, w, h };
   SPR.set(key, s);
-  if (SPR.size > 120) SPR.delete(SPR.keys().next().value);
-  return s;
+  if (SPR.size > 120) { const [k0, s0] = SPR.entries().next().value; SPR.delete(k0); release(s0.cv); }
+  return asked(s);
 };
 const bucket = (r) => Math.max(4, Math.round(r / 2) * 2);
 const FLICK = [1, 0.84, 0.94, 0.78, 1, 0.9, 0.74, 0.96];

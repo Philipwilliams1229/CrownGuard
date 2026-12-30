@@ -14,7 +14,12 @@ export const AMBER = "#a0700a", AMBER_DEEP = "#5e3e04";                       //
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export const bay = (x, y) => (BAYER[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 export const h2 = (a, b, s = 0) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(s | 0, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
-const dot = (c, x, y, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), 1, 1); };
+// (`BOX`: where dot has painted since a caller last emptied it, storm.js sparksFor: the sparks' canvas is cut to it)
+export const BOX = [0, 0, 0, 0];
+const dot = (c, x, y, col) => {
+  x = Math.round(x); y = Math.round(y); if (x < BOX[0]) BOX[0] = x; if (y < BOX[1]) BOX[1] = y; if (x > BOX[2]) BOX[2] = x; if (y > BOX[3]) BOX[3] = y;
+  c.fillStyle = col; c.fillRect(x, y, 1, 1);
+};
 
 // ---- the outline ring and the face of a silhouette ----------------------------------------------------------------
 // mask: Uint8Array MW x MH (1 = body); b: the body's box. cut > 0: a hall (thin rows below its base dropped, no sparks on

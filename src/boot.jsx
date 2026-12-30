@@ -2,10 +2,14 @@ import { Component } from "react";
 import { createRoot } from "react-dom/client";
 import CrownguardGame from "./CrownguardGame.jsx";
 import TurnDevice from "./ui/TurnDevice.jsx";
+import Muster, { hallsFor } from "./ui/Muster.jsx";
 import { guardViewport } from "./ui/viewportGuard.js";
 import { startCrashLog, noteCrash } from "./native/crashlog.js";
 import { syncOffline } from "./native/offline.js";
-import { loadHalls } from "./render/pix/newhalls/index.js";
+import { loadHalls, hallsHere, HALL_URLS } from "./render/pix/newhalls/index.js";
+import { loadPack, packsFor, tidyPacks, ALL_PACKS } from "./render/pix/sheetpacks.js";
+import { loadProgress, currentLevel, levelById } from "./data/campaign.js";
+import { loadCheckpoint } from "./data/checkpoint.js";
 
 // Mount the game into the <div id="root"> in index.html (main.jsx imports
 // this once the iOS app's save copy is back in place). The
@@ -33,7 +37,19 @@ class Shield extends Component {
   }
 }
 
-const start = () => createRoot(document.getElementById("root")).render(<><Shield><CrownguardGame /></Shield><TurnDevice /></>);
-// the new towers' picture sheets (render/pix/newhalls/) load first (never more than 3 s of waiting: a
-// hall whose sheet is late keeps its old look until it is in)
-Promise.race([loadHalls(), new Promise((ok) => setTimeout(ok, 3000))]).then(start, start);
+const start = () => { try { createRoot(document.getElementById("root")).render(<><Shield><CrownguardGame /></Shield><TurnDevice /><Muster /></>); } catch (err) { noteCrash("boot", err); window.__cgBootFailed?.(); } };
+// (the dev server and a VITE_REPRO build have it all in first: scripts start a level through window.__cg and look at it at once)
+if (import.meta.env.DEV || import.meta.env.VITE_REPRO) Promise.all([loadHalls(), ...ALL_PACKS.map(loadPack)]).then(start);
+else start();
+
+// The title waits for no picture: the frames its own people and the menus' portraits need are in the game's code. The
+// armies' and the towers' (render/pix/sheetpacks.js, newhalls/) come in behind it: first all that CONTINUE leads to, then the
+// other armies one at a time (a file is a few milliseconds to unpack, and nothing on screen is touched by its landing). A
+// battle tapped before its own are in waits for them (ui/Muster.jsx), so nothing here needs to have worked.
+(async () => {
+  const army = (levelById(loadCheckpoint()?.levelId) || currentLevel(loadProgress())).chapter.faction;
+  const all = await Promise.all([...packsFor(army).map(loadPack), loadHalls(hallsFor(army))]);
+  await loadHalls();
+  for (const p of ALL_PACKS) all.push(await loadPack(p));
+  if (!all.includes(false) && hallsHere()) tidyPacks(HALL_URLS);
+})().catch(() => { /* asked again at the next battle */ });

@@ -19,6 +19,7 @@ import { PAINTERS } from "../src/render/weatherfx.js";
 import { noteLamp } from "../src/render/nightlight.js";
 import { MOON_KEY } from "../src/render/bloodmoon.js";
 import { bakeWater } from "../src/render/water.js";
+import { finish } from "../src/render/steps.js";
 import { LIGHTS } from "../src/render/pix/pixrigs.js";
 import { TOTAL_LEN, posAt } from "../src/engine/path.js";
 
@@ -127,7 +128,7 @@ let WATER = null;
 const bakeWaterSheets = () => {
   const w = W * RES, h = H * RES;
   const m = document.createElement("canvas"); m.width = w; m.height = h;
-  const mc = m.getContext("2d"); mc.scale(RES, RES); bakeWater(mc);
+  const mc = m.getContext("2d"); mc.scale(RES, RES); finish(bakeWater(mc));
   const md = mc.getImageData(0, 0, w, h).data;
   const mk = (base, spark, ba, bayerDens) => {
     const cv = document.createElement("canvas"); cv.width = w; cv.height = h;

@@ -11,8 +11,11 @@
 //   - the night (the caller's shade), the lamps and the moon's red come in after.
 // Concept and clip: sunset-concepts.html (option C), sunset-anim.html.
 import { W, H } from "../data/constants.js";
+import { boxOf, boxPad, cutPixels } from "./trim.js";
 import { VIEW, isBoardView } from "./view.js";
 import { LOD } from "./lod.js";
+import { releaseDeep } from "./release.js";
+import { onBoard } from "../data/sun.js";
 
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -33,6 +36,7 @@ export const SUN_RIM = 1.8;      // k > 1: past 1 the OUTER LINE alone is stampe
 // ---- the long shadows: baked per length and width, art-pixel stepped, dithered at the tip ----
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const SHS = new Map();
+onBoard(() => { releaseDeep(SHS); SHS.clear(); });   // (cut along the level's own fall)
 const DIR = [0.93, 0.37];          // down-right, away from a sun low at the left (the blood moon's sunset)
 export const SUN_DIR = DIR;
 const BM_RGB = [22, 10, 26];       // the sunset's shadow colour
@@ -108,7 +112,7 @@ export const drawLongShadows = (ctx, g, len, a, o = null) => {
 // each hall's OWN silhouette as its shadow, sheared along the ground from its base line (the anchor
 // row: rows below it are the base's near face and cast nothing), and the hall stamps a burning amber
 // line on its sunward edge (hallRim). Both baked once per hall form and facing.
-export const SUN = { t: -1, amber: 0, len: 1, shadow: 0, list: [], P: null, day: -1 };
+export const SUN = { t: -1, amber: 0, len: 1, shadow: 0, list: [], P: null, day: -1, board: null, due: null };   // board: the board's own context while it is being drawn, false between frames (draw.js); null: no board here (a lab)
 // bloodmoonGround (or any sunset painter) arms it for this frame
 export const sunFrame = (time, c) => { SUN.t = time; SUN.amber = c.amber; SUN.len = c.len; SUN.shadow = c.shadow; SUN.P = null; SUN.day = -1; };
 // the time of day (render/dayshadows.js) arms it with its own sun P (see dayParams there): while that sun
@@ -117,16 +121,15 @@ export const sunFrame = (time, c) => { SUN.t = time; SUN.amber = c.amber; SUN.le
 export const dayFrame = (time, P, v) => { SUN.t = NaN; SUN.amber = P.rim; SUN.len = P.len; SUN.shadow = P.a; SUN.P = P; SUN.day = v; };
 const armed = (time) => SUN.t === time || (SUN.P && SUN.P.live(SUN.day));
 export const sunOn = (time) => SUN.t === time;
-export const noteHall = (H, x, y, dir, time, a = 1) => { if (armed(time) && SUN.list.length < 80) SUN.list.push({ H, x, y, dir, a }); };
+// (a hall painted on another canvas, to be measured, cut up, frozen over or shown in a menu, stands nowhere: it throws no shadow)
+export const noteHall = (H, x, y, dir, time, a = 1, ctx = null) => { if (ctx && SUN.board !== null && ctx !== SUN.board) return; if (armed(time) && SUN.list.length < 80) SUN.list.push({ H, x, y, dir, a }); };
 
-const HSIL = new WeakMap();
 const opaqueOf = (cv) => { const c = cv.getContext("2d"), d = c.getImageData(0, 0, cv.width, cv.height).data, n = cv.width * cv.height, o = new Uint8Array(n); for (let k = 0; k < n; k++) o[k] = d[k * 4 + 3] > 40 ? 1 : 0; return o; };
 // P: the time of day's sun (null: the blood moon's sunset, low in the west, amber, shadows down-right).
 // P.side: the sun's side on the board; P.F: the fall as seen in the WEST-sun frame (an eastern sun's shadow is
 // baked as its mirror image and laid mirrored, so the owner-approved rule for a shadow falling right is kept)
 const bakeHallSun = (H, dir, P = null) => {
-  let per = HSIL.get(H);
-  if (!per) HSIL.set(H, (per = {}));
+  const per = (H.sun ||= {});   // (kept on the hall's record, so pix/halls.js hands them back with it)
   const pk = dir + "|" + SHADOW_TUNE.v + (P ? "|" + P.key : "");
   if (per[pk]) return per[pk];
   const w = H.back.width, h = H.back.height, B = H.box;
@@ -134,9 +137,9 @@ const bakeHallSun = (H, dir, P = null) => {
   const op = (i, j) => i >= 0 && j >= 0 && i < w && j < h && (ob[j * w + i] || of[j * w + i]);
   const sx = (P ? P.side : -1) * (dir < 0 ? -1 : 1);   // the step TOWARD the sun in the canvas (a mirrored hall is baked flipped)
   const FD = P ? P.F : DIR, SRGB = P ? P.rgb : BM_RGB;
-  const mk = () => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const c = cv.getContext("2d"); return { cv, c, img: c.createImageData(w, h) }; };
+  const mk = () => new Uint8ClampedArray(w * h * 4);
   const back = mk(), front = mk(), sil = mk();
-  const put = (L, k, rgb, a) => { const d = L.img.data; if (d[k * 4 + 3] >= a) return; d[k * 4] = rgb[0]; d[k * 4 + 1] = rgb[1]; d[k * 4 + 2] = rgb[2]; d[k * 4 + 3] = a; };
+  const put = (d, k, rgb, a) => { if (d[k * 4 + 3] >= a) return; d[k * 4] = rgb[0]; d[k * 4 + 1] = rgb[1]; d[k * 4 + 2] = rgb[2]; d[k * 4 + 3] = a; };
   const LINE = P ? P.line : [255, 168, 70], SOFT = P ? P.soft : [255, 140, 46];
   let top = h;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (op(i, j)) { top = Math.min(top, j); break; }
@@ -204,7 +207,7 @@ const bakeHallSun = (H, dir, P = null) => {
   // the shadow: the silhouette above the base row, its rows narrowed to k0 of their width at the foot and
   // flaring to full width over the first 16 units up (so it leaves the base inside its outline), stepped
   // by height (a dither stretched into stripes under the shear)
-  { const d = sil.img.data;
+  { const d = sil;
     for (let j = 0; j <= base; j++) {
       const hh = (base - j) / 2, f = k0 + (1 - k0) * Math.min(1, hh / (T.flare ?? 16)), t = (base - j) / tall;
       const a = t < 0.55 ? 160 : t < 0.75 ? 115 : t < 0.9 ? 75 : 40;
@@ -214,23 +217,27 @@ const bakeHallSun = (H, dir, P = null) => {
         const k = j * w + i; d[k * 4] = SRGB[0]; d[k * 4 + 1] = SRGB[1]; d[k * 4 + 2] = SRGB[2]; d[k * 4 + 3] = a;
       }
     } }
-  for (const L of [back, front, sil]) L.c.putImageData(L.img, 0, 0);
+  const pic = (d) => { const b = boxOf(d, w, h); return b && cutPixels(d, w, h, boxPad(b, w, h)); };   // ({ cv, x, y }: the part drawn, or null)
   // the width across the light: the base's widest row (half-width rx) lands on the footing ellipse's two
   // tangent points for this light (where its outline turns away from the sun), so the shadow leaves the
   // base cleanly instead of jutting past its front (owner: "it juts out at the bottom")
-  return (per[pk] = { back: back.cv, front: front.cv, sil: sil.cv, base, M, col });
+  // (the shadow whole: it is laid sheared, and a cut one's pixels fall a hair off where they did)
+  return (per[pk] = { back: pic(back), front: pic(front), sil: cutPixels(sil, w, h, [0, 0, w - 1, h - 1]).cv, base, M, col });
 };
-const layBox = (ctx, cv, H, x, y, dir) => {
-  const B = H.box;
-  if (dir >= 0) { ctx.drawImage(cv, x - B.ox / 2, y - B.oy / 2, B.w / 2, B.h / 2); return; }
-  ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(cv, -B.ox / 2, -B.oy / 2, B.w / 2, B.h / 2); ctx.restore();
+const layBox = (ctx, s, H, x, y, dir) => {
+  const cv = s.cv, ox = (H.box.ox - s.x) / 2, oy = (H.box.oy - s.y) / 2, w = cv.width / 2, h = cv.height / 2;
+  if (dir >= 0) { ctx.drawImage(cv, x - ox, y - oy, w, h); return; }
+  ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(cv, -ox, -oy, w, h); ctx.restore();
 };
+// (SUN.due, warm.js: the sun sets in a wave or less, and every hall's edge and shadow is made ready as it is seen; all in one frame they took 50 ms)
+export const hallDusk = (H, dir) => { bakeHallSun(H, dir); };
 // pix/halls.js, right after the building (side "back") and its front piece (side "front")
 export const hallRim = (ctx, H, x, y, dir, side, time) => {
-  if (!armed(time) || SUN.amber < 0.02) return;
-  const s = bakeHallSun(H, dir < 0 ? -1 : 1, SUN.P), pa = ctx.globalAlpha;
+  if (!armed(time) || SUN.amber < 0.02) { if (SUN.due && ctx === SUN.board) SUN.due(H, dir < 0 ? -1 : 1); return; }   // (on the board only: a menu's portrait sees no sunset)
+  const s = bakeHallSun(H, dir < 0 ? -1 : 1, SUN.P)[side], pa = ctx.globalAlpha;
+  if (!s) return;
   ctx.globalAlpha = pa * Math.min(1, SUN.amber * 1.15);
-  layBox(ctx, s[side], H, x, y, dir);
+  layBox(ctx, s, H, x, y, dir);
   ctx.globalAlpha = pa;
 };
 // the ground pass: last frame's halls, each its own shape, sheared down-right from its base line

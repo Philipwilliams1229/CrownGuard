@@ -11,7 +11,7 @@
 //                  picture, tap one to read its tale (no damage numbers).
 // These are only the pictures; the game component owns every action.
 
-import { useRef, useState, useLayoutEffect, useEffect } from "react";
+import { memo, useRef, useState, useLayoutEffect, useEffect } from "react";
 import useTap from "./useTap.js";
 import { coverExamples, coverSays } from "./coverOrders.js";
 import TowerPortrait from "./TowerPortrait.jsx";
@@ -39,13 +39,13 @@ export function TowerBanner({ kind, name, branch, rank4, pips, rows, preview, ki
       <span style={{ position: "absolute", right: 2, top: 22, width: 56, height: 56, pointerEvents: "none", zIndex: 3 }}>
         <span style={{ pointerEvents: "auto" }}>{infoNode}</span>
       </span>
-      <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: compact ? 6 : 9 }}>
         <span className="cg-well" style={{ width: well, height: well, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <TowerPortrait kind={kind} branch={branch} rank4={rank4} size={well - 4} />
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="cg-display" style={{ fontWeight: 700, color: "var(--gold-lt)", fontSize: nameSize, lineHeight: 1.15, textShadow: "1px 1px 0 var(--ink)", ...(compact ? { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden", paddingRight: 14 } : { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }) }}>{name}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 5 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: compact ? 4 : 8, marginTop: 5 }}>
             <div className="cg-pips" title="three levels, a path, and a final ascension">
               {[1, 2, 3, 4, 5].map((i) => <span key={i} className={cls("cg-pip", i <= pips && "on", i > 3 && "big")} />)}
             </div>
@@ -210,8 +210,15 @@ export function treeNodes(def) {
   return { nodes, edges };
 }
 
-// The ⓘ layer's body: the tree, then the tale of the step being read.
-export function UpgradeTree({ kind, def, cur, picked, onPick, onGuide }) {
+// The ⓘ layer's body: the tree, then the tale of the step being read. The layer itself always stands in the menu, shut
+// (it slides), so its body is made only once the ⓘ is first pressed on this hall (`id`, `open`): its six portraits
+// would each cut a form's pictures for a hall that may never be read about. Then it stays, so it is there while the
+// layer slides away. (memo: its handlers may be old ones; they only set state, whichever render they came from.)
+const sameTree = (a, b) => a.id === b.id && a.open === b.open && a.kind === b.kind && a.picked === b.picked && nodeOf(a.cur) === nodeOf(b.cur);
+export const UpgradeTree = memo(function UpgradeTree({ id, open, kind, def, cur, picked, onPick, onGuide }) {
+  const seen = useRef(null);
+  if (open) seen.current = id;
+  if (seen.current !== id) return null;
   const { nodes, edges } = treeNodes(def);
   const curId = nodeOf(cur);
   const route = new Set(["l1"]);
@@ -258,4 +265,4 @@ export function UpgradeTree({ kind, def, cur, picked, onPick, onGuide }) {
       <button type="button" className="cg-btn cg-btn--slate" style={{ flexShrink: 0 }} onClick={onGuide}><BookIcon size={14} /> Open in Field Guide</button>
     </>
   );
-}
+}, sameTree);

@@ -20,7 +20,10 @@
 // what burns on screen is what the engine hits.
 
 import { breathMouth } from "./halls/wizard.js";
+import { cutPixels, boxOf, boxPad } from "./trim.js";
 import { PX, hash } from "./paint.js";
+import { release, releaseDeep, shared, asked } from "./release.js";
+import { onBoard } from "../data/sun.js";
 
 // ---- palette -------------------------------------------------------------
 const KC = {};
@@ -36,11 +39,7 @@ const sn = (v) => Math.round(v * PX) / PX;
 
 // ---- pixel canvas (as in fx.js) ------------------------------------------
 const grid = (w, h) => {
-  const cv = document.createElement("canvas");
-  cv.width = Math.max(1, Math.ceil(w)); cv.height = Math.max(1, Math.ceil(h));
-  const W = cv.width, H = cv.height;
-  const c = cv.getContext("2d", { willReadFrequently: true });
-  const img = c.createImageData(W, H), d = img.data;
+  const W = Math.max(1, Math.ceil(w)), H = Math.max(1, Math.ceil(h)), d = new Uint8ClampedArray(W * H * 4);
   const set = (x, y, k, a = 255) => {
     x = Math.floor(x); y = Math.floor(y);
     if (x < 0 || y < 0 || x >= W || y >= H) return;
@@ -48,15 +47,15 @@ const grid = (w, h) => {
     const i = (y * W + x) * 4;
     d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = a;
   };
-  const done = () => { c.putImageData(img, 0, 0); return cv; };
+  const done = () => cutPixels(d, W, H, [0, 0, W - 1, H - 1]).cv;   // (the whole of it; `trimmed` below keeps the drawn part)
   const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : d[(Math.floor(y) * W + Math.floor(x)) * 4 + 3]);
-  return { cv, W, H, set, done, d, at };
+  return { W, H, set, done, d, at };
 };
-const SPR = new Map();
+const SPR = shared(new Map());
 const memo = (key, make) => {
   let s = SPR.get(key);
   if (!s) { if (SPR.size > 1500) SPR.clear(); s = make(); SPR.set(key, s); }
-  return s;
+  return asked(s);
 };
 const put = (ctx, s, x, y) => {
   ctx.drawImage(s.cv, sn(x) - s.ax / PX, sn(y) - s.ay / PX, s.cv.width / PX, s.cv.height / PX);
@@ -124,6 +123,7 @@ const jper = (i, n) => ((i % n) + n) % n;
 const jcell = (a, b, n) => JH(jper(a, n), b);
 const JETS = new Map();
 let jetBytes = 0, jetBakes = 0, jetStamp = -1;
+onBoard(() => { releaseDeep(JETS); JETS.clear(); jetBytes = 0; });   // (another level: its Dragonbreath is not raised yet)
 export const breathStats = () => ({ sprites: JETS.size, mb: +(jetBytes / 1048576).toFixed(1) });
 
 // bake one jet: art pixels, origin at the hall's foot; M the mouth, ang the aim, L the reach (art px), i the frame
@@ -202,7 +202,8 @@ const bakeJet = (ang, i, ob, L, Mx, My) => {
     put1(x, y, k % 3 === 0 ? JET[0] : J_HOT, 1);
     if (k % 3 === 0) { put1(x + 1, y, JET[2], 0.8); put1(x, y + 1, JET[2], 0.8); } else if (qq > 0.5) put1(x, y + 1, JET[3], 0.7);
   }
-  return { cv: G.done(), ox, oy, bytes: G.W * G.H * 4 };
+  const j = cutPixels(G.d, G.W, G.H);                       // (at a slant the jet fills a third of its box)
+  return { cv: j.cv, ox: ox + j.x, oy: oy + j.y, bytes: j.cv.width * j.cv.height * 4 };
 };
 
 const jetKey = (as, i, ob, Lr, mx, my) => `${as}|${i}|${ob}|${Lr}|${mx}|${my}`;
@@ -225,7 +226,7 @@ export const drawBreath = (ctx, t, time) => {
     jetBakes++;
     s = bakeJet((aa / J_AIMS) * TAU, ii, ob / J_ONS, Lr * PX, mx, my);
     JETS.set(key, s); jetBytes += s.bytes;
-    for (const [k2, s2] of JETS) { if (jetBytes <= BREATH_BUDGET) break; JETS.delete(k2); jetBytes -= s2.bytes; }
+    for (const [k2, s2] of JETS) { if (jetBytes <= BREATH_BUDGET) break; JETS.delete(k2); jetBytes -= s2.bytes; release(s2.cv); }
     return s;
   };
   let s = make(as, i);
@@ -283,6 +284,7 @@ const ellA = (G, cx, cy, rx, ry, col, al, dens) => { for (let y = Math.floor(cy 
   const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry; if (nx * nx + ny * ny > 1 || bay(x, y) >= dens) continue; G.set(x, y, col, al * 255); } };
 
 // ---- the flame painters: pixels go into a Map (one rim per mass), then onto a grid ------------------------------------------
+const at2 = (x, y) => (y + 512) * 4096 + x + 512;                        // a pixel's key in those Maps: a number (as text they were half of a flame's bake)
 const SPD = 48;                                                          // rows the mottle rolls up per loop (3 a step)
 const mottle = (X, q, sd) => 0.55 * HF(per(X, 128), per(Math.floor(q / 4), SPD / 4) + sd * 31) + 0.45 * HF(per(X >> 1, 64) + 99, per(Math.floor((q + 1) / 3), SPD / 3) + sd * 17);
 const flameCol = (heat, m) => (heat > 0.82 && m > 0.5 ? BF[0] : heat > 0.62 ? BF[1] : heat > 0.44 ? BF[2] : heat > 0.26 ? BF[3] : BF[4]);
@@ -311,7 +313,7 @@ const patchMass = (out, rx, ry, Hh, W, n, t, sd, o) => {
       let a = 1;
       if (o.see != null && p > 0.6) { a = p > 0.82 ? o.see * 0.75 : o.see; if (p > 0.82 && bay(X, Y) > 0.6) continue; }
       if (o.body != null && j > 2) a = Math.min(a, p < 0.3 ? o.body : o.body * 0.85);
-      out.set(X + "," + Y, { x: X, y: Y, col, a });
+      out.set(at2(X, Y), { x: X, y: Y, col, a });
     }
   }
   const top = pk[0];                                                     // licks torn off the tallest lick's tip
@@ -319,8 +321,8 @@ const patchMass = (out, rx, ry, Hh, W, n, t, sd, o) => {
     const ph = (t * cyc * 2 + HF(k, sd + 50)) % 1; if (ph > 0.7) continue;
     const j = top.h * (0.8 + 0.1 * HF(k, sd + 51)) + ph * (top.h * 0.4 + 3), X = Math.round(rx + top.x + sway(Math.min(j, Hh)) * (1 + ph * 0.5) + (HF(k, sd + 52) - 0.5) * top.w * 1.6), Y = Math.round(ry - j);
     const a = o.see != null ? o.see : 1;
-    out.set(X + "," + Y, { x: X, y: Y, col: ph < 0.25 ? BF[1] : ph < 0.5 ? BF[2] : BF[3], a });
-    if (ph < 0.4) out.set(X + "," + (Y + 1), { x: X, y: Y + 1, col: BF[3], a });
+    out.set(at2(X, Y), { x: X, y: Y, col: ph < 0.25 ? BF[1] : ph < 0.5 ? BF[2] : BF[3], a });
+    if (ph < 0.4) out.set(at2(X, Y + 1), { x: X, y: Y + 1, col: BF[3], a });
   }
 };
 // one small tongue (the lava's): a flared root, a pointed tip leaning with a sway, ragged sides rolling up, licks off the tip
@@ -341,22 +343,22 @@ const tongue = (out, x0, y0, h, w, t, sd, o) => {
       let a = 1;
       if (o.see != null && p > 0.55) { a = p > 0.8 ? o.see * 0.75 : o.see; if (p > 0.8 && bay(X, Y) > 0.6) continue; }
       if (o.body != null && j > 2) a = Math.min(a, p < 0.3 ? o.body : o.body * 0.85);
-      out.set(X + "," + Y, { x: X, y: Y, col, a });
+      out.set(at2(X, Y), { x: X, y: Y, col, a });
     }
   }
   for (let k = 0; k < (o.licks ?? 3); k++) {
     const ph = (t * cyc * 2 + HF(k, sd + 50)) % 1; if (ph > 0.7) continue;
     const y = y0 - h * (0.72 + 0.12 * HF(k, sd + 51)) - ph * (h * 0.45 + 3), x = x0 + tipX(1) * (1 + ph * 0.6) + (HF(k, sd + 52) - 0.5) * w * 1.4;
     const X = Math.round(x), Y = Math.round(y), a = o.see != null ? o.see : 1;
-    out.set(X + "," + Y, { x: X, y: Y, col: ph < 0.25 ? BF[1] : ph < 0.5 ? BF[2] : BF[3], a });
-    if (ph < 0.4) out.set(X + "," + (Y + 1), { x: X, y: Y + 1, col: BF[3], a });
+    out.set(at2(X, Y), { x: X, y: Y, col: ph < 0.25 ? BF[1] : ph < 0.5 ? BF[2] : BF[3], a });
+    if (ph < 0.4) out.set(at2(X, Y + 1), { x: X, y: Y + 1, col: BF[3], a });
   }
 };
 // the rim on every open side of a mass (4-neighbours, fainter below), then the flame; stepped alphas
 const paintOut = (G, out, rimCol) => {
   const rim = new Map();
   for (const p of out.values()) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    const k = (p.x + dx) + "," + (p.y + dy); if (out.has(k)) continue;
+    const k = at2(p.x + dx, p.y + dy); if (out.has(k)) continue;
     const r = rim.get(k); if (!r || r.a < p.a) rim.set(k, { x: p.x + dx, y: p.y + dy, a: p.a * (dy === 1 ? 0.6 : 0.9) });
   }
   for (const r of rim.values()) G.set(r.x, r.y, K(rimCol || RIM), (rimCol ? Math.max(0.8, r.a) : Math.round(r.a * 10) / 10) * 255);
@@ -364,34 +366,58 @@ const paintOut = (G, out, rimCol) => {
 };
 // a grid trimmed to what it holds (the flame sprites are mostly empty air)
 const trimmed = (G, ax, ay) => {
-  const { d, W, H } = G; let x0 = W, y0 = H, x1 = -1, y1 = -1;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  if (x1 < 0) return { cv: null, ax: 0, ay: 0, empty: true };
-  const cv = G.done(), t = document.createElement("canvas"); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1;
-  t.getContext("2d").drawImage(cv, -x0, -y0);
-  return { cv: t, ax: ax - x0, ay: ay - y0, empty: false };
+  const box = boxOf(G.d, G.W, G.H);
+  if (!box) return { cv: null, ax: 0, ay: 0, empty: true };
+  const s = cutPixels(G.d, G.W, G.H, boxPad(box, G.W, G.H));
+  return { cv: s.cv, ax: ax - s.x, ay: ay - s.y, empty: false };
 };
 
 // ---- the burning ground ------------------------------------------------------------------------------------------------------
+// vn over one patch of ground, its lattice worked out once: (x, y) in x0..x1, y0..y1
+const vnOver = (x0, y0, x1, y1, s, sd) => {
+  const i0 = Math.floor(x0 / s), j0 = Math.floor(y0 / s), W = Math.floor(x1 / s) - i0 + 2, H = Math.floor(y1 / s) - j0 + 2, L = new Float64Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) L[j * W + i] = HF(i0 + i, j0 + j + sd);
+  return (x, y) => { const gx = x / s, gy = y / s, ix = Math.floor(gx), iy = Math.floor(gy), fx = smt(gx - ix), fy = smt(gy - iy), k = (iy - j0) * W + ix - i0;
+    const a = L[k], b = L[k + 1], c = L[k + W], d = L[k + W + 1]; return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
+};
+// a bed's still parts, for its eight steps: the scorched ring's pixels as they stand, and each heart pixel's depth and grit
+const BEDS = new Map();
+const bedOf = (rb, v) => {
+  const key = rb * 4 + v; let B = BEDS.get(key); if (B) return B;
+  const g = fireGeom(rb), { R, ry } = g, W = 2 * g.hx, H = 2 * g.hy + g.top, cx = g.hx, cy = g.hy + g.top, sd = 1.3 + v * 2.1;   // (W, H: fireBaseS's own grid)
+  const d4 = new Uint8ClampedArray(W * H * 4), lay = (x, y, h, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const q = K(h), i = (y * W + x) * 4; d4[i] = q[0]; d4[i + 1] = q[1]; d4[i + 2] = q[2]; d4[i + 3] = a; };
+  const edge = vnOver(-g.hx, -g.hy, g.hx, g.hy, 5, 4), char = vnOver(-g.hx, -g.hy, g.hx, g.hy, 6, 2);
+  const hx = [], hy = [], deep = [], grit = [], dark = [], sparks = [];
+  for (let y = -g.hy; y <= g.hy; y++) for (let x = -g.hx; x <= g.hx; x++) {
+    const e = blobEdge(x, y, R, ry, sd), d = e + (edge(x, y) - 0.5) * 0.4 + (HF(x, y) - 0.5) * 0.12;
+    if (e < 0.7 && HF(x * 2.1, y * 1.7) > 0.985) sparks.push([x, y]);
+    if (d > 1.45) continue;
+    if (d < 0.62) { hx.push(x); hy.push(y); deep.push(clamp01(1 - d / 0.62)); grit.push((HF(x, y + 7) - 0.5) * 0.12); dark.push(char(x, y) > 0.6); continue; }
+    const k = (d - 0.62) / 0.83;
+    if (bay(x, y) >= Math.min(1, (1 - k) * 1.25 + 0.05)) continue;
+    lay(cx + x, cy + y, k < 0.25 ? "#2a1c1c" : k < 0.6 ? "#3a2a1e" : "#4a3a28", (k < 0.6 ? 0.95 : 0.7) * 255);
+    if (k > 0.6 && HF(x * 3, y) > 0.7) lay(cx + x, cy + y, "#1e1a16", 0.6 * 255);
+  }
+  const px = new Uint32Array(d4.buffer), at = [];
+  for (let i = 0; i < px.length; i++) if (px[i]) at.push(i);
+  B = { n: hx.length, x: Int16Array.from(hx), y: Int16Array.from(hy), deep: Float64Array.from(deep), grit: Float64Array.from(grit), dark: Uint8Array.from(dark, Number), sparks,
+    ringAt: Int32Array.from(at), ring: Uint32Array.from(at, (i) => px[i]), breath: vnOver(-g.hx - 4, -g.hy * 1.6 - 4, g.hx + 4, g.hy * 1.6 + 4, 4, 12) };
+  if (BEDS.size > 7) BEDS.delete(BEDS.keys().next().value);
+  BEDS.set(key, B); return B;
+};
 // the bed: glow, char with its scorched fringe, the ember bed in its heart, fissures (a tone darker), embers. fb: bed step 0..7
 const fireBaseS = (rb, v, fb) => memo(`fb|${rb}|${v}|${fb}`, () => {
   const g = fireGeom(rb), { R, ry } = g, G = grid(2 * g.hx, 2 * g.hy + g.top), cx = g.hx, cy = g.hy + g.top, sd = 1.3 + v * 2.1, t = fb / BNF;
   ellA(G, cx, cy, R * 1.1, ry * 1.1, FS[2], 0.1 + 0.02 * Math.sin(fb * 0.8), 0.5); ellA(G, cx, cy, R * 0.66, ry * 0.66, FS[2], 0.2 + 0.04 * Math.sin(fb * 0.8), 0.5);
-  for (let y = -g.hy; y <= g.hy; y++) for (let x = -g.hx; x <= g.hx; x++) {
-    const d = blobEdge(x, y, R, ry, sd) + (vn(x, y, 5, 4) - 0.5) * 0.4 + (HF(x, y) - 0.5) * 0.12;
-    if (d > 1.45) continue;
-    if (d < 0.62) {                              // the heart: embers glowing under the char, hottest in the middle, breathing
-      const deep = clamp01(1 - d / 0.62), br = vn(x + Math.cos(t * TAU) * 3, y * 1.6 + Math.sin(t * TAU) * 3, 4, 12), gl = deep * (0.55 + 0.6 * br) + (HF(x, y + 7) - 0.5) * 0.12, b0 = bay(x, y);
-      if (gl > 0.62) G.set(cx + x, cy + y, gl > 0.8 && b0 < 0.5 ? FS[2] : FS[3]);
-      else if (gl > 0.36) G.set(cx + x, cy + y, b0 < 0.75 ? FS[4] : FS[3]);
-      else if (gl > 0.18 && b0 < (gl - 0.18) * 3) G.set(cx + x, cy + y, FS[4]);
-      else G.set(cx + x, cy + y, vn(x, y, 6, 2) > 0.6 ? "#2a1c20" : "#20161a");
-      continue;
-    }
-    const k = (d - 0.62) / 0.83;
-    if (bay(x, y) >= Math.min(1, (1 - k) * 1.25 + 0.05)) continue;
-    G.set(cx + x, cy + y, k < 0.25 ? "#2a1c1c" : k < 0.6 ? "#3a2a1e" : "#4a3a28", (k < 0.6 ? 0.95 : 0.7) * 255);
-    if (k > 0.6 && HF(x * 3, y) > 0.7) G.set(cx + x, cy + y, "#1e1a16", 0.6 * 255);
+  // (what lies the same at every step, the ragged edge, the scorched ring, each ember's own depth, is worked out once a bed: bedOf)
+  const B = bedOf(rb, v), px = new Uint32Array(G.d.buffer), cdx = Math.cos(t * TAU) * 3, sdy = Math.sin(t * TAU) * 3;
+  for (let i = 0; i < B.ringAt.length; i++) px[B.ringAt[i]] = B.ring[i];
+  for (let i = 0; i < B.n; i++) {                // the heart: embers glowing under the char, hottest in the middle, breathing
+    const x = B.x[i], y = B.y[i], br = B.breath(x + cdx, y * 1.6 + sdy), gl = B.deep[i] * (0.55 + 0.6 * br) + B.grit[i], b0 = bay(x, y);
+    if (gl > 0.62) G.set(cx + x, cy + y, gl > 0.8 && b0 < 0.5 ? FS[2] : FS[3]);
+    else if (gl > 0.36) G.set(cx + x, cy + y, b0 < 0.75 ? FS[4] : FS[3]);
+    else if (gl > 0.18 && b0 < (gl - 0.18) * 3) G.set(cx + x, cy + y, FS[4]);
+    else G.set(cx + x, cy + y, B.dark[i] ? "#2a1c20" : "#20161a");
   }
   // fissures: random walks that fork, the same every step; the embers in them breathe (a tone darker than before: under the flames)
   const sc = R / 56, walk = (x, y, ang, len, depth, my) => { for (let i = 0; i < len; i++) { ang += (HF(my * 7 + i, sd) - 0.5) * 0.9; x += Math.cos(ang); y += Math.sin(ang) * 0.6;
@@ -400,8 +426,8 @@ const fireBaseS = (rb, v, fb) => memo(`fb|${rb}|${v}|${fb}`, () => {
     G.set(cx + X, cy + Y, lit > 0.75 ? FS[2] : lit > 0.4 ? FS[3] : FS[4]);
     if (depth < 2 && HF(my + i, sd + 5) > 0.93) walk(x, y, ang + (HF(i, my) > 0.5 ? 0.8 : -0.8), (len * 0.6) | 0, depth + 1, my * 3 + i); } };
   for (let k = 0; k < 8; k++) { const a = HF(k, sd + 1) * TAU, dd = 0.08 + 0.35 * HF(k, sd + 2); walk(Math.cos(a) * R * dd, Math.sin(a) * ry * dd, HF(k, sd + 3) * TAU, ((22 + 20 * HF(k, sd + 4)) * Math.max(0.6, sc)) | 0, 0, k); }
-  for (let y = -g.hy; y <= g.hy; y++) for (let x = -g.hx; x <= g.hx; x++) if (blobEdge(x, y, R, ry, sd) < 0.7 && HF(x * 2.1, y * 1.7) > 0.985) G.set(cx + x, cy + y, FS[(fb * 2 + x) & 1 ? 2 : 3]);
-  return { cv: G.done(), ax: cx, ay: cy };
+  for (const [x, y] of B.sparks) G.set(cx + x, cy + y, FS[(fb * 2 + x) & 1 ? 2 : 3]);
+  return trimmed(G, cx, cy);
 });
 // the flames: back = the masses rooted in the back half, front = the front half; trimmed
 const fireFlamesS = (rb, v, f, tier, front) => memo(`ff|${rb}|${v}|${f}|${tier}|${front ? 1 : 0}`, () => {
@@ -465,4 +491,7 @@ export const drawLavaFlames = (ctx, gr, time, rb) => {
   const f = (Math.floor(time * 10 + (gr.x + gr.y) * 0.1) % FNF + FNF) % FNF, s = lavaFlamesS(rb, f);
   if (!s.empty) put(ctx, s, gr.x, gr.y);
 };
+// the four burning beds an Inferno Throne's fires of radius r can lie on (the still parts, one step of the bed and its flames), as jobs for warm.js
+export const bedJobs = (r) => { const rb = Math.round(Math.max(12, r) / 4) * 4; return [0, 1, 2, 3].flatMap((v) => [() => { bedOf(rb, v); }, () => { fireBaseS(rb, v, 0); }, () => { fireFlamesS(rb, v, 0, 1, false); }]); };
+export const lavaFlameJob = (rb, f) => () => { lavaFlamesS(rb, f); };   // (one step made ahead: fx.js lavaJobs)
 export const fireGroundStats = () => { let n = 0, b = 0; for (const [k, s] of SPR) if (/^(fb|ff|lf)\|/.test(k) && s.cv) { n++; b += s.cv.width * s.cv.height * 4; } return { sprites: n, mb: +(b / 1048576).toFixed(2) }; };

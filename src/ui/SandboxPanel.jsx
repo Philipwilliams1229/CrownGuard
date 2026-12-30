@@ -217,7 +217,7 @@ export default function SandboxPanel({ game, onClose, s = 1 }) {
       <div className={cls("sbp-mini", !between && "sbp-warn")}>{between ? `Skip ahead · now wave ${wave}` : "Skip: between waves only"}</div>
       <div className="sbp-row">
         <Stepper label="Skip to wave" value={target} wide={44}
-          onStep={(d) => setSkipTo(Math.min(LIMITS.startWave.max, Math.max(1, target + d)))} canDown={target > 1} canUp={target < LIMITS.startWave.max} />
+          onStep={(d) => setSkipTo((o) => Math.min(LIMITS.startWave.max, Math.max(1, Math.max(1, o ?? wave + 1) + d)))} canDown={target > 1} canUp={target < LIMITS.startWave.max} />
         <button type="button" className="cg-btn cg-btn--gold sbp-go" disabled={!between}
           aria-label={between ? `Skip to wave ${target}` : "Skip to wave: only between waves"}
           onClick={() => { if (sandboxSkipTo(g, target)) { setSkipTo(null); bump(); } }}>

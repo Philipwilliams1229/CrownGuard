@@ -11,7 +11,7 @@
 import { rich } from "./look-c.js";
 import { pixRock, pixMushroom, pixDeadTree, tintRing, baking, pixTowerBody, mirrorBake, mirrorsFor, longShade } from "./scenery-gwpix.js";
 const shadow = (...a) => (longShade() ? undefined : shadow0(...a));
-import { DAY, onDay } from "../data/sun.js";
+import { DAY, onBoard } from "../data/sun.js";
 import { sunRim, columnCast, liftCast, heightCast } from "./sceneryday.js";
 import { castBridges } from "./bridge.js";
 import { ovhOn, ovhFlags, OVH } from "./overhaul/index.js";
@@ -24,10 +24,12 @@ import { drawCastle, drawCastleWorks, resetWorksBakes, resetCastleBakes } from "
 import { IRON_ART } from "./scenery-iron.js";
 import { gateCrag, hasCrag, vnoise, sstep } from "../data/gatecrag.js";
 import { pixelTuft, groundKind } from "./groundblend.js";
+import { boxOf, cutCanvas } from "./trim.js";
 import { HOLLOW_ART } from "./scenery-hollow.js";
 import { VALE_ART } from "./scenery-vale.js";
 import { RIME_ART } from "./scenery-rime.js";
-import { releaseDeep } from "./release.js";
+import { release, releaseDeep } from "./release.js";
+import { finish } from "./steps.js";
 import {
   lighten, darken, mix, rgb, rgba, soft, shadow as shadow0, ball, glow, roundRect, cylinder, cone,
   blade, tuft, stone, strokePts, blobPath, blobBall, hash, ellipse, SUN, lin, rad, bakeSprite, inkOutline, PIXEL, PX, part } from "./paint.js";
@@ -1086,11 +1088,16 @@ const banner = (ctx, x, y, s, time) => {
 // size, variant) — and stamped from then on. Things that glow, flicker or
 // fly a flag are painted live so they keep moving.
 const SPRITES = new Map();
-// a new sun (data/sun.js): every piece re-bakes (its lit side, its warm edge, the pix sculpts in it)
-onDay(() => { releaseDeep(SPRITES); SPRITES.clear(); GATE.key = ""; });
+// which sprite each piece on the board stamps, so a frame doesn't work its look and key out again (a piece is its
+// board's own object). Reset with SPRITES, always: what it holds is released with them
+let SPR_OF = new WeakMap();
+// a new sun or board (data/sun.js): every piece re-bakes (its lit side, its warm edge, the pix sculpts in it), and the gate is forgotten
+// whole: a board come back to later in the visit is then painted as the first time (its wood asked the old crag, and lost some shade)
+const dropSprites = () => { releaseDeep(SPRITES); SPRITES.clear(); SPR_OF = new WeakMap(); release(GATE.cv); GATE.cv = null; forgetGate(); };
+onBoard(dropSprites);
 // how many bakes the scenery holds, and their pixels (for the lab pages)
 export const sceneryBakeStats = () => { let px = 0; for (const sp of SPRITES.values()) px += sp.cv.width * sp.cv.height; return { n: SPRITES.size, mb: +(px * 4 / 1048576).toFixed(1) }; };
-export const resetSceneryBakes = () => { releaseDeep(SPRITES); SPRITES.clear(); GATE.key = ""; resetCastleBakes(); };
+export const resetSceneryBakes = () => { dropSprites(); resetCastleBakes(); };
 // the chapters' own pieces (scenery-iron.js, scenery-hollow.js) join the kit.
 // Gathered on first use, never at load: those files import this one back,
 // so whichever loads first, the other's registry isn't ready yet at load.
@@ -1103,6 +1110,8 @@ const reg = () => REG || (REG = (() => {
     dress: Object.assign({}, ...ART.map((a) => a.dress)),
     spawn: Object.assign({}, ...ART.map((a) => a.spawn)),
     cast: Object.assign({}, ...ART.map((a) => a.cast || {})),
+    // a gate's biggest bakes in steps, for a level being made ready before it opens (ahead.js)
+    ready: Object.assign({}, ...ART.map((a) => a.ready || {})),
     // a chapter gate's own rule for the edge wood round it (drop a tree that
     // would hide its mouth, lift one onto its mound): HOLLOW_ART.gateTree
     gateTree: Object.assign({}, ...ART.map((a) => a.gateTree || {})),
@@ -1168,9 +1177,14 @@ const variantOf = (d) => {
 
 // trees: their painted root-shadow pools take no outline
 const LEAFY = new Set(["tree", "pine", "snowpine", "willow"]);
+const OWNLINE = new Set(["rock", "icerock", "obsidian", "mushroom", "deadtree"]);
 const decorSprite = (d) => {
+  let sp = SPR_OF.get(d);
+  if (!sp) SPR_OF.set(d, (sp = decorSpriteOf(d)));
+  return sp;
+};
+const decorSpriteOf = (d) => {
   const { v, band, s, sd } = variantOf(d);
-  const OWNLINE = new Set(["rock", "icerock", "obsidian", "mushroom", "deadtree"]);
   const NEWRING = !reg().flat.has(d.t) && !OWNLINE.has(d.t);
   const key = `${d.t}|${s}|${v}|${band}|${sd}|${d.forest ? "f" : ""}|${REALM.GRASS}`;
   let sp = SPRITES.get(key);
@@ -1197,8 +1211,11 @@ const decorSprite = (d) => {
   }
   // the time of day: the sunward edge warmed (as baked: a mirrored piece has the sun on its own left)
   if (DAY.on && d.t !== "bogpool") sunRim(cv, mir || DAY.side < 0);   // (flat water takes no sunward edge)
-  sp = { cv, hw, top, bot };
-  if (SWAY.has(d.t) && !d.forest) sp.sway = swayFrames(cv, Math.round((top - (d.t === "willow" ? 18 : 24) * s) * PX));
+  // only the drawn part is kept (trim.js), and room for a swaying crown's step to either side. `w`, `h`: its size on the board
+  const sways = SWAY.has(d.t) && !d.forest, box = boxOf(cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+  const { cv: pic, x, y } = cutCanvas(cv, box && sways ? [box[0] - 1, box[1], box[2] + 1, box[3]] : box);
+  sp = { cv: pic, hw: hw - x / PX, top: top - y / PX, w: pic.width / PX, h: pic.height / PX };
+  if (sways) sp.sway = swayFrames(pic, Math.max(0, Math.round((top - (d.t === "willow" ? 18 : 24) * s) * PX) - y));
   SPRITES.set(key, sp);
   return sp;
 };
@@ -1260,7 +1277,7 @@ export const drawTree = (ctx, d, time) => {
     const sp = decorSprite(d);
     let img = sp.cv;
     if (sp.sway && time) { const k = Math.floor(time * 0.62 + hash(Math.round(d.x), Math.round(d.y)) * 4) & 3; img = k === 1 ? sp.sway[0] : k === 3 ? sp.sway[1] : sp.cv; }
-    ctx.drawImage(img, d.x - sp.hw, d.y - sp.top, sp.hw * 2, sp.top + sp.bot);
+    ctx.drawImage(img, d.x - sp.hw, d.y - sp.top, sp.w, sp.h);
     const lb = LIVE_BITS[d.t];
     if (lb && !(d.t === "mushroom" && variantOf(d).v === 3)) lb(ctx, d.x, d.y, variantOf(d).s, time);   // (a fairy ring has no big cap to puff spores)
   } else {
@@ -1278,8 +1295,9 @@ const WIDE = new Set(["tent", "watchtower", "gravestone", "cottage", "watermill"
   "irwall", "irwagon", "irtent", "irruin", "irquay", "irtoll", "irsalthouse", "irsalt", "irboat", "irwreck", "irgate", "irpikes", "irmuster",
   "irrack", "irbutts", "irtower", "ireyrie", "irgibbet", "irsluice", "irpan", "irmoor", "irquintain", "irdummy",
   "rmlonghouse", "rmlongship", "rmwhale", "rmboat", "rmrack"]);
-// pieces with no shadow of their own to cast (flat on the ground, or in the water)
-const NO_CAST = new Set(["reeds", "rmice", "irpan", "bogpool"]);
+// pieces with no shadow of their own to cast (flat on the ground, or in the water; and the Rimewater's gate, which paints
+// itself where the gate stands: a sprite's small box caught only a scrap of it, and laid that scrap's shadow on the snow)
+const NO_CAST = new Set(["reeds", "rmice", "irpan", "bogpool", "rmgate"]);
 // one piece as the shadow painter wants it (null: nothing to cast); the gate is baked first so the wood
 // round it knows which trees stand on the crag
 export const decorShadowItem = (d) => {
@@ -1290,24 +1308,24 @@ export const decorShadowItem = (d) => {
   const sp = decorSprite(d);
   return { sp, x: d.x, y: d.y, lift: lift ? Math.round(lift * PX) / PX : 0, mirror: mirrorsFor(d.t), round: !WIDE.has(d.t) };
 };
-export const decorShadowItems = () => {
-  if (!DAY.on) return [];
-  warmScenery();
-  const out = [];
-  for (const d of DECOR) { const it = decorShadowItem(d); if (it) out.push(it); }
+// every piece of the board's, into `out` (in steps, a piece at a time: steps.js)
+export function* decorShadowSteps(out) {
+  if (!DAY.on) return;
+  yield* warmScenery();
+  for (const d of DECOR) { const it = decorShadowItem(d); if (it) out.push(it); yield; }
   // the spawn: the gate's crag by its height field; a chapter's camp or gate by its standing parts
   const k = REALM.spawn;
   if (PTS.length >= 2 && hasCrag() && !reg().spawn[k]) {
     const G = bakeGate(k === "grove" ? "grove" : "cave");
-    if (G && G.cv && G.hAt) { const pre = heightCast(G.hAt, G.x, G.y, G.x + G.w, G.y + G.h, G.top); if (pre) out.push({ pre }); }
+    if (G && G.cv && G.hAt) { const pre = yield* heightCast(G.hAt, G.x, G.y, G.x + G.w, G.y + G.h, G.top); if (pre) out.push({ pre, once: true }); }
   } else if (reg().cast[k]) {
-    const pre = columnCast((c) => reg().cast[k](c), W, H);
-    if (pre) out.push({ pre });
+    const pre = yield* columnCast((c) => reg().cast[k](c), W, H);
+    if (pre) out.push({ pre, once: true });
   }
+  yield;
   // the bridges: each deck stands a few units over the water (its shadow beside it, short)
-  if (BRIDGES.length && !(ovhOn() && !ovhFlags().bridgeCast)) { const pre = liftCast(castBridges, W, H, BRIDGE_RISE * 0.5); if (pre) out.push({ pre }); }
-  return out;
-};
+  if (BRIDGES.length && !(ovhOn() && !ovhFlags().bridgeCast)) { const pre = liftCast(castBridges, W, H, BRIDGE_RISE * 0.5); if (pre) out.push({ pre, once: true }); }
+}
 
 // ---- water and bridges: src/render/water.js and src/render/bridge.js ----
 export { drawRiver, drawPond } from "./water.js";
@@ -1321,6 +1339,9 @@ export const drawSpawn = (ctx, time, kind) => {
   else if (kind === "barrow") drawBarrow(ctx, time);
   else drawCave(ctx, time);
 };
+
+// what the enemy's gate bakes the first time it is drawn, in steps (steps.js)
+export function* spawnSteps() { const f = reg().ready[REALM.spawn]; if (f) yield* f(); }
 
 const eyes = (ctx, sx, sy, time, col) => {
   if (Math.sin(time * 1.1) > -0.8) {
@@ -1375,15 +1396,26 @@ const cragMat = (kind) => {
 };
 
 const GATE = { key: "", cv: null, x: 0, y: 0, w: 0, h: 0, eyes: [], leaves: [], lava: null, hAt: null, mouthBox: null, top: 0, trees: new Map() };
-const bakeGate = (kind) => {
+const bakeGate = (kind) => { finish(gateSteps(kind)); return GATE; };
+let gateGoing = null;   // { key, it, cv }: a gate part way through its bake
+function dropGateGoing() { release(gateGoing?.cv); gateGoing = null; }
+// a board begun again (ahead.js) has no gate yet: the ground and the land past it go in before the crag stands, and the wood's
+// trees ask how high they stand on it (treeLift). Left standing from the first time, their shadows would fall elsewhere
+export const forgetGate = () => { GATE.key = ""; GATE.rid = null; dropGateGoing(); };
+// its bake, in steps (steps.js): begun, or gone on with from where it was left
+function* gateSteps(kind) {
   const key = `${kind}|${REALM.id}|${PTS[0]}|${PTS.length}|${FOREST ? FOREST.seed : "-"}`;
-  if (GATE.key === key) return GATE;
-  GATE.key = key;
+  if (GATE.key === key) return;
+  if (gateGoing?.key !== key) { dropGateGoing(); gateGoing = { key, it: paintGate(kind, key), cv: null }; }
+  const G = gateGoing;
+  while (gateGoing === G && !G.it.next().done) yield;
+}
+function* paintGate(kind, key) {
   const R = REALM, mat = cragMat(kind);
   const woody = kind === "grove";
   // the crag's shape lives in src/data/gatecrag.js, shared with buildableAt
   const C = gateCrag();
-  if (!C) { GATE.cv = null; GATE.hAt = null; return GATE; }
+  if (!C) { release(GATE.cv); GATE.cv = null; GATE.hAt = null; GATE.key = key; gateGoing = null; return; }
   const { seed, mx, my, nx, ny, tx, ty, HW, S, HMAX, FL, onFace, archTop, hillAt, rocks } = C;
   // snow and ash lie plainer than turf: fewer tones, no outcrops on top
   const bare = !!(mat.snow || mat.lava);
@@ -1410,7 +1442,9 @@ const bakeGate = (kind) => {
   const w = x1 - x0, h = y1 - y0;
   const depthAt = (x, y) => (FOREST ? forestDepthAt(x, y) : 40 - Math.hypot(x - PTS[0][0], y - PTS[0][1]) * 0.5);
 
-  GATE.cv = bakeSprite(w, h, (c) => {
+  let c;
+  const sprite = gateGoing.cv = bakeSprite(w, h, (q) => { c = q; }, false);
+  {
     const cv = c.canvas, PW = cv.width, PH = cv.height;
     const img = c.getImageData(0, 0, PW, PH), dd = img.data;
     const put = (i, col, a = 255) => { const o = i * 4; dd[o] = col[0]; dd[o + 1] = col[1]; dd[o + 2] = col[2]; dd[o + 3] = a; };
@@ -1438,7 +1472,9 @@ const bakeGate = (kind) => {
         }
         return Math.sqrt(best);
       };
-      for (let py = 0; py < PH; py++) {
+      // (this and the crag's own loops below go a row or a column at a time in a function of their own: the engine takes a
+      // good while to compile a loop inside a function as long as this one, and the crag is baked once a level)
+      const shadeRow = (py) => {
         if (py % PX === 0) for (let px = 0; px < PW; px += PX) {
           const x = wx(px), y = wy(py), v = segD(x, y);
           const a = v > PATH_HALF + 9 ? 0 : sstep(PATH_HALF + 9, PATH_HALF - 3, v) * Math.max(sstep(-10, 40, depthAt(x, y)) * 0.75, sstep(90, 20, Math.hypot(x - mx, y - my)));
@@ -1451,7 +1487,8 @@ const bakeGate = (kind) => {
           const lvl = Math.min(3, Math.floor(a * 3 + 0.3 + (vnoise(px / 5, py / 5, seed + 23) - 0.5) * 0.5));
           if (lvl > 0) put(py * PW + px, shade, [0, 44, 84, 118][lvl]);
         }
-      }
+      };
+      for (let py = 0; py < PH; py++) { shadeRow(py); if (!(py & 15)) yield; }
     }
 
     // ---- the crag's heightfield, one art pixel apart ----
@@ -1462,9 +1499,9 @@ const bakeGate = (kind) => {
     // are broad; only its silhouette needs the art pixel)
     const STEP = 2, CX = Math.ceil(GX / PX / STEP) + 2, CY = Math.ceil(GYn / PX / STEP) + 2;
     const Hc = new Float32Array(CX * CY);
-    for (let cy = 0; cy < CY; cy++) for (let cx = 0; cx < CX; cx++) Hc[cy * CX + cx] = hillAt(x0 + cx * STEP, y0 + cy * STEP);
+    for (let cy = 0; cy < CY; cy++) { for (let cx = 0; cx < CX; cx++) Hc[cy * CX + cx] = hillAt(x0 + cx * STEP, y0 + cy * STEP); if (!(cy & 15)) yield; }
     // (the fallen stones are faceted pieces of their own, laid on after)
-    for (let gy = 0; gy < GYn; gy++) {
+    const fillRow = (gy) => {
       const fy = (gy + 0.5) / PX / STEP, cy = Math.floor(fy), ty = fy - cy;
       for (let gx = 0; gx < GX; gx++) {
         const fx = (gx + 0.5) / PX / STEP, cx = Math.floor(fx), tx2 = fx - cx;
@@ -1472,7 +1509,8 @@ const bakeGate = (kind) => {
         const z = (a * (1 - tx2) + b * tx2) * (1 - ty) + (c2 * (1 - tx2) + d2 * tx2) * ty;
         Hg[gy * GX + gx] = z; if (z > hmax) hmax = z;
       }
-    }
+    };
+    for (let gy = 0; gy < GYn; gy++) { fillRow(gy); if (!(gy & 31)) yield; }
     const Hs = (gx, gy) => Hg[Math.max(0, Math.min(GYn - 1, gy)) * GX + Math.max(0, Math.min(GX - 1, gx))];
 
     // colours
@@ -1511,7 +1549,7 @@ const bakeGate = (kind) => {
     }
     // the crag, front to back per column: each ground row paints from where
     // it stands on screen up to what's already painted in front of it
-    if (hmax > 0) for (let px = 0; px < PW; px++) {
+    const cragCol = (px) => {
       let front = PH;
       for (let gy = GYn - 1; gy >= 0; gy--) {
         const z = Hg[gy * GX + px];
@@ -1529,7 +1567,9 @@ const bakeGate = (kind) => {
         front = Math.max(0, sp);
         if (front <= 0) break;
       }
-    }
+    };
+    yield;
+    if (hmax > 0) for (let px = 0; px < PW; px++) { cragCol(px); if (!(px & 15)) yield; }
     // stone in blocks: every rock pixel belongs to the nearest of a scatter
     // of seeds in 3D, so the face breaks into chunky facets, each tipped to
     // the sun a little differently
@@ -1549,11 +1589,12 @@ const bakeGate = (kind) => {
       }
       return id;
     };
-    for (let i = 0; i < PW * PH; i++) if (kindPx[i] === 1) cellPx[i] = vor(wx(i % PW), wy(gyPx[i]), zPx[i]);
+    const cellRow = (py) => { for (let px = 0, i = py * PW; px < PW; px++, i++) if (kindPx[i] === 1) cellPx[i] = vor(wx(px), wy(gyPx[i]), zPx[i]); };
+    for (let py = 0; py < PH; py++) { cellRow(py); if (!(py & 15)) yield; }
     const lava = mat.lava ? rgb(mat.lava) : null, lavaDk = mat.lava ? rgb(darken(mat.lava, 0.45)) : null;
-    for (let py = 0; py < PH; py++) for (let px = 0; px < PW; px++) {
+    const paintPx = (py, px) => {
       const i = py * PW + px, k = kindPx[i];
-      if (!k) continue;
+      if (!k) return;
       let t = tone(lPx[i]) + castPx[i];
       if (k === 1) {
         const id = cellPx[i];
@@ -1597,7 +1638,7 @@ const bakeGate = (kind) => {
         if (z < 3.6 + (vnoise(px / 5, py / 5, seed + 19) - 0.5) * 3) {
           kindPx[i] = 4;
           if (castPx[i]) blend(i, shadowC, 70);
-          continue;
+          return;
         }
         // (gentle slopes keep the ground's own colour; only a steep
         // sun-facing brow lightens)
@@ -1610,7 +1651,9 @@ const bakeGate = (kind) => {
         }
         put(i, top[t]);
       }
-    }
+    };
+    const paintRow = (py) => { for (let px = 0; px < PW; px++) paintPx(py, px); };
+    for (let py = 0; py < PH; py++) { paintRow(py); if (!(py & 15)) yield; }
     // the turf's edge: a lit rim where it breaks over the rock, and the
     // rock's first pixel under it in the turf's shade, now and then a
     // strand of it hanging down
@@ -1627,6 +1670,7 @@ const bakeGate = (kind) => {
       }
     }
 
+    yield;
     // ---- the mouth ----
     const det = 1 / S + ny;
     const toFace = (x, y) => {
@@ -1735,6 +1779,7 @@ const bakeGate = (kind) => {
       }
     }
 
+    yield;
     // ---- ink round the crag, only where it stands up off the ground ----
     const out = new Uint8Array(PW * PH);
     // (a crag pixel inks its empty neighbour only if it stands well above
@@ -1769,6 +1814,7 @@ const bakeGate = (kind) => {
       if (!solidK(i) || solidK(i + PW) || mouth[i + PW] || out[i + PW]) continue;
       if (zPx[i] < 3) { blend(i + PW, shadowC, 120); blend(i + 2 * PW, shadowC, 60); }
     }
+    yield;
     // ---- stones fallen at its feet, scree across the threshold: each its
     // own faceted, inked piece — painted straight into the bake's pixels
     // (a canvas read-back per stone costs more than the whole crag) ----
@@ -1810,7 +1856,8 @@ const bakeGate = (kind) => {
       }
     }
     c.restore();
-  }, false);
+  }
+  release(GATE.cv); GATE.cv = sprite; GATE.key = key; gateGoing = null;
   GATE.x = x0; GATE.y = y0; GATE.w = w; GATE.h = h;
 
   // eyes wait in the dark of the mouth, each pair keeping its own time
@@ -1827,8 +1874,7 @@ const bakeGate = (kind) => {
   GATE.mouthBox = [bx0 - 4, by0 - 6, bx1 + 4, by1 + 6];
   GATE.hAt = hAt; GATE.top = HMAX; GATE.trees = new Map(); GATE.rid = REALM.id;
   GATE.mouthFloor = onFace(0, 0);
-  return GATE;
-};
+}
 
 const drawGate = (ctx, time, kind) => {
   const G = bakeGate(kind);
@@ -1864,13 +1910,12 @@ export const drawCave = (ctx, time) => drawGate(ctx, time, "cave");
 // (The "THEY COME" sign that stood here was taken out on 2026-10-04, owner
 // request.)
 
-// Bake the gate ahead of the board's first frame (call it once
-// a realm is selected, in idle time; the first draw bakes it otherwise).
-export const warmScenery = () => {
+// Bake the gate ahead of the board's first frame, in steps (steps.js; the first draw bakes it otherwise).
+export function* warmScenery() {
   if (!PTS.length || typeof document === "undefined") return;
   const k = REALM.spawn;
-  if (hasCrag() && !reg().spawn[k]) bakeGate(k === "grove" ? "grove" : "cave");
-};
+  if (hasCrag() && !reg().spawn[k]) yield* gateSteps(k === "grove" ? "grove" : "cave");
+}
 
 
 // Re-export the odd helper the render lab likes to borrow.

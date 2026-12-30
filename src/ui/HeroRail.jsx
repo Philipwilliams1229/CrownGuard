@@ -84,7 +84,7 @@ function CrewTile({ kind, c, t, on, onTap }) {
       style={{ width: t, height: t, minWidth: t, minHeight: t, padding: 0, position: "relative", overflow: "hidden", flexShrink: 0, pointerEvents: "auto", ...FLOAT }}
       onClick={onTap}>
       <span style={{ position: "relative", zIndex: 2, marginTop: cooling ? -8 : 0, display: "flex" }}>
-        {kind === "masons" ? <PixHammer box={t - 18} /> : hasRig(c.rig) ? <EnemyIcon type={c.rig} box={t - 12} /> : <span style={{ fontSize: 18 }}>{c.icon}</span>}
+        {kind === "masons" ? <PixHammer box={t - 18} /> : hasRig(c.rig) ? <EnemyIcon warm type={c.rig} box={t - 12} /> : <span style={{ fontSize: 18 }}>{c.icon}</span>}
       </span>
       {cooling && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.round(100 * Math.min(1, c.frac))}%`, background: "rgba(20,12,22,0.5)" }} />}
       {cooling && <span className="cg-num" style={{ position: "absolute", left: 0, right: 0, bottom: 3, zIndex: 3, textAlign: "center", fontSize: 10, textShadow: "1px 1px 0 var(--ink)" }}>{c.sec}s</span>}
@@ -146,7 +146,7 @@ function Fan({ h, up, icons, others, onFire, onSwap }) {
   );
 }
 
-// heroes: ui.heroes; open: the id of the hero whose menu is open (or null); moving: the id whose move is armed;
+// heroes: the live list, hud.rail (ui/hud/live.jsx); open: the id of the hero whose menu is open (or null); moving: the id whose move is armed;
 // crews: [["masons" | "militia", { sec, frac, rig, icon, title, on }]]; board: boardCss; s: the HUD's scale
 export default function HeroRail({ heroes, open, moving, crews, board, s, icons, onHero, onFire, onSwap, onCrew }) {
   if (!board?.vw || (!heroes.length && !crews.length)) return null;

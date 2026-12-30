@@ -159,21 +159,22 @@ export const drawCloudShadows = (ctx, time) => {
   // a board-only view keeps the old numbers exactly)
   const vx = VIEW.x0, vy = VIEW.y0, ky = viewH() / H;
   const span = viewW() + 560;
-  for (const c0 of CLOUDS) {
-    const c = ky === 1 ? c0 : { ...c0, y: vy + c0.y * ky };
+  for (const c of CLOUDS) {
+    const cy = ky === 1 ? c.y : vy + c.y * ky;
     const x = vx + ((c.off + time * c.sp) % span) - 280;
     // shadows breathe a little as the cloud above them deforms
     const rx = c.rx * (1 + Math.sin(time * 0.11 + c.off) * 0.06);
-    const gr = ctx.createRadialGradient(x, c.y, 0, x, c.y, rx);
+    if (x + rx <= vx || x - rx >= VIEW.x1) continue;   // still beyond the picture's edge: nothing of it to paint
+    const gr = ctx.createRadialGradient(x, cy, 0, x, cy, rx);
     gr.addColorStop(0, `rgba(24,30,40,${c.a})`);
     gr.addColorStop(0.62, `rgba(24,30,40,${c.a * 0.7})`);
     gr.addColorStop(1, "rgba(24,30,40,0)");
     ctx.save();
-    ctx.translate(x, c.y);
+    ctx.translate(x, cy);
     ctx.scale(1, c.ry / rx);
-    ctx.translate(-x, -c.y);
+    ctx.translate(-x, -cy);
     ctx.fillStyle = gr;
-    ctx.beginPath(); ctx.arc(x, c.y, rx, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, cy, rx, 0, 7); ctx.fill();
     ctx.restore();
   }
 };

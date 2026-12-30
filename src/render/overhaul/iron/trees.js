@@ -15,12 +15,13 @@
 // in the "iron" set (wire.js overrides them). Nothing here runs at module load but that.
 
 import { register, ovhFlags } from "../index.js";
+import { boxOf, cutCanvas } from "../../trim.js";
 import { IRON, IREACH, standRing, shrub, bracken, leafLitter, rng, h2 } from "./tree-art.js";
 import { DECOR, PONDS, COAST, FOREST, forestDepthAt, inRiver, inSea, onSand } from "../../../data/terrain.js";
 import { REALM } from "../../../data/maps.js";
 import { PATH_HALF, W, H, WALL_W } from "../../../data/constants.js";
 import { PTS, nearestOnPath } from "../../../engine/path.js";
-import { DAY, onDay } from "../../../data/sun.js";
+import { DAY, onBoard } from "../../../data/sun.js";
 import { releaseDeep, release } from "../../release.js";
 
 const CLAIM_HEATHER = false;             // own the irheather clumps too (draw nothing, lay the shrub carpet in the ground)
@@ -35,8 +36,8 @@ if (typeof window !== "undefined") window.__ibTrees = STATS;
 
 // ---- the plans ----
 const PLANS = new WeakMap();
-let REALM_ID = null, EXTRAS = null, ALL = null, ALL_N = -1;
-const reset = () => { if (REALM_ID !== REALM.id) { REALM_ID = REALM.id; EXTRAS = null; ALL = null; ALL_N = -1; } };
+let REALM_ID = null, EXTRAS = null, ALL = null, ALL_FOR = null;
+const reset = () => { if (REALM_ID !== REALM.id) { REALM_ID = REALM.id; EXTRAS = null; ALL = null; dropBakes(); } };
 const sprKey = (sp, k, slot, o) => `${sp}|${k}|${slot}|${JSON.stringify(o)}`;
 const mk = (sp, x, foot, k, slot, o = {}, extra = {}) => {
   k = Math.round(k * SIZE_K * 20) / 20;
@@ -132,7 +133,8 @@ if (typeof window !== "undefined") {
 }
 // (the block's whole box, not its oval: the tents and walls at a place's ends stand in the oval's corners; plus half a crown to
 // either side, and in front as far as a tall tree would reach up over it)
-const inBlocks = (x, y) => { if (!BLOCKS) return false; for (const f of BLOCKS) { let bl = []; try { bl = f(REALM.id) || []; } catch (e) { bl = []; } for (const b of bl) if (Math.abs(x - b.x) < b.rx + 24 && y > b.y - b.ry - 8 && y < b.y + b.ry + 56) return true; } return false; };
+const blocksHere = () => (BLOCKS || []).flatMap((f) => { try { return f(REALM.id) || []; } catch (e) { return []; } });
+const inBlocks = (bl, x, y) => { for (const b of bl) if (Math.abs(x - b.x) < b.rx + 24 && y > b.y - b.ry - 8 && y < b.y + b.ry + 56) return true; return false; };
 let OPEN = null;     // the river field's own open-water test, read late
 if (typeof window !== "undefined") import("./water.js").then((m) => { OPEN = m.openWater; EXTRAS = null; ALL = null; }).catch(() => {});
 // water under a trunk's foot OR its crown (crowns stand ~28 units above the foot): ponds with a 14 margin, then the field's open water
@@ -145,9 +147,11 @@ function extras() {
   const mood = MOOD[BOARD_MOOD[REALM.id] || "moor"];
   const out = [], taken = [], R = rng((REALM.seed | 0) ^ 0x7ee5 || 77);
   const others = DECOR.filter((d) => !d.forest && d.t !== "irheather" && !OWNED.has(d.t));
-  const okSpot = (x, y, rad) => x > 24 && x < W - WALL_W + 4 && y > 24 && y < H - 16 && (!PTS.length || nearestOnPath(x, y).d >= PATH_HALF + 18)
-    && !inRiver(x, y, 12) && !wet(x, y) && !wet(x, y - 14) && !wet(x, y - 28)
-    && forestDepthAt(x, y) < -10 && !onBeach(x, y) && others.every((d) => Math.hypot(d.x - x, d.y - y) > 26) && !inBlocks(x, y)
+  const bl = blocksHere();
+  // (the cheap questions first: some three thousand spots are asked)
+  const okSpot = (x, y, rad) => x > 24 && x < W - WALL_W + 4 && y > 24 && y < H - 16 && !inBlocks(bl, x, y) && others.every((d) => Math.hypot(d.x - x, d.y - y) > 26)
+    && forestDepthAt(x, y) < -10 && (!PTS.length || nearestOnPath(x, y).d >= PATH_HALF + 18) && !inRiver(x, y, 12) && !onBeach(x, y)
+    && !wet(x, y) && !wet(x, y - 14) && !wet(x, y - 28)
     && !BUILD(NOHALLS, x, y, "bladewheel");           // a tree stands only where no hall can (the smallest footing)
   // every unbuildable, dry, clear cell on a 12-unit grid is a candidate
   const cand = [];
@@ -170,28 +174,30 @@ function extras() {
 }
 const allPlans = () => {
   reset();
-  if (ALL && ALL_N === DECOR.length) return ALL;
+  if (ALL && ALL_FOR === DECOR) return ALL;
   const out = [];
   for (const d of DECOR) { const p = planOf(d); if (p && !p.none && !p.hidden) out.push(p); }
-  ALL = out.concat(extras()); ALL_N = DECOR.length;
+  ALL = out.concat(extras()); ALL_FOR = DECOR;
   return ALL;
 };
 
 // ---- the bakes (dropped on a new sun) ----
 let BASE = new Map(), POSES = new Map(), GHOSTS = new Map();
-onDay(() => { releaseDeep(BASE); releaseDeep(POSES); releaseDeep(GHOSTS); BASE = new Map(); POSES = new Map(); GHOSTS = new Map(); STATS.bytes = 0; });
+const dropBakes = () => { releaseDeep(BASE); releaseDeep(POSES); releaseDeep(GHOSTS); BASE = new Map(); POSES = new Map(); GHOSTS = new Map(); STATS.bytes = 0; };
+onBoard(dropBakes);
 const baseOf = (p) => {
   let s = BASE.get(p.key);
   if (s) return s;
   const t0 = performance.now();
-  s = IRON[p.sp](p.k, 0, p.seed, p.o);
-  // the opaque top row (for the lean's height), once
-  const w = s.cv.width, h = s.cv.height, a = s.cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
-  let top = h;
-  for (let j = 0; j < h && top === h; j++) for (let i = 0; i < w; i++) if (a[(j * w + i) * 4 + 3]) { top = j; break; }
-  s.top = Math.min(top, s.ay - 8);
-  s.sp = { cv: s.cv, hw: s.ax / 2, top: s.ay / 2, bot: (h - s.ay) / 2 };
-  STATS.bakes++; STATS.bakeMs += performance.now() - t0; STATS.bytes += w * h * 4;
+  const o = IRON[p.sp](p.k, 0, p.seed, p.o);
+  // the drawn part of it (its top row is also the lean's height), once. `w0` is the width it was painted on, which the layout
+  // still goes by (the litter, the wood's shade, what counts as in front of a hall); `ex`, `ey` its corner on that sheet, for the
+  // ghost's checker
+  const w = o.cv.width, h = o.cv.height, box = boxOf(o.cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data, w, h);
+  const { cv, x, y } = cutCanvas(o.cv, box), ay = o.ay - y;
+  s = { cv, ax: o.ax - x, ay, top: Math.min((box ? box[1] : h) - y, ay - 8), w0: w, ex: x, ey: y };
+  s.sp = { cv, hw: s.ax / 2, top: ay / 2, bot: (cv.height - ay) / 2 };
+  STATS.bakes++; STATS.bakeMs += performance.now() - t0; STATS.bytes += cv.width * cv.height * 4;
   BASE.set(p.key, s);
   return s;
 };
@@ -207,7 +213,7 @@ export function windOf(g) {
 }
 const AMP = { larch: 10, scots: 9, thorn: 6, spruce: 8, birch: 8, rowan: 6, oak: 4, aspen: 13 };
 const PAD = 26, STEP = 2, PER = 2.0, MAXPOSE = 700;
-let LEVEL = CALM, BUDGET = 0, MSF = 0, FRAMES = 0, POSE_N = 0;
+let LEVEL = CALM, BUDGET = 0, MSF = 0, FRAMES = 0;
 // the pose a tree takes now: whole art pixels of lean at the crown's top (even numbers, as the concept's loops)
 const leanNow = (p, time) => {
   const f = p.dk >= 1 ? 0.6 : 1;
@@ -226,24 +232,24 @@ const poseOf = (p, a) => {
   if (BUDGET <= 0 || MSF > 2.5) return null;
   BUDGET--;
   const t0 = performance.now();
-  const w = b.cv.width, h = b.cv.height, c = document.createElement("canvas");
-  c.width = w + PAD * 2; c.height = h;
+  const w = b.cv.width, h = b.cv.height, left = a < 0 ? -a : 0, c = document.createElement("canvas");   // (room on the side it leans to only)
+  c.width = w + Math.abs(a); c.height = h;
   const x = c.getContext("2d"), ay = b.ay, H0 = Math.max(8, ay - b.top);
   const sh = (j) => (j >= ay ? 0 : Math.round(a * Math.pow(Math.min(1, (ay - j) / H0), 1.3)));
   for (let j0 = 0; j0 < h;) {
     const d0 = sh(j0);
     let j1 = j0 + 1;
     while (j1 < h && sh(j1) === d0) j1++;
-    x.drawImage(b.cv, 0, j0, w, j1 - j0, PAD + d0, j0, w, j1 - j0);
+    x.drawImage(b.cv, 0, j0, w, j1 - j0, left + d0, j0, w, j1 - j0);
     j0 = j1;
   }
-  s = { cv: c, ax: b.ax + PAD, ay: b.ay, base: b };
-  POSES.set(key, s); POSE_N++;
+  s = { cv: c, ax: b.ax + left, ay: b.ay, base: b, w0: b.w0 + PAD * 2, ex: b.ex - left, ey: b.ey };
   STATS.poses++; STATS.bytes += c.width * c.height * 4;
-  if (POSE_N > MAXPOSE) { // forget the oldest poses
+  if (POSES.size >= MAXPOSE) { // forget the oldest poses
     let n = 0;
-    for (const [k2, v] of POSES) { release(v.cv); POSES.delete(k2); POSE_N--; if (++n >= 60) break; }
+    for (const [k2, v] of POSES) { release(v.cv); POSES.delete(k2); if (++n >= 60) break; }
   }
+  POSES.set(key, s);
   const ms = performance.now() - t0; STATS.poseMs += ms; MSF += ms;
   return s;
 };
@@ -267,8 +273,9 @@ const ghostOf = (s, key) => {
   x.drawImage(s.cv, 0, y1, w, h - y1, 0, y1, w, h - y1);                       // below: as it stands
   const t = document.createElement("canvas"); t.width = w; t.height = y1;
   const tx = t.getContext("2d"); tx.drawImage(s.cv, 0, 0, w, y1, 0, 0, w, y1);
-  tx.globalCompositeOperation = "destination-out"; tx.fillStyle = tx.createPattern(checker(), "repeat"); tx.fillRect(0, 0, w, y1);
-  x.drawImage(t, 0, 0);
+  tx.globalCompositeOperation = "destination-out"; tx.fillStyle = tx.createPattern(checker(), "repeat");
+  tx.translate(-(s.ex & 1), -(s.ey & 1)); tx.fillRect(0, 0, w + 1, y1 + 1);       // (the same squares whatever was cut off)
+  x.drawImage(t, 0, 0); release(t);
   GHOSTS.set(key, c); STATS.ghosts++; STATS.bytes += w * h * 4;
   return c;
 };
@@ -278,7 +285,7 @@ let GHOST = new Set();
 export function treeFrame(g) {
   const t0 = performance.now();
   STATS.frames++;
-  BUDGET = FRAMES++ === 0 ? 0 : 6; MSF = 0;
+  BUDGET = g.dry || FRAMES++ === 0 ? 0 : 6; MSF = 0;   // (`dry`: a board made ready before its level opens, ahead.js: not a frame)
   LEVEL = windOf(g);
   GHOST = new Set();
   const halls = [];
@@ -287,7 +294,7 @@ export function treeFrame(g) {
   if (halls.length) for (const p of allPlans()) {
     const s = BASE.get(p.key);
     if (!s) continue;
-    const bx0 = p.x - s.cv.width / 4, bx1 = p.x + s.cv.width / 4, by0 = p.foot - (s.ay - s.top) / 2, by1 = p.foot - (s.ay - s.top) * 0.18;
+    const bx0 = p.x - s.w0 / 4, bx1 = p.x + s.w0 / 4, by0 = p.foot - (s.ay - s.top) / 2, by1 = p.foot - (s.ay - s.top) * 0.18;
     for (const [hx, hy] of halls) {
       if (hy >= p.foot - 2) continue;                               // a hall in front of the tree needs nothing
       if (hx + 16 > bx0 && hx - 16 < bx1 && hy + 2 > by0 && hy - 50 < by1) { GHOST.add(p); break; }
@@ -300,7 +307,7 @@ export function treeFrame(g) {
 const leaves = (ctx, p, s, time) => {
   const pal = LEAFY[p.sp];
   if (!pal || !time) return;
-  const cw = (s.cv.width / 2) * 0.5, top = p.foot - (s.ay - s.top) / 2, hh = p.foot - top, wind = 6 + 14 * LEVEL[0];
+  const b = s.base || s, cw = (b.w0 / 2) * 0.5, top = p.foot - (b.ay - b.top) / 2, hh = p.foot - top, wind = 6 + 14 * LEVEL[0];
   for (let n = 0; n < 3; n++) {
     const r1 = h2(p.x | 0, n, 71), r2 = h2(p.x | 0, n, 72), r3 = h2(p.foot | 0, n, 73), t = (time / 3.2 + (n / 3 + r3 * 0.1)) % 1;
     if (t < 0.06 || t > 0.9) continue;
@@ -338,9 +345,9 @@ export function treeShadowItem(d) {
 export const treeShadowExtras = () => (typeof document === "undefined" ? [] : extras().map((p) => ({ sp: baseOf(p).sp, x: p.x, y: p.foot, lift: 0, mirror: false, round: true })));
 
 // ---- BAKE: into the ground: a dappled shade under the wood, needle floors, leaf litter, the crimson shrub carpet ----
-export function treeGroundMarks(ctx) {
+export function* treeGroundMarks(ctx) {   // (in steps: ../../steps.js)
   const plans = allPlans();
-  for (const p of plans) baseOf(p);                         // every base is baked in the loading moment
+  for (const p of plans) { baseOf(p); yield; }              // every base is baked in the loading moment
   ctx.save(); ctx.scale(0.5, 0.5);
   let sd = 5;
   for (const d of DECOR) if (d.t === "irheather" && CLAIM_HEATHER) {
@@ -350,9 +357,10 @@ export function treeGroundMarks(ctx) {
     if (h2(sd, 5, 5) < 0.3) bracken(ctx, x - 10, y + 4, 12, sd, 0, 1);
   }
   for (const p of plans) {
+    yield;
     const s = BASE.get(p.key), px = Math.round(p.x * 2), py = Math.round(p.foot * 2) + 1, cw = s ? s.cv.width * 0.5 : 60;
     if (p.forest) {                                          // the wood's floor: a dappled shade (the concept darkened it)
-      const rx = Math.round(cw * 0.42), ry = Math.max(3, Math.round(rx * 0.4));
+      const rx = Math.round((s ? s.w0 / 2 : cw) * 0.42), ry = Math.max(3, Math.round(rx * 0.4));
       ctx.fillStyle = "rgba(18,22,14,0.2)";
       for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) { const dd = Math.hypot(i / rx, j / ry); if (dd > 1 || (dd > 0.6 && ((i + j) & 1))) continue; ctx.fillRect(px + i, py + j, 1, 1); }
     }

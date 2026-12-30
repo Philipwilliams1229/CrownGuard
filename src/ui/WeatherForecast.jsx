@@ -10,6 +10,7 @@
 
 import { useState } from "react";
 import useTap from "./useTap.js";
+import { useLive, hud } from "./hud/live.jsx";
 import { forecast } from "../engine/weather.js";
 import { nowOf } from "../data/weather-info.js";
 
@@ -39,6 +40,8 @@ export const WeatherIcon = ({ kind, size = 16 }) => (
 export default function WeatherForecast({ g, wave, compact = false }) {
   const [open, setOpen] = useState(false);
   const tap = useTap();   // one tap opens it on a phone too (no echoing click)
+  // the sky moves by itself: looked at four times a second, not only when the rest of the HUD changes
+  useLive(hud.beat, () => JSON.stringify([forecast(g, wave), open && nowOf(g)]));
   const f = forecast(g, wave);
   if (!f) return null;
   const icon = f.stage === "clear" ? "clear" : f.kind;

@@ -355,6 +355,33 @@ const moonStart = (g, w, def, combat) => {
   w.segI = 0; w.spells = 0;
 };
 
+// ---- kept with the wave (actions.js, "What a kept wave holds") ----
+// The level's weather as plain data: its clock, the ground's soak and puddles, when lightning next falls, how far the fog has
+// thinned, and the blood moon's one rising (its wave and, once risen, its schedule). `layWeather` puts it back on a FRESH
+// state: the spells come from a seeded schedule, so the wave meets the very weather it met the first time, whether it is
+// retried or resumed. (Left to run on, a retried wave met a storm further along, and a moon already full at its first horn.)
+const KEPT = ["clock", "wet", "pud", "strikeAt", "strikeFrom", "fogP", "fogBack"];
+export const keepWeather = (g) => {
+  const w = g.weather;
+  if (!w) return null;
+  const r = { kind: w.kind };
+  for (const k of KEPT) if (w[k] != null) r[k] = w[k];
+  if (w.moonWave != null) r.moon = { wave: w.moonWave, segs: w.moonStarted ? w.segs.slice(0, 6).map((s) => ({ ...s })) : null };
+  return r;
+};
+export const layWeather = (g, r) => {
+  const def = weatherDef();
+  // (no record: an older build's; another kind: the weather was changed since. It goes on as it stands)
+  if (!def || !r || (r.kind && r.kind !== def.kind)) return;
+  g.weather = null;
+  const w = ensure(g, def);
+  for (const k of KEPT) if (r[k] != null) w[k] = r[k];
+  if (r.moon) { w.moonWave = r.moon.wave; if (r.moon.segs) { w.moonStarted = true; w.segs = r.moon.segs.map((s) => ({ ...s })); } }
+  if (r.fogP != null) w.fogWave = g.wave;                         // (or fogTick would set the fog by the wave's number)
+  if (!def.fade) w.phase = segAt(w, def, w.clock).ph;             // (mid-spell: it does not roll in afresh, gust and all)
+  tickWeather(g, 0, g.time * 1000);
+};
+
 // Advance the weather one frame (update.js calls it every frame, any phase).
 export const tickWeather = (g, sdt, tms) => {
   Object.assign(WX, NEUTRAL);
@@ -404,7 +431,7 @@ export const tickWeather = (g, sdt, tms) => {
 // walk the road; a wave cleared sooner leaves the rest to be caught up early
 // in the next. `w.fogP` eases toward that ONLY in combat (3 s), so the fog
 // never jumps at a horn and waiting between waves can't thin it. A retried
-// wave puts it back where that wave began. No set length (an open Free Play
+// wave puts it back where that wave began (layWeather). No set length (an open Free Play
 // run): 20 waves.
 const FOG_EASE = 3;          // s, how fast the drawn progress follows the wave's
 export const fogLength = () => { const n = victoryWave(); return Number.isFinite(n) && n > 0 ? n : 20; };
@@ -583,6 +610,7 @@ const landStrikes = (g, w, def, tms) => {
         let nxt = null, nd = def.boltArcR || 70;
         for (const e of g.enemies) {
           if (e.dead || e.ship || e.swimming || e.flying || struck.has(e) || (e.mres || 0) > 0 || e.guard > 0) continue;
+          if (e.riseAt !== undefined && tms - e.riseAt < e.riseMs) continue;     // (still climbing out of the ground: a leap at him is lost)
           if (Math.hypot(e.x - m.x, e.y - m.y) <= m.r && j === 0) continue;      // the stroke itself had him
           const dd = Math.hypot(e.x - fx0, e.y - fy0);
           if (dd < nd) { nd = dd; nxt = e; }
@@ -607,7 +635,7 @@ const landStrikes = (g, w, def, tms) => {
           u.hp = Math.max(1, u.hp - (wet ? def.boltUnit + (def.poolUnit - def.boltUnit) * wet : def.boltUnit));
           u.atkCd = Math.max(u.atkCd || 0, sh);
           u.downUntil = Math.max(u.downUntil || 0, tms + sh);
-          u.dazedUntil = tms + sh;
+          u.dazedUntil = tms + sh; u.dazedBy = "bolt";   // (which stars the picture draws, as rime.js's stomp; no rule reads it)
           if (wet) poolHit++;
         }
       }
@@ -800,6 +828,8 @@ const spawnSpan = (n) => {
   const ov = spec.overlap || 0;
   let ms = 400;
   for (const g of spec) if (g.amid == null && g.clock == null && g.landing == null) ms += ((g[1] - 1) * g[2] + 900) * (1 - ov * 0.5);
+  // (a hand-written wave gives every group its own clock, waves.js marchOut)
+  for (const g of spec) if (g.clock != null && g.clock >= 0 && g.landing == null) ms = Math.max(ms, g.clock + (g[1] - 1) * g[2]);
   return ms / 1000;
 };
 export const forecast = (g, n) => {
@@ -808,6 +838,8 @@ export const forecast = (g, n) => {
   const w = ensure(g, def), words = FORECAST[def.kind] || {};
   const say = (stage, sure = true) => ({ kind: def.kind, stage, text: stage === "clear" ? "Clear" : words[stage] || def.name, sure });
   if (def.fade) {
+    // the last wave of a level whose fog rolls `back` in for it (fogTick)
+    if (def.back && n >= fogLength()) return say((w.fogBack || 0) >= 1 ? "height" : n === g.wave && g.phase === "combat" ? "rising" : "brewing");
     // the fog as wave n opens: where the level's progress will stand then
     const r = fogThickness(Math.max(w.fogP || 0, (n - 1) / fogLength()));
     return say(r >= 0.999 ? "height" : r > 0 ? "easing" : def.floor > 0 ? "lingering" : "clear");

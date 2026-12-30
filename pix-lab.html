@@ -39,7 +39,7 @@
         ctx.fillStyle = i % 2 ? "#7eab54" : "#86b35a"; ctx.fillRect(x0, 0, w * Z, cv.height - 18);
         for (const row of bones ? [0, 1] : [0]) {
           ctx.globalAlpha = row ? 0.45 : 1;
-          for (const layer of [fr.cv, fr.glow, fr.fx]) if (layer) ctx.drawImage(layer, x0, row * h * Z, w * Z, h * Z);
+          for (const layer of [fr.cv, fr.glow, fr.fx]) if (layer) ctx.drawImage(layer, x0 + fr.cut[0] * Z, (row * h + fr.cut[1]) * Z, layer.width * Z, layer.height * Z);   // (a frame is cut to what is drawn: bake.js `cut`)
           ctx.globalAlpha = 1;
         }
         ctx.fillStyle = "#14171d"; ctx.fillRect(x0, cv.height - 18, w * Z, 18);
