@@ -1,0 +1,30 @@
+{
+ "base": "art/helpers/frames/setter",
+ "note": "The little helpers, PixelLab (tools/game.py writes this).",
+ "clips": {
+  "runload": {
+   "dir": "runload",
+   "ms": 480,
+   "ox": 30,
+   "oy": 60
+  },
+  "run": {
+   "dir": "run",
+   "ms": 480,
+   "ox": 30,
+   "oy": 60
+  },
+  "pick": {
+   "dir": "pick",
+   "ms": 1600,
+   "ox": 42,
+   "oy": 80
+  },
+  "stone": {
+   "dir": "stone",
+   "ms": 1000,
+   "ox": 7,
+   "oy": 6
+  }
+ }
+}

@@ -27,7 +27,7 @@ console.log(`${Object.keys(made).length} figures, ${frames} frames in ${Object.k
 
 // which pack draws which board figure, read off pixrigs.js (the browser's: it can't be loaded here)
 const src = fs.readFileSync(new URL("../src/render/pix/pixrigs.js", import.meta.url), "utf8"), from = {}, drawn = {};
-for (const m of src.matchAll(/^import (\w+) from "\.\/(new(?:heroes|foes)\/\w+)\.js"/gm)) from[m[1]] = m[2];
+for (const m of src.matchAll(/^import (\w+) from "\.\/(new(?:heroes|foes|units)\/(?!garrison|covert|water|castle)\w+)\.js"/gm)) from[m[1]] = m[2];
 for (const m of src.matchAll(/^ {2}(\w+): sheet(?:Foe|Still|Hero)\("[\w-]+", (\w+)/gm)) drawn[m[1]] = packOf(from[m[2]]);
 assert.equal(Object.keys(drawn).length, Object.keys(from).length, "a figure this test could not read");
 

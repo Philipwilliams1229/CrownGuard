@@ -48,7 +48,7 @@ import { BUILD, buildClock } from "../engine/build.js";
 import { W, WALL_W } from "../data/constants.js";
 import { inRiver, inSea, PONDS } from "../data/terrain.js";
 import { drawTowerPortrait } from "./towers.js";
-import { workerSprite } from "./builders.js";   // a cycle (builders.js reads this file too): only used inside draws, after both have loaded
+import { workerSprite, malletY } from "./builders.js";   // a cycle (builders.js reads this file too): only used inside draws, after both have loaded
 import { cutSteps, REST } from "./buildcut.js";
 
 // build: a nominal length only — a build's real length depends on how far
@@ -754,7 +754,7 @@ const raiseLevel = (ctx, t, p, dur, time, paint) => {
     paintScaled(ctx, paint, prev, x, by, 1, 1, bo.hw, by - (t.y + bo.top), 0, knockAt !== undefined ? 0.5 : 0);
     scaffold(); stage(); mason();
     // chips off the stone where his mallet lands
-    const hx = mx - 13, hy = (water ? fF - 8 : plankY) - 14;
+    const hx = mx - 13, hy = (water ? fF - 8 : plankY) - malletY();
     for (const k of knocks) {
       if (p >= k && p < k + 0.07) twinkle(ctx, hx, hy + 2, p < k + 0.035 ? 3 : 2, CREAM);
       chips(ctx, s + k * 100, 3, k, p, dur, hx, hy + 2, 2, fF + 3, { life: 0.2, wide: 0.7 });

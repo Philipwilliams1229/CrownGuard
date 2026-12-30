@@ -1,0 +1,36 @@
+{
+ "base": "art/helpers/frames/mason",
+ "note": "The little helpers, PixelLab (tools/game.py writes this).",
+ "clips": {
+  "run": {
+   "dir": "run",
+   "ms": 480,
+   "ox": 30,
+   "oy": 60
+  },
+  "climb": {
+   "dir": "climb",
+   "ms": 900,
+   "ox": 30,
+   "oy": 60
+  },
+  "hammer": {
+   "dir": "hammer",
+   "ms": 1000,
+   "ox": 42,
+   "oy": 80
+  },
+  "jump": {
+   "dir": "jump",
+   "ms": 1300,
+   "ox": 42,
+   "oy": 80
+  },
+  "work": {
+   "dir": "work",
+   "ms": 1700,
+   "ox": 30,
+   "oy": 60
+  }
+ }
+}
