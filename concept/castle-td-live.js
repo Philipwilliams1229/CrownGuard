@@ -96,7 +96,7 @@ const bird = (ctx, x, y, dir, pose, col) => {
   const near = (g.enemies || []).some((e) => !e.dead && e.x > 560);
   // the sentry: paces his stretch, stops at each end to look out over the
   // field, and stands to face it while the horde is near
-  const beat = SP.sentry && [SP.sentry[1], SP.sentry[2]], SENTRY_X = SP.sentry?.[0];
+  const beat = null, SENTRY_X = 0;   // no halberdier pacing the top of the wall (owner, 2026-12-30: "You can also take off the halberd guy that patrols the top"); the Gate Guard on the road is a castle work and stays
   if (beat) {
     const a = beat[0] + 2, b = beat[1] - 2;
     const L = Math.max(0, b - a), v = 6.5, pause = 2.6, leg = L / v, T = 2 * (leg + pause);
