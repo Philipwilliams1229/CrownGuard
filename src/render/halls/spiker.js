@@ -62,14 +62,13 @@ const flame = (ctx, x, y, s, time, seed, col = "#f0903a", core = "#ffe08a") => {
 
 // ---- the new Bladewheel (PixelLab; pix/newhalls/spiker.js) ---------------------------------------------------------
 // The building stands still; its wheel, the Gale's wind sails, the furnace's fire and the pennant are PixelLab's own frames.
-// The wheel's turn is kept on the tower (t._bw), so it quickens before a bite and slows at rest without a jump. The engineer
-// cranks the shaft that turns it while there is anyone about; at rest he shoulders his mallet. The hall stands with him on the
-// side away from the road (it is drawn mirrored when the road lies to the west), so he is never standing in it.
+// The wheel's turn is kept on the tower (t._bw), so it quickens before a bite and slows at rest without a jump. The Pedaller
+// sits centred before it at his treadle wheel (one picture, art/halls/bladewheel-operator/). Drawn mirrored when the road lies to the west.
 const WHEEL_FPS = { a: 90, b: 15, base: 42 };
 const newBladewheel = (ctx, t, time, H, x, y, s, r, anim, dir) => {
   const F = H.form, { r4, gale, fire } = s, rr = F.r / 2, wild = r4 === "bb";
   const wind = t._idle ? 0 : r > 0.85 ? (r - 0.85) / 0.15 : 0;
-  const A = (t._bw ||= { at: time, turn: time * 20 + t.id * 3, busy: !t._idle, since: -99 });
+  const A = (t._bw ||= { at: time, turn: time * 20 + t.id * 3 });
   const dt = Math.max(0, Math.min(0.1, time - A.at)); A.at = time;
   A.turn += dt * WHEEL_FPS[gale ? "a" : fire ? "b" : "base"] * (t._idle ? (fire ? 0.6 : 0.2) : 1 + wind * 0.5 + anim * (fire ? 0.4 : 0.9));
   const n = Math.floor(A.turn), at = (clip, k, dx = 0, dy = 0) => { const N = newFig("spiker", clip.split(".")[0]).CLIPS[clip.split(".")[1]].n; stampPix(ctx, clipFrameOf("spiker", clip, ((k % N) + N) % N), x + dx, y + dy, dir); };
@@ -92,18 +91,19 @@ const newBladewheel = (ctx, t, time, H, x, y, s, r, anim, dir) => {
     ctx.fillStyle = `rgba(255,244,210,${anim})`; ctx.fillRect(sx - 0.5, sy - 0.5, 1.2, 1.2);
     ctx.fillRect(sx - Math.cos(a) * 2 - 0.3, sy - Math.sin(a) * SQ * 2 - 0.3, 0.7, 0.7);
   }
-  if (!t.noFolk) {
-    const M = newFig("spiker", "man"), C = M.CLIPS, m = F.crew[0], mx = x + (dir * m.x) / 2, my = y + m.y / 2, SET = C.set.ms / 1000;
-    if (A.busy === !!t._idle) { A.busy = !t._idle; A.since = time; }
-    const u = (time - A.since) / SET, man = (clip, f) => drawCrewPix(ctx, M, mx, my, dir, clip, Math.max(0, Math.min(C[clip].n - 1, f)));
-    // the shaft he turns, from the drum (or the post) to his crank
-    const x0 = x + (dir * F.post[0]) / 2, x1 = mx + dir * 4.5, sy = my - 8.5, lo = Math.min(x0, x1), w = Math.abs(x0 - x1);
-    ctx.fillStyle = "#241a26"; ctx.fillRect(lo, sy - 1, w, 2.5); ctx.fillStyle = s.lvl === 1 && !s.branch ? "#8a6238" : "#8a909c"; ctx.fillRect(lo, sy - 0.5, w, 0.5); ctx.fillStyle = s.lvl === 1 && !s.branch ? "#5e4026" : "#565c68"; ctx.fillRect(lo, sy, w, 1);
-    if (u >= 0 && u < 1) man("set", Math.floor((A.busy ? u : 1 - u) * C.set.n));
-    else if (A.busy) man("wind", loopFrame(M, "wind", time * (gale ? 1.5 : 1), t.id));
-    else man("idle", loopFrame(M, "idle", time, t.id));
-  }
   drawHallFront(ctx, H, x, y, time, { id: t.id, dir });
+  // the Pedaller, before everything on the hall's front (owner, 2026-12-30): he pumps his treadle wheel while there is anyone
+  // about; when they are gone he finishes the turn he is on, then sits and looks round
+  if (!t.noFolk) {
+    const M = newFig("spiker", "man"), C = M.CLIPS, m = F.crew[0], busy = !t._idle;
+    const P = (A.ped ||= { on: busy, ph: ((t.id * 0.37) % 1 + 1) % 1 });
+    const was = P.ph; P.ph += (dt * 1000 / C[P.on ? "wind" : "idle"].ms) * (P.on && gale ? 1.5 : 1);
+    if (busy && !P.on) { P.on = true; P.ph = 0; }
+    else if (!busy && P.on && Math.floor(P.ph * 2) > Math.floor(was * 2)) { P.on = false; P.ph = 0; }   // (two turns a loop: each half ends as he sits)
+    P.ph %= 1;
+    const clip = P.on ? "wind" : "idle";
+    drawCrewPix(ctx, M, x + (dir * m.x) / 2, y + m.y / 2, dir, clip, Math.min(C[clip].n - 1, Math.floor(P.ph * C[clip].n)));
+  }
   if (t._idle && Math.sin(time * 3.1 + t.id * 1.9) > 0.9) glow(ctx, x + rr - 3, wy - 2, 2.5, "#ffffff", 0.9);
   if (!fire && Math.sin(time * 1.9 + t.id * 2.1) > 0.97) glint(ctx, x - rr * 0.6, wy - rr * 0.3, 1, 0.9);
 };
