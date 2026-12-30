@@ -28,3 +28,20 @@ Shown: A `A.png` (tries/A1), B `B.png` (B1), C `C.png` (Cr2), D `D.png` (D0, the
 - Soft colour steps (scripts/crisp-measure.py's rule; approved big foes 13-17%): A 28, B 24, C 39, D 23. Sharpen the pick with the crisp recipe before animating.
 - `create_image_pro` at 160 x 144 crops a wide figure: use 168 x 168 or more and say "clear empty margin on all four sides". No facing control:
   the front and back views come from the pick later.
+
+# Round 2: goblin-forged, with the trolls' hair (2026-12-30)
+The owner: "Goblin forged is probably closest to what I want. But I like the nasty black hair the trolls have so I'd want to see that. Let me get 3
+more generations in a similar style, but make sure to have the crispy pixel feel I like."
+Three versions, one dial (how helm, plate and hair share the head): **1** the horned helm, hair pouring out under it; **2** no helm: a full head of the
+trolls' hair, iron jaw guard and horned shoulder plate; **3** most plate, a broken helm with the hair bursting through. All keep the chained
+iron-bound boulder and the red kilt. Crisp from the start: style image = the approved crisp troll alone, and a LOCKED palette of hard ramps (the troll's
+own skin, hair, brown, bone and eye tones + 6 steels + 4 crimsons). Canvas 168 x 168, 4 candidates each. Target soft share 12-20.
+Then (owner, mid-round): "And some variation in the armor and stuff!!" So: **1** round plates as before; **2** scrap and trophies (a shoulder plate of stolen
+shields, chains, jaw guard, no helm); **3** rusted banded plate, one-horned mask, an anvil on a chain.
+
+**What came out:** private Artifact "Crownguard: the Troll Warlord, round 2" (slug 0138f129-9282-48ca-91e0-660a81878be3; https://claude.ai/artifact/19koKgJfdT5ehsMhzGSbf8).
+Shown `r2/1.png` (tries/a1), `r2/2.png` (b1, the lead's recommendation), `r2/3.png` (c2). On the page 1B-D = a3 a2 a0, 2B-D = b3 b0 b2, 3B-D = c3 c1 c0. 45 generations.
+**The crisp recipe worked first time, all 12 pictures:** soft share 7-13 (round 1: 23-39; the approved troll 13). `create_image_pro` with `palette` = the
+approved foe's own hard ramps plus one ramp a new material (r2/ids.json), the approved crisp still ALONE as the style, the crisp wording FIRST in the
+prompt. Nothing needs re-cutting by script afterwards. Weak: about one try in three drops or doubles the weapon.
+**Awaiting the pick.**

@@ -2158,7 +2158,9 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   of their own on the board (slam / dive / mass raising play the attack), no front / back views, the afoot forms borrow figures.
   **The Troll Warlord redone with PixelLab, round 1** (2026-12-30, owner: "some options for the troll boss at lvl 8 in the greenwood"; the Barrowfields, Greenwood 8): four stills, A goblin-forged (the
   2026-12-12 pick restyled), B the Barrow King, C the Dragon's Champion, D the Boulder-Bearer; `art/hordes/greenwood/warlord/`, brief `art/briefs/troll-warlord-r1.md`, private Artifact "Crownguard: the Troll
-  Warlord, options" (slug c15f6fd7-0461-40ea-a185-868b5640b13b). Nothing in `src/`. Awaiting the pick.
+  Warlord, options" (slug c15f6fd7-0461-40ea-a185-868b5640b13b). The owner: goblin-forged "is probably closest", with "the nasty black hair the trolls have", "the crispy pixel feel I like" and "some variation in the armor".
+  **Round 2** (`r2/`, private Artifact "Crownguard: the Troll Warlord, round 2", slug 0138f129-9282-48ca-91e0-660a81878be3): 1 horned helm, 2 chains and trophies, 3 rusted plate and anvil. **The way to get a crisp big foe
+  first time:** `create_image_pro` with a LOCKED `palette` of the approved foe's own hard ramps and his still as the only style image (soft share 7-13; round 1 without it 23-39). Nothing in `src/`. Awaiting the pick.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
