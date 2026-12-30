@@ -154,4 +154,13 @@ board();
     ok("a foe killed while frozen by a Permafrost Heart shatters on those beside it", done && g.shattered === 1 && h0 - n.hp > 1.4e5 && f0 - far.hp < 1e4, `shattered ${g.shattered}; 20 away took ${(h0 - n.hp).toFixed(0)}, 60 away ${(f0 - far.hp).toFixed(0)}`); }
   { const g = game(), k = hall(g, "knight", D(), -40); hall(g, "support", D(), 40, "b"); foe(g, "skeleton", D(), { atk: 0 }); run(g, 2.0); const u = k.units[0]; let jump = 0; u.hp = 1; let was = 1; run(g, 6, () => { jump = Math.max(jump, u.hp - was); was = u.hp = Math.min(u.hp, 60); }); ok("the Lifebinder's ring gives a soldier a tenth of his health at once", jump > u.maxHp * 0.09, `+${jump.toFixed(1)} of ${u.maxHp}`); }
 }
+{ // ---- the Warchief's horn (owner, 2026-12-30): goblins only, the whole board, a few seconds ----
+  const horn = (each, secs = 12) => { seed(5); const g = game(), c = foe(g, "hobgoblin", D(), { summonCd: 500 }), by = {}; for (const t of ["goblin", "slinger", "orc", "wolf"]) by[t] = foe(g, t, 40, t === "slinger" ? { rangedRange: 0 } : {});
+    const was = Object.fromEntries(Object.entries(by).map(([t, e]) => [t, e.atk])), on = {}; run(g, secs, (q, s) => { each?.(q, c, s); for (const [t, e] of Object.entries({ ...by, hobgoblin: c })) if (e.bannerSpeed > 0) (on[t] ||= []).push(s); if (by.goblin.bannerSpeed) on.atk = by.goblin.atk / was.goblin; });
+    return { on, secs: (on.goblin?.length || 0) / 60, armor: Math.max(...g.enemies.map((e) => e.bannerArmor || 0)), back: Object.entries(by).every(([t, e]) => e.atk === was[t]) }; };
+  const h = horn(), k = horn((g, c, s) => { if (s > 3) c.dead = true; }), q = horn((g, c, s) => { if (s > 3) c.silencedUntil = 1e9; });
+  ok("a Warchief's horn rouses the goblins far off for 8 s, no one else and not him", Object.keys(h.on).sort().join() === "atk,goblin,slinger" && Math.abs(h.secs - 8) < 0.2, `${Object.keys(h.on).join(", ")}: ${h.secs.toFixed(1)} s`);
+  ok("   half again the blow, no armor, and all as before when it is over", Math.abs(h.on.atk - 1.5) < 1e-6 && h.armor === 0 && h.back, `x${h.on.atk}, armor ${h.armor}, back ${h.back}`);
+  ok("   and it ends the moment he falls or is silenced", k.secs > 1 && k.secs < 2.8 && k.back && q.secs > 1 && q.secs < 2.8 && q.back, `${k.secs.toFixed(1)} s, ${q.secs.toFixed(1)} s`);
+}
 console.log(fails ? `${fails} BROKEN` : "every rule holds"); process.exit(fails ? 1 : 0);
