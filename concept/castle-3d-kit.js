@@ -13,7 +13,11 @@
 //   kind: "gate" (portcullis over the dark) "dark" "door" "window" (lit panes) "slit" "blind" (a stone niche) "rose" (round, coloured glass); arch: true (pointed: "point") rounds the head; bars, tone.
 // MATERIALS by name (MATS; add your own: MATS.my = (c) => [palette, tone offset] with c = { u, v, pu, pv (units a pixel spans), n, o, x, y, z, seed, W: [wx, wy] }, or null = see-through): stone, ashlar, brick, rock, slate, tile, shingle, wood, planks,
 //   plaster, timber (half-timbered), flags, cobble, grass, earth, water, leaf, ivystone, gold, iron, cloth (o.emblem), hay, glow, snow.
+// WHAT BELONGS TO WHAT (scripts/city-overlap.mjs reads it; the picture never does): S.tag("house#", "a note") = everything added from here on, until the next S.tag, is one THING ("#": numbered, "house 1", "house 2"; the same name again
+//   = the same thing). It returns the tag before it: const was = S.tag("plot#"); ...; S.tag(was). A picture takes its own: S.sprite(img, x, y, { tag: "oak#" }). The ground (every S.field that is land, road or bank) must be tagged "ground".
+//   S.walk(g, [[x, y, z], ...]) = a walk men use, along these points of frame g (g null: true world points); S.lane((by) => [x0, x1] | null) = the street, across the board at height by; S.join("barn", "house", { hide: true, stop: true }) = two kinds built into one another (hide: the second may stand before the first; stop: the first ends where the second begins).
 import { DAY } from "/src/data/sun.js";
+export const SURVEY = (globalThis.__citySurvey ||= { on: false });   // on: the first render() of a scene also returns R.ids (the tag seen at every pixel) and R.survey (every solid each pixel's ray goes through)
 const hx = (l) => l.split(" ").map((s) => [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)));
 // eight tones each, 0 = the line; every step a deeper shade of the same colour, never plain black but in the very darkest places
 export const PAL = {
@@ -63,16 +67,18 @@ export const MATS = {
 const EMB = { crown: ["g...g...g", "g..ggg..g", "ggggggggg", ".ggggggg.", ".ggggggg."], none: null, oak: ["....g....", "..ggggg..", ".ggggggg.", "..ggggg..", "....g....", "....g...."], sword: ["....g....", "....g....", "....g....", "....g....", "..ggggg..", "....g....", "....g...."] };
 
 export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) => {
-  const crew = [],  sn = Math.sin(pitch * RAD), cs = Math.cos(pitch * RAD), VW = Math.round((x1 - x0) * 2), VH = Math.round((y1 - y0) * 2), objs = [null], bites = [], sprites = [];
+  const crew = [], tags = [{ name: "untagged", kind: "untagged", note: "" }], nth = {}, marks = [], walks = [], joins = []; let now = 0, lane = null;
+  const tagOf = (name, note = "") => { if (typeof name === "number") return name; const kind = name.replace(/[ #\d]+$/, ""); if (name.endsWith("#")) name = `${kind} ${(nth[kind] = (nth[kind] || 0) + 1)}`; const i = tags.findIndex((t) => t.name === name); return i < 0 ? tags.push({ name, kind, note }) - 1 : i; };
+  const sn = Math.sin(pitch * RAD), cs = Math.cos(pitch * RAD), VW = Math.round((x1 - x0) * 2), VH = Math.round((y1 - y0) * 2), objs = [null], bites = [], sprites = [];
   // world: X = board x, Y = board y / sn (toward the viewer), Z up. drawn at (X, Y sn - Z cs)
-  const add = (g, kind, o, d) => { const id = objs.length, z = g.z; const q = { kind, id, o: { ...o }, seed: o.seed ?? id * 17, ox: g.ox, oy: g.oy, oz: z, c: Math.cos(g.r), s: Math.sin(g.r), ...d }; objs.push(q); return q; };
+  const add = (g, kind, o, d) => { const id = objs.length, z = g.z; const q = { kind, id, tag: now, o: { ...o }, seed: o.seed ?? id * 17, ox: g.ox, oy: g.oy, oz: z, c: Math.cos(g.r), s: Math.sin(g.r), ...d }; objs.push(q); return q; };
   // a convex solid from planes [nx, ny, nz, dist, name, mat?, uAxis?]
   const frame = (ox, oy, oz, r) => {
     const g = { ox, oy, z: oz, r };
     const W = (x, y, z) => [ox + x * Math.cos(r) - y * Math.sin(r), oy + x * Math.sin(r) + y * Math.cos(r), oz + z];
     const hull = (o, planes, pts, ctr) => add(g, "hull", o, { planes, pts: pts.map((p) => W(...p)), ctr });
     g.at = (x, y, z = 0, rot = 0) => { const p = W(x, y, z); return frame(p[0], p[1], p[2], r + rot * RAD); };
-    g.p = (x, y, z) => { const p = W(x, y, z); return [p[0], p[1] * sn - p[2] * cs]; };
+    g.p = (x, y, z) => { const p = W(x, y, z), at = [p[0], p[1] * sn - p[2] * cs]; if (SURVEY.on) marks.push({ at, tag: now, Y: p[1] }); return at; };
     g.box = (x, y, z, w, d, h, o = {}) => hull({ mat: "stone", top: "flags", ...o }, [[0, 1, 0, y + d / 2, "s"], [0, -1, 0, -(y - d / 2), "n"], [1, 0, 0, x + w / 2, "e"], [-1, 0, 0, -(x - w / 2), "w"], [0, 0, 1, z + h, "top"], [0, 0, -1, -z, "foot"]], [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [0, 1].map((k) => [x + a * w / 2, y + b * d / 2, z + k * h]))), { x, y, z, w, d, h });
     g.ngon = (x, y, z, r1, h, n = 8, o = {}) => { const r2 = o.r2 ?? r1, sl = (r1 - r2) / h, pl = [], pts = [], tn = (o.turn ?? 0) * RAD + Math.PI / 2, ap = Math.cos(Math.PI / n), L = Math.hypot(1, sl); for (let i = 0; i < n; i++) { const a = tn + (i * 2 * Math.PI) / n, nx = Math.cos(a) / L, ny = Math.sin(a) / L, nz = sl / L * ap; pl.push([nx, ny, nz, nx * x + ny * y + (r1 * ap) / L + nz * z, i]); const b = a + Math.PI / n; pts.push([x + r1 * Math.cos(b), y + r1 * Math.sin(b), z], [x + r2 * Math.cos(b), y + r2 * Math.sin(b), z + h]); } pl.push([0, 0, 1, z + h, "top"], [0, 0, -1, -z, "foot"]); return hull({ mat: r2 < 1 ? "slate" : "stone", top: "flags", ...o }, pl, pts, { x, y, z, w: 2 * r1 * Math.tan(Math.PI / n) * ap, d: 0, h, r1 }); };
     g.gable = (x, y, z, w, d, rise, o = {}) => { const L = Math.hypot(rise, d / 2), a = rise / L, b = d / 2 / L; return hull({ mat: "slate", gmat: "timber", ...o }, [[0, a, b, a * (y + d / 2) + b * z, "s"], [0, -a, b, -a * (y - d / 2) + b * z, "n"], [1, 0, 0, x + w / 2, "e"], [-1, 0, 0, -(x - w / 2), "w"], [0, 0, -1, -z, "foot"]], [-1, 1].flatMap((k) => [[x + k * w / 2, y - d / 2, z], [x + k * w / 2, y + d / 2, z], [x + k * w / 2, y, z + rise]]), { x, y, z, w, d, h: rise, slope: true, end: rise }); };
@@ -86,11 +92,13 @@ export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) =>
     g.bite = (x, y, z, R) => { const p = W(x, y, z); bites.push([p[0], p[1], p[2], R]); };
     return g;
   };
-  const S = { sn, cs, objs, at: (bx, by, rot = 0, z = 0) => frame(bx, by / sn, z, rot * RAD), depth: (dy) => dy / sn,
+  const S = { sn, cs, objs, tag: (name, note) => { const was = now; now = tagOf(name, note); return was; }, lane: (fn) => { lane = fn; }, join: (a, b, o = {}) => { joins.push([`^${a}`, `^${b}`, o]); },
+    walk: (g, pts) => { const c = g ? Math.cos(g.r) : 1, s = g ? Math.sin(g.r) : 0, G = g || { ox: 0, oy: 0, z: 0 }; walks.push({ tag: now, pts: pts.map(([x, y, z]) => [G.ox + x * c - y * s, G.oy + x * s + y * c, G.z + z]) }); },
+    at: (bx, by, rot = 0, z = 0) => frame(bx, by / sn, z, rot * RAD), depth: (dy) => dy / sn,
     field: (bx0, by0, bx1, by1, fn, o = {}) => { const q = add({ ox: 0, oy: 0, z: 0, r: 0 }, "field", { mat: "rock", ...o }, { fn: (X, Y) => fn(X, Y * sn), X0: bx0, X1: bx1, Y0: by0 / sn, Y1: by1 / sn, top: o.max ?? 60 }); q.pts = [bx0, bx1].flatMap((a) => [by0 / sn, by1 / sn].flatMap((b) => [0, q.top].map((k) => [a, b, k]))); return q; },
-    sprite: (img, bx, by, o = {}) => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const k = c.getContext("2d", { willReadFrequently: true }); if (o.flip) { k.translate(c.width, 0); k.scale(-1, 1); } k.drawImage(img, 0, 0); sprites.push({ d: k.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height, X: bx, Y: by / sn, x: Math.round((bx - x0) * 2 - c.width / 2), y: Math.round((by - y0) * 2 - c.height + (o.sink ?? 2)) }); },
+    sprite: (img, bx, by, o = {}) => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const k = c.getContext("2d", { willReadFrequently: true }); if (o.flip) { k.translate(c.width, 0); k.scale(-1, 1); } k.drawImage(img, 0, 0); sprites.push({ tag: o.tag ? tagOf(o.tag) : now, d: k.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height, X: bx, Y: by / sn, x: Math.round((bx - x0) * 2 - c.width / 2), y: Math.round((by - y0) * 2 - c.height + (o.sink ?? 2)) }); },
     // a man, ballista or mason standing at (x, y, z) of frame g: returns his feet [bx, by]; everything of the castle nearer the viewer than he is (the battlement before him) is laid over him again. w, h = his size
-    stand: (g, x, y, z, w = 26, h = 34) => { const c = Math.cos(g.r), s = Math.sin(g.r), X = g.ox + x * c - y * s, Y = g.oy + x * s + y * c, Z = g.z + z, at = [X, Y * sn - Z * cs]; crew.push({ X, Y, at, w, h }); return at; },
+    stand: (g, x, y, z, w = 26, h = 34) => { const c = Math.cos(g.r), s = Math.sin(g.r), X = g.ox + x * c - y * s, Y = g.oy + x * s + y * c, Z = g.z + z, at = [X, Y * sn - Z * cs]; crew.push({ X, Y, at, w, h, tag: now }); return at; },
     render: () => render() };
 
   // ---- hitting one solid with a ray p + t d (world) ---- writes H: t, normal, which face
@@ -121,6 +129,8 @@ export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) =>
 
   const render = () => {
     const t00 = performance.now(), n = VW * VH, Zb = new Float32Array(n).fill(1e9), Id = new Int32Array(n), Pl = new Uint8Array(n), Tn = new Float32Array(n), Nr = new Float32Array(n * 3), Wz = new Float32Array(n), Part = new Int32Array(n), Em = new Uint8Array(n), Spr = new Int32Array(n).fill(-1);
+    const own = SURVEY.on && !S.surveyed ? { n: 0, k: new Int32Array(1 << 21), id: new Int32Array(1 << 21), t0: new Float32Array(1 << 21), t1: new Float32Array(1 << 21), spr: new Int16Array(n) } : null; S.surveyed = SURVEY.on;
+    const note = (k, id, t0, t1) => { if (own.n === own.k.length) for (const m of ["k", "id", "t0", "t1"]) { const a = new own[m].constructor(own.n * 2); a.set(own[m]); own[m] = a; } own.k[own.n] = k; own.id[own.n] = id; own.t0[own.n] = t0; own.t1[own.n++] = t1; };
     const names = Object.keys(PAL), pi = Object.fromEntries(names.map((k, i) => [k, i]));
     const D = [0, -cs, -sn], east = DAY.on && DAY.side > 0, el = (DAY.on ? 14 + 36 * DAY.elev : 50) * RAD, sx = east ? 1 : -1, LS = [sx * Math.cos(el) * 0.93, Math.cos(el) * 0.3, Math.sin(el)], LL = Math.hypot(...LS); LS.forEach((v, i) => (LS[i] = v / LL)); const LD = DAY.on ? [sx * 0.72, 0.42, 0.42 + 0.2 * DAY.elev] : [-0.55, 0.45, 0.7], LK = Math.hypot(...LD);
     // --- the light's own view: how far the first thing stands (a shadow map) ---
@@ -134,7 +144,7 @@ export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) =>
       const [a, b, e, f] = boxOf(q, (p) => [(p[0] - x0) * 2, (p[1] * sn - p[2] * cs - y0) * 2]), o = q.o;
       for (let j = Math.max(0, b); j <= Math.min(VH - 1, f); j++) for (let i = Math.max(0, a); i <= Math.min(VW - 1, e); i++) {
         const X = x0 + (i + 0.5) / 2, Y = (y0 + (j + 0.5) / 2) / sn, k = j * VW + i, px = X, py = Y - 400 * D[1], pz = -400 * D[2];
-        if (!hit(q, px, py, pz, D[0], D[1], D[2])) continue; const cv = carve(q, px, py, pz, D[0], D[1], D[2]); if (cv === 2) continue; if (H.t >= Zb[k]) continue;
+        if (!hit(q, px, py, pz, D[0], D[1], D[2])) continue; const cv = carve(q, px, py, pz, D[0], D[1], D[2]); if (cv === 2) continue; if (H.t >= Zb[k] && !own) continue;
         let x = px, y = py + H.t * D[1], z = pz + H.t * D[2], nx = H.nx, ny = H.ny, nz = H.nz; if (z < -0.05) continue;
         c.o = o; c.seed = q.seed; c.W[0] = Math.round((X - 0) * 2); c.W[1] = Math.round((y0 + j / 2) * 2); c.x = x; c.y = y; c.z = z; c.n[0] = nx; c.n[1] = ny; c.n[2] = nz; c.edge = 0; c.len = 0; c.high = 0;
         let mat = o.mat, part = q.id * 16, face = null, U = 0, V = 0, deep = 0, back = null, em = 0, fk = 0, extra = 0;
@@ -161,13 +171,14 @@ export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) =>
         let pal, dt; c.u = U; c.v = V;
         if (cv) { const r = lump(x * 2 + z, y + z * 1.6, 2.2, 93); pal = o.pal && PAL[o.pal] ? o.pal : "sand"; if (["slate", "shingle", "tile"].includes(o.mat)) { const bm = mod(U, 5) < 0.9; pal = bm ? "wood" : "ink"; dt = bm ? -1 : 0; em = bm ? 0 : 2; } else dt = r > 0.62 ? 0.5 : r > 0.4 ? -1 : -2.3; part += 555; nx = 0; ny = 0.6; nz = 0.8; }
         else if (mat) { const m = (typeof mat === "function" ? mat : MATS[mat] || MATS.plain)(c); if (!m) continue; [pal, dt] = m; } else [pal, dt] = back;
+        if (own) { note(k, q.id, H.t, H.t2); if (H.t >= Zb[k]) continue; }
         if (mat === "glow") em = 1;
         Zb[k] = H.t; Id[k] = q.id; Part[k] = part; Pl[k] = pi[pal] ?? 0; Em[k] = em; Wz[k] = z; Nr[k * 3] = nx; Nr[k * 3 + 1] = ny; Nr[k * 3 + 2] = nz; Spr[k] = -1;
         if (em === 1) { Tn[k] = dt; continue; } if (em === 2) { Tn[k] = dt + 0.5; continue; }
         const df = Math.max(0, (nx * LD[0] + ny * LD[1] + nz * LD[2]) / LK), sh = o.nolight ? false : !lit(x, y, z, nx, ny, nz); let t = 1.75 + df * 4.25 + tone + (o.tone || 0) + dt; if (sh) t = Math.min(t, 1.95 + df * 1.6 + (o.tone || 0) + dt * 0.8) - 0.15; if (deep) t -= 0.7; Tn[k] = t; if (sh) Em[k] = 3;
       }
     }
-    for (const s of sprites) { const T = 400 * 1; for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const X = s.x + i, Y = s.y + j; if (X < 0 || Y < 0 || X >= VW || Y >= VH || s.d[(j * s.w + i) * 4 + 3] < 128) continue; const k = Y * VW + X, yy = (y0 + (Y + 0.5) / 2) / sn, t = (s.Y - (yy - 400 * D[1])) / D[1]; if (t < Zb[k]) { Zb[k] = t; Id[k] = -1; Part[k] = -1 - Math.round(s.Y * 7); Spr[k] = (s.d[(j * s.w + i) * 4] << 16) | (s.d[(j * s.w + i) * 4 + 1] << 8) | s.d[(j * s.w + i) * 4 + 2]; } } }
+    for (const s of sprites) { const T = 400 * 1; for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const X = s.x + i, Y = s.y + j; if (X < 0 || Y < 0 || X >= VW || Y >= VH || s.d[(j * s.w + i) * 4 + 3] < 128) continue; const k = Y * VW + X, yy = (y0 + (Y + 0.5) / 2) / sn, t = (s.Y - (yy - 400 * D[1])) / D[1]; if (own) note(k, -1 - sprites.indexOf(s), t, t); if (t < Zb[k]) { if (own) own.spr[k] = s.tag; Zb[k] = t; Id[k] = -1; Part[k] = -1 - Math.round(s.Y * 7); Spr[k] = (s.d[(j * s.w + i) * 4] << 16) | (s.d[(j * s.w + i) * 4 + 1] << 8) | s.d[(j * s.w + i) * 4 + 2]; } } }
     // --- soft dark where things meet, then the lines and the lips ---
     const T2 = new Float32Array(Tn), ink = new Uint8Array(n);
     for (let j = 0; j < VH; j++) for (let i = 0; i < VW; i++) { const k = j * VW + i; if (!Id[k]) continue; if (Id[k] < 0) continue; const z = Zb[k];
@@ -183,7 +194,9 @@ export const scene = ({ x0, y0, x1, y1, pitch = 32, tone = 0, tufts = null }) =>
     cx.putImageData(im, 0, 0); c2.putImageData(im2, 0, 0);
     if (tufts) for (let j = 1; j < VH - 1; j++) for (let i = 1; i < VW - 1; i++) { const k = j * VW + i; if (!(Id[k] > 0) || Id[k + VW] || Wz[k] > 1.2 || objs[Id[k]].o.notuft || rnd(i, j, 81) > 0.3 || !tufts(x0 + i / 2, y0 + j / 2)) continue; const nb = 2 + Math.floor(rnd(i, 4) * 3); for (let b = 0; b < nb; b++) { const h = 2 + Math.floor(rnd(i, b, 5) * 5), t = 3 + Math.floor(rnd(i, b, 6) * 4), ox = i - 2 + b * 2; for (let y = 0; y < h; y++) { const q = PAL.grass[y < h - 2 ? Math.max(2, t - 1) : t]; cx.fillStyle = `rgb(${q})`; cx.fillRect(ox + (y > h - 2 ? (b % 2 ? 1 : -1) : 0), j + 1 - y, 1, 1); } } }
     let front = null; if (crew.length) { front = document.createElement("canvas"); front.width = VW; front.height = VH; const f = front.getContext("2d"), src = cx.getImageData(0, 0, VW, VH), out = f.createImageData(VW, VH); for (const m of crew) { const bx = Math.round((m.at[0] - x0) * 2), by = Math.round((m.at[1] - y0) * 2); for (let j = Math.max(0, by - m.h * 2); j <= Math.min(VH - 1, by + 4); j++) for (let i = Math.max(0, bx - m.w); i <= Math.min(VW - 1, bx + m.w); i++) { const k = j * VW + i; if (!Id[k]) continue; const yy = (y0 + (j + 0.5) / 2) / sn, t = (m.Y + 0.8 - (yy - 400 * D[1])) / D[1]; if (Zb[k] < t) { const q = k * 4; out.data[q] = src.data[q]; out.data[q + 1] = src.data[q + 1]; out.data[q + 2] = src.data[q + 2]; out.data[q + 3] = 255; } } } f.putImageData(out, 0, 0); }
-    return { cv, shade: sc, front, x0, y0, w: VW / 2, h: VH / 2, ms: performance.now() - t00 };
+    const R = { cv, shade: sc, front, x0, y0, w: VW / 2, h: VH / 2, ms: performance.now() - t00 };
+    if (own) { R.ids = Int16Array.from(Id, (id, k) => (id > 0 ? objs[id].tag : id < 0 ? own.spr[k] : -1)); R.survey = { tags, marks, walks, lane, joins, crew, objs: [...objs], sprites, hits: own, VW, VH, sn, cs }; }
+    return R;
   };
   return S;
 };
