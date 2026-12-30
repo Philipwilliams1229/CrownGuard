@@ -81,6 +81,12 @@ Xcode, so keep edits under `ios/` few and plain, and say they're unbuilt).
   a "Reload Crownguard" button. Tested on a local build with a page whose
   bundle was missing. Pushing main twice inside 10 minutes is what strands a
   device on a build without this guard.
+- **The dead strip along the bottom of an iPhone** (owner, 2026-12-30: about every other launch of the home-screen app): iOS lays the
+  page out one UPRIGHT status bar short (340 of 402 px) with the phone on its side; nothing can be drawn there until iOS grows the page.
+  `src/ui/fullGlass.js` (started by main.jsx) measures the page and puts on the iPad's rule (`html.cg-tall`, index.html) only while it is short;
+  always on, it pushed a healthy phone's HUD down. Each short launch and what iOS answered is in the crash report (`cg-screen`, kind
+  "short-screen": "filled" = cured, "no answer" = not). Not yet seen on a phone. Fallback if iOS never answers: drop `black-translucent`,
+  but that is thought to need the icon added again, and a new icon starts with an EMPTY save (copy the save code first).
 - **"Play offline" (owner, 2026-12-21: a flight; a SETTING, off for everyone unless turned on)**: Settings > Display
   (web build only; hidden in the iOS app, which always has its files, and on the dev server). On, `src/native/offline.js`
   registers `sw.js`, which vite.config.js's `offlineWorker` writes into dist at build with the list of every built file
@@ -2045,6 +2051,8 @@ stopped by a level. Saves after each chapter: `scripts/player/saves/after-<chapt
 **Orcs are bruisers, not chaff** (owner, 2026-12-26: "Drop orc spawn by 50 percent. Increase health by 25"): every orc count in `waves-greenwood.js` halved (6619 -> 3314 over the chapter) and `hp` 118 -> 148 (+25%, enemies.js;
 one number for the whole game, so Free Play's orcs are tougher too, their counts there unchanged). Speed, blow and bounty untouched, so the chapter's waves pay ~6% less (the Vale Road, Greenwood 1, ~12%). 8 ordinary players, up to 3 tries, before -> after:
 first tries won 106 -> 103 of 120 (within the dice); Millrace (Greenwood 4) 8 -> 6 of 8, Wolfrun Ford (Greenwood 9) 7 -> 5. `tune.mjs` can scale orc counts back up (GROW): don't `--write` over this. `scripts/player/saves/` and `table.json` not re-made. Pending the owner's play.
+**Trolls hit half again as hard** (owner, 2026-12-30: "up troll damage vs knights by 50%"): `atk` 38 -> 57 (enemies.js), pace of blows, health and castle damage untouched. A foe has ONE blow, so militia, heroes
+and barricades feel it too, and Free Play's trolls. Blows to fell a knight: level 1 3 -> 2, level 2 4 -> 3, level 3 6 -> 4, a Paladin 8 -> 5 (before his mending). The Troll Warlord (`atk` 55) now hits a touch softer than his own trolls: put to the owner. Not simmed.
 **Orcs are tougher and slower still** (owner, same day: "Give orcs 175 points health. Make them walk 25% slower. No need to change the animation"): `hp` 148 -> 175, `speed` 62 -> 46.5 (enemies.js, so Free Play's too); stride (`per`) untouched.
 They now walk at the Ironclads' pace (47): in the ~38 "armored > orc" waves they no longer run through the plate but join the back half of its column and arrive with it (marchOut works it out; no wave line changed; lint.mjs lets an equal pace pass).
 Wolves, goblins and bats behind orcs leave later, to still catch them half way. Not simmed. Pending the owner's play.

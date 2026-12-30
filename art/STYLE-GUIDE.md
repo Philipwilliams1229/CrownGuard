@@ -460,6 +460,11 @@ and weapons must be gated by `look`, `weapon` or an option old rigs never pass.
   draws a yellow ring where the browser thinks the finger landed). The rule is
   for tablet-sized screens only (`min-width`/`min-height: 600px`): on an
   iPhone it pushed the battle HUD and tray down a status bar's height.
+  **An iPhone gets it only when it needs it** (owner, 2026-12-30: a dead strip
+  on every other launch, 62 px, the UPRIGHT status bar's height, with the phone
+  on its side): `src/ui/fullGlass.js` measures the page against the glass at
+  launch, on a turn and on a return, and puts the same rule on (`html.cg-tall`)
+  only while it is short. `node scripts/screen-test.mjs` plays the cases.
 - **Taps land under the finger** only because `src/ui/viewportGuard.js`
   (started in boot.jsx) scrolls the page back to 0,0 whenever it or the
   visual viewport slips off its origin. The same iOS 26 bug family leaves a

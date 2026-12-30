@@ -7,10 +7,12 @@
 import { keepSaves } from "./native/keep.js";
 import { freshen } from "./native/fresh.js";
 import { settleSlots } from "./data/saveSlots.js";
+import { fillGlass } from "./ui/fullGlass.js";
 import "./dev/canvaswatch.js";   // dev only, ?repro: the slow-level test (does nothing otherwise)
 
 // index.html's rescue: this file has arrived and runs, so an empty screen is a download under way, not a dead page
 window.__cgAlive = 1;
+fillGlass();   // an iPhone's home-screen app can open one status bar short of the screen
 
 // (if the game's own code can't be fetched, a page kept from before the
 // last push asked for files that push replaced: index.html's rescue reloads)
