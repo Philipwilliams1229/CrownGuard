@@ -1,6 +1,6 @@
 // ============ STATUS MARKS ON A FOE, LOOK B ("worked") ============
 // The owner's pick from the effects concept page (concept/fx-concepts.js, the B
-// column): burn, poison, slow, frozen shell, stun, shield pips, armor crack.
+// column): burn, poison, slow, stun, shield pips, armor crack.
 // Every mark is baked ONCE per (kind, size bucket, frame) into a small canvas,
 // anchored on the foe's feet, and stamped with one drawImage: there can be
 // three hundred of them at once, so nothing here ever paints per foe per frame.
@@ -211,14 +211,6 @@ const slowSprite = (hw, T, f) => memo(`slw|${hw}|${T}|${f}`, () => {
     (c) => {
       for (let k = 0; k < 7; k++) { const q = (t + k * 0.14) % 1; px(c, (H(k) - 0.5) * hw * 2.6 + Math.sin(q * 6 + k), -T - 6 + q * (T + 6), k % 2 ? "#fff" : ICE[1]); }
     });
-});
-
-// ---- FROST MIST: wisps lifting off a frozen foe's feet (over the shell) --------------------
-const mistSprite = (hw, T, f) => memo(`mist|${hw}|${T}|${f}`, () => {
-  const t = f / FX_N;
-  return bake(hw, T, null, null, (c) => {
-    for (let k = 0; k < 4; k++) { const q = (t + k * 0.25) % 1; ell(c, (k - 1.5) * 7 + Math.sin(q * 5 + k) * 2, -q * 6, 3 + q * 2, 1.3 + q, "#fff", { a: 0.5, dens: 0.55 * (1 - q) }); }
-  });
 });
 
 // ---- STUN (concept A): three gold stars wheeling round the crown ---------------------------
@@ -661,7 +653,6 @@ export const dropStatus = () => {
   }
   MASKS = new WeakMap();
 };
-export const statusMist = (ctx, e, time, feet, hr, hwWorld) => stampAt(ctx, mistSprite(bucketHW(hwWorld || e.size), bucketT(hr), frameOf(time, e.id || 0, 6)), e.x, feet);
 export const statusStun = (ctx, e, time, feet, hr) => {
   const f = frameOf(time, e.id || 0, 16);
   stampAt(ctx, stunSprite(bucketHW(e.size), bucketT(hr), f), e.x + ((f >> 1) & 1 ? 0.5 : -0.5), feet);

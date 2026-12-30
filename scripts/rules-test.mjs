@@ -140,6 +140,10 @@ board();
   const rime = one(3, null, null, "thrall"), boss = one(3, null, null, "goblin", { boss: true }), sh = one(3, null, null, "skeleton", { guard: 3 });
   ok("a Rime foe is held a third as long", Math.abs(rime.most - 667) < 40, `${rime.most / 1000} s`);
   ok("a boss is slowed 40%, never held", !boss.most && boss.chill === 0.4, `held ${boss.most}, slowed ${boss.chill}`);
+  { const run1 = (br, r4) => { seed(2); const g = game(), t = hall(g, "support", D(), 50, br, r4, 3), b = foe(g, "bat", D()), hp0 = b.hp; run(g, 8); return { g, t, b, lost: hp0 - b.hp }; }, a = run1(), c = run1("a");
+    ok("a flier never freezes nor feels her ring, and she holds it for someone on the ground", !(a.b.frozenUntil > 0) && !(a.b.chillUntil > 0) && a.lost === 0 && !a.g.effects.some((f) => f.type === "frostnova") && a.t.novaCd === 0, `lost ${a.lost}`);
+    ok("   but the Rimecaller's cold slows it", Math.abs(c.b.auraSlow - 0.2) < 1e-6, `${c.b.auraSlow}`);
+    const g = game(); hall(g, "support", D(), 50); const o = foe(g, "skeleton", D()), b = foe(g, "bat", D()), hp0 = b.hp; run(g, 4); ok("   and a ring that takes a foe under it leaves it be", o.frozenUntil > 0 && !(b.frozenUntil > 0) && b.hp === hp0); }
   ok("a blue shield keeps the ice out, and she holds her ring for someone it can take", !sh.most && !sh.g.effects.some((f) => f.type === "frostnova") && sh.t.novaCd === 0, `held ${sh.most}`);
   { seed(3); const g = game(); for (const o of [50, -50, 62]) hall(g, "support", D(), o); const ts = g.towers; ts[1].novaCd = 3000; ts[2].novaCd = 5000; const e = foe(g, "skeleton", D()); let ice = 0, all = 0, free = 1e9, thaw = null; run(g, 60, (q) => { all++; const h = held(e, q) > 0; if (h) { ice++; if (thaw != null) free = Math.min(free, q.time - thaw); thaw = null; } else if (thaw == null && ice) thaw = q.time; });
     ok("three Wardens cannot hold one foe for good", ice / all < 0.7 && free > 0.95, `frozen ${(100 * ice / all).toFixed(0)}% of the time, never less than ${free.toFixed(1)} s free`); }

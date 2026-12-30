@@ -4,7 +4,7 @@
 // level is fought in, and packs them. 0 generations. Needs the dev server and the approved map pictures the town is dressed
 // with (git-ignored: python3 art/maps/tools/tone.py 7).
 //
-//   node scripts/build-city.mjs forest [only=greenwood,millrace]      ~1 min for seven boards
+//   node scripts/build-city.mjs forest [only=greenwood,millrace]      ~5 min for fifteen boards (only= paints a few and keeps the rest)
 //
 // Writes (GENERATED, never by hand): src/render/city/<name>/<realm>.webp (tier 0's layers whole, then only the 16 px tiles
 // that each step of damage changes) and bits.webp (flags, townsfolk, hens, smoke, fire), src/render/city/<name>/data.js (where
@@ -18,8 +18,8 @@ import path from "node:path";
 import { CHAPTERS } from "../src/data/campaign.js";
 import { sunFor } from "../src/data/sun.js";
 
-// which city stands on which levels (owner, 2026-12-30: "put the forest city in the game for the first 7 levels of greenwood vale")
-const CITIES = { forest: { mod: "city-g2", chapter: "greenwood", levels: [1, 7] } };
+// which city stands on which levels (owner, 2026-12-30: "put the forest city in the game for the first 7 levels of greenwood vale"; the same day: "put it in for all the greenwood")
+const CITIES = { forest: { mod: "city-g2", chapter: "greenwood", levels: [1, 15] } };
 const name = process.argv[2] || "forest", only = process.argv.find((a) => a.startsWith("only="))?.slice(5).split(",");
 const C = CITIES[name], ch = CHAPTERS.find((c) => c.id === C.chapter), DIR = `src/render/city/${name}`;
 const boards = ch.levels.slice(C.levels[0] - 1, C.levels[1]).map((lv, i) => [lv.realm, sunFor({ ...lv, chapter: ch, index: i + C.levels[0] - 1 })]);

@@ -359,10 +359,10 @@ export const TOWERS = {
     roadClear: 42,   // a narrow hall, as the Bladewheel (owner, 2026-11-07): its ground art
     // Reworked 2026-12-30 (owner: "the main function should be the freeze, and the slow can be added up one of the trees"):
     // a ring of frost every `novaEvery` ms stops every foe in it for `novaFreeze`; soldiers' blows land half again as hard on a
-    // frozen foe (engine/slow.js, which has every rule of the freeze). `slow` is the Rimecaller line's alone.
+    // frozen foe; nothing in the air is touched (engine/slow.js, which has every rule of the freeze). `slow` is the Rimecaller line's alone.
     // `novaR` = the freeze's own reach where the aura is wider (the Lifebinder's mending light); `pulse` = the share of a
     // soldier's health each ring gives back; `shatter` = a foe killed while frozen bursts (update.js runShatters).
-    blurb: "A frost-touched mage on an altar: her rings of ice freeze every foe near her, easy prey for your soldiers.",
+    blurb: "A frost-touched mage on an altar: her rings of ice freeze every foe on the ground near her, easy prey for your soldiers.",
     levels: [
       { nova: 8, novaFreeze: 1000, novaEvery: 6000, range: 75, rate: 0 },
       { nova: 12, novaFreeze: 1500, novaEvery: 6000, range: 82, rate: 0, cost: 130, label: "Deepening Chill" },

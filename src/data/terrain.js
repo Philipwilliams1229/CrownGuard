@@ -6,7 +6,7 @@
 // what keeps each map identical on every run, so do not reorder these blocks.
 
 import { ironDrops, DROP_TYPES } from "./iron-places.js";
-import { setCity, cityOf, underGate } from "./city.js";
+import { setCity, cityOf, hidesTower, underGate } from "./city.js";
 import { W, H, PATH_HALF, WALL_W, MX, MXR, MY, tileX, tileY, mulberry32 } from "./constants.js";
 // The scatter below is laid over the board as it was before the castle's
 // border widened, so every realm keeps its trees, tufts and stones in place.
@@ -601,7 +601,7 @@ export function regenTerrain(map) {
   // ---- a city's gate ----
   // (likewise last: nothing grows where its arch and north tower stand, data/city.js)
   setCity(map.id);
-  if (cityOf()) DECOR = DECOR.filter((d) => !underGate(d.x, d.y - gy1));
+  if (cityOf()) DECOR = DECOR.filter((d) => !underGate(d.x, d.y - gy1) && !hidesTower(d, d.y - gy1));
 
   // ---- the Iron overhaul's places ----
   // a decor piece a place replaces is gone from the board's ground, not merely undrawn (data/iron-places.js); last,

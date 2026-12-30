@@ -19,7 +19,7 @@ import { hasRig, rigFrame } from "./rigs.js";
 import { onHeroStyle } from "./pix/pixrigs.js";
 import { canvasFont, typeEpoch } from "../ui/fonts.js";
 import * as PJ from "./pix/proj-sprites.js";
-import { statusBurn, statusPoison, statusSlow, statusDust, statusRouse, wearRouse, statusMist, statusStun, statusCrack } from "./statusfx.js";   // look B
+import { statusBurn, statusPoison, statusSlow, statusDust, statusRouse, wearRouse, statusStun, statusCrack } from "./statusfx.js";   // look B
 import { ovhOn, OVH } from "./overhaul/index.js";
 import { shared, asked } from "./release.js";   // (what a whole level never asked for goes back at the next)
 import { FLIGHT, drawFireball, drawStoneFire } from "./flightfire.js";   // fire in flight, Round 20 A
@@ -40,7 +40,7 @@ const SOOT = pal("#221a1e", "#3a2c28", "#4e3e32");
 // A sprite painted straight into its pixels, one art pixel at a time:
 // nothing is antialiased, so every edge comes out as a clean pixel step.
 // `at` lays the finished sprite on a canvas no bigger than what was drawn, its anchor (ax, ay) moved with it (trim.js);
-// `whole` keeps the size it was painted at, for a painter that reads it (putRise).
+// `whole` keeps the size it was painted at, for a painter that reads it.
 const grid = (w, h) => {
   const W = Math.max(1, Math.ceil(w)), H = Math.max(1, Math.ceil(h)), d = new Uint8ClampedArray(W * H * 4);
   const set = (x, y, k, a = 255) => {
@@ -1208,7 +1208,6 @@ export const drawFloatText = (ctx, fx, red = false) => {
 // ---- status tells on a foe -------------------------------------------------
 // Cheap by construction: a handful of cached little sprites per foe, no
 // gradients, no blur — there may be three hundred of them on fire at once.
-// (The frost crust below stands under a frozen foe's shell; see "held".)
 const flameSprite = (f) => memo(`flm|${f}`, () => {
   const G = grid(11, 18), base = 17, H = [15, 12, 16, 13][f], sway = [0, -1, 0, 1][f];
   for (let y = 0; y < 18; y++) for (let x = 0; x < 11; x++) {
@@ -1222,27 +1221,6 @@ const flameSprite = (f) => memo(`flm|${f}`, () => {
     G.set(x, y, h > 0.5 ? FIRE[0] : h > 0.3 ? FIRE[1] : h > 0.12 ? FIRE[2] : FIRE[3]);
   }
   return G.at(5, 17, "#7a2a2a");
-});
-const crustSprite = (sb) => memo(`ice|${sb}`, () => {
-  const rx = sb * 0.72 * PX, ry = Math.max(3, rx * 0.36), G = grid(rx * 2 + 4, ry * 2 + 12);
-  const cx = G.W >> 1, cy = G.H - Math.ceil(ry) - 2;
-  for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) {
-    const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry;
-    const n = Math.sqrt(nx * nx + ny * ny) + (vnoise(x, y, 3, sb) - 0.5) * 0.4;
-    if (n > 1) continue;
-    const b = bay(x, y);
-    if (n > 0.8) G.set(x, y, ICE[ny < 0 ? 2 : 3], 235);
-    else G.set(x, y, ICE[ny < -0.25 ? 0 : ny < 0.35 ? 1 : 2], b < 0.85 ? 225 : 150);
-  }
-  // shards of ice standing up round the feet
-  const n = Math.max(3, Math.round(sb / 4));
-  for (let k = 0; k < n; k++) {
-    const x = cx + ((k + 0.5) / n - 0.5) * rx * 1.6 + (hash(sb, k) - 0.5) * 3;
-    const L = 3 + Math.floor(hash(sb, k + 9) * 4);
-    const y0 = cy + (hash(sb, k + 3) - 0.3) * ry;
-    for (let i = 0; i < L; i++) { G.set(x, y0 - i, i === L - 1 ? ICE[0] : ICE[1]); G.set(x + 1, y0 - i, i === L - 1 ? ICE[1] : ICE[3]); }
-  }
-  return G.at(cx, cy);
 });
 const bubbleSprite = (big) => memo(`bub|${big ? 1 : 0}`, () => {
   const G = grid(10, 10), K = pal("#f6ffd0", "#d0f060", "#98c83a", "#5a8a2a");
@@ -1286,17 +1264,15 @@ const sizeBucket = (s) => Math.max(8, Math.min(40, Math.round((s || 14) / 4) * 4
 //   SLOW   (slowUntil / auraSlow — frost orbs, the Frost warden's aura,
 //          beams, logs, caltrops): dizzy stars wheeling lazily round the
 //          head — more of them, and lazier, the harder the slow (slowPct).
-//   FREEZE (frozenUntil — the frost nova): the foe stands in a shell of ice,
-//          a translucent faceted block over the body on a crust of rime, with
-//          a glint running over it; in its last moment the shell cracks.
+//   FREEZE (frozenUntil — a Warden's ring of ice, Ysolde's Freeze Blast): the foe himself is ice, drawn in place of
+//          his own picture (icestatue.js), so nothing is laid here.
 //   STUN   (stunUntil otherwise — a paladin's blow, a dive, a log's knock, a
 //          zap, Shield Slam): a jagged gold ring spinning fast over the crown
 //          with sparks jolting off it — the ring of a knock to the head.
 // Freeze hides the stun ring; either hides the stars. A foe immune to a hold
 // (immSlow / immStun) shows none of it. Every look is baked per size bucket
 // and frame and stamped whole: a warden's aura slows a whole stretch of road,
-// so a slowed foe costs one blit (the wheel), a stunned one one, a frozen
-// one two (the shell and its crust).
+// so a slowed foe costs one blit (the wheel), a stunned one one.
 
 // numeric keys in their own map (bounded by construction — a few hundred
 // sprites at most), so a crowd's text pops never push them out of SMALL
@@ -1384,129 +1360,6 @@ const stunRing = (sb, f) => hmemo((sb * 16 + f) * 8 + 3, () => {
   return G.at(cx, cy, INK_LINE);
 });
 
-// FREEZE — a shell of ice over the body: a block of crystal with sharp peaks
-// at its crown and a shard or two jutting from its flanks, lit on the sun's
-// side and blue in the shade, rimmed bright and inked in deep blue so it
-// reads as a thing at 1x. Inside it is clear at the top and clouded with
-// rime toward the ground and the edges, so the foe shows through it frosted.
-// It stands on the old crust of rime. A glint runs over it; frame FRZ_N is
-// the shell cracking and thinning as it lets go.
-const FRZ_N = 6, FRZ_GROW = 150;               // frames; ms the shell takes to rise
-// stamp only the lower part `p` (0..1) of a sprite: the ice climbing the body
-const putRise = (ctx, s, x, y, p) => {
-  const w = s.cv.width, h = s.cv.height, cut = Math.floor(h * (1 - p));
-  if (cut >= h) return;
-  const X = Math.round(x * PX) / PX - s.ax / PX, Y = Math.round(y * PX) / PX - s.ay / PX;
-  ctx.drawImage(s.cv, 0, cut, w, h - cut, X, Y + cut / PX, w / PX, (h - cut) / PX);
-};
-// the stretch of ground a foe's body covers (its first walk frame, facing
-// right, in world units from its anchor) — the columns with real mass in
-// them, not a spear tip or a tail — measured once per look, so a siege ram
-// or a gryphon is frozen whole and not as a pillar in its middle
-const SPAN = new Map();
-onHeroStyle(() => SPAN.clear());   // (Settings can change the figures in mid-battle)
-const bodySpan = (skin) => {
-  if (SPAN.has(skin)) return SPAN.get(skin);
-  let s = null;
-  try {
-    if (hasRig(skin)) {
-      const { cv, ax } = rigFrame(skin, "walk", 0), W = cv.width, H = cv.height;
-      const d = cv.getContext("2d").getImageData(0, 0, W, H).data, n = new Array(W).fill(0);
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 100) n[x]++;
-      const keep = Math.max(...n) * 0.3;
-      let l = W, r = -1;
-      for (let x = 0; x < W; x++) if (n[x] >= keep) { l = Math.min(l, x); r = x; }
-      if (r >= l) s = { l: l / PX - ax, r: (r + 1) / PX - ax };
-    }
-  } catch { s = null; }
-  SPAN.set(skin, s);
-  return s;
-};
-const SHELL_TOP = [[-1, 0.8], [-0.72, 0.9], [-0.5, 1.0], [-0.3, 0.84], [0.05, 1.08], [0.28, 0.88], [0.55, 0.98], [0.76, 0.86], [1, 0.78]];
-const topAt = (u) => {
-  for (let i = 1; i < SHELL_TOP.length; i++) {
-    const [u1, v1] = SHELL_TOP[i];
-    if (u <= u1) { const [u0, v0] = SHELL_TOP[i - 1]; return v0 + ((v1 - v0) * (u - u0)) / (u1 - u0); }
-  }
-  return SHELL_TOP[SHELL_TOP.length - 1][1];
-};
-// a shard jutting from a flank: [side, height (0..1), half-height, reach]
-const SHELL_SHARDS = [[-1, 0.46, 0.1, 0.2], [1, 0.68, 0.08, 0.16], [1, 0.2, 0.06, 0.1]];
-// (the ice itself stands still while the glint runs over it: each size's pixels are kept, [alpha, tone] a pixel, and its other
-// steps lay them again. Forty foes frozen at one stroke baked twenty shells in that frame)
-const ICED = new Map();
-const iceShell = (wb, hb, f) => hmemo(((wb * 64 + hb) * 8 + f) * 8 + 4, () => {
-  const thaw = f === FRZ_N, w = wb * PX, h = hb * PX, rx = w / 2, ry = Math.max(3, rx * 0.34);
-  const G = grid(w * 1.3 + 6, h * 1.05 + ry + 8), cx = G.W / 2, base = G.H - Math.ceil(ry * 0.6) - 3;
-  const sh = thaw ? 0.9 : 1;
-  const old = thaw ? null : ICED.get(wb * 64 + hb), still = thaw || old ? null : new Uint16Array(G.W * G.H), lay = (x, y, k, a) => { G.set(x, y, k, a); if (still) still[y * G.W + x] = a * 8 + ICE.indexOf(k) + 1; };
-  if (old) for (let i = 0; i < old.length; i++) { if (old[i]) G.set(i % G.W, (i / G.W) | 0, ICE[(old[i] & 7) - 1], old[i] >> 3); }
-  else {
-  // the flanks, row by row: a little ragged, with the shards
-  const flank = (y, side) => {
-    const v = (base - y) / h;
-    let u = 1 + (hash(wb * 7 + side, Math.floor(y / 3)) - 0.5) * 0.1;
-    for (const [sd, vh, hh, reach] of SHELL_SHARDS) if (sd === side && Math.abs(v - vh) < hh) u = Math.max(u, 1 + reach * (1 - Math.abs(v - vh) / hh));
-    return u;
-  };
-  // (which pixels are ice, worked out once: every pixel asks for its neighbours too, and a foe's first freezing took 80 ms)
-  const MW = G.W + 2, ice = new Uint8Array(MW * (G.H + 2)), inside = (x, y) => ice[(y + 1) * MW + x + 1] === 1;
-  const span = []; for (let x = -1; x <= G.W; x++) { const u = (x + 0.5 - cx) / rx, uc = Math.max(-1, Math.min(1, u)); span.push([u, base - h * topAt(uc) * sh, base + ry * 0.6 * Math.sqrt(1 - uc * uc)]); }
-  for (let y = -1; y <= G.H; y++) { const l = -flank(y, -1), r = flank(y, 1); for (let x = -1; x <= G.W; x++) { const [u, top, bot] = span[x + 1]; if (u >= l && u <= r && y + 0.5 >= top && y + 0.5 <= bot) ice[(y + 1) * MW + x + 1] = 1; } }
-  const rimeN = noiseOver(0, 0, G.W, G.H, 5, wb + hb);
-  for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) {
-    if (!inside(x, y)) continue;
-    const u = (x + 0.5 - cx) / rx, v = (base - y) / h, b = bay(x, y);
-    const edgeL = !inside(x - 1, y), edgeR = !inside(x + 1, y), edgeT = !inside(x, y - 1), edgeB = !inside(x, y + 1);
-    const seamL = -0.46 - v * 0.04, seamR = 0.3 + v * 0.1;
-    let k, a;
-    if (edgeT || edgeL) { k = ICE[0]; a = 245; }
-    else if (edgeR) { k = ICE[3]; a = 240; }
-    else if (edgeB) { k = ICE[2]; a = 225; }
-    else if (Math.abs(u - seamL) * rx < 0.6) { k = ICE[0]; a = 205; }
-    else if (Math.abs(u - seamR) * rx < 0.6) { k = ICE[2]; a = 200; }
-    else {
-      // rime clouds the ice toward the ground and the rims; the heart is clear
-      const rime = 0.12 + (1 - v) * 0.42 + Math.max(0, Math.abs(u) - 0.55) * 0.9 + (rimeN(x, y) - 0.5) * 0.5;
-      const face = u < seamL ? 0 : u > seamR ? 2 : 1;
-      if (b < rime) { k = face === 2 ? ICE[1] : ICE[0]; a = face === 2 ? 170 : 185; }
-      else { k = face === 0 ? ICE[1] : face === 1 ? ICE[2] : ICE[3]; a = face === 1 ? 95 : 125; }
-    }
-    // two streaks of light slanting down the lit side
-    const st = (x - cx) + (base - y) * 0.45;
-    if (!edgeL && !edgeR && v > 0.35 && ((st > -rx * 0.62 && st < -rx * 0.62 + 2) || (st > -rx * 0.2 && st < -rx * 0.2 + 1))) { k = ICE[0]; a = 220; }
-    if (thaw && b >= 0.5) a = Math.round(a * 0.45);
-    lay(x, y, k, a);
-  }
-  // a deep blue rim round the whole shell
-  for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) {
-    if (inside(x, y)) continue;
-    if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) lay(x, y, ICE[4], 230);
-  }
-  if (still) { if (ICED.size > 47) ICED.delete(ICED.keys().next().value); ICED.set(wb * 64 + hb, still); }
-  }
-  if (thaw) {
-    // cracks running down from the crown as it lets go
-    for (const [u0, len, dir] of [[-0.3, 0.62, 1], [0.35, 0.48, -1]]) {
-      let x = cx + u0 * rx, y = base - h * topAt(u0) * sh + 1;
-      for (let s = 0; s < 5; s++) {
-        // jagged: each leg of the crack kinks back the other way
-        const nx = x + (s & 1 ? -0.6 : 1) * dir * (1.5 + hash(wb + s, hb) * 2.5), ny = y + (h * len) / 5;
-        line(G, x, y, nx, ny, ICE[4]); line(G, x + 1, y, nx + 1, ny, ICE[0]);
-        if (s === 2) line(G, nx, ny, nx - dir * 4, ny + 3, ICE[4]);        // a branch
-        x = nx; y = ny;
-      }
-    }
-  } else if (f !== 3) {
-    // the glint: a four-point sparkle blooming at one spot, then another
-    const spot = f < 3 ? [-0.5, 0.74] : [0.3, 0.5], big = f === 1 || f === 4;
-    const gx = Math.round(cx + spot[0] * rx), gy = Math.round(base - h * spot[1]);
-    G.set(gx, gy, ICE[0]);
-    for (let i = 1; i <= (big ? 3 : 1); i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) G.set(gx + dx * i, gy + dy * i, i < 3 ? ICE[0] : ICE[1]);
-  }
-  return G.whole(Math.round(cx), base);
-});
-
 // Held, burning, poisoned, cracked, mended: drawn over the foe's body.
 // `feet` is its ground line and `top` the crown of its head, in world units.
 export const drawStatus = (ctx, e, time, tms, feet, top) => {
@@ -1519,26 +1372,7 @@ export const drawStatus = (ctx, e, time, tms, feet, top) => {
   const lvOf = (v) => v <= 0 ? 0 : v < 0.3 ? 1 : v < 0.6 ? 2 : 3;
   const coldLv = lvOf(Math.max(e.chillUntil > tms ? e.chillPct || 0 : 0, e.immSlow ? 0 : e.auraCold || 0));   // (chillUntil: Ysolde's Freeze Blast on a foe it can only slow)
   const dragLv = e.immSlow ? 0 : lvOf(Math.max(e.slowUntil > tms ? e.slowPct || 0.3 : 0, e.auraDrag || 0));
-  if (e.calmAtk != null || e._hot > 0) { const s = statusRouse(ctx, e, time, e.calmAtk != null); if (s) wearRouse(ctx, s, e, feet); }   // the Warchief's horn
-  if (frozen) {
-    // as wide as the body (a wide beast's whole length), centred on it
-    const sp = bodySpan(e.sprite || e.type);
-    let bw = sz * 0.95 + 4, bx = e.x;
-    if (sp) {
-      const l = e.face < 0 ? -sp.r : sp.l, r = e.face < 0 ? -sp.l : sp.r;
-      if (r - l + 3 > bw) { bw = r - l + 3; bx = e.x + (l + r) / 2; }
-    }
-    const wb = Math.round(Math.max(10, Math.min(60, bw)) / 2) * 2, hb = Math.min(63, Math.round((hr + 2.5) / 3) * 3);
-    const f = e.frozenUntil - tms < 180 ? FRZ_N : Math.floor(time * 7 + id * 0.61) % FRZ_N;
-    // the shell shoots up out of the rime in its first moments: the start is
-    // noted on the foe the first time it is drawn frozen (render-only fields)
-    if (e._frzTo !== e.frozenUntil) { e._frzTo = e.frozenUntil; e._frzAt = tms; }
-    const grow = (tms - e._frzAt) / FRZ_GROW;
-    if (grow >= 1 || grow < 0) put(ctx, iceShell(wb, hb, f), bx, feet);
-    else putRise(ctx, iceShell(wb, hb, f), bx, feet, 0.25 + grow * 0.75);
-    put(ctx, crustSprite(sizeBucket(Math.max(sz, wb * 0.8))), bx, feet);
-    statusMist(ctx, { x: bx, id, size: sz }, time, feet, hr, wb);
-  }
+  if (!frozen && (e.calmAtk != null || e._hot > 0)) { const s = statusRouse(ctx, e, time, e.calmAtk != null); if (s) wearRouse(ctx, s, e, feet); }   // the Warchief's horn (never on a foe turned to ice)
   if (e.brittleUntil > tms) statusCrack(ctx, e, time, feet, hr);
   if (e.burnUntil > tms) statusBurn(ctx, e, time, feet, hr);
   if (e.poisonUntil > tms) statusPoison(ctx, e, time, feet, hr);

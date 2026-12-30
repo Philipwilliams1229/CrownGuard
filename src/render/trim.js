@@ -6,7 +6,7 @@
 // makes a phone wait for its graphics chip.
 // One clear pixel is left all round. A stamp that lands between two screen pixels (a walking figure, a pinched zoom) has the
 // picture's EDGE softened, and that must go on being a clear edge, or the outermost drawn pixels turn see-through.
-// A caller that reads the canvas's own size for anything but stamping it (fx.js putRise) must not be given a trimmed one.
+// A caller that reads the canvas's own size for anything but stamping it must not be given a trimmed one.
 // A leaf module: imports release.js only.
 import { release } from "./release.js";
 

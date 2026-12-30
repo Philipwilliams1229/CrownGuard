@@ -1,0 +1,86 @@
+<!doctype html>
+<!--
+  The frozen-solid look, a concept round (2026-12-30, art/briefs/ice-look.md): the game's own foes on a real piece of road,
+  walking, caught in the ice, held, thawing. Painters: concept/ice-look-<x>.js; opt=game is the game's own (src/render/icestatue.js, option A fixed);
+  opt=today was the old block, gone from the game since (its strips are on the concept page).
+    /ice-look-lab.html?opt=a&clips=crowd,orc   ->  .shots/ice_<opt>_<clip>.png (strips, 1 art px, 36 frames) + .shots/ice_<opt>_look.png
+  The look sheet: every asked clip at 8 moments, zoom 3, and the same at zoom 1 (about game size).
+-->
+<html><head><meta charset="utf-8" /><title>ice look lab</title></head>
+<body style="background:#14171d;color:#e8e0c8;font-family:monospace;margin:12px"><div id="status">painting</div>
+<script type="module">
+import { W, H, CASTLE_HP } from "/src/data/constants.js";
+import { selectRealm } from "/src/data/maps.js";
+import { selectFaction } from "/src/data/factions.js";
+import { TOTAL_LEN, posAt, angleAt } from "/src/engine/path.js";
+import { ENEMIES } from "/src/data/enemies.js";
+import { draw } from "/src/render/draw.js";
+import { rigFrame } from "/src/render/rigs.js";
+import { drawStatus } from "/src/render/fx.js";
+import { drawIced, drawIceBreak, iceFrame, iceStats } from "/src/render/icestatue.js";
+import { PX } from "/src/render/paint.js";
+const q = new URLSearchParams(location.search), OPT = q.get("opt") || "today", tag = q.get("tag") || OPT;
+const GAME = OPT === "game", mod = OPT === "today" || GAME ? null : await import(`/concept/ice-look-${OPT}.js?${Date.now()}`);
+const N = 36, MS = 90, AT = 6, GROW = 2, THAW = 29, OFF = 31;         // caught on frame 6, solid by 8, cracking from 29, free at 31
+const FIGS = {                                                            // [type, x, y, face, sheet, frame/phase when caught, seed]
+  crowd: { w: 230, h: 130, f: [["wolf", 158, 66, 1, "walk", 1, 3], ["goblin", 44, 78, 1, "walk", 2, 1], ["orc", 104, 100, -1, "atk", 0.45, 2], ["goblin", 196, 108, -1, "walk", 5, 4]] },
+  column: { w: 300, h: 150, f: [["goblin", 34, 74, 1, "walk", 2, 1], ["orc", 72, 102, 1, "walk", 3, 2], ["goblin", 98, 72, 1, "walk", 5, 4], ["goblin", 112, 122, 1, "walk", 1, 8], ["orc", 146, 90, 1, "walk", 6, 9], ["wolf", 190, 116, 1, "walk", 1, 3], ["goblin", 184, 78, 1, "walk", 4, 11], ["goblin", 226, 88, 1, "walk", 7, 12], ["orc", 262, 112, 1, "walk", 1, 5], ["bat", 236, 70, 1, "walk", 2, 7]] },
+  goblin: { w: 70, h: 72, f: [["goblin", 35, 60, 1, "walk", 2, 1]] },
+  orc: { w: 120, h: 106, f: [["orc", 60, 92, 1, "walk", 3, 2]] },
+  axe: { w: 130, h: 116, f: [["orc", 65, 100, -1, "atk", 0.45, 5]] },
+  wolf: { w: 100, h: 70, f: [["wolf", 50, 56, 1, "walk", 1, 3]] },
+  troll: { w: 184, h: 130, f: [["troll", 76, 114, 1, "walk", 2, 6]] },
+  bat: { w: 100, h: 90, f: [["bat", 46, 66, 1, "walk", 2, 7]] },
+};
+const clips = (q.get("clips") || Object.keys(FIGS).join(",")).split(",");
+// a real piece of road, running across the picture
+selectRealm("greenwood"); selectFaction("greenwood");
+const g = { run: {}, gold: 0, lives: CASTLE_HP, wave: 1, freeplay: true, phase: "build", towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], speed: 1, paused: false, selectedId: null, buildMode: null, hover: null, time: 1, shake: 0, cam: { zoom: 1, x: 0, y: 0 }, bands: [], militiaCd: 0 };
+const board = document.createElement("canvas"); board.width = W; board.height = H; for (let i = 0; i < 3; i++) draw(g, board, { current: null });
+let best = null; for (let d = 60; d < TOTAL_LEN - 160; d += 6) { let bend = 0; for (let k = -60; k <= 60; k += 20) bend = Math.max(bend, Math.abs(Math.sin(angleAt(d + k)))); const [x, y] = posAt(d); if (x < 210 || x > W - 230 || y < 80 || y > H - 80) continue; if (!best || bend < best.bend - 0.02) best = { bend, x, y }; }
+const K = board.width / W;
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingEnabled = false; return [c, x]; };
+// the frame drawn, already facing its way: 1 art px a pixel, feet at (ax, ay); has(x, y) in px FROM THE FEET
+const SILS = new Map(), HELD = {};
+const silOf = (type, sheet, fr, face) => {
+  const key = [type, sheet, fr, face].join(); if (SILS.has(key)) return SILS.get(key);
+  const s = rigFrame(type, sheet, fr, ""), sax = Math.round(s.ax * PX), say = Math.round(s.ay * PX), w = s.cv.width, h = s.cv.height;
+  const [cv, c] = mk(w, h); let ax = sax; if (face < 0) { c.translate(w, 0); c.scale(-1, 1); ax = w - sax; } c.drawImage(s.cv, 0, 0);
+  const data = c.getImageData(0, 0, w, h).data, has = (x, y) => { const X = x + ax, Y = y + say; return X >= 0 && Y >= 0 && X < w && Y < h && data[(Y * w + X) * 4 + 3] > 60; };
+  let xl = 1e9, xr = -1e9, top = 1e9, bot = -1e9; for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) if (data[(Y * w + X) * 4 + 3] > 60) { xl = Math.min(xl, X - ax); xr = Math.max(xr, X - ax); top = Math.min(top, Y - say); bot = Math.max(bot, Y - say); }
+  const rgb = (x, y) => { const i = ((y + say) * w + x + ax) * 4; return [data[i], data[i + 1], data[i + 2]]; };
+  const o = { cv, ax, ay: say, w, h, has, rgb, xl, xr, top, bot }; SILS.set(key, o); return o;
+};
+const paintFrame = (c, F, i) => {
+  c.drawImage(board, best.x * K - F.w / 2 * (K / PX), best.y * K - F.h * 0.62 * (K / PX), F.w * K / PX, F.h * K / PX, 0, 0, F.w, F.h);
+  for (const [type, x, y, face, sheet, fr, seed] of [...F.f].sort((a, b) => a[2] - b[2])) {
+    const ice = i >= AT && i < OFF, k = i < AT ? i - AT : i >= OFF ? i - OFF : 0;
+    const fnow = sheet === "walk" ? (((fr + k) % 8) + 8) % 8 / 2 : fr;
+    const s = silOf(type, sheet, fnow, face), fly = !!ENEMIES[type]?.fly || type === "bat";
+    const f = { sil: s, type, face, fly, seed, T: -s.top, i, t: (i - AT) * MS / 1000, grow: Math.min(1, (i - AT + 1) / (GROW + 1)), thaw: i < THAW ? 0 : (i - THAW + 1) / (OFF - THAW) };
+    c.save(); c.translate(x, y - (fly ? 14 : 0));
+    c.save(); c.fillStyle = "rgba(30,24,20,0.3)"; c.beginPath(); c.ellipse(0, fly ? 14 : 0, (s.xr - s.xl) * 0.3, 4, 0, 0, 7); c.fill(); c.restore();
+    if (ice && mod?.under) { c.save(); mod.under(c, f); c.restore(); }
+    if (!(ice && (mod?.ownsBody || (GAME && !fly)))) c.drawImage(s.cv, -s.ax, -s.ay);
+    if (ice && mod) { c.save(); mod.over(c, f); c.restore(); }
+    if (GAME && !fly) { const h = (HELD[type + seed + x] ||= {}), tms = 1e5 + i * MS; if (i < AT) h.at = undefined; c.save(); c.scale(PX, PX); iceFrame();
+      if (ice) { for (let w = 0; w < 4; w++) { iceFrame(); drawIced(c, { id: seed, frozenUntil: 1e5 + OFF * MS }, h, type, 0, 0, face, sheet, fnow, "", 0, tms); } } else if (i >= OFF) drawIceBreak(c, h, (i - OFF) * MS); c.restore(); }
+    if (ice && !mod && !GAME) { c.save(); c.scale(PX, PX); const tms = 1e5 + i * MS, e = { x: 0, y: 0, id: seed, size: ENEMIES[type].size, type, face, frozenUntil: 1e5 + (OFF - 0.01) * MS, _frzTo: 1e5 + (OFF - 0.01) * MS, _frzAt: 1e5 + AT * MS - MS / 2 }; drawStatus(c, e, tms / 1000, tms, 0, silOf(type, "walk", 0, 1).top / PX); c.restore(); }
+    if (i >= OFF && mod?.after) { c.save(); mod.after(c, { ...f, grow: 1, thaw: 1, after: (i - OFF) / (N - OFF) }); c.restore(); }
+    c.restore();
+  }
+};
+const save = (name, cv) => fetch("/__shot?name=" + name, { method: "POST", body: cv.toDataURL("image/png").slice(22) });
+const meta = { clips: {} }, SHOW = [3, 6, 7, 10, 18, 24, 29, 30], jobs = [];
+const lw = Math.max(...clips.map((k) => FIGS[k].w)), rows = clips.map((k) => FIGS[k].h * 3 + 14 + FIGS[k].h);
+const [look, L] = mk(Math.max(...clips.map((k) => FIGS[k].w)) * 4 * 3, rows.reduce((a, b, i) => a + b + FIGS[clips[i]].h * 3, 0)); L.fillStyle = "#14171d"; L.fillRect(0, 0, look.width, look.height);
+let Y = 0, first = 0;
+for (const k of clips) {
+  const F = FIGS[k], [st, S] = mk(F.w * N, F.h);
+  for (let i = 0; i < N; i++) { const [cc, c] = mk(F.w, F.h); const t0 = performance.now(); paintFrame(c, F, i); if (i === 10) first = Math.max(first, performance.now() - t0); S.drawImage(cc, i * F.w, 0); }
+  SHOW.forEach((i, n) => { L.drawImage(st, i * F.w, 0, F.w, F.h, (n % 4) * F.w * 3, Y + (n >> 2) * F.h * 3, F.w * 3, F.h * 3); L.drawImage(st, i * F.w, 0, F.w, F.h, n * F.w, Y + F.h * 6 + 4, F.w, F.h); });
+  Y += F.h * 7 + 14; meta.clips[k] = { w: F.w, h: F.h, n: N, ms: N * MS }; jobs.push(save(`ice_${tag}_${k}`, st));
+}
+jobs.push(save(`ice_${tag}_look`, look)); await Promise.all(jobs);
+window.__meta = JSON.stringify(meta); window.__ice = iceStats(); document.title = "DONE"; document.getElementById("status").textContent = `saved ice_${tag}_*`;
+</script></body></html>

@@ -654,7 +654,7 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
     // boar crumbles alone — otherwise the pair go down together)
     if (e.splitInto) e.splits = e.splitChance == null || (!e.revived && Math.random() < e.splitChance);
     // (_ox / _oy: where he is DRAWN while his weapon needs room, render/enemies.js ROOM; undefined in the sims)
-    g.effects.push({ type: "death", etype: (e.splitInto && e.splits !== false && ENEMIES[e.type]?.deathSkin) || e.sprite || e.type, x: e.x + (e._ox || 0), y: e.y + (e._ox ? e._oy : 0), face: e.face, mv: e.swimming ? 0 : e._mv, ttl: 550, life: 550, revived: !!e.revived, lite: dying >= 16 && !e.boss });
+    g.effects.push({ type: "death", etype: (e.splitInto && e.splits !== false && ENEMIES[e.type]?.deathSkin) || e.sprite || e.type, x: e.x + (e._ox || 0), y: e.y + (e._ox ? e._oy : 0), face: e.face, mv: e.swimming ? 0 : e._mv, ttl: 550, life: 550, revived: !!e.revived, lite: dying >= 16 && !e.boss, ice: e.frozenUntil > g.time * 1000 ? e._ice : undefined });   // (_ice: the frame the ice caught, render/enemies.js; undefined in the sims)
     // where the fallen fell is remembered, never drawn (the bones on the road went
     // 2026-12-26, owner) — a necromancer may call them back (once)
     // — but only while the wave that felled them goes on: when it is cleared

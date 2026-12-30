@@ -8,7 +8,8 @@
 //   cityGround     laid with the ground: the shade at its foot, and the gate's floor and dark (foes walk over them)
 //   cityStone      the gate's own masonry again, after the hour's shade on the land (draw.js; it must not darken stone)
 //   cityWalls      the town, over everyone on the road, so a foe goes in UNDER the arch
-//   cityFront      whatever stands before the wall's crews, then what lives in the town
+//   cityFront      whatever stands before the wall's crews, then what lives in the town, back to front: the townsfolk and hens, the
+//                  flags (their poles stand on roofs nearer the viewer than anyone behind them), the smoke, the fires
 //   askCity(realm), cityHere(realm), waiveCity(realm)   the sheet's coming (boot.jsx, Muster.jsx)
 // It is lit for its level's own sun; Free Play under another hour wears the same picture.
 import { BITS, BOARDS } from "./forest/data.js";
@@ -91,10 +92,10 @@ export const cityLife = (B, tier) => (tier ? { ...B.live[0], ...B.live[tier] } :
 // ---- the small moving things ---- [x, y, w, h, ax, ay] in the bits' sheet; ax, ay in board units
 const px2 = (v) => Math.round(v * 2) / 2, mod = (a, n) => ((a % n) + n) % n, cl = Math.floor;
 const rnd = (a, b = 0, c = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const bit = (ctx, name, x, y, flip) => {
+const bit = (ctx, name, x, y, flip, foot = 0) => {   // (foot: units of its lower end left out, and the rest let down by as much: a shorter flagpole)
   const b = BITS[name], im = SHEET.get("bits"); if (!b || !im) return;
   const [sx, sy, w, h, ax, ay] = b;
-  if (!flip) return ctx.drawImage(im, sx, sy, w, h, px2(x) - ax, px2(y) - ay, w / 2, h / 2);
+  if (!flip) return ctx.drawImage(im, sx, sy, w, h - foot * 2, px2(x) - ax, px2(y) - ay + foot, w / 2, h / 2 - foot);
   ctx.save(); ctx.translate(px2(x), px2(y)); ctx.scale(-1, 1); ctx.drawImage(im, sx, sy, w, h, -ax, -ay, w / 2, h / 2); ctx.restore();
 };
 const plume = (ctx, time, x, y, kind, n, sp, rise, drift, ph) => {
@@ -106,27 +107,26 @@ const stroll = ({ kind, pts, v, rest, ph }, time) => {
   if (!end) { const p = mod(time / 3.4 + ph, 1); return [pts[0][0], pts[0][1], p > 0.76 ? 0 : cl(p / 0.0633) % 4, true, kind]; }
   const len = Math.hypot(pts[end][0] - pts[0][0], pts[end][1] - pts[0][1]), go = len / v, leg = go + rest, at = mod(time + ph * 2 * leg, 2 * leg), back = at >= leg, t = back ? at - leg : at;
   const d = Math.min(1, t / go), u = (back ? 1 - d : d) * end, i = Math.min(end - 1, cl(u)), k = u - i;
-  return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k, d < 1 ? 1 + (cl((d * len) / 1.6) % 4) : 0, pts[end][0] > pts[0][0] !== (back !== (d >= 1 && t - go > rest * 0.6)), kind];
+  return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k, d < 1 ? 1 + (cl((d * len) / 1.15) % 4) : 0, pts[end][0] > pts[0][0] !== (back !== (d >= 1 && t - go > rest * 0.6)), kind];
 };
 
-export const cityWalls = (ctx, B, tier, time) => {
-  lay(ctx, picsOf(B, tier).main);
-  cityLife(B, tier).flags.forEach(([x, y, k], i) => bit(ctx, `${k || "pennant"}.${cl(time * 9 + i * 1.7 * 3) % 8}`, x, y));
-};
+export const cityWalls = (ctx, B, tier) => lay(ctx, picsOf(B, tier).main);
 export const cityFront = (ctx, B, tier, time) => {
   lay(ctx, picsOf(B, tier).front);
-  const { L } = cityLife(B, tier);
+  const { L, flags } = cityLife(B, tier);
   if (tier < 2) {   // (indoors once the walls are breaking)
-    for (const [x, y, f, flip, kind] of L.walk.map((w) => stroll(w, time)).sort((a, b) => a[1] - b[1])) { shadow(ctx, x, y, 4, 1.2, 0.3); bit(ctx, `${kind}.${f}`, x, y, flip); }
+    for (const [x, y, f, flip, kind] of L.walk.map((w) => stroll(w, time)).sort((a, b) => a[1] - b[1])) { shadow(ctx, x, y, 3, 1, 0.3); bit(ctx, `${kind}.${f}`, x, y, flip); }
     for (const [n, x, y, ms, ph, fl, sw] of L.life) {
       const p = mod((time * 1000) / ms + ph, 1), f = n === "duck" ? (p < 0.5 ? 0 : 1) : (p > 0.35 && p < 0.5) || (p > 0.6 && p < 0.75) ? 1 : 0;
       if (sw) { const s = mod(time / sw + ph, 2), out = s < 1; bit(ctx, `${n}.${f}`, x - 6 + 12 * (out ? s : 2 - s), y + Math.sin(time * 0.6 + ph * 9) * 1.5, !out); } else bit(ctx, `${n}.${f}`, x, y, !!fl);
     }
-    for (const [x, y] of L.bees) for (let i = 0; i < 6; i++) { const a = time * (1.3 + i * 0.21) + i * 2.1, r = 4 + 5 * Math.abs(Math.sin(time * 0.7 + i * 1.7)); ctx.fillStyle = i % 2 ? "#ffd54a" : "#3a2408"; ctx.fillRect(px2(x + Math.cos(a) * r * 1.6), px2(y - 9 + Math.sin(a * 1.6) * r * 0.7), 1, 0.5); }
+    for (const [x, y] of L.bees) for (let i = 0; i < 6; i++) { const a = time * (1.3 + i * 0.21) + i * 2.1, r = 4 + 5 * Math.abs(Math.sin(time * 0.7 + i * 1.7)); ctx.fillStyle = i % 2 ? "#ffd54a" : "#3a2408"; ctx.fillRect(px2(x + Math.cos(a) * r * 1.2), px2(y - 6 + Math.sin(a * 1.6) * r * 0.7), 1, 0.5); }
   }
+  flags.forEach(([x, y, k, foot = 8], i) => bit(ctx, `${k || "pennant"}.${cl(time * 9 + i * 5.1) % 8}`, x, y, false, foot));
+  (L.lamps || []).forEach(([x, y], i) => { ctx.globalAlpha = 0.16 + 0.1 * rnd(cl(time * 5), i, 7); ctx.fillStyle = "#ffd879"; for (const [w, h] of [[7, 3], [5, 5], [3, 7]]) ctx.fillRect(px2(x) - w / 2, px2(y) - h / 2, w, h); ctx.globalAlpha = 1; });   // a lantern's glow
   if (tier < 3) {
     if (L.oak) {   // leaves off the great oak
-      for (let i = 0; i < 7; i++) { const q = time * 0.09 + i / 7, p = mod(q, 1), wide = cl(p * 30 + i) % 2; ctx.globalAlpha = p > 0.9 ? 0.5 : 1; ctx.fillStyle = i % 3 ? "#86bf52" : "#2f6e31"; ctx.fillRect(px2(L.oak[0] - 44 + rnd(i, cl(q), 5) * 88 + Math.sin(p * 14 + i) * 4 - p * 10), px2(L.oak[1] - 62 + p * 60), wide ? 1.5 : 1, wide ? 0.5 : 1); }
+      for (let i = 0; i < 7; i++) { const q = time * 0.09 + i / 7, p = mod(q, 1), wide = cl(p * 30 + i) % 2; ctx.globalAlpha = p > 0.9 ? 0.5 : 1; ctx.fillStyle = i % 3 ? "#86bf52" : "#2f6e31"; ctx.fillRect(px2(L.oak[0] - 34 + rnd(i, cl(q), 5) * 68 + Math.sin(p * 14 + i) * 4 - p * 10), px2(L.oak[1] - 62 + p * 60), wide ? 1.5 : 1, wide ? 0.5 : 1); }
       ctx.globalAlpha = 1;
     }
     L.smoke.forEach(([x, y], i) => plume(ctx, time, x, y, "pale", 5, 0.17, 15, -7, i * 0.29));

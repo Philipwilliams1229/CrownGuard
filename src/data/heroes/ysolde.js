@@ -27,7 +27,7 @@ export default {
     // a boss, a cold-hardy foe (enemies.js frostProof) or one that can't be stunned is slowed `slow` for as long.
     // A standing blue shield keeps it out altogether (owner, same day).
     { id: "storm", name: "Freeze Blast", aim: "none", unlock: 1, cd: 20000, icon: "storm",
-      desc: "A ring of ice bursts out round her: every foe in it is frozen solid for four seconds. Bosses and the Rime Clans are only slowed; blue shields keep it out.",
+      desc: "A ring of ice bursts out round her: every foe in it is frozen solid for four seconds. Bosses, fliers and the Rime Clans are only slowed; blue shields keep it out.",
       base: { dmg: 30, r: 78, freeze: 4000, slow: 0.4 }, perLevel: { dmg: 5 } },
     // SUNFALL (id `thunder` kept; owner, same day: "spirit bomb style fire attack with a charge up then looses where
     // the player points ... leaves a pool of lava ... Big fiyah damage"): `delay` ms of growing a fireball over her

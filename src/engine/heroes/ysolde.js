@@ -11,6 +11,7 @@
 import { dealDamage } from "../actions.js";
 import { isRising } from "../towers.js";
 import { WX } from "../weather.js";
+import { aloft } from "../slow.js";
 import { sfx } from "../../audio/sfx.js";
 import * as CR from "../../render/rigs-crown.js";
 import { sheetsOn } from "../muzzles.js";
@@ -49,11 +50,11 @@ const nearestTo = (g, x, y, reach, hit, tms) => {
   }
   return best;
 };
-// the ice takes a foe: frozen where it stands, or only slowed (a boss, a cold-hardy Rime foe, one built to shrug off
-// a stun); behind a standing shield nothing at all. `chill` slows even a slow-proof foe (update.js movement).
+// the ice takes a foe: frozen where it stands, or only slowed (a boss, a cold-hardy Rime foe, a flier, one built to shrug
+// off a stun); behind a standing shield nothing at all. `chill` slows even a slow-proof foe (update.js movement).
 const chill = (e, a, tms) => {
   if (e.dead || e.guard > 0) return 0;
-  if (e.boss || e.frostProof || e.immStun) { e.chillUntil = tms + a.freeze; e.chillPct = a.slow; return 1; }
+  if (e.boss || e.frostProof || e.immStun || aloft(e)) { e.chillUntil = tms + a.freeze; e.chillPct = a.slow; return 1; }
   e.stunUntil = Math.max(e.stunUntil || 0, tms + a.freeze);
   e.frozenUntil = Math.max(e.frozenUntil || 0, tms + a.freeze);   // (looks like ice: fx.js drawStatus)
   return 2;

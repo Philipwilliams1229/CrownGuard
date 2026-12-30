@@ -31,7 +31,7 @@ import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
 import { within } from "./near.js";
-import { slowFoe, settleSlow, canFreeze, freezeFoe, onIce, iced } from "./slow.js";
+import { slowFoe, settleSlow, canFreeze, freezeFoe, onIce, iced, aloft } from "./slow.js";
 import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, wallKey, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
@@ -1846,7 +1846,7 @@ const supportAuras = (g, sdt, tms) => {
           g.effects.push({ type: "frostnova", x: t.x, y: t.y, ttl: 800, life: 800, r });
           sfx.play("nova");
           for (const e of g.enemies) {
-            if (e.dead || !near(e)) continue;
+            if (e.dead || aloft(e) || !near(e)) continue;
             const takes = canFreeze(e, tms, t.id) && !isRising(e, tms);   // (asked before the blow: it never breaks a shield anyway)
             dealDamage(g, e, soak(e, st.nova), "magic", false, false, t.id);
             if (e.dead || !takes) continue;
