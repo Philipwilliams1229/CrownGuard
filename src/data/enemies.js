@@ -131,7 +131,7 @@ export const ENEMIES = {
     name: "THE TROLL WARLORD", boss: true, lieutenant: true, atk: 100, atkRate: 1250, castleDmg: 5, immSlow: true,
     slam: { every: 7000, r: 56, dmg: 30, down: 2200 },
     hurl: { every: 12000, first: 6000, range: 160, shock: 3500, fx: "boulder" },
-    summonEvery: 22000, summonFirst: 10000, summonAtStart: true, summonType: "troll", summonCount: 2,
+    summonEvery: 22000, summonFirst: 10000, summonAtStart: true, summonType: "troll", summonCount: 5,
     note: "The dragon's war-leader: a troll in goblin-beaten plate with a chained boulder. He slams it down among your soldiers and walks on past them while they lie flat; he hurls it at a hall and stuns it; and his war-cry brings more trolls out of the wood. Nothing slows him, and unlike his trolls he mends as he walks.",
   },
 

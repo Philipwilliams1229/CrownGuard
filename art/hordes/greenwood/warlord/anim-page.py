@@ -18,7 +18,7 @@ S = [("Walk", "A slow, heavy march. From behind you can see the two stolen helme
  ("Attack", "His ordinary blow. He whips the iron boulder over his head on its chain and brings it down on whoever is holding him.", cv("attack", 3)),
  ("Ground slam", "Both fists. He heaves the boulder up over his head and drives it into the road. In the game this knocks down the soldiers near him, and he walks on past them.", cv("slam", 3)),
  ("Rock throw", "He rips a mossy boulder out of the road and hurls it at one of your halls, which goes quiet for 3.5 seconds. In the game the boulder will fly on to the hall.", cv("throw", 3)),
- ("War-cry", "He throws his head back and roars, and two more trolls come out of the wood.", cv("warcry", 3))]
+ ("War-cry", "He throws his head back and roars, and five more trolls come out of the wood (it was two).", cv("warcry", 3))]
 html = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crownguard: the Troll Warlord, moving</title>
 <meta name="claude:search" content="Every move of the Troll Warlord, boss of the Barrowfields (Greenwood 8) in Crownguard, playing as pixel-art loops: his walk from three sides, attack, ground slam, rock throw and war-cry, with a comment box under each.">
