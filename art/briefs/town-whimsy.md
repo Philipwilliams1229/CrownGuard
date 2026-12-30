@@ -47,13 +47,11 @@ Art and Claude usage are free to spend ("usage is not an obstacle"); PixelLab ge
 - Weak spots carried over: a Gullwick (Greenwood 3) tower stands in the sea with no foam; the big blue flags (`concept/castle-td-live.js`) are softly shaded; no fire on the gate at heavy damage.
 - `origin/main` has moved on: merge it before anything goes to main. Main deploys the live game: only on the owner's own yes to THIS version.
 
-## Round 3, one board drawn (2026-12-30; waiting for the owner's pick, only The Vale Road (Greenwood 1), nothing on main)
-- **Page:** private Artifact "Crownguard: the Forest Town, charm back" (3ba35066-b936-4d0a-88c4-9db176f1b423, comment boxes; builder `art/briefs/town-declutter/page3.py`, which names the shots it needs).
-- **Two takes in the one painter** (`TOWN.take` in `concept/castle-city-g2.js`; `?take=2` on a lab page, `CITY_TAKE=2` for build-city.mjs and city-overlap.mjs). 1: walk 11.6 wide (live 8.4). 2: walk 13.8, deeper zigzag, shaggier and leaning
-  logs, little flags under the rail, two taller cottages.
-- **How the charm works:** the fence zigzags between towers (`fence(gy)`): down and right shows its face of logs, down and left shows its walk. Logs and walk are cut at `FACE[tower]`; a tower's own stakes stand open where the walk comes in (`onWalk`);
-  a turn with no tower gets a stout post and a rounded floor. The lane is a smooth line through hand-set points (`LAY.lane`).
-- **Checker:** 8 fails (take 1) and 10 (take 2), no `a`; the live town 83. Left on purpose: the walk behind the gate and behind each roofed tower, the lane under the oak, the hall's corner over the lane.
-- **Sim** (gw1 `--endure --works archers:4,ballista:4,wizards:3`, castle damage swarm / burst): live 0 / 14, round 2 0 / 11, both takes 0 / 14 with the crews where they stand now (their new spots exist only once the board is painted).
-- **NEXT, after the pick:** delete the other take, then set the places by hand for the other six boards. Their fence already wanders in this code but their place lists are still round 2's, so DON'T run build-city.mjs for them yet:
-  houses would stand in the fence. The pictures in `src/render/city/forest/` are therefore still round 2's for all seven. River boards (Thornbrook, Millrace) need their opening in the fence checked. `town-shot.mjs crew=1` mans the wall.
+## Round 3 done on all seven boards (2026-12-30; on the branch, NOT on main until the owner says live)
+- **The owner picked take 2** ("Take 2 is awesome let's get that in game"); take 1 is out of the code. Page: private Artifact "Crownguard: the Forest Town, charm back" (slug 3ba35066-b936-4d0a-88c4-9db176f1b423, comment boxes; builder `art/briefs/town-declutter/page4.py`; `page3.py` was the two takes).
+- **How the charm works** (`concept/castle-city-g2.js`): the fence zigzags between towers (`fence()`, the same on every board): down and right shows its face of logs, down and left shows its walk (`WALK.w` 13.8, first town 8.4; little flags under the rail). Logs and walk are cut at
+  `FACE[tower]`; a tower's own stakes stand open where the walk comes in (`onWalk`); a turn with no tower gets a stout post and a rounded floor. The lane is a smooth line through hand-set points (`lane`).
+- **Places:** `layout(gy)` puts pieces together for three kinds of board (middle, low, high: its header says where the pockets are). Boards of one kind share a layout; thornbrook, oakmere and bramblewick build their houses another way.
+- **Checker:** 9-13 fails a board, no `a` anywhere; the live town 74-86. Left on purpose: the walk behind the gate and behind each roofed tower, the lane under the oak, the hall's corner over the lane.
+- **Sim** (`--endure --works archers:4,ballista:4,wizards:3`, one seed, castle damage swarm + burst over the seven): live 3500, now 3649. rules / quiet / resume / packs / play tests pass on a normal build. Not seen on a phone.
+- **NEXT:** the owner's yes to live, then merge to main; then, only if they say so, the other seven cities. `town-shot.mjs crew=1` mans the wall. Weak: the tower in the sea on Gullwick Sands (Greenwood 3) has no foam.
