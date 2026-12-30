@@ -2192,7 +2192,7 @@ const moveFoes = (g, sdt, tms) => {
             const at0 = g.spawnTimer;
             for (let i = 0; i < e.summonCount; i++) g.spawnQueue.push({ type: e.summonType, at: at0 + 200 + i * 110, mult: e.mult, pay: 0.5 });
             g.spawnQueue.sort((p, q) => p.at - q.at);
-            g.effects.push({ type: "toll", x: e.x, y: e.y - 12, ttl: 550, r: 52 });
+            g.effects.push({ type: "toll", x: e.x, y: e.y - 12, ttl: 550, r: 52, horn: true });   // (a horn or a war-cry: the rings, no bell)
             sfx.play("horn");
           } else {
           // (a toll ahead packs its dead into ~80 of road, so a caller standing

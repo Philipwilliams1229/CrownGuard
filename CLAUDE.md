@@ -2074,7 +2074,10 @@ Bramblewick 6 of 6 both ways (stars 3.3 -> 4.0), so these players never met the 
 other `packRange` foe keeps 1.6) lets him slow for a slow company but never hurry for a fast one: ~61, still inside his party on the road, his later goblins running past him; `speed` 64 and stride untouched, Free Play too. Next lever if still too fast: `speed`. Not simmed.
 **The Warchief's standing aura is gone; his horn rouses the goblins** (owner, same day: "The boost only happens for like 5-10 seconds after he blows the horn. It only affects goblins, and it goes across the whole map ... No damage reduction, but instead the goblins do more damage and move
 faster. Leave him out of the buffs"): `rouse` { ms 8000, speed 0.25, dmg 0.5, types goblin + slinger } (enemies.js; update.js beside the Marshal's banner, `rousedUntil` on him, `calmAtk` keeps a goblin's own blow). Every horn (12 s after he enters, then every 20 s), board-wide, the 25 he calls included;
-over at once if he falls or is silenced; two horns are no more than one. Wolves, orcs, trolls, bats and he himself get nothing (his old `bannerRange` 130, +22% speed, +12 armor). The numbers are the lead's, provisional; nothing on the board SHOWS a roused goblin yet (offered). Rule kept by `rules-test.mjs`. Not simmed.
+over at once if he falls or is silenced; two horns are no more than one. Wolves, orcs, trolls, bats and he himself get nothing (his old `bannerRange` 130, +22% speed, +12 armor). The numbers are the lead's, provisional; rule kept by `rules-test.mjs`. Not simmed.
+**A roused goblin trails a faint red glow** (owner, same day: "a little red glow on their backsides like they're leaving a very faint trail"): statusfx.js `statusRouse` (baked off the frame drawn, like the dust): behind his back side-on, above him walking down, below him walking up; short when he stands to a fight; it
+fades in and out over a third of a second. A frame of 60 foes 10.3 -> 10.7 ms. `rouse-lab.html` (`battle=1`: a real board with the horn blown). **The Warchief's red is darker** (same words: "too vibrant"): `art/hordes/greenwood/scripts/hob-dark-red.py`, one fixed colour table over every finished
+frame in `frames/hobgoblin-big/`, nothing redrawn; run it again after `casts-build.py` or any new frame of his. Neither seen on a phone.
 **Orcs are tougher and slower still** (owner, same day: "Give orcs 175 points health. Make them walk 25% slower. No need to change the animation"): `hp` 148 -> 175, `speed` 62 -> 46.5 (enemies.js, so Free Play's too); stride (`per`) untouched.
 They now walk at the Ironclads' pace (47): in the ~38 "armored > orc" waves they no longer run through the plate but join the back half of its column and arrive with it (marchOut works it out; no wave line changed; lint.mjs lets an equal pace pass).
 Wolves, goblins and bats behind orcs leave later, to still catch them half way. Not simmed. Pending the owner's play.
@@ -2154,7 +2157,7 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   lt-gryphon-r2-1, lt-necro-b-fix, lt-maiden-r2; side view only, no views); PIX `trollwarlord`, `gryphonmarshal` (+ riderless
   `gryphonmarshalMount`), `marshalknight` (afoot: the unhorsed knight's figure), `headnecro`, `shieldmaiden` (+ `shieldmaidenBear`),
   `maidenfoot` (afoot: the huscarl's figure). Enemies (enemies.js, `boss` + `lieutenant`, so the boss theme plays): Troll Warlord
-  2500 hp (`slam` downs soldiers 2.2 s and frees whoever they held, `hurl` stuns a hall 3.5 s, calls 2 trolls every 22 s), Gryphon
+  2500 hp (`slam` downs soldiers 2.2 s and frees whoever they held, `hurl` stuns a hall 3.5 s, calls 5 trolls every 22 s (2 until 2026-12-30; owner: "Make it 5 trolls"; about two calls a battle, 16 ordinary players' hearts unchanged, sim +9 castle damage at most)), Gryphon
   Marshal 2000 + 1300 afoot (dive `hurl`, calls 2 gryphon riders, always survives the fall), Head Necromancer 2900 (16 Risen a
   toll every 9 s, a 120-reach beam that heals him for all it takes: `drain` now works on ranged blows), Shield-maiden 2600 + 1500
   afoot (bear tramples 2, frost song, afoot she rages). `src/engine/lieutenants.js` runs `slam` / `hurl` (after rimeTick).
@@ -2166,6 +2169,14 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   gw4 1515 -> 1776, Kestrel 3888 -> 4495, Wightwood 3388 -> 4411, Glacier Foot 3154 -> 3538; all held, none stuck (the sims field
   one hero). Not seen in a live battle in a browser (rigshot.html shows every figure drawing). Weak: the specials have no clips
   of their own on the board (slam / dive / mass raising play the attack), no front / back views, the afoot forms borrow figures.
+  **The Troll Warlord redone with PixelLab, round 1** (2026-12-30, owner: "some options for the troll boss at lvl 8 in the greenwood"; the Barrowfields, Greenwood 8): four stills, A goblin-forged (the
+  2026-12-12 pick restyled), B the Barrow King, C the Dragon's Champion, D the Boulder-Bearer; `art/hordes/greenwood/warlord/`, brief `art/briefs/troll-warlord-r1.md`, private Artifact "Crownguard: the Troll
+  Warlord, options" (slug c15f6fd7-0461-40ea-a185-868b5640b13b). The owner: goblin-forged "is probably closest", with "the nasty black hair the trolls have", "the crispy pixel feel I like" and "some variation in the armor".
+  **Round 2** (`r2/`, private Artifact "Crownguard: the Troll Warlord, round 2", slug 0138f129-9282-48ca-91e0-660a81878be3): 1 horned helm, 2 chains and trophies, 3 rusted plate and anvil. **The way to get a crisp big foe
+  first time:** `create_image_pro` with a LOCKED `palette` of the approved foe's own hard ramps and his still as the only style image (soft share 7-13; round 1 without it 23-39). **Picked: 2** ("Yeah 2 is dope"), with two stolen helmets on the
+  back of his belt (the owner's idea), and ANIMATED the same day: walk in three views, attack, ground slam, rock throw, war-cry (`pick/`, `frames/`, `clips.py`, `build.py`), private Artifact "Crownguard: the Troll
+  Warlord, moving" (slug 54411a3a-3e80-4a09-93c6-4727fd22bad0). **IN THE GAME** the same day (owner: "That's awesome yeah put him in"; branch `claude/nice-maxwell-wme2zz`):
+  he stands and winds up for each special, one at a time (`wind` / `hold` / `fly`, engine/lieutenants.js), his boulder flies to the hall (render/bombs.js `rock`); his slam stuns the whole knot of soldiers until he is out of their reach (`near`, `downMax`), under the stunned foe's thin gold stars; every boss's white hit flash is rationed (`FLASH_REST`, render/enemies.js). `warlord-lab.html`; the brief's last section has the rest.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in

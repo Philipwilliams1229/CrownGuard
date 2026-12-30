@@ -1,0 +1,49 @@
+<!doctype html>
+<!--
+  The Warchief's horn on his goblins (2026-12-30): the faint red trail (statusfx.js statusRouse) on real walk frames, off | on.
+  Rows: figure x view (side right, side left, down, up, standing to a fight); columns: off, then 8 walk frames.
+  /rouse-lab.html?types=goblin,goblinBare,slinger&z=3&tag=x  ->  .shots/rouse_<tag>.png
+  battle=1: a Warchief's party on a real board (realm=, heads=), the horn blown, on the real engine and draw(); the text gives ms a frame calm | roused.
+-->
+<html><head><meta charset="utf-8" /><title>rouse lab</title></head>
+<body style="background:#14171d;color:#e8e0c8;font-family:monospace;margin:12px"><div id="status">painting</div>
+<script type="module">
+import { rigFrame } from "/src/render/rigs.js";
+import { drawStatus } from "/src/render/fx.js";
+import { PX } from "/src/render/paint.js";
+const q = new URLSearchParams(location.search), TYPES = (q.get("types") || "goblin,goblinBare,slinger").split(","), tag = q.get("tag") || "x", Z = +(q.get("z") || 3);
+if (q.get("battle")) {
+  const { W, H } = await import("/src/data/constants.js"), { selectRealm } = await import("/src/data/maps.js"), { selectFaction } = await import("/src/data/factions.js"), { updateGame, spawnAt } = await import("/src/engine/update.js"), { draw } = await import("/src/render/draw.js"), { TOTAL_LEN } = await import("/src/engine/path.js"), { rouseStats } = await import("/src/render/statusfx.js");
+  selectRealm(q.get("realm") || "wolfrun"); selectFaction("greenwood");
+  const g = { run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, towerXp: {}, gold: 0, lives: 999, wave: 9, phase: "combat", freeplay: true, towers: [], enemies: [], projectiles: [], effects: [], corpses: [], grounds: [], traps: [], bands: [], logs: [], castleCd: {}, spawnQueue: [], spawnTimer: 0, speed: 1, paused: false, time: 100, shake: 0, militiaCd: 0, cam: { x: 0, y: 0, zoom: 1 }, selectedId: null, buildMode: null, hover: null, castle: (await import("/src/data/castle.js")).emptyWorks() };
+  const n = +(q.get("heads") || 60); for (let i = 0; i < n; i++) spawnAt(g, i % 9 === 4 ? "slinger" : i % 7 === 3 ? "orc" : i % 11 === 5 ? "wolf" : "goblin", 1, 40 + (i / n) * TOTAL_LEN * 0.72, 0);
+  spawnAt(g, "hobgoblin", 1, TOTAL_LEN * 0.3, 0); const c = g.enemies[g.enemies.length - 1]; c.summonCd = 3200;
+  const big = document.createElement("canvas"); big.width = W * 2; big.height = H * 2; const t = [[], []];
+  for (let i = 0; i < 60 * 5.5; i++) { updateGame(g, 1 / 60); const a = performance.now(); draw(g, big, { current: null }); big.getContext("2d").getImageData(0, 0, 1, 1); t[c.rousedUntil > g.time * 1000 ? 1 : 0].push(performance.now() - a); if (i % 40 === 0) await new Promise((r) => setTimeout(r)); }
+  const med = (a) => a.sort((x, y) => x - y)[a.length >> 1].toFixed(1);
+  await fetch("/__shot?name=rouse_" + tag, { method: "POST", body: big.toDataURL("image/png").slice(22) });
+  document.getElementById("status").textContent = `saved rouse_${tag}: ${g.enemies.length} foes, ${g.enemies.filter((e) => e.calmAtk != null).length} roused, ms ${med(t[0])} | ${med(t[1])}, ${JSON.stringify(rouseStats())}`;
+  throw "done";
+}
+const VIEWS = [["walk", 1], ["walk", -1], ["walkFront", 1], ["walkBack", 1], ["fight", 1]], CW = 72, CH = 72, N = 9;
+const rows = TYPES.flatMap((t) => VIEWS.map((v) => [t, ...v]));
+const cv = document.createElement("canvas"); cv.width = CW * N * Z; cv.height = rows.length * CH * Z; const C = cv.getContext("2d"); C.imageSmoothingEnabled = false;
+const bad = [];
+rows.forEach(([ty, ps, face], r) => {
+  for (let i = 0; i < N; i++) {
+    const cell = document.createElement("canvas"); cell.width = CW; cell.height = CH; const c = cell.getContext("2d"); c.imageSmoothingEnabled = false;
+    c.fillStyle = r % 2 ? "#7eab54" : "#b99a68"; c.fillRect(0, 0, CW, CH);
+    try {
+      const pf = i ? i - 1 : 0, s = rigFrame(ty, ps, pf, ""); c.translate(CW / 2, CH - 14);
+      c.save(); if (face < 0) c.scale(-1, 1); c.drawImage(s.cv, -s.ax * PX, -s.ay * PX); c.restore();
+      if (i) {
+        const e = { x: 0, y: 0, id: 1, size: 13, type: ty, face, calmAtk: 10, _hot: 1, _rf: { skin: ty, ps, pf } }, junk = document.createElement("canvas").getContext("2d"), time = 5 + i * 0.11;
+        c.scale(PX, PX); for (let w = 0; w < 12; w++) drawStatus(junk, e, time + w * 1e-7, 1e5, 0, -40); drawStatus(c, e, time, 1e5, 0, -40);
+      }
+    } catch (x) { bad.push(`${ty} ${ps}: ${x.message}`); }
+    C.drawImage(cell, i * CW * Z, r * CH * Z, CW * Z, CH * Z);
+  }
+});
+await fetch("/__shot?name=rouse_" + tag, { method: "POST", body: cv.toDataURL("image/png").slice(22) });
+document.getElementById("status").textContent = "saved rouse_" + tag + (bad.length ? " BAD " + [...new Set(bad)].join("; ") : "");
+</script></body></html>
