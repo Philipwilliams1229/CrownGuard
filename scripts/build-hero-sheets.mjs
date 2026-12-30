@@ -13,7 +13,7 @@ const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-/:
 const HEROES = ["aldric", "wren", "osric", "hale", "ysolde"];
 // the heroes' followers (owner, 2026-12-14: signed off, "Yes, wire them in"); SKIP: clips that only repeat another
 // under a second name for the checker (the archer's `attack` = `shoot`)
-const FOLLOWERS = ["squire", "archer", "templar", "apprentice"];   // (Hale's watchman is a gate guard now: pixrigs.js retWatchman)
+const FOLLOWERS = [];   // (since 2026-12-30 they are PixelLab's: scripts/build-helpers.sh; Hale's watchman is a gate guard, pixrigs.js retWatchman)
 const SKIP = { archer: ["attack"] };
 let total = 0;
 for (const h of [...HEROES, ...FOLLOWERS]) {

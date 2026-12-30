@@ -152,7 +152,7 @@ export const skiffShotFrom = (u, time, deg = 0) => {
 export const sheetsOn = () => typeof document !== "undefined" && prefs.newHeroes !== false && !(typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search));
 // Wren is PixelLab's figure since 2026-12-15 (art/heroes/wren-pixellab): her bow fist at the loose (attack frame 9,
 // the top of the fist where the arrow rests), 15.1 art px out and 36 up from the sheet's feet anchor.
-const SHEET_BOW = { hero: [7.55, -18], ret: [7.95, -14.7] };
+const SHEET_BOW = { hero: [7.55, -18], ret: [7.5, -15.5] };
 const sheetBow = (u, hero, ret) => sheetsOn() && (hero || (ret && u.rig === "bowman"));
 export const bandArrowFrom = (u, hero, ret) => {
   const s = hero ? 1 : 21 / 22, f = u.face < 0 ? -1 : 1;
@@ -288,7 +288,8 @@ export const wallKey = (big) => (newUnits() ? (big ? "wallcross" : "wallbow") : 
 export const wallFeet = (bowX, slotY) => Array.isArray(slotY) ? slotY : [bowX + 2 + (Math.round(slotY / 24) % 2 ? 4 : -1), slotY + 8];
 // Ysolde's apprentices (data/heroes/ysolde.js retinue): the orb leaves the open palm as he thrusts it
 // at the foe (the Spire's level-1 mage, folk-casters.js mageTip(1, "strike"), from his feet)
-export const bandOrbFrom = (u) => { const [tx, ty] = mageTip(1, "strike"); return [u.x + (u.face < 0 ? -1 : 1) * tx, u.y + 9 + ty]; };
+// (PixelLab's apprentice, "New heroes" on: the orb thrown forward off his palm, attack frame 7, 24 art px out and 34 up)
+export const bandOrbFrom = (u) => { if (sheetsOn()) return [u.x + (u.face < 0 ? -12 : 12), u.y + 9 - 17]; const [tx, ty] = mageTip(1, "strike"); return [u.x + (u.face < 0 ? -1 : 1) * tx, u.y + 9 + ty]; };
 export const bandFeet = (u) => [u.x, u.y + 9];
 export const foeFeet = (e) => [e.x, e.y + (e.size || 14) * 0.55];
 export const musketFeet = (t) => { if (formOf(t, "gunpowder")) return muzzleFrom(t); /* (drawn level: pivot = muzzle, NEW_GUN) */ const lvl = t.branch ? 3 : t.level; return [t.x + powderHome(t) * 6.5, t.y - 9 - lvl - 2.5]; };

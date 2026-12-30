@@ -33,10 +33,6 @@ import wren2 from "./newheroes/wren.js";
 import osric2 from "./newheroes/osric.js";
 import hale2 from "./newheroes/hale.js";
 import ysolde2 from "./newheroes/ysolde.js";
-import squire2 from "./newheroes/squire.js";
-import archer2 from "./newheroes/archer.js";
-import templar2 from "./newheroes/templar.js";
-import apprentice2 from "./newheroes/apprentice.js";
 import * as knight from "./fig-knight.js";
 import * as archer from "./fig-archer.js";
 import * as goblin from "./fig-goblin.js";
@@ -329,16 +325,9 @@ const NEW_HEROES = {
 };
 // The heroes' followers (owner, 2026-12-14: signed off, "Yes, wire them in"): the retinue draws its own keys, so the
 // Paladin Order, the Levy, the Gate Guard and Hale's levy, which share the old figures, keep them. The old figure is
-// each key's fallback ("New heroes" off). Frame counts, `hit` and `legacy` are the game figures' own (the followers
-// were animated on the same keys and timing).
+// each key's fallback ("New heroes" off). The new ones are set below, after the units.
 export const RETINUE_KEY = { squire: "retSquire", bowman: "retArcher", paladin: "retTemplar", halberdier: "retWatchman", apprentice: "retApprentice" };
 for (const [old, key] of Object.entries(RETINUE_KEY)) PIX[key] = { ...PIX[old] };
-Object.assign(NEW_HEROES, {
-  retSquire: sheetHero("squire2", squire2, { hit: 0.5, legacy: [0, 4, 6, 7] }),
-  retArcher: sheetHero("archer2", archer2, { atk: "shoot", hit: 0.62, legacy: [7, 9, 10, 12], nofx: ["shoot"] }),
-  retTemplar: sheetHero("templar2", templar2, { hit: 0.5, legacy: [0, 4, 6, 7] }),
-  retApprentice: sheetHero("apprentice2", apprentice2, { atk: "cast", hit: 7 / 13, legacy: [6, 7, 9, 12] }),
-});
 // The Greenwood horde redone with PixelLab (owner, 2026-12-21: "put the horde in the game"; art/hordes/greenwood/PICKS.md,
 // art/briefs/pixellab-hordes.md): PixelLab's frames AS GENERATED (scripts/build-greenwood-horde.sh -> ./newfoes/<foe>.js),
 // side = south-east (mirrored facing left), front walking down, back walking up. They ride the same "New heroes" switch;
@@ -477,6 +466,10 @@ import garrisonUnits from "./newunits/garrison.js";
 import covertUnits from "./newunits/covert.js";
 import waterUnits from "./newunits/water.js";
 import castleUnits from "./newunits/castle.js";   // (the Gate Guard and the militia, 2026-12-30)
+import hp_squire from "./newunits/hp_squire.js";
+import hp_ranger from "./newunits/hp_ranger.js";
+import hp_templar from "./newunits/hp_templar.js";
+import hp_apprentice from "./newunits/hp_apprentice.js";
 import { newUnits } from "./newhalls/on.js";
 const HELP = { sheetFoe, sheetStill, blow, sheetHero };
 const NEW_UNITS = { ...garrisonUnits(HELP), ...covertUnits(HELP), ...waterUnits(HELP), ...castleUnits(HELP) };
@@ -484,6 +477,15 @@ const NEW_UNITS = { ...garrisonUnits(HELP), ...covertUnits(HELP), ...waterUnits(
 // of his own before, concept/hero-rig-watchman.js). On "New heroes", as every follower
 NEW_HEROES.retWatchman = NEW_UNITS.halberdier;
 OLD_HEROES.retWatchman = { ...PIX.retWatchman };
+// The other four heroes' followers as PixelLab drew them (owner's picks, 2026-12-30; art/helpers/, scripts/build-helpers.sh), in place of
+// the drawings of 2026-12-14. The ranger's arrow is away on 9 (muzzles.js SHEET_BOW.ret), the apprentice's orb on 8 (bandOrbFrom)
+Object.assign(NEW_HEROES, {
+  retSquire: sheetFoe("hp-squire", hp_squire, { ...blow(6, 12), per: 3.6 }),
+  retArcher: sheetFoe("hp-ranger", hp_ranger, { ...blow(9, 13), per: 3.6 }),
+  retTemplar: sheetFoe("hp-templar", hp_templar, { ...blow(5, 13), per: 3.6 }),
+  retApprentice: sheetFoe("hp-apprentice", hp_apprentice, { ...blow(8, 13), per: 3.6 }),
+});
+for (const k of ["retSquire", "retArcher", "retTemplar", "retApprentice"]) OLD_HEROES[k] = { ...PIX[k] };
 PIX.gatePlate = { ...PIX.halberdier };   // (the plate guard has no old figure of his own)
 const OLD_UNITS = Object.fromEntries(Object.keys(NEW_UNITS).map((k) => [k, { ...PIX[k] }]));
 // the packs (sheetpacks.js) that carry a foe with no old figure to stand in for him: no battle opens without one (ui/Muster.jsx)

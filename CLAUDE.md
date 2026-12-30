@@ -779,9 +779,12 @@ style updated, one fresh take each"): 13 halls (level 3) and 17 crew, Today | A 
 
 **The castle's own people, round 1** (2026-12-29, owner: "Gate guards, militia, archers and mages on the castle"; then "Gate guards should follow cpt hales design or inspired by. Not exactly the
 same. He is their captain after all", "Militia soldiers following more aldrics style"): ten people, two or three options each, concepts only. `art/castle-people/README.md` (table, recipe, weak spots), private Artifact
-"Crownguard Castle People (PixelLab)" (slug b70ed825-ad20-4a06-80ca-5edee2769aba). All ten PICKED and animated the same day (`picks/`, `frames/`; the same page now plays every move), the court wizard is head A, the white hair. **IN THE GAME** (2026-12-30, owner: "ready for the game"; on the "New towers" switch, on the title screen too): `scripts/build-castle-people.sh` -> `src/render/pix/newunits/cp_*.js`, `castle.js` (road), `castlewall.js` (wall), `castlemarks.js` (where shots start; the wall's shooters have three drawn aims). Labs `castle-people-lab.html`, `levy-lab.html`. Not seen on a phone; the masons are still the old figure.
+"Crownguard Castle People (PixelLab)" (slug b70ed825-ad20-4a06-80ca-5edee2769aba). All ten PICKED and animated the same day (`picks/`, `frames/`; the same page now plays every move), the court wizard is head A, the white hair. **IN THE GAME** (2026-12-30, owner: "ready for the game"; on the "New towers" switch, on the title screen too): `scripts/build-castle-people.sh` -> `src/render/pix/newunits/cp_*.js`, `castle.js` (road), `castlewall.js` (wall), `castlemarks.js` (where shots start; the wall's shooters have three drawn aims). Labs `castle-people-lab.html`, `levy-lab.html`. Not seen on a phone.
 
-**The little helpers** (2026-12-30, owner): Captain Hale's followers are his gate guards now (`retWatchman`, pixrigs.js). The other four heroes' followers and the building crew / masons are being redrawn: `art/helpers/README.md`, private Artifact "Crownguard Helpers (PixelLab)" (slug e4945707-73cf-4d3f-87e9-ba96fe7c1df0): all PICKED and animated the same day (`picks/`, `frames/`; the page plays every move), awaiting the owner's look, not in the game. Rule from it: a hero's men wear his family look, plainer, and stand shorter than he does.
+**The little helpers** (2026-12-30, owner; IN THE GAME, not seen on a phone): `art/helpers/README.md`, private Artifact "Crownguard Helpers (PixelLab)" (slug e4945707-73cf-4d3f-87e9-ba96fe7c1df0). Hale's followers are his gate guards
+(`retWatchman`); Aldric's squire, Wren's ranger, Osric's templar and Ysolde's apprentice (a young man; his orb is pale blue, his bolts stay PURPLE, owner's word) are PixelLab's on the "New heroes" switch (`retSquire|retArcher|retTemplar|retApprentice`, pixrigs.js), and
+the building crew and the castle's masons on "New towers" (`newunits/buildcrew.js`: which drawing answers each of builders.js's old pose names; builders.js keeps every timing). `art/helpers/tools/game.py`, then `scripts/build-helpers.sh` -> `newunits/hp_<who>.js` (GENERATED). The old
+sculpts are the fallback; the drawings of 2026-12-14 left the game (`concept/hero-rig-<squire|archer|templar|apprentice>.js` stay). `helpers-lab.html`; `raise-lab.html?board=1&bps=`. Rule: a hero's men wear his family look, plainer, and stand shorter than he does.
 
 ## The maps' art from PixelLab: the Greenwood, round 1 (2026-12-27, owner: "start generating the elements ... for the actual game maps")
 
@@ -875,7 +878,7 @@ published with publish_files, all files but the webmanifests, vp.html, privacy.h
   them (gw1 sim identical).
 - **Facing left stays a mirror for now** (owner, same day, after true left-facing drawings were started: "lets drop it ... ive never
   noticed it lol"; `art/briefs/hero-left.md`): weapons swap hands when a figure turns, as every figure always has. "maybe well do the five later": the drawings for Aldric, Wren and Osric are in git history (7f63f45). Don't redo unasked.
-- **The heroes' followers are in too** (2026-12-14, owner: signed off, "Yes, wire them in"): Aldric's squire, Wren's
+- **The heroes' followers are in too** (their drawings were replaced by PixelLab's on 2026-12-30: "The little helpers"; the keys and the engine's side below still hold) (2026-12-14, owner: signed off, "Yes, wire them in"): Aldric's squire, Wren's
   archer, Osric's templar, Hale's watchman, Ysolde's apprentice (finals `concept/hero-rig-<name>.js`, records
   `art/briefs/roster-plan.md`). The same road: `build-hero-sheets.mjs` (FOLLOWERS) writes `newheroes/<name>.js`; the
   retinue draws its OWN keys `retSquire|retArcher|retTemplar|retWatchman|retApprentice` (pixrigs.js `RETINUE_KEY`,
