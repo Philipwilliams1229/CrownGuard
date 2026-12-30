@@ -105,6 +105,7 @@ import gw_armored from "./newfoes/armored.js";
 import gw_troll from "./newfoes/troll.js";
 import gw_shaman from "./newfoes/shaman.js";
 import gw_hobgoblin from "./newfoes/hobgoblin.js";
+import gw_trollwarlord from "./newfoes/trollwarlord.js";
 import gw_necro from "./newfoes/necro.js";
 import gw_wolf from "./newfoes/wolf.js";
 import gw_boarrider from "./newfoes/boarrider.js";
@@ -354,12 +355,18 @@ Object.assign(NEW_HEROES, {
   // shot; his 1600 ms clip fills the time between shots. The new throws: art/hordes/greenwood/scripts/walkcast-slinger.py
   slinger: sheetFoe("gw-slinger", gw_slinger, { ...blow(6, 11), per: 4.6, shoots: true }),
   orc: sheetFoe("gw-orc", gw_orc, { ...blow(5, 10), per: 4.8, eyes: { amber: true } }),   // redrawn big (~70 art px, 2026-12-23): stride scaled with him
-  armored: sheetFoe("gw-armored", gw_armored, { ...blow(6, 9), per: 4.2, eyes: { amber: true } }),   // redrawn big (~69 art px, 2026-12-23)
+  armored: sheetFoe("gw-armored", gw_armored, { ...blow(4, 10), per: 3.4, eyes: { amber: true } }),   // redrawn in scavenged scrap iron (~75 art px, 2026-12-30)
   troll: sheetFoe("gw-troll", gw_troll, { ...blow(5, 10), per: 5.5, eyes: { amber: true } }),   // redrawn big (92 art px, 2026-12-23): his stride scaled with him
   // the chant's peak (frame 5 of 10, a 1100 ms clip) lands on the heal
   shaman: sheetFoe("gw-shaman", gw_shaman, { ...blow(3, 7), per: 2.4, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 611, hold: 489, once: true }] }),
   // the horn: plant the banner, blow (frame 9 of 17 on the summons), pick it up again
   hobgoblin: sheetFoe("gw-hobgoblin", gw_hobgoblin, { ...blow(4, 10), per: 5, casts: [{ clip: "horn", clock: "summonCd", every: "summonEvery", lead: 956, hold: 744, once: true }] }),
+  // the Troll Warlord (art/briefs/troll-warlord-r1.md): his slam, throw and war-cry each stand still, from the side in every heading.
+  // slam: down on frame 7 of 15; throw: the rock leaves his hand on 13 of 19; cry: the roar breaks out on 4 of 13 (engine/lieutenants.js)
+  trollwarlord: sheetFoe("gw-trollwarlord", gw_trollwarlord, { ...blow(6, 14), per: 3, casts: [
+    { clip: "slam", clock: "slamLeft", every: "slamEvery", when: "slamming", lead: 600, hold: 600, once: true },
+    { clip: "throw", clock: "hurlLeft", every: "hurlEvery", when: "hurling", lead: 1250, hold: 480, once: true },
+    { clip: "cry", clock: "summonCd", every: "summonEvery", lead: 500, hold: 1000, once: true }] }),
   necro: sheetFoe("gw-necro", gw_necro, { ...blow(5, 9), per: 3, casts: [{ clip: "raise", clock: "raiseCd", every: "raiseEvery", lead: -1, hold: 1100, once: true }] }),
   wolf: sheetFoe("gw-wolf", gw_wolf, { ...blow(4, 10), per: 3.4, eyes: { amber: true, cols: ["#936c51"] } }),
   boarrider: sheetFoe("gw-boarrider", gw_boarrider, { ...blow(3, 8), per: 2.9 }),

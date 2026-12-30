@@ -1,0 +1,3 @@
+{ "note": "PixelLab jobs behind raw/ (animate_image_pixminimax, the still pinned as first AND last frame; download index 0..n). About 77 generations in all for views, helmets and moves, rejected rolls included.",
+  "walk2": "cf6334e7", "ws2": "86ed7571", "wn4": "76227670-e639-463b-bed2-3bcdf6474734", "atk2": "92c9b55d", "slam1": "b6c61ead", "throw1": "f4cac1a6", "cry1": "8d491246",
+  "canvas": { "walks front / back": "168 x 168", "walk side": "160 x 152", "attack, slam, throw, cry": "256 x 224" } }

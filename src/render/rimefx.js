@@ -29,6 +29,7 @@
 import { S, CELL, W, H as BH } from "../data/constants.js";
 import { PX } from "./paint.js";
 import { release } from "./release.js";
+import { statusStun } from "./statusfx.js";
 import { cutCanvas } from "./trim.js";
 import { warmOnce } from "./pix/pixrigs.js";
 import { drawArcherTower, drawWizardSpire, drawGarrison, drawSupportTower, drawCatapult, drawBladewheel, drawGoldworks, drawTrapsmith, drawFalconry, drawSunforge, drawAssassin, drawRiverwatchHall, drawGunpowder, drawBandTower } from "./towers.js";
@@ -613,12 +614,13 @@ const drawDowned = (ctx, g, tms) => {
     ctx.fillStyle = t.downKind === "coil" ? "#8ad0b8" : "#e0b070"; ctx.fillRect(S(t.x) - 11, S(t.y) + 11, Math.round(22 * k), 1);
   }
 };
-// soldiers dazed by a frost giant's stomp: stars wheeling over their heads
+// soldiers dazed by a frost giant's stomp or the Troll Warlord's slam: the same thin gold stars a stunned foe wears (statusfx.js;
+// owner, 2026-12-30: "put the little skinny stars on the soldiers it hits")
 const drawDazed = (ctx, g, tms) => {
-  const star = (x, y) => { ctx.fillStyle = "#f8e890"; ctx.fillRect(S(x), S(y), CELL, CELL); };
+  const as = { id: 0, x: 0, size: 14 };
   const one = (u) => {
     if (!(u.dazedUntil > tms) || u.dazedBy !== "stomp" || u.state === "dead") return;   // (lightning's daze is weatherfx.js dazed)
-    for (let i = 0; i < 3; i++) { const a = tms / 220 + i * 2.1; star(u.x + Math.cos(a) * 7, u.y - 26 + Math.sin(a) * 2); }
+    as.id = u.id; as.x = u.x; statusStun(ctx, as, tms / 1000, u.y + 9, 27);
   };
   for (const t of g.towers) if (t.units) for (const u of t.units) one(u);
   for (const b of g.bands || []) for (const u of b.units) one(u);

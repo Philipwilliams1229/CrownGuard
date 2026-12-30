@@ -134,10 +134,10 @@ export const ENEMIES = {
   trollwarlord: {
     faction: "greenwood", hp: 2500, speed: 35, bounty: 80, armor: 0.25, regen: 8, size: 25,
     name: "THE TROLL WARLORD", boss: true, lieutenant: true, atk: 100, atkRate: 1250, castleDmg: 5, immSlow: true,
-    slam: { every: 7000, r: 56, dmg: 30, down: 2200 },
-    hurl: { every: 12000, first: 6000, range: 160, shock: 3500, fx: "boulder" },
-    summonEvery: 22000, summonFirst: 10000, summonAtStart: true, summonType: "troll", summonCount: 2,
-    note: "The dragon's war-leader: a troll in goblin-beaten plate with a chained boulder. He slams it down among your soldiers and walks on past them while they lie flat; he hurls it at a hall and stuns it; and his war-cry brings more trolls out of the wood. Nothing slows him, and unlike his trolls he mends as he walks.",
+    slam: { every: 7000, r: 72, near: 26, dmg: 30, down: 3000, downMax: 7000, wind: 600, hold: 600 },
+    hurl: { every: 12000, first: 6000, range: 160, shock: 3500, fx: "boulder", wind: 1250, hold: 480, fly: 650 },
+    summonEvery: 22000, summonFirst: 10000, summonAtStart: true, summonType: "troll", summonCount: 5, summonHalt: [500, 1000],
+    note: "The dragon's war-leader: a troll hung with chains and stolen helmets, swinging a great iron ball. He slams it down among your soldiers and walks on past them while they reel, stunned until he is out of their reach; he rips a boulder out of the road and hurls it at a hall, which stuns it; and his war-cry brings more trolls out of the wood. Nothing slows him, and unlike his trolls he mends as he walks.",
   },
 
   // ---- THE IRON KINGDOM ----
