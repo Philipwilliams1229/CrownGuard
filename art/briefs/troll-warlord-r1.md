@@ -75,3 +75,7 @@ Artifact "Crownguard: the Troll Warlord, moving", slug 54411a3a-3e80-4a09-93c6-4
   until he is out of that man's reach (`keepDown` / `inReach`, engine/lieutenants.js), at least 3 s, at most `downMax` 7 s (was a flat 2.2 s; about 4 s against a garrison). The slam used to go off at the FIRST man
   within 56 and miss his comrades, who took hold of him at once: he now lets them close (`near` 26, or he is held) and hits all within 72. Their stars are the stunned foe's own (statusfx.js `statusStun`); the frost
   giant's stomp wears them too. `gw4 --endure` seeds 1 / 2 flat; 16 ordinary players still all win, one battle 12 hearts -> 7. `rules-test.mjs` checks a level-1 and a level-3 garrison.
+- **Tougher** (owner, 2026-12-30, after beating him: "1.5 on the health and 1.25 on the damage. For the rock throw, give it splash effect so it can hit more than one tower. Make the pause last a bit longer. I beat him really
+  fast"): `hp` 2500 -> 3750, `atk` 100 -> 125 (one blow fells a level-1 knight, two a level-2 or -3 man, three a Paladin), the boulder `shock` 3.5 -> 5 s on every hall within `splash` 55 of where it lands, and he throws where the
+  most halls stand together (the nearest of those), not at the nearest hall. His slam is unchanged. 16 ordinary players on the Barrowfields (Greenwood 8), before -> after: he lives ~44 -> ~59 s, reaches the gate in 0 -> 4 of about
+  15, a throw quiets ~3.6 halls; all 16 still win, hearts lost in his wave 0.5 -> 2.0. He now has nearly the dragon's health (3800). Levers: `splash`, `shock`, `every`.

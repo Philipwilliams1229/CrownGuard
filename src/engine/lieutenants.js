@@ -101,16 +101,20 @@ const hurl = (g, e, st, ms, tms) => {
     if (!windOn(e, "hurl", st, ms, tms)) return;
     const t = g.towers.find((o) => o.id === e.hurlAt);
     if (!t) return;                   // (sold as he swung)
-    (g.bombs ||= []).push({ rock: true, x: e.x + (e._ox || 0) + e.face * HAND[0], y: e.y + e.size * 0.55 - HAND[1], up: HAND[1], id: t.id, at: tms, fly: st.fly, shock: st.shock, tx: t.x, ty: t.y });
+    (g.bombs ||= []).push({ rock: true, x: e.x + (e._ox || 0) + e.face * HAND[0], y: e.y + e.size * 0.55 - HAND[1], up: HAND[1], id: t.id, at: tms, fly: st.fly, shock: st.shock, splash: st.splash || 0, tx: t.x, ty: t.y });
     sfx.play("catapult");
     return;
   }
   if (e.hurlCd > (st.wind || 0) || busy(e, tms) || (st.wind && (e.slamming || calling(e)))) return;
-  let best = null, bd = st.range;
+  let best = null, bd = st.range, most = 0;
+  const open = (t) => isBuilt(t, g) && takesShock(t) && !(t.shockLeft > 0);
   for (const t of g.towers) {
-    if (!isBuilt(t, g) || !takesShock(t) || t.shockLeft > 0) continue;   // (nor a hall whose men are out on the field: it would not notice)
+    if (!open(t)) continue;   // (nor a hall whose men are out on the field: it would not notice)
     const d = Math.hypot(t.x - e.x, t.y - e.y);
-    if (d <= bd) { bd = d; best = t; }
+    if (d > st.range) continue;
+    // (`splash`: where the most halls stand together, the nearest of those; else simply the nearest)
+    const n = st.splash ? g.towers.filter((o) => open(o) && Math.hypot(o.x - t.x, o.y - t.y) <= st.splash).length : 1;
+    if (n > most || (n === most && d <= bd)) { most = n; bd = d; best = t; }
   }
   if (!best) return;                  // nothing in reach: ready for the first hall that is
   if (st.wind) { e.hurlAt = best.id; if (e.blockedBy == null && Math.abs(best.x - e.x) > 6) e.face = best.x < e.x ? -1 : 1; return windUp(e, "hurl", st, tms); }

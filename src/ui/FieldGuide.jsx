@@ -298,7 +298,7 @@ function EnemyDetail({ type }) {
         {e.lob ? <Row label="Lobs bombs">silences a hall within {e.lob.range} for {(e.lob.shock / 1000).toFixed(1)}s / {(e.lob.every / 1000).toFixed(0)}s</Row> : null}
         {e.wailEvery ? <Row label="Wails">soldiers within {e.wailRange} let go and back away {(e.wailCow / 1000).toFixed(1)}s / {(e.wailEvery / 1000).toFixed(0)}s; holy men stand fast</Row> : null}
         {e.slam ? <Row label="Ground slam">{e.slam.dmg} to soldiers within {e.slam.r}, {e.slam.downMax ? "stunned until he is past them" : `knocked flat ${(e.slam.down / 1000).toFixed(1)}s`} / {(e.slam.every / 1000).toFixed(0)}s</Row> : null}
-        {e.hurl ? <Row label={e.hurl.fx === "dive" ? "Dives on halls" : "Hurls at halls"}>stuns one {(e.hurl.shock / 1000).toFixed(1)}s, within {e.hurl.range} / {(e.hurl.every / 1000).toFixed(0)}s</Row> : null}
+        {e.hurl ? <Row label={e.hurl.fx === "dive" ? "Dives on halls" : "Hurls at halls"}>stuns {e.hurl.splash ? "every hall it lands among" : "one"} {(e.hurl.shock / 1000).toFixed(1)}s, within {e.hurl.range} / {(e.hurl.every / 1000).toFixed(0)}s</Row> : null}
         {e.drain ? <Row label="Life drain">heals {Math.round(e.drain * 100)}% of the harm its blows do</Row> : null}
         {e.raisesOnKill ? <Row label="Its kills">rise as {e.raisesAs ? `a ${ENEMIES[e.raisesAs]?.name || e.raisesAs}` : "another of its kind"}</Row> : null}
         {e.deathBurst ? <Row label="On death">bursts — {e.deathBurst.dmg} dmg to soldiers within {e.deathBurst.r}{e.deathBurst.dps ? " + plague ground" : ""}</Row> : null}
