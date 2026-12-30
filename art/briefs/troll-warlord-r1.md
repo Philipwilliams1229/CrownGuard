@@ -69,5 +69,9 @@ Artifact "Crownguard: the Troll Warlord, moving", slug 54411a3a-3e80-4a09-93c6-4
 - **Drawing:** `ROOM` 24 (his ball lands ~48 ahead); the health bar lifts clear of his face for the roar. For EVERY boss: the white hit flash shows at most once in `FLASH_REST` 420 ms (render/enemies.js), or a boss
   under a dozen halls was white all the time. The horn / war-cry ring has no bell over it (`horn: true`; the Hobgoblin Warchief and the Gryphon Marshal had one too).
 - **Measured** (`sim.mjs --level gw4 --endure`, seeds 1 / 2, castle damage swarm, burst): 1776, 950 -> 1773, 944; 2106, 1307 -> 2109, 1302. 16 ordinary players: all win, same hearts. `rules-test.mjs` has three checks of him.
-- `warlord-lab.html`, `scripts/warlord-shot.mjs` (sheets), `scripts/warlord-film.mjs` (a film). Weak: every special is side-on whatever the road; soldiers he "flattens" stand dazed (the game has no lying-down figure,
-  the ram's victims the same). Not seen on a phone.
+- `warlord-lab.html`, `scripts/warlord-shot.mjs` (sheets), `scripts/warlord-film.mjs` (a film). Weak: every special is side-on whatever the road; soldiers he slams stand dazed (the game has no lying-down figure).
+  Not seen on a phone.
+- **The slam's stun** (owner, 2026-12-30: "Make the stun last longer and put the little skinny stars on the soldiers it hits ... long enough he gets out of their range so they don't reengage"): whoever he hits stays stunned
+  until he is out of that man's reach (`keepDown` / `inReach`, engine/lieutenants.js), at least 3 s, at most `downMax` 7 s (was a flat 2.2 s; about 4 s against a garrison). The slam used to go off at the FIRST man
+  within 56 and miss his comrades, who took hold of him at once: he now lets them close (`near` 26, or he is held) and hits all within 72. Their stars are the stunned foe's own (statusfx.js `statusStun`); the frost
+  giant's stomp wears them too. `gw4 --endure` seeds 1 / 2 flat; 16 ordinary players still all win, one battle 12 hearts -> 7. `rules-test.mjs` checks a level-1 and a level-3 garrison.

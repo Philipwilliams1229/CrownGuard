@@ -3,9 +3,11 @@
 // Most of what they do is the engine's own seams (summon, raise, drain, trample, frost shroud, the
 // rider's fall); this file holds the two tricks no foe had before, run every frame after rimeTick:
 //   slam  { every, r, dmg, down, first? }   the Troll Warlord's ground slam: while soldiers stand within
-//         r, every `every` ms he brings the boulder down: each takes `dmg` (x sqrt wave mult) and is
+//         r (and, with `near`, he is held or one stands that close), every `every` ms he brings the boulder down: each takes `dmg` (x sqrt wave mult) and is
 //         knocked flat `down` ms (u.downUntil, as a ram's trample), and every foe a flattened man was
-//         holding is let go, so the Warlord and his guard walk on past them
+//         holding is let go, so the Warlord and his guard walk on past them. With `downMax` he stays stunned until
+//         the Warlord is out of his reach, so he never takes hold of him again (owner, 2026-12-30: "long enough he
+//         gets out of their range so they don't reengage"), at most `downMax` ms after the blow
 //   hurl  { every, range, shock, first?, fx } a hall struck from afar: the nearest built hall within
 //         `range` that a blow can stop (build.js takesShock) stops `shock` ms (t.shockLeft, the storm's lightning stun).
 //         The Warlord's boulder throw, the Gryphon Marshal's dive. `fx` names the look
@@ -17,6 +19,7 @@
 // Neither works while the lieutenant is stunned, silenced, rising or held in a net.
 import { ENEMIES } from "../data/enemies.js";
 import { isBuilt, takesShock } from "./build.js";
+import { getStats } from "./towers.js";
 import { seaToolsRef } from "./serpent.js";
 import { sfx } from "../audio/sfx.js";
 
@@ -51,6 +54,8 @@ const slam = (g, e, st, ms, tms) => {
   }
   if (!e.slamming) {
     if (!hit.length) return;            // no one to flatten: the slam waits, ready
+    // (`near`: he lets them close first, so the blow takes the whole knot and not the first man in reach)
+    if (st.near && e.blockedBy == null && !hit.some(([, u]) => Math.hypot(u.x - e.x, u.y - e.y) <= st.near)) return;
     if (st.wind) return windUp(e, "slam", st, tms);
     e.slamCd = st.every;
     e.atkAnim = 520;
@@ -67,11 +72,27 @@ const slam = (g, e, st, ms, tms) => {
     if (u.hp <= 0) { kill(g, h, u); flat.add(u.id); continue; }
     u.downUntil = Math.max(u.downUntil || 0, tms + st.down);
     u.atkCd = Math.max(u.atkCd || 0, st.down);
-    u.target = null;
+    u.targetId = null; u.dazedUntil = u.downUntil; u.dazedBy = "stomp";   // (the stars over him: render/rimefx.js drawDazed)
     flat.add(u.id);
   }
+  if (st.downMax) e.felled = { men: hit.filter(([, u]) => u.state !== "dead"), until: tms + st.downMax };
   // whoever the flattened men were holding is free to walk on
   for (const o of g.enemies) if (!o.dead && o.blockedBy != null && flat.has(o.blockedBy)) o.blockedBy = null;
+};
+
+// could this man take hold of him from here? A swordsman seizes whoever comes into his band's circle (update.js runMelee: a little
+// under its range, let go a little past it), a bowman only whoever walks up to him
+const inReach = (g, h, u, e) => {
+  const st = h.kind && h.x != null && !h.st ? getStats(h) : h.st;
+  if (!st || h.kind === "assassin" || h.kind === "riverwatch") return false;
+  if (st.ranged || u.bow || !h.rally) return Math.hypot(u.x - e.x, u.y - e.y) <= 36;
+  return Math.hypot(h.rally.x - e.x, h.rally.y - e.y) <= st.range + 6;
+};
+const keepDown = (g, e, tms) => {
+  const F = e.felled; if (!F) return;
+  F.men = F.men.filter(([h, u]) => u.state !== "dead" && !u.leaving && tms < F.until && inReach(g, h, u, e));
+  for (const [, u] of F.men) { u.downUntil = Math.max(u.downUntil, tms + 120); u.dazedUntil = Math.max(u.dazedUntil, u.downUntil); }
+  if (!F.men.length) e.felled = null;
 };
 
 const hurl = (g, e, st, ms, tms) => {
@@ -111,6 +132,7 @@ export const lieutTick = (g, sdt, tms) => {
     if (!d || !d.lieutenant) continue;
     if (!e.lieutSeen) { e.lieutSeen = true; g.lieutSeen = (g.lieutSeen || 0) + 1; }
     if (e.dead) continue;
+    if (e.felled) keepDown(g, e, tms);
     if (d.slam) slam(g, e, d.slam, ms, tms);
     if (d.hurl) hurl(g, e, d.hurl, ms, tms);
     if (!d.slam?.wind) continue;
