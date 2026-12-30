@@ -3499,6 +3499,8 @@ trees." The owner picked every number in pop-ups. Provisional, pending their pla
 - Her skill tree's "slow" ranks lengthen the freeze too (ids kept). Path and final `desc`s are 64 characters at most: longer ones are cut on a phone.
 - Measured: `sim.mjs --endure` on five levels (Kingstones (Greenwood 11), The Goblin Warrens (Greenwood 15), Frostmere (Rimewater 11), Wightwood (Hollowfen 8), Ironford (Iron 13)), 2 seeds: within noise, none stuck. One garrison, two archers and a Warden against a steady column
   (150 foes, how many got through, before -> after): Greenwood level 3 95 -> 82, Rimecaller 91 -> 70, Absolute Zero 53 -> 35, Permafrost 74 -> 54, Lifebinder 89 -> 63; Rime and Iron barely move (cold-hardy; shields). The headless players of `scripts/player/` never buy a Warden, so they say nothing about her. Levers: `novaFreeze`, `ICED_BLOW`.
+- **She lifts her hand only as a ring goes off** (owner, 2026-12-30; she used to every 5 s and all the while anyone stood near): halls/warden.js `handOf`, off the engine's stamp `t.castAt` (picture only).
+  A Lifebinder mending between rings keeps her hand down too.
 - `shotlab.html?kind=support&form=3,a,b&kill=500` shows a shatter. `rules-test.mjs` has a block of 13 checks. Not seen on a phone.
 
 ## Heroes stand on the road (2026-11-07, owner request)

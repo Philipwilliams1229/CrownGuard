@@ -1842,6 +1842,7 @@ const supportAuras = (g, sdt, tms) => {
         t.novaCd = Math.max(0, (t.novaCd ?? st.novaEvery * 0.5) - sdt * 1000);
         if (t.novaCd <= 0 && g.enemies.some((e) => canFreeze(e, tms, t.id) && !isRising(e, tms) && near(e))) {
           t.novaCd = st.novaEvery;
+          t.castAt = tms;   // she raises her hand (halls/warden.js; picture only)
           g.effects.push({ type: "frostnova", x: t.x, y: t.y, ttl: 800, life: 800, r });
           sfx.play("nova");
           for (const e of g.enemies) {
