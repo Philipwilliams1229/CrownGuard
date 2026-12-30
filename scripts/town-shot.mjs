@@ -1,6 +1,6 @@
 // A city that stands in the castle's place, looked at up close: the real game's own picture of the board's right edge, nothing of the
 // game's buttons over it, cut in three parts from the top (a, b, c; each 1.5x taller than wide enough to read) and one whole strip.
-//   node scripts/town-shot.mjs tag=<t> [only=gw1,foxmere] [view=1180x820] [wave=<s>] [out=.shots/town]      ~20 s for seven boards
+//   node scripts/town-shot.mjs tag=<t> [only=gw1,foxmere] [view=1180x820] [wave=<s>] [crew=1: the wall fully manned] [out=.shots/town]      ~20 s for seven boards
 // Writes <out>/<tag>_<level>_{a,b,c}.png (4 px a board unit... whatever the view gives x3, hard pixels) and <tag>_<level>.png.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
@@ -14,6 +14,7 @@ await Promise.all([0, 1, 2, 3].map(async () => { for (let lv; (lv = levels.shift
   p.on("pageerror", (e) => console.log(lv, "ERR", e.message));
   await p.goto(base + "/", { waitUntil: "load" }); await p.waitForFunction(() => window.__cg, null, { timeout: 60000 });
   await p.evaluate((l) => window.__cg.startLevel(window.__cg.levelById(l)), lv); await p.waitForTimeout(4500);
+  if (A.crew) await p.evaluate(() => { const g = window.__cg.G.current; Object.assign(g.castle, { archers: 4, ballista: 4, wizards: 4 }); }), await p.waitForTimeout(1500);
   if (A.wave) { await p.evaluate(() => window.__cg.startWave(window.__cg.G.current)); await p.waitForTimeout(A.wave * 1000); }
   // the biggest canvas is the board's: every other thing laid over it is hidden
   const box = await p.evaluate(() => { const cv = [...document.querySelectorAll("canvas")].sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0], r = cv.getBoundingClientRect(); document.querySelectorAll("body *").forEach((e) => { if (e !== cv && !e.contains(cv)) e.style.visibility = "hidden"; }); return [r.right, r.width, r.top, r.height]; });

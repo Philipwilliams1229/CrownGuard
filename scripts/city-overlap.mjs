@@ -35,7 +35,7 @@ const { chromium } = await import("playwright").catch(() => createRequire("/opt/
 const b = await chromium.launch(), base = process.env.CG_DEV || "http://127.0.0.1:5173";
 await Promise.all([0, 1, 2].slice(0, jobs.length).map(async () => {
   const p = await b.newPage(); p.on("pageerror", (e) => { console.log("ERR", e.message); if (/exports no build/.test(e.message)) process.exit(2); });
-  const open = async () => { await p.goto(`${base}/city-overlap.html?mod=${mod}`); await p.waitForFunction(() => document.title === "READY", null, { timeout: 60000 }); };
+  const open = async () => { await p.goto(`${base}/city-overlap.html?mod=${mod}${process.env.CITY_TAKE ? `&take=${process.env.CITY_TAKE}` : ""}`); await p.waitForFunction(() => document.title === "READY", null, { timeout: 60000 }); };
   await open();
   for (let j; (j = jobs.shift());) for (let n = 0; n < 3; n++) try { const o = await p.evaluate((a) => window.check(...a), [j[0], j[1], LIM, JOINTS]); fs.writeFileSync(`${out}/overlap_${mod}_${j[0]}.png`, Buffer.from(o.png.split(",")[1], "base64")); delete o.png; res[j[0]] = { ...o, level: j[3] }; fs.writeFileSync(`${out}/overlap_${mod}_${j[0]}.json`, JSON.stringify(res[j[0]], null, 1)); break; } catch (e) { if (n === 2) throw e; await open(); }   // (a teammate's save reloads the page)
 }));
