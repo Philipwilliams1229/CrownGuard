@@ -34,6 +34,7 @@ import { IRON_LEVELS } from "./levels-iron.js";
 import { HOLLOW_LEVELS } from "./levels-hollow.js";
 import { RIME_LEVELS } from "./levels-rime.js";
 import { clearCheckpoint } from "./checkpoint.js";
+const NO_PLATE = { armored: "orc" };   // no Ironclad before Wolfrun Ford (Greenwood 9): waves.js `swap` (owner, 2026-12-30)
 
 export const CHAPTERS = [
   {
@@ -50,44 +51,44 @@ export const CHAPTERS = [
       // six twenty-wave levels to learn the vale...
       {
         id: "gw1", name: "The Vale Road", realm: "greenwood", short: "Vale Road",
-        window: { from: 1, to: 12, count: 20, waves: GW.gw1, tough: 1.6 }, gold: 250,
+        window: { from: 1, to: 12, count: 20, waves: GW.gw1, swap: NO_PLATE, tough: 1.6 }, gold: 250,
         blurb: "Goblin raiding parties on the country road — a flood of small blades, badly led. Hold the lane and learn the ground.",
       },
       {
         id: "gw2", name: "Thornbrook Ford", realm: "thornbrook", short: "Thornbrook",
-        window: { from: 2, to: 14, count: 20, waves: GW.gw2, tough: 1.35 }, gold: 350,
+        window: { from: 2, to: 14, count: 20, waves: GW.gw2, swap: NO_PLATE, tough: 1.35 }, gold: 350,
         blurb: "Wolves run ahead of the horde now, and fell bats ride over your knights' heads. The brook is the only thing here that stops for anyone.",
       },
       {
         id: "gullwick", name: "Gullwick Sands", realm: "gullwick", short: "Gullwick",
-        window: { from: 2, to: 14, count: 20, waves: GW.gullwick, tough: 1.15 }, gold: 380,
+        window: { from: 2, to: 14, count: 20, waves: GW.gullwick, swap: NO_PLATE, tough: 1.15 }, gold: 380,
         blurb: "The vale's south shore. The road walks the strand with the sea at its back — every tower faces it from the dunes, and wolves come down the sand at a run.",
       },
       {
         id: "millrace", name: "Millrace", realm: "millrace",
-        window: { from: 3, to: 15, count: 20, waves: GW.millrace, tough: 1.25 }, gold: 400,
+        window: { from: 3, to: 15, count: 20, waves: GW.millrace, swap: NO_PLATE, tough: 1.25 }, gold: 400,
         blurb: "The Foxwater turns a mill below the mere. The road walks the mill island with water on both hands — every footing is a riverbank, and the bridges are the only way on.",
       },
       {
         id: "foxmere", name: "Foxmere", realm: "foxmere", labelAbove: true,
-        window: { from: 3, to: 16, count: 20, waves: GW.foxmere, tough: 1.15 }, gold: 400,
-        blurb: "The road owes the mere a full circle, and the horde walks every step of it. Orcs in plate now — and the first shamans, chanting the warband whole.",
+        window: { from: 3, to: 16, count: 20, waves: GW.foxmere, swap: NO_PLATE, tough: 1.15 }, gold: 400,
+        blurb: "The road owes the mere a full circle, and the horde walks every step of it. Orcs by the company now — and the first shamans, chanting the warband whole.",
       },
       {
         id: "gw3", name: "Oakmere Hollow", realm: "oakmere", short: "Oakmere",
-        window: { from: 4, to: 17, count: 20, waves: GW.gw3, tough: 1.6 }, gold: 540,
-        blurb: "Ironclads march with the orcs and boar riders flatten your line — then one night the wood empties all at once. Bring magic.",
+        window: { from: 4, to: 17, count: 20, waves: GW.gw3, swap: NO_PLATE, tough: 1.6 }, gold: 540,
+        blurb: "Orcs come on in companies and boar riders flatten your line — then one night the wood empties all at once.",
       },
       {
         id: "bramblewick", name: "Bramblewick", realm: "bramblewick",
-        window: { from: 5, to: 20, count: 20, waves: GW.bramblewick, tough: 1.3 }, gold: 560,
+        window: { from: 5, to: 20, count: 20, waves: GW.bramblewick, swap: NO_PLATE, tough: 1.3 }, gold: 560,
         blurb: "Hedged fields around the old millpond. The road wanders every lane of the farm, and the horde has learned to come down all of it at once.",
       },
       // ...eight twenty-five-wave levels to hold it...
       {
         id: "gw4", name: "The Barrowfields", realm: "barrowfields", short: "Barrowfields",
         // the Troll Warlord's level (art/briefs/mini-bosses.md): he leads the last wave, Wren rides along
-        window: { from: 6, to: 23, count: 25, waves: GW.gw4, tough: 1.55, push: 1.2, heroes: { n: 2, with: "wren" },
+        window: { from: 6, to: 23, count: 25, waves: GW.gw4, swap: NO_PLATE, tough: 1.55, push: 1.2, heroes: { n: 2, with: "wren" },
           lieut: { type: "trollwarlord", guard: [["troll", 4, 1400]] } }, gold: 750,
         weather: { kind: "fog", strength: 0.9, back: true },
         blurb: "Trolls out of the mounds, shamans chanting the wounded whole. Kill the healers first, and save something heavy for the trolls.",
@@ -95,7 +96,7 @@ export const CHAPTERS = [
       {
         id: "wolfrun", name: "Wolfrun Ford", realm: "wolfrun", short: "Wolfrun",
         window: { from: 7, to: 25, count: 25, waves: GW.wolfrun, tough: 1.5 }, gold: 800,
-        blurb: "Four bridges over one cold river, and a warchief's totem driving the party across all of them. The fords decide who holds the vale.",
+        blurb: "Four bridges over one cold river, and a warchief's totem driving the party across all of them. The first Ironclads march with him: bring magic.",
       },
       {
         id: "thistlecrag", name: "Thistlecrag", realm: "thistlecrag", labelAbove: true,

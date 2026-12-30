@@ -1,0 +1,15 @@
+<!doctype html>
+<!-- The castle redrawn (concept/castle-new.js) beside the game's own, on the new Greenwood ground: ?realm=greenwood&hp=1&works=1&y=<top>&h=<height>&z=3&tag=x -> .shots/cnew_<tag>.png. only=1: the new one alone -->
+<html><head><meta charset="utf-8" /><title>castle new</title></head><body><div id="status">painting</div><script type="module">
+  import { selectRealm } from "/src/data/maps.js"; import { W, H } from "/src/data/constants.js"; import { setDay } from "/src/data/sun.js";
+  const q = new URLSearchParams(location.search), id = q.get("realm") || "greenwood", hp = Number(q.get("hp") || 1), z = Number(q.get("z") || 2), y0 = Number(q.get("y") || 0), h = Number(q.get("h") || 560), x0 = Number(q.get("x") || 680), w = 840 - x0;
+  setDay(q.get("sun") || "noon"); selectRealm(id);
+  const A = await import("/src/render/castle.js"), B = await import("/concept/" + (q.get("mod") || "castle-new") + ".js"), im = new Image(); im.src = `/art/maps/greenwood/round1/tone7/boards/${id}.png`; await im.decode();
+  const P = await import("/src/engine/path.js");
+  const one = (M) => { const c = document.createElement("canvas"); c.width = W * 2; c.height = H * 2; const k = c.getContext("2d"); k.imageSmoothingEnabled = false; k.drawImage(im, 0, 0); k.scale(2, 2);
+    M.resetCastleBakes(); const t = performance.now(); M.drawCastleGround(k, 3.2, hp); M.drawCastle(k, 3.2, hp); const ms = performance.now() - t;
+    if (q.get("works")) M.drawCastleWorks(k, { castle: Object.fromEntries(["archers", "ballista", "guards", "masons", "wizards", "militia"].map((n) => [n, 4])), castleRanks: null, time: 3.2, castleCd: {}, enemies: [], projectiles: [], bands: [] }); return [c, ms]; };
+  const L = q.get("only") ? [B] : [A, B], o = document.createElement("canvas"); o.width = w * 2 * z * L.length + 10 * (L.length - 1); o.height = h * 2 * z; const k = o.getContext("2d"); k.imageSmoothingEnabled = false; let t = "";
+  L.forEach((M, i) => { const [c, ms] = one(M); t += ms.toFixed(0) + " "; k.drawImage(c, x0 * 2, y0 * 2, w * 2, h * 2, i * (w * 2 * z + 10), 0, w * 2 * z, h * 2 * z); }); document.body.append(o);
+  await fetch(`/__shot?name=cnew_${q.get("tag") || "x"}`, { method: "POST", body: o.toDataURL("image/png").slice(22) }); document.title = "DONE"; document.getElementById("status").textContent = `ms ${t} gate y ${P.PTS.at(-1)}`;
+</script></body></html>

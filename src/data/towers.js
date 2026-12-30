@@ -357,25 +357,30 @@ export const TOWERS = {
   support: {
     name: "Warden Mage", cost: 110, dtype: "magic", proj: "aura",
     roadClear: 42,   // a narrow hall, as the Bladewheel (owner, 2026-11-07): its ground art
-    blurb: "A frost-touched mage on an altar — biting cold slows every enemy in the aura.",
+    // Reworked 2026-12-30 (owner: "the main function should be the freeze, and the slow can be added up one of the trees"):
+    // a ring of frost every `novaEvery` ms stops every foe in it for `novaFreeze`; soldiers' blows land half again as hard on a
+    // frozen foe (engine/slow.js, which has every rule of the freeze). `slow` is the Rimecaller line's alone.
+    // `novaR` = the freeze's own reach where the aura is wider (the Lifebinder's mending light); `pulse` = the share of a
+    // soldier's health each ring gives back; `shatter` = a foe killed while frozen bursts (update.js runShatters).
+    blurb: "A frost-touched mage on an altar: her rings of ice freeze every foe near her, easy prey for your soldiers.",
     levels: [
-      { slow: 0.15, range: 75, rate: 0 },
-      { slow: 0.2, range: 82, rate: 0, cost: 130, label: "Deepening Chill" },
-      { slow: 0.25, range: 90, rate: 0, cost: 200, label: "Heart of Winter" },
+      { nova: 8, novaFreeze: 1000, novaEvery: 6000, range: 75, rate: 0 },
+      { nova: 12, novaFreeze: 1500, novaEvery: 6000, range: 82, rate: 0, cost: 130, label: "Deepening Chill" },
+      { nova: 16, novaFreeze: 2000, novaEvery: 6000, range: 90, rate: 0, cost: 200, label: "Heart of Winter" },
     ],
     branches: {
       a: {
-        name: "Rimecaller", cost: 405, stats: { slow: 0.4, range: 72, nova: 10, novaFreeze: 900, novaEvery: 7000 }, desc: "Deep cold thickens the air — and every few heartbeats a frost nova flash-freezes the whole aura.",
+        name: "Rimecaller", cost: 405, stats: { nova: 20, novaFreeze: 2200, novaEvery: 6000, slow: 0.2, range: 90 }, desc: "The cold lingers: foes near her stay slowed between freezes.",
         rank4: {
-          a: { name: "Absolute Zero", cost: 915, stats: { slow: 0.5, range: 76, colddps: 11, nova: 16, novaFreeze: 1100, novaEvery: 6000 }, desc: "The air itself turns lethal: everything in the aura slows to a crawl and freezes by inches." },
-          b: { name: "Permafrost Heart", cost: 915, stats: { slow: 0.38, range: 76, nova: 10, novaFreeze: 900, novaEvery: 6000, brittle: 0.35, brittleDur: 4000 }, desc: "Novas leave foes BRITTLE — frozen flesh takes a third more from every arrow, blade, and stone." },
+          a: { name: "Absolute Zero", cost: 915, stats: { nova: 24, novaFreeze: 2200, novaEvery: 6000, slow: 0.45, colddps: 6, range: 94 }, desc: "The cold itself kills: foes near her crawl and lose health." },
+          b: { name: "Permafrost Heart", cost: 915, stats: { nova: 20, novaFreeze: 2600, novaEvery: 6000, slow: 0.2, range: 94, brittle: 0.35, brittleDur: 4000, shatter: { r: 38, share: 0.15 } }, desc: "Longest freeze. Frozen foes turn brittle, and SHATTER if slain." },
         },
       },
       b: {
-        name: "Lifebinder", cost: 405, stats: { slow: 0.12, heal: 24, range: 101 }, desc: "Warm light within the cold: wounded knights standing in the aura are mended swiftly.",
+        name: "Lifebinder", cost: 405, stats: { nova: 16, novaFreeze: 2000, novaEvery: 6000, novaR: 90, heal: 24, pulse: 0.1, range: 101 }, desc: "Soldiers near her mend, and each freeze heals them a burst.",
         rank4: {
-          a: { name: "Guardian's Grace", cost: 915, stats: { slow: 0.12, heal: 26, range: 109, shield: true }, desc: "Knights in the light carry a shimmering ward that swallows one blow whole, then slowly reforms." },
-          b: { name: "High Cathedral", cost: 915, stats: { slow: 0.12, heal: 30, range: 112, mend: 1 }, desc: "A wave survived is a wall reborn: each cleared wave, the cathedral restores 1 castle HP." },
+          a: { name: "Guardian's Grace", cost: 915, stats: { nova: 16, novaFreeze: 2000, novaEvery: 6000, novaR: 90, heal: 26, pulse: 0.1, range: 109, shield: true }, desc: "Soldiers near her carry a ward: it stops one blow, then reforms." },
+          b: { name: "High Cathedral", cost: 915, stats: { nova: 16, novaFreeze: 2000, novaEvery: 6000, novaR: 90, heal: 30, pulse: 0.1, range: 112, mend: 1 }, desc: "Each wave you clear, the cathedral restores 1 castle HP." },
         },
       },
     },

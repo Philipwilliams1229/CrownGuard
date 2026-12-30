@@ -5,6 +5,7 @@
 // in the card the same way they act on the board.
 
 import { getStats } from "../../engine/towers.js";
+import { ICED_BLOW } from "../../engine/slow.js";
 
 // perks leave stats fractional on purpose — round for the panel
 const rounded = (t) => {
@@ -30,7 +31,7 @@ export function towerTags(t) {
   if (t.kind === "knight") line = st.bows
     ? `${(st.count || 1) - st.bows} knights · ${st.dmg} dmg · ${s(st.rate)} · ${st.hp} hp · ${st.bows} crossbows · ${st.bowDmg} dmg · ${s(st.bowRate)} · ${st.bowRange} rng · shoot fliers`
     : `${st.count || 1} knight${(st.count || 1) > 1 ? "s" : ""} · ${st.dmg} dmg · ${s(st.rate)} · ${st.hp} hp${st.magic ? " · magic" : ""}${st.heal ? " · self-heal" : ""}${st.sear ? " · searing ground" : ""}${st.frenzy ? " · frenzy + lifesteal" : ""}${st.rider ? " · mounted" : ""}`;
-  else if (t.kind === "support") line = `${Math.round(st.slow * 100)}% slow aura · ${st.range} range${st.colddps ? ` · ${st.colddps} cold dps` : ""}${st.nova ? " · frost novas freeze" : ""}${st.brittle ? " · brittles foes (+phys dmg)" : ""}${st.heal ? ` · mends knights ${st.heal}/s` : ""}${st.shield ? " · shields knights" : ""}${st.mend ? " · +1 castle HP per wave" : ""}`;
+  else if (t.kind === "support") line = `freezes all near her ${(st.novaFreeze / 1000).toFixed(1)}s, every ${(st.novaEvery / 1000).toFixed(1)}s · soldiers hit the frozen +${Math.round((ICED_BLOW - 1) * 100)}% · ${Math.round(st.novaR || st.range)} range${st.slow ? ` · ${Math.round(st.slow * 100)}% slow aura` : ""}${st.shatter ? " · the frozen dead shatter" : ""}${st.colddps ? ` · ${st.colddps} cold dps` : ""}${st.brittle ? ` · the frozen turn brittle: +${Math.round(st.brittle * 100)}% physical` : ""}${st.heal ? ` · mends soldiers ${st.heal}/s${st.pulse ? `, ${Math.round(st.pulse * 100)}% each freeze` : ""}` : ""}${st.shield ? " · wards soldiers" : ""}${st.mend ? " · +1 castle HP per wave" : ""}`;
   else if (t.kind === "gunpowder") line = `bombard ${Math.round(st.dmg)} dmg · ${st.frags} × ${st.fragDmg} shrapnel · ${st.range} rng · ${st.flak ? "fliers only" : "ground only"}${st.burn ? " · burning" : ""}${st.fragBurn ? " · red-hot shards" : ""}${st.burnSpread ? " · fire spreads" : ""}${st.crack ? " · charges and shards crack armor" : ""} · musket ${Math.round(st.mDmg)} dmg · ${s(st.mRate)} · ${st.mRange} rng${st.mPierce ? " · pierces" : ""}${st.mCrit ? " · every 3rd triples" : ""}${st.mShots > 1 ? ` · ${st.mShots}-ball fan` : ""}${st.mBurn ? " · hot shot burns" : ""}${st.crack ? " · shoots the cracked first" : ""}${st.spot ? " · spots for the bombs" : ""}`;
   else if (t.kind === "riverwatch") line = `${st.count || 1} skiff${(st.count || 1) > 1 ? "s" : ""} · ${Math.round(st.dmg)} dmg · ${s(st.rate)} · ${st.range} rng${st.splash ? ` · ${st.splash} splash` : ""}${st.burn ? " · burning pitch" : ""}${st.pierce ? " · pierces armor" : ""}${st.slow ? " · harpoons drag" : ""}${st.stun ? " · the boom stuns" : ""} · rows the river`;
   else if (t.kind === "assassin") line = `${st.count || 1} blade${(st.count || 1) > 1 ? "s" : ""} · ${Math.round(st.dmg)} dmg · ×${st.preyMult} vs support · ${s(st.rate)} · ${st.hp} hp each${st.pierce ? " · pierces armor" : ""}${st.cull ? " · culls the weak" : ""}${st.silence ? " · silences" : ""}${st.venom ? ` · ${st.venom}/s venom` : ""}${st.venomNoHeal ? " · unhealable venom" : ""}${st.spores ? " · spore clouds" : ""} · slips under shields · never blocks`;
@@ -65,8 +66,12 @@ const DELTAS = [
   ["dmg", "Damage", (v, st) => (st.breath ? `${Math.round(v)}/s` : Math.round(v))],   // (Dragonbreath burns by the second)
   ["trapDmg", "Trap dmg", (v) => Math.round(v)],
   ["dps", "Beam", (v) => `${Math.round(v)}/s`],
+  // the Warden Mage's ring of ice
+  ["novaFreeze", "Freeze", sec],
+  ["novaEvery", "Every", sec, true],
   ["rate", "Fire rate", perSec, true],
   ["range", "Range", (v) => (v >= 900 ? "whole map" : Math.round(v))],
+  ["nova", "Frost", (v) => (v === true ? "yes" : `${Math.round(v)} dmg`)],   // (`true` on the Brazier Wheel, whose ring hits for its `dmg`: `has` leaves it out)
   ["hp", "Health", (v) => Math.round(v)],
   // the Crossbow Company's two crossbowmen (they shoot fliers too)
   ["bows", "Crossbowmen", (v, st) => `${v} of the ${st.count}`],
@@ -85,8 +90,11 @@ const DELTAS = [
   ["shots", "Stones", (v) => v],
   ["spikes", "Spikes", (v) => v],
   ["slow", "Slow", (v) => `${Math.round(v * 100)}%`],
+  ["shatter", "Shatter", (v) => `${Math.round(v.share * 100)}% of its health`],
+  ["brittle", "Brittle", (v) => `+${Math.round(v * 100)}% physical`],
   ["colddps", "Cold", (v) => `${Math.round(v)}/s`],
   ["heal", "Mending", (v) => `${Math.round(v)}/s`],
+  ["pulse", "Each freeze", (v) => `heals ${Math.round(v * 100)}%`],
   ["income", "Pay", (v) => `${Math.round(v)}g`],
   ["compound", "Each wave", (v) => `+${v}g`],
   ["bountyAura", "Kill bounty", (v) => `+${Math.round(v * 100)}%`],
@@ -143,7 +151,7 @@ const DELTAS = [
 ];
 
 // a stat is there when it has a value (0 and false mean the form lacks it)
-const has = (v) => v != null && v !== 0 && v !== false;
+const has = (v) => v != null && v !== 0 && v !== false && v !== true;
 // what `count` counts, hall by hall
 const COUNT_LABEL = { knight: "Knights", assassin: "Blades", riverwatch: "Skiffs", gunpowder: "Crew" };
 // the Powder Works' `dmg` is the charge's own blow on its mark (its shards are their own row)
@@ -171,6 +179,11 @@ export function formStats(t) {
   // the Powder Works: the bombs never touch a flier (the charge and every
   // shard pass under them, update.js), the musket shoots anything
   if (t.kind === "gunpowder") traits.push(st.flak ? "mortar hits fliers only" : "bombs hit the ground only", st.flak ? "musket shoots fliers first" : "musket hits fliers");
+  // the Warden Mage (engine/slow.js)
+  if (st.novaFreeze) traits.push(`soldiers hit the frozen +${Math.round((ICED_BLOW - 1) * 100)}%`);
+  if (st.novaR && st.novaR < st.range) traits.push(`freezes within ${Math.round(st.novaR)}`);
+  if (st.shield) traits.push("wards soldiers against one blow");
+  if (st.mend && t.kind === "support") traits.push("+1 castle HP a wave");
   if (st.rider) traits.push("mounted");
   if (st.spot) traits.push("musket spots for the bombs");
   return { rows, traits };

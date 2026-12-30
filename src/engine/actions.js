@@ -14,9 +14,11 @@ import { REALM } from "../data/maps.js";
 import { riverMouths } from "../render/water.js";
 import { TOWERS } from "../data/towers.js";
 import { cragBlocks } from "../data/gatecrag.js";
+import { cityOf, onGateTower } from "../data/city.js";
 import { barrowBlocks } from "../data/barrowgate.js";
 import { waveSpec, waveHpMult, victoryWave, CROWD_WEIGHT } from "../data/waves.js";
 import { ENEMIES, RISE_ONLY_IN_MOON } from "../data/enemies.js";
+import { onIce } from "./slow.js";
 import { makeTower, syncUnits, getStats, bowPosts, powderCrew, knowHalls, isRising } from "./towers.js";
 import { nextId } from "./ids.js";
 import { recordFavored, favoredFor } from "../data/profile.js";
@@ -54,6 +56,8 @@ export const buildableAt = (g, x, y, kind = null) => {
   const f = footOf(kind);
   // on the board, and short of the wall's drums
   if (x - f.rx < 2 || x + f.rx > W - WALL_W + 4 || y < 22 || y + f.down > H - 2) return false;
+  // nor on the foot of a city's north gate tower, which stands a step out from the wall (data/city.js)
+  if (cityOf() && onGateTower(x, y - PTS[PTS.length - 1][1], f.rx, f.up, f.down)) return false;
   // the whole footing off the road (its edge is PATH_HALF from the centre line)
   const d0 = nearestOnPath(x, y).d;
   if (d0 < PATH_HALF) return false;
@@ -586,6 +590,7 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
       }
     }
     e.dead = true;
+    if (e.shatter && e.shatter.until > tmsD) e.shatters = e.shatter;   // (Permafrost Heart: update.js shatterFoe)
     // a necromancer's risen fall with him (owner, 2026-11-17): back to bones,
     // no bounty, the ones still climbing out too
     if (e.raiseEvery) {
@@ -891,7 +896,7 @@ export const fireHeroAbility = (g, id, x, y, heroId = null) => {
       if (e.dead || e.flying || e.swimming || Math.hypot(e.x - u.x, e.y - u.y) > a.r) continue;
       // every blue shield in the ring breaks first (owner, 2026-12-26), so the blow and the stun land
       if (e.guard > 0) { e.guard = 0; e.guardFlash = tms + 300; g.effects.push({ type: "flash", x: e.x, y: e.y - 6, ttl: 300 }); }
-      dealDamage(g, e, a.dmg, "phys", false, false, b.id);
+      dealDamage(g, e, a.dmg * onIce(e, tms), "phys", false, false, b.id);
       if (!e.dead && !e.immStun) e.stunUntil = Math.max(e.stunUntil || 0, tms + a.stun);
     }
     // effects tick in game time, but this is the player's own button: stretch

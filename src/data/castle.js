@@ -9,6 +9,7 @@
 
 import { H } from "./constants.js";
 import { inRiver, RIVERS } from "./terrain.js";
+import { cityOf } from "./city.js";   // (a walled town in the castle's place has its own standing places: feet, [x, y])
 
 // The wall's shooters (archers, ballista, wizards) reach `range` STEPS ALONG THE ROAD back from
 // the gate, not a circle round it (owner, 2026-11-18: top tiers 400 / 500 / 300; was 200 / 260 /
@@ -233,7 +234,7 @@ export const towerDeck = (foot) => [771, foot - 21];
 // The Gate Ballista stands on the gate towers' platforms: the north one
 // first, the south one too once there are two. Feet positions, and where
 // the bolt leaves the bow.
-export const ballistaSpots = (gy, twin) => (twin ? [GATE_TOWER_N, GATE_TOWER_S] : [GATE_TOWER_N]).map((d) => towerDeck(gy + d));
+export const ballistaSpots = (gy, twin) => cityOf()?.ballista.slice(0, twin ? 2 : 1) || (twin ? [GATE_TOWER_N, GATE_TOWER_S] : [GATE_TOWER_N]).map((d) => towerDeck(gy + d));
 export const ballistaMuzzle = ([x, y]) => [x - 2, y - 26];
 // where the bowmen on the walk stand (and loose from), in x
 export const BOW_X = 778;
@@ -306,6 +307,7 @@ export const wallSlots = (gy) => {
 // slots nearest the gate, alternating north and south; the masons at the far ends.
 export const GATE_BOWS = [-63.5, -15.5];   // from gy
 export const bowmenSpots = (gy, count) => {
+  if (cityOf()) return cityOf().bow.slice(0, count);   // (engine/muzzles.js wallFeet takes either)
   const slots = wallSlots(gy);
   const n = slots.filter((y) => y < gy), s = slots.filter((y) => y > gy);
   const out = GATE_BOWS.map((d) => gy + d).slice(0, count);
@@ -331,6 +333,7 @@ export const guardSpots = (gy, count) =>
 // bowmen have gone up onto; with no tower free they take the walk slots next
 // along from the bowmen's. Their feet, [x, y].
 export const wizardSpots = (gy, count, bowCount = 0) => {
+  if (cityOf()) return cityOf().wizard.slice(0, count);
   const bows = new Set(bowCount ? bowmenSpots(gy, bowCount) : []);
   const out = [];
   for (const f of wallDrums(gy).filter((f) => f >= 60).sort((p, q) => Math.abs(p - gy) - Math.abs(q - gy))) {

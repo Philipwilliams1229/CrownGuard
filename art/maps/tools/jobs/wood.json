@@ -1,0 +1,59 @@
+[
+ {
+  "name": "wood1",
+  "args": {
+   "width": 256,
+   "height": 232,
+   "no_background": true,
+   "description": "A forest entrance for a tower defence game map, seen from the high three-quarter view of the reference cave. The road comes out of the wood toward the lower right. No cave, no rock cliff: only trees. Two huge ancient oaks lean together and their branches knit into a natural arch; thick mossy roots curl on both sides; dense dark forest behind and around them. The opening is wide, about half the width of the picture, and dark deep green inside, never black. Bright, vibrant storybook greens with warm brown trunks; shadows are darker shades of the same colour. Clear simple shapes, dark outline, crisp pixel art at one pixel scale, no blur. Nothing on the ground in front, no path drawn, no people, no text. Transparent background.",
+   "reference_images": [
+    {
+     "url": "wood_style.png",
+     "usage": "the game's own trees: copy their leaves, trunks, colours, outline and pixel scale exactly"
+    },
+    {
+     "url": "cave_ref.png",
+     "usage": "only the viewing angle and the way the dark mouth faces the lower right; do NOT copy its rock"
+    }
+   ]
+  }
+ },
+ {
+  "name": "wood2",
+  "args": {
+   "width": 256,
+   "height": 232,
+   "no_background": true,
+   "description": "A forest entrance for a tower defence game map, seen from the high three-quarter view of the reference cave. The road comes out of the wood toward the lower right. No cave, no rock cliff: only trees. A solid wall of dense forest, crowns packed shoulder to shoulder, with a low tunnel through the leaves, hanging vines and ferns round its edge, and two pairs of small yellow eyes far back in the dark. The opening is wide, about half the width of the picture, and dark deep green inside, never black. Bright, vibrant storybook greens with warm brown trunks; shadows are darker shades of the same colour. Clear simple shapes, dark outline, crisp pixel art at one pixel scale, no blur. Nothing on the ground in front, no path drawn, no people, no text. Transparent background.",
+   "reference_images": [
+    {
+     "url": "wood_style.png",
+     "usage": "the game's own trees: copy their leaves, trunks, colours, outline and pixel scale exactly"
+    },
+    {
+     "url": "cave_ref.png",
+     "usage": "only the viewing angle and the way the dark mouth faces the lower right; do NOT copy its rock"
+    }
+   ]
+  }
+ },
+ {
+  "name": "wood3",
+  "args": {
+   "width": 256,
+   "height": 232,
+   "no_background": true,
+   "description": "A forest entrance for a tower defence game map, seen from the high three-quarter view of the reference cave. The road comes out of the wood toward the lower right. No cave, no rock cliff: only trees. Dense old forest with a gap between gnarled trunks that the goblins have claimed: two crude wooden stakes with a horned skull and bone charms on twine, a ragged little brown pennant tied to a branch. Mostly trees, the goblin things small. The opening is wide, about half the width of the picture, and dark deep green inside, never black. Bright, vibrant storybook greens with warm brown trunks; shadows are darker shades of the same colour. Clear simple shapes, dark outline, crisp pixel art at one pixel scale, no blur. Nothing on the ground in front, no path drawn, no people, no text. Transparent background.",
+   "reference_images": [
+    {
+     "url": "wood_style.png",
+     "usage": "the game's own trees: copy their leaves, trunks, colours, outline and pixel scale exactly"
+    },
+    {
+     "url": "cave_ref.png",
+     "usage": "only the viewing angle and the way the dark mouth faces the lower right; do NOT copy its rock"
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,234 @@
+[
+ {
+  "name": "gA",
+  "args": {
+   "description": "Game map ground painted from straight above, nothing standing on it. Follow the layout reference exactly: a wide dirt road ring in the upper left with a small grass patch in its middle, a river sweeping from the top right down to the lower left, meadow everywhere else. Warm sandy packed-earth road with faint wheel ruts, small stones and grass creeping over a crumbled earth edge. Calm bright green meadow with soft tufts and few small flowers. Clear teal river: pale shallows with pebbles showing along the banks, deep blue-teal middle, short bright ripple marks following the flow, low earth banks with overhanging grass and a few reeds. Crisp pixel art at one pixel scale all over, hard tones, no blur. No trees, no bushes taller than grass, no buildings, no bridges, no people, no arrows, no text.",
+   "width": 512,
+   "height": 512,
+   "no_background": false,
+   "reference_images": [
+    {
+     "url": "guide.png",
+     "usage": "the exact layout to follow: tan = dirt road, green = meadow, blue = river, brown = river bank"
+    },
+    {
+     "url": "r_ground.png",
+     "usage": "the present look of the game: keep its scale, its road colour and its bright green, but paint it much richer"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gB",
+  "args": {
+   "description": "Game map ground painted from straight above, nothing standing on it. Follow the layout reference exactly: a wide dirt road ring in the upper left with a small grass patch in its middle, a river sweeping from the top right down to the lower left, meadow everywhere else. A richer storybook look: an old country road of packed brown earth with worn cart tracks, scattered half-buried cobbles and a ragged mossy verge. Lush meadow in soft mounded clumps of two or three greens with clover and tiny white and yellow flowers in drifts, calm enough for small figures to read on. Deep blue-green river with visible round river stones in the clear shallows, foam round the stones, bright broken highlights on the current, rocky banks with ferns and moss. Crisp pixel art at one pixel scale all over, hard tones, no blur. No trees, no bushes taller than grass, no buildings, no bridges, no people, no arrows, no text.",
+   "width": 512,
+   "height": 512,
+   "no_background": false,
+   "reference_images": [
+    {
+     "url": "guide.png",
+     "usage": "the exact layout to follow: tan = dirt road, green = meadow, blue = river, brown = river bank"
+    }
+   ]
+  }
+ },
+ {
+  "name": "oakA",
+  "args": {
+   "description": "A big old oak tree in full summer leaf, broad spreading crown of layered rounded leaf masses, thick brown trunk with forked boughs showing through gaps, spreading roots. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 128,
+   "height": 128,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ],
+   "reference_images": [
+    {
+     "url": "r_oak2.png",
+     "usage": "the tree the game has now: keep its size, species and green, draw it richer"
+    }
+   ]
+  }
+ },
+ {
+  "name": "oakB",
+  "args": {
+   "description": "A tall full oak tree, a storybook forest giant, dense heaped leaf clusters lit gold-green on the upper left and deep blue-green in the shade, a few dark openings showing branches, a gnarled trunk with bark ridges and a mossy root flare. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 128,
+   "height": 144,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "pine",
+  "args": {
+   "description": "One tall spruce tree, dark blue-green, ragged layered drooping boughs with lit tips, narrow pointed top, a short brown trunk at the foot. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 88,
+   "height": 128,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ],
+   "reference_images": [
+    {
+     "url": "r_pine.png",
+     "usage": "the tree the game has now: keep its size and colour, draw it richer and less regular"
+    }
+   ]
+  }
+ },
+ {
+  "name": "birch",
+  "args": {
+   "description": "A small stand of three slender silver birch trees growing from one spot, white bark with dark marks, light airy yellow-green leaves. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 112,
+   "height": 128,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "willow",
+  "args": {
+   "description": "A weeping willow, thick leaning trunk, long curtains of hanging yellow-green leaves reaching almost to the ground, lit on the upper left. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 120,
+   "height": 128,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "rocks",
+  "args": {
+   "description": "A cluster of two or three weathered grey boulders, rounded and stacked, flat lit tops with moss and lichen, shaded right sides, a few grass blades at the foot. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 64,
+   "height": 64,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "ruintower",
+  "args": {
+   "description": "A broken round stone watchtower, its top half fallen away in a jagged edge so we see into the hollow inside with a broken wooden floor, ivy climbing one side, an empty arched doorway, tumbled blocks at its foot. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 112,
+   "height": 168,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "ruincastle",
+  "args": {
+   "description": "The ruins of a small old castle: a broken gate arch between two stumps of round towers, crumbling battlements, a collapsed wall trailing off in fallen blocks, moss, ivy and a small tree growing out of the stones, a torn faded blue banner. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 168,
+   "height": 152,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "cottage",
+  "args": {
+   "description": "A cosy medieval farm cottage: timber-framed cream plaster walls on a stone footing, a steep thatched straw roof, a stone chimney, small lit windows, a green door, firewood stacked against the wall. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 112,
+   "height": 120,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "mill",
+  "args": {
+   "description": "A small medieval watermill: stone ground floor, timber-framed cream upper floor, a steep red tiled roof, a big wooden waterwheel on its LEFT side, flour sacks by the door. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 128,
+   "height": 128,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ],
+   "reference_images": [
+    {
+     "url": "r_mill.png",
+     "usage": "the mill the game has now: keep its shape and the wheel on the left, draw it richer, without any water or ground"
+    }
+   ]
+  }
+ },
+ {
+  "name": "cave",
+  "args": {
+   "description": "The mouth of a goblin cave: a rugged grey rock hill with mossy grassy top and a big dark arched tunnel opening facing the lower right, roots hanging over it, crude goblin stakes and a skull totem beside it, loose boulders. Inside the tunnel it is plain black. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 168,
+   "height": 168,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "bridge",
+  "args": {
+   "description": "A sturdy medieval wooden bridge crossing from LEFT to RIGHT, seen from above and a little from the south: a broad straight plank deck running left to right, very wide from top to bottom, low log rails along its top and bottom edges, heavy timber posts, and under the near rail the south side of the timber frame showing with one open arch in the middle for boats. Empty deck, no water, no road. Seen from a high three-quarter top-down game camera looking north: we see the top of things and their south faces. One sun from the upper left. Crisp hand-made pixel art, 3 to 4 hard tones a surface, no blur, no gradients, thin dark tinted outline. The whole thing fits inside the canvas with a clear margin on every side. No ground patch, no cast shadow, no people, no text, no crosses.",
+   "width": 168,
+   "height": 152,
+   "no_background": true,
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "detail",
+    "shading"
+   ]
+  }
+ }
+]

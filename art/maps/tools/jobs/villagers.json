@@ -1,0 +1,92 @@
+[
+ {
+  "name": "vp_farmer",
+  "args": {
+   "width": 48,
+   "height": 48,
+   "no_background": true,
+   "description": "A villager for a medieval fantasy pixel art tower defence game map, seen from slightly above, turned three quarters to the RIGHT, whole body from hat to shoes, standing. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones a surface, sunlight from the upper left, warm storybook colours, normal slim proportions, no big head, no weapons, no shadow, no ground. A farmer: wide straw hat, short brown beard, cream linen shirt with rolled sleeves, green waistcoat, brown trousers, boots, holding a wooden hoe.",
+   "style_image_url": "sty_unit.png",
+   "style_copy": [
+    "outline",
+    "shading",
+    "detail"
+   ]
+  }
+ },
+ {
+  "name": "vp_wife",
+  "args": {
+   "width": 48,
+   "height": 48,
+   "no_background": true,
+   "description": "A villager for a medieval fantasy pixel art tower defence game map, seen from slightly above, turned three quarters to the RIGHT, whole body from hat to shoes, standing. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones a surface, sunlight from the upper left, warm storybook colours, normal slim proportions, no big head, no weapons, no shadow, no ground. A farm woman: rust red headscarf, blue dress to the ankle, cream apron, a small wicker basket of grain on her left arm.",
+   "style_image_url": "sty_unit.png",
+   "style_copy": [
+    "outline",
+    "shading",
+    "detail"
+   ]
+  }
+ },
+ {
+  "name": "vp_child",
+  "args": {
+   "width": 43,
+   "height": 43,
+   "no_background": true,
+   "description": "A villager for a medieval fantasy pixel art tower defence game map, seen from slightly above, turned three quarters to the RIGHT, whole body from hat to shoes, standing. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones a surface, sunlight from the upper left, warm storybook colours, normal slim proportions, no big head, no weapons, no shadow, no ground. A farm child of about eight: messy blond hair, mustard yellow tunic, brown breeches, bare feet, holding a little stick. Smaller and rounder than a grown up.",
+   "style_image_url": "sty_unit.png",
+   "style_copy": [
+    "outline",
+    "shading",
+    "detail"
+   ]
+  }
+ },
+ {
+  "name": "vp_dog",
+  "args": {
+   "width": 32,
+   "height": 32,
+   "no_background": true,
+   "description": "A farm dog for a pixel art tower defence game map, seen from slightly above, side view facing RIGHT, whole body, standing on four legs, friendly. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones, sunlight from the upper left, no shadow, no ground. A black and white border collie sheepdog, fluffy tail.",
+   "style_image_url": "sty_unit.png",
+   "style_copy": [
+    "outline",
+    "shading",
+    "detail"
+   ]
+  }
+ },
+ {
+  "name": "vp_hound",
+  "args": {
+   "width": 48,
+   "height": 48,
+   "no_background": true,
+   "description": "A farm dog for a pixel art tower defence game map, seen from slightly above, side view facing RIGHT, whole body, standing on four legs, friendly. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones, sunlight from the upper left, no shadow, no ground. A tan and white hound with long floppy brown ears and a thin raised tail.",
+   "style_image_url": "sty_unit.png",
+   "style_copy": [
+    "outline",
+    "shading",
+    "detail"
+   ]
+  }
+ },
+ {
+  "name": "vp_child2",
+  "args": {
+   "width": 48,
+   "height": 48,
+   "no_background": true,
+   "description": "A villager for a medieval fantasy pixel art tower defence game map, seen from slightly above, turned three quarters to the RIGHT, whole body from hat to shoes, standing. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones a surface, sunlight from the upper left, warm storybook colours, normal slim proportions, no big head, no weapons, no shadow, no ground. A farm child of about eight: messy blond hair, mustard yellow tunic, brown breeches, bare feet, both hands free. A small child, with short legs. The whole child fits in the picture with empty space above the hair and below the feet; both bare feet are fully visible.",
+   "style_image_url": "sty_unit.png",
+   "style_copy": [
+    "outline",
+    "shading",
+    "detail"
+   ]
+  }
+ }
+]

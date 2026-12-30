@@ -16,7 +16,7 @@ import { LEVELS } from "../data/campaign.js";
 import { fileSummaries, switchFile, eraseFile } from "../data/saveSlots.js";
 
 const safePad = (t, r, b, l) =>
-  `max(env(safe-area-inset-top), ${t}px) max(env(safe-area-inset-right), ${r}px) max(env(safe-area-inset-bottom), ${b}px) max(env(safe-area-inset-left), ${l}px)`;
+  `max(var(--safe-top, 0px), ${t}px) max(env(safe-area-inset-right), ${r}px) max(env(safe-area-inset-bottom), ${b}px) max(env(safe-area-inset-left), ${l}px)`;
 
 const when = (ms) => {
   const d = new Date(ms);

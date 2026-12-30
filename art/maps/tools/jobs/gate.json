@@ -1,0 +1,59 @@
+[
+ {
+  "name": "gw0",
+  "args": {
+   "width": 320,
+   "height": 320,
+   "no_background": true,
+   "description": "A forest entrance for a tower defence game map, seen from high above at a steep three-quarter angle. An army marches out of it along a WIDE road that runs straight to the RIGHT, so the opening faces right. Two huge ancient oaks, one on each side of the road, lean together and their branches knit into a natural arch of leaves high overhead; thick mossy roots; dense dark forest behind. The most important thing is the size of the opening: it is huge, tall and wide enough for five soldiers side by side. Follow the layout sketch exactly: the far trunk stands at the upper right with its foot at one third of the picture's height, the near trunk stands lower and further left with its foot near the bottom, and the whole space between their two feet is open, dark deep green inside, never black, with no roots, bushes, stones or plants in it. The right third of the picture is empty. Bright, vibrant storybook greens with warm brown trunks; shadows are darker shades of the same colour. Clear simple shapes, dark outline, crisp pixel art at one pixel scale, no blur. No path drawn, no people, no text. Transparent background.",
+   "reference_images": [
+    {
+     "url": "gw_guide.png",
+     "usage": "layout sketch: copy where the leaves (green), the two trunks (brown), the opening (dark) and the empty space are; do not copy its flat drawing style"
+    },
+    {
+     "url": "wood_style.png",
+     "usage": "the game's own trees: copy their leaves, trunks, colours, outline and pixel scale exactly"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gw1",
+  "args": {
+   "width": 320,
+   "height": 320,
+   "no_background": true,
+   "description": "A forest entrance for a tower defence game map, seen from high above at a steep three-quarter angle. An army marches out of it along a WIDE road that runs straight to the RIGHT, so the opening faces right. A solid wall of dense forest, crowns packed shoulder to shoulder, with a very tall, very wide tunnel through the leaves, hanging vines and ferns round its edge, and two pairs of small yellow eyes far back in the dark. The most important thing is the size of the opening: it is huge, tall and wide enough for five soldiers side by side. Follow the layout sketch exactly: the far trunk stands at the upper right with its foot at one third of the picture's height, the near trunk stands lower and further left with its foot near the bottom, and the whole space between their two feet is open, dark deep green inside, never black, with no roots, bushes, stones or plants in it. The right third of the picture is empty. Bright, vibrant storybook greens with warm brown trunks; shadows are darker shades of the same colour. Clear simple shapes, dark outline, crisp pixel art at one pixel scale, no blur. No path drawn, no people, no text. Transparent background.",
+   "reference_images": [
+    {
+     "url": "gw_guide.png",
+     "usage": "layout sketch: copy where the leaves (green), the two trunks (brown), the opening (dark) and the empty space are; do not copy its flat drawing style"
+    },
+    {
+     "url": "wood_style.png",
+     "usage": "the game's own trees: copy their leaves, trunks, colours, outline and pixel scale exactly"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gw2",
+  "args": {
+   "width": 320,
+   "height": 320,
+   "no_background": true,
+   "description": "A forest entrance for a tower defence game map, seen from high above at a steep three-quarter angle. An army marches out of it along a WIDE road that runs straight to the RIGHT, so the opening faces right. Dense old forest with a wide gap between two gnarled giant trunks that the goblins have claimed: crude wooden stakes with a horned skull and bone charms on twine, a ragged little brown pennant tied to a branch. Mostly trees, the goblin things small. The most important thing is the size of the opening: it is huge, tall and wide enough for five soldiers side by side. Follow the layout sketch exactly: the far trunk stands at the upper right with its foot at one third of the picture's height, the near trunk stands lower and further left with its foot near the bottom, and the whole space between their two feet is open, dark deep green inside, never black, with no roots, bushes, stones or plants in it. The right third of the picture is empty. Bright, vibrant storybook greens with warm brown trunks; shadows are darker shades of the same colour. Clear simple shapes, dark outline, crisp pixel art at one pixel scale, no blur. No path drawn, no people, no text. Transparent background.",
+   "reference_images": [
+    {
+     "url": "gw_guide.png",
+     "usage": "layout sketch: copy where the leaves (green), the two trunks (brown), the opening (dark) and the empty space are; do not copy its flat drawing style"
+    },
+    {
+     "url": "wood_style.png",
+     "usage": "the game's own trees: copy their leaves, trunks, colours, outline and pixel scale exactly"
+    }
+   ]
+  }
+ }
+]

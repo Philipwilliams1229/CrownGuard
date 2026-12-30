@@ -29,6 +29,7 @@ import {
   lighten, darken, mix, rgba, soft, shadow, ball, glow, cylinder,
   blade, tuft, hash, lin, bakeSprite, PX, PIXEL, inkOutline, STYLE } from "./paint.js";
 import { release, releaseDeep } from "./release.js";
+import { cityNow, cityGround, cityStone, cityWalls, cityFront, cityLife, cityReady, WAIT } from "./city/index.js";   // a walled town in the castle's place on some boards
 
 // the castle's stone in look B (owner's pick, 2026-11-14): a cool-warm grey
 // and a one-pixel line tinted from it, not the near-black of the other sprites
@@ -1163,7 +1164,7 @@ function* stoneSteps(ctx, gx, gy, tier, ya = TOP, yb = BOT) {
 // with no seam. Whole (tier 0), its pennants still.
 export const bakeCastleRun = (ya, yb) => drain(castleRunSteps(ya, yb));
 export function* castleRunSteps(ya, yb) {   // (in steps, as the board's own: a tall screen's are made ready with the board, ahead.js)
-  if (typeof document === "undefined" || !PTS.length) return null;
+  if (typeof document === "undefined" || !PTS.length || cityNow()) return null;   // (a city is one picture, past the board and all)
   const [gx, gy] = PTS[PTS.length - 1];
   const x0 = 700, w = XE + 2 - x0, h = yb - ya, P = groundPal(), towers = towersFor(gy, ya, yb);
   const layer = (fn, ink = false) => bakeSprite(w, h, (c) => { c.translate(-x0, -ya); fn(c); }, ink);
@@ -2032,6 +2033,8 @@ const tierOf = (hpPct) => (hpPct < 0.25 ? 3 : hpPct < 0.5 ? 2 : hpPct < 0.75 ? 1
 // lays a version of it that stays clear of the road.
 export const drawCastleGround = (ctx, time, hpPct) => {
   if (!PTS.length) return;
+  const C = cityNow();
+  if (C) return cityGround(ctx, C, tierOf(hpPct));
   const [gx, gy] = PTS[PTS.length - 1];
   const G = groundBakes(gx, gy, tierOf(hpPct));
   if (!G) return;
@@ -2039,6 +2042,9 @@ export const drawCastleGround = (ctx, time, hpPct) => {
   castleDayGround(ctx, gy);
   G.fresh = true;
 };
+
+// (draw.js, right after the time of day's shade on the land: a city's gate lies partly in the ground pass, and its stone takes none)
+export const drawCastleStone = (ctx, hpPct) => { const C = PTS.length && DAY.on && lightingOn() && cityNow(); if (C) cityStone(ctx, C, tierOf(hpPct)); };
 
 // ---- live bits ----------------------------------------------------------
 
@@ -2530,6 +2536,8 @@ const readyNext = (gx, gy, tier) => {
 // and goes on with the rest, however far this came.
 export function* castleReady() {
   if (!PTS.length || typeof document === "undefined") return;
+  const C = cityNow();
+  if (C) return cityReady(C);
   const [gx, gy] = PTS[PTS.length - 1], key = castleKey(gx, gy, 0);
   if (CASTLE.key === key) return;
   if (NEXT.key !== key) { dropNext(); NEXT.key = key; NEXT.job = nextSteps(NEXT, gx, gy); }
@@ -2542,7 +2550,13 @@ export function* castleReady() {
 }
 export const drawCastle = (ctx, time, hpPct) => {
   const [gx, gy] = PTS[PTS.length - 1];
-  const tier = tierOf(hpPct);
+  const tier = tierOf(hpPct), C = cityNow();
+  if (C) {
+    if (C === WAIT) return;
+    cityWalls(ctx, C, tier, time);
+    cityLife(C, tier).torches.forEach(([x, y], i) => torch(ctx, x, y, time, i, (REALM.light?.amount ?? 0) >= 0.15));
+    return;
+  }
   const dire = tier >= 3, bad = tier >= 2;
   const G = groundBakes(gx, gy, tier);
   if (G && !G.fresh) ctx.drawImage(G.short, G.x0, G.y0, G.w, G.h);
@@ -2749,13 +2763,21 @@ const warmCrews = (works) => {
   if (bal) warmOnce("ballista", () => { const L = []; for (let p = 0; p < PITCHES.length; p++) for (let s = 0; s < 5; s++) L.push(() => ballistaSprite(s, p, !!bal.burn)); return L; });
   if (wiz && !fresh) { const v = `${wiz.chain ? 3 : 2}|base`; warmOnce("court " + v, () => [[MAGE, "cast", true, v], [MAGE, "hold", true, v]]); }
 };
+const lag = (spot) => (Array.isArray(spot) ? spot[1] : spot);
 const ballistaSprite = (state, pitch, burn) => pixSprite(`cbal|${state}|${pitch}|${burn ? 1 : 0}`, () => ballistaPix(state, pitch, burn));
 export const drawCastleWorks = (ctx, g) => {
+  const C = cityNow();
+  if (C === WAIT) return;
+  paintWorks(ctx, g, !!C);
+  if (C) cityFront(ctx, C, tierOf(Math.min(1, Math.max(0, g.lives ?? 20) / 20)), g.time);
+};
+// (`town`: a city's wall has its own people about, and no sentry, mason or birds of the castle's: owner, 2026-12-29 / 30)
+const paintWorks = (ctx, g, town) => {
   const works = g.castle;
   if (!PTS.length) return;
   if (works && g.phase === "build") warmCrews(works);
   const [gx, gy] = PTS[PTS.length - 1];
-  readyDusk(gy);
+  if (!town) readyDusk(gy);
   const time = g.time;
   const cd = g.castleCd || {};
   // where the works' crews stand
@@ -2763,7 +2785,7 @@ export const drawCastleWorks = (ctx, g) => {
   const bows = works && workTier(works, "archers");
   const taken = new Set(bows ? bowmenSpots(gy, bows.count) : []);
   const masonAt = [];
-  if (guild) {
+  if (guild && !town) {
     // the far ends of the walk, unless the bowmen stand there already — then
     // they're at work on the inner wall's walk, behind the towers farthest
     // from the gate (clear of each tower's shadow), mending its parapet
@@ -2772,7 +2794,7 @@ export const drawCastleWorks = (ctx, g) => {
     const drums = wallDrums(gy).sort((a, b) => Math.abs(b - gy) - Math.abs(a - gy));
     for (const f of drums) if (masonAt.length < want) masonAt.push([Math.min(H - 4, f + TOWER.s - HI + 12), -1]);
   }
-  drawIdleLife(ctx, g, gy);
+  if (!town) drawIdleLife(ctx, g, gy);
   if (!works) return;
   // the masons first: farthest from the gate, and nothing stands in front of
   // them. Each works a block on a trestle in front of him, the trestle's
@@ -2800,7 +2822,7 @@ export const drawCastleWorks = (ctx, g) => {
         // engine holds his aim (castlemarks.js aimPose); with nothing to shoot he stands easy
         const W = big ? WALLMEN.cross : WALLMEN.bow, ago = tms - (cd.loosed?.[i] ?? -1e9), on = ago < bows.rate * 1.35;
         const nm = on ? shotClip(cd.aimDeg?.[i]) : "idle";
-        drawCrewPix(ctx, W, ...wallFeet(BOW_X, spots[i]), -1, nm, on ? shotFrame(W, nm, bows.rate - ago, bows.rate) : loopFrame(W, "idle", time + (spots[i] % 7) * 0.3, i));
+        drawCrewPix(ctx, W, ...wallFeet(BOW_X, spots[i]), -1, nm, on ? shotFrame(W, nm, bows.rate - ago, bows.rate) : loopFrame(W, "idle", time + (lag(spots[i]) % 7) * 0.3, i));
         continue;
       }
       // A bowman who has loosed within the last beat or so is in the fight,
@@ -2820,7 +2842,7 @@ export const drawCastleWorks = (ctx, g) => {
       let name = "idle", f;
       if (since < rate * 1.35) { name = clip; f = shotFrame(BOWMAN, clip, rate - since, rate); }
       else if (since < rate * 1.35 + BOWMAN.CLIPS.stow.ms) { name = "stow"; f = fracFrame(BOWMAN, "stow", (since - rate * 1.35) / BOWMAN.CLIPS.stow.ms); }
-      else f = loopFrame(BOWMAN, "idle", time + (spots[i] % 7) * 0.3, i);
+      else f = loopFrame(BOWMAN, "idle", time + (lag(spots[i]) % 7) * 0.3, i);
       drawCrewPix(ctx, BOWMAN, ...wallFeet(BOW_X, spots[i]), -1, name, f, { variant: name === clip ? variant : base });
     }
   }

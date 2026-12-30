@@ -321,6 +321,8 @@ export const waveSpec = (w) => {
   const finale = WINDOW.finale && w === WINDOW.count ? (WINDOW.finale === "muster" ? musterFinale(w) : WINDOW.finale) : null;
   let spec = dryLand(finale || (scripted ? FACTION.waves[a - 1] : genWave(w)));
   spec = spec.filter(([type]) => !BOSSES.has(type));
+  // a foe this level must not send yet, and who marches for him (`swap`, campaign.js: no ironclads before Wolfrun, in the Endless March either)
+  if (WINDOW.swap) spec = spec.map((g) => (WINDOW.swap[g[0]] ? [WINDOW.swap[g[0]], ...g.slice(1)] : g));
   // a faction may hold its wall back (`wallFrom`, factions.js): no siege ram
   // on a level's early waves, whatever the script says (owner, 2026-10-04)
   if (FACTION.wallFrom && w < FACTION.wallFrom) spec = spec.filter(([type]) => !ENEMIES[type]?.roadBlock);

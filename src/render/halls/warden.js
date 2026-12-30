@@ -39,11 +39,19 @@ const beatOf = (time, id) => {
   const ph = (time * 1.1 + id * 0.3) % 1;
   return ph < 0.12 ? ph / 0.12 : ph < 0.24 ? 1 - (ph - 0.12) / 0.12 : ph < 0.34 ? (ph - 0.24) / 0.1 * 0.6 : ph < 0.46 ? 0.6 - (ph - 0.34) / 0.12 * 0.6 : 0;
 };
+// How far up her hand is, 0..1: she raises it ONLY as a ring of ice goes off (owner, 2026-12-30; it used to rise every five
+// seconds, and stay up while anyone stood in her aura). `t.castAt` is the engine's stamp (update.js supportAuras). Up with the
+// ice as it sweeps round, held while it stands, then lowered.
+const HAND_UP = 0.3, HAND_HOLD = 1, HAND_DOWN = 0.5;
+const handOf = (t, time) => {
+  const s = t.castAt == null ? -1 : time - t.castAt / 1000;
+  return s < 0 ? 0 : s < HAND_UP ? s / HAND_UP : s < HAND_UP + HAND_HOLD ? 1 : Math.max(0, 1 - (s - HAND_UP - HAND_HOLD) / HAND_DOWN);
+};
 // a light's strength for the new building's overlays, stepped in fifths
 const fifth = (v) => Math.round(Math.max(0, Math.min(1, v)) * 5) / 5;
 
 // ---- the new altar (PixelLab, render/pix/newhalls/support.js): the warden on its top, her lamps burning, and everything the
-// old hall shows live on the new drawing: her palm rises with the aura (the same clocks as priestPose, below) and what floats
+// old hall shows live on the new drawing: her palm rises with each ring of ice (handOf) and what floats
 // over it (the frost swirl, the ice heart, the golden light) rides on the hand and burns with the work; the great ice heart
 // beats, the bell swings, the shards, snow, drifting blessings, halo and mote as before.
 const mote = (ctx, x, y, col, big) => { x = Math.round(x * 2) / 2; y = Math.round(y * 2) / 2; ctx.fillStyle = col; ctx.fillRect(x - 0.5, y - 0.5, 1, 1); if (big) ctx.fillRect(x, y - 1, 0.5, 0.5); };
@@ -76,17 +84,12 @@ const newWarden = (ctx, t, time, H, E) => {
   const ring = (front) => { if (r4 === "aa") for (let i = 0; i < 3; i++) { const a = time * 1.6 + t.id + i * 2.09; if ((Math.sin(a) >= 0) === front) shard(ctx, x + Math.cos(a) * 19, fy - 15 + Math.sin(a) * 4, 5, 2, front); } };
   ring(false);
 
-  // the blessing's clocks are the old warden's: a blessing every five seconds, held up while the aura works
-  let work = working ? 1 : 0;
-  const last = t._blessAt;
-  if (last != null && time > last && time - last < 0.5) work = Math.max(0, Math.min(1, (t._blessW ?? work) + (working ? 1 / 0.45 : -1 / 0.5) * (time - last)));
-  t._blessW = work; t._blessAt = time;
   if (!t.noFolk) {
-    const s = ((((time / 5 + t.id * 0.37) % 1) + 1) % 1) * 5, v = Math.max(s < 0.45 ? s / 0.45 : s < 1.9 ? 1 : s < 2.4 ? 1 - (s - 1.9) / 0.5 : 0, work);
+    const v = handOf(t, time);
     let clip = "held", f = 0;
     if (v <= 0.02) { clip = "idle"; f = loopFrame(fig, "idle", time, t.id); } else if (v < 1) { clip = "bless"; f = Math.round(v * (fig.CLIPS.bless.n - 1)); } else f = loopFrame(fig, "held", time, t.id);
     const rec = drawCrewPix(ctx, fig, fx, fy, dir, clip, f), [px, py] = markOf(rec, "palm", dir) || [dir * 10, -20], bob = Math.round(Math.sin(time * 2.4 + t.id) * 1.5) / 2;
-    const cx = fx + px, cy = fy + py - 5 + bob, k = 0.35 + 0.65 * (working ? work : v * 0.6);
+    const cx = fx + px, cy = fy + py - 5 + bob, k = 0.35 + 0.65 * v;
     glow(ctx, cx, cy, 4 + k * 3.5, auraCol, 0.25 + 0.5 * k);
     stampPix(ctx, clipFrameOf("support", `${m.fig}.charm`, 0), fx + px, fy + py + bob, dir);
     if (k > 0.6) { glow(ctx, cx, cy, 2.6, "#fffaf0", (k - 0.6) * 1.6); for (let i = 0; i < 3; i++) { const a = time * 3 + i * 2.1; mote(ctx, cx + Math.cos(a) * 7, cy + Math.sin(a) * 4, rgba(auraCol, 0.9), i === 0); } }
@@ -121,7 +124,8 @@ export const drawSupportTower = (ctx, t, time) => {
 
   // the aura shows itself only while it works: a pulse sweeping out
   const live = t._auraLive || 0;
-  if (live > 0) {
+  // (the slow and the mending light; the ring of ice shows itself, rings.js "frostnova")
+  if (live > 0 && (st.slow || st.heal)) {
     const pr = (time * 34 + t.id * 40) % st.range;
     pxArc(ctx, x, y, pr, pr * 0.55,   // the frost nova's angle (rings.js SQ), so the two rings lie on one ground
        rgba(auraCol, Math.min(0.8, (0.3 + Math.min(0.45, live * 0.08)) * (1.1 - pr / st.range))), { th: 3 });
@@ -129,11 +133,10 @@ export const drawSupportTower = (ctx, t, time) => {
   // The building (pix/hall-support.js): its
   // BACK picture is the ground, the steps and everything tall behind the warden, its FRONT the
   // pillars and the arch. HK: how strongly each of its lights lies on the stone now. The rune
-  // and the keystone's gem ("aura") burn low at rest and full while the aura works (eased with
-  // the warden's own hand, a frame behind); the rest pulse as the old glows over them do.
+  // and the keystone's gem ("aura") burn low at rest and full as she casts (with her own hand); the rest pulse as the old glows over them do.
   const H = canBake ? hallPix("support", supportHall, { level: lvl, branch: t.branch, rank4: t.rank4 }, v) : null;
   const HK = !H ? null : {
-    aura: fifth(0.4 + 0.6 * (t._blessW ?? (live > 0 ? 1 : 0))),
+    aura: fifth(0.4 + 0.6 * handOf(t, time)),
     heart: r4 === "ab" ? fifth(0.4 + 0.6 * beatOf(time, t.id)) : 0,
     rose: r4 === "bb" ? fifth(0.75 + 0.25 * Math.sin(time * 1.3 + t.id)) : 0,
     ward: r4 === "ba" ? fifth(0.57 + 0.43 * Math.sin(time * 2.2 + t.id)) : 0,
@@ -191,32 +194,21 @@ export const drawSupportTower = (ctx, t, time) => {
     }
   }
 
-  // ---- the warden: a blessing now and then — the near hand leaves the
-  // staff and rises open to head height through in-betweens, crests,
-  // holds and comes down (folk-casters.js priestPose) — and while the aura
-  // works he holds it up, the light pooled in his palm and in the charm of
-  // his staff. `work` eases in and out (t._blessW, per hall) so the aura
-  // starting or stopping never pops him between frames.
+  // ---- the warden: the near hand leaves the staff and rises open to head height as a ring of ice
+  // goes off (handOf), the light pooled in his palm and in the charm of his staff.
   const working = live > 0;
-  let work = working ? 1 : 0;
-  const lastAt = t._blessAt;
-  if (lastAt != null && time > lastAt && time - lastAt < 0.5) work = Math.max(0, Math.min(1, (t._blessW ?? work) + (working ? 1 / 0.45 : -1 / 0.5) * (time - lastAt)));
-  t._blessW = work; t._blessAt = time;
   const dir = Math.cos(t.lastAim || 0) >= 0 ? 1 : -1;   // at rest, still the way he last faced
   const py = y - 1;
-  // The new sprites' warden, on the same clocks as priestPose: a blessing every five
-  // seconds (up over 0.45 s, a crest at the top, held, lowered over 0.5 s; phased by id),
-  // and `work` holds it up while the aura bites. `bless` frames 0-6 are how far the hand
-  // is up (run backward to lower it), 7-9 the crest; `held` is the raised loop.
+  // `bless` frames 0-6 are how far the hand is up (run backward to lower it), 7-9 the crest;
+  // `held` is the raised loop.
   let prec = null;
   if (t.noFolk) { /* no warden yet: nor his hands' light, nor his halo */ }
   else {
-    const s = ((((time / 5 + t.id * 0.37) % 1) + 1) % 1) * 5;
-    const v = Math.max(s < 0.45 ? s / 0.45 : s < 1.9 ? 1 : s < 2.4 ? 1 - (s - 1.9) / 0.5 : 0, work);
+    const v = handOf(t, time), s = time - (t.castAt || 0) / 1000;
     let clip = "held", f = 0;
     if (v <= 0.02) { clip = "idle"; f = loopFrame(PRIEST, "idle", time, t.id); }
     else if (v < 1) { clip = "bless"; f = Math.round(v * 6); }
-    else if (work < 1 && s >= 0.45 && s < 0.75) { clip = "bless"; f = Math.min(9, 7 + Math.floor(((s - 0.45) / 0.3) * 3)); }
+    else if (s < HAND_UP + 0.3) { clip = "bless"; f = Math.min(9, 7 + Math.floor(((s - HAND_UP) / 0.3) * 3)); }
     else f = loopFrame(PRIEST, "held", time, t.id);
     // (PIX_BACK: he stands half a unit back from the old spot, so his staff's charm and his raised
     // hand keep inside the arch's pillar, which is drawn over him)

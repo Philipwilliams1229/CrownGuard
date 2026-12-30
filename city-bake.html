@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Paints a city's pictures for the game (scripts/build-city.mjs drives it: window.bake(realm, sun, tier), window.bits()). Dev only. -->
+<html><head><meta charset="utf-8" /><title>city bake</title></head><body><script type="module">
+import "/src/CrownguardGame.jsx";
+import { selectRealm } from "/src/data/maps.js";
+import { setDay } from "/src/data/sun.js";
+import { PTS, SEGS } from "/src/engine/path.js";
+import { groundLayer } from "/src/render/world.js";
+import { H } from "/src/data/constants.js";
+import { COAST } from "/src/data/terrain.js";
+const C = await import("/concept/castle-" + new URLSearchParams(location.search).get("mod") + ".js");
+const { cutPass, masonry, flagFrames } = await import("/concept/castle-td-live.js");
+const OUT = 172, url = (cv) => cv && cv.toDataURL("image/png");
+// The board's own road runs on under the arch: its ground painted once with the road carried on past the board, and laid over the
+// plain road of the gate wherever that shows, as dark as the gate's shade makes it there.
+const ROADS = {};
+const roadOn = (realm) => {
+  if (ROADS[realm]) return ROADS[realm];
+  const [x, gy] = PTS[PTS.length - 1], l = SEGS[SEGS.length - 1]; PTS.push([900, gy]); SEGS.push({ x1: x, y1: gy, x2: 900, y2: gy, len: 900 - x, start: l.start + l.len });
+  const g = groundLayer(), c = document.createElement("canvas"); c.width = g.width; c.height = g.height; c.getContext("2d").drawImage(g, 0, 0); PTS.pop(); SEGS.pop();
+  return (ROADS[realm] = c.getContext("2d").getImageData(0, 0, c.width, c.height));
+};
+const layRoad = (pass, R, realm) => {
+  const c = pass.getContext("2d"), I = c.getImageData(0, 0, pass.width, pass.height), d = I.data, G = roadOn(realm), S = R.roadShade?.getContext("2d").getImageData(0, 0, pass.width, pass.height).data;
+  for (let y = 0; y < I.height; y++) for (let x = 0; x < I.width; x++) {
+    const k = (y * I.width + x) * 4; if (!d[k + 3] || d[k + 1] * 2 > d[k] || d[k + 2] * 4 < d[k] || d[k + 1] * 2 > d[k + 2]) continue;   // (only the key colour: castle-city-g2.js GAME)
+    const gx = x + R.x0 * 2, gyy = y + R.y0 * 2, q = (Math.max(0, Math.min(G.height - 1, gyy)) * G.width + Math.min(G.width - 1, gx)) * 4;
+    const dim = d[k + 2] < d[k] * 0.72 ? 0.62 : 1, a = S ? S[k + 3] / 255 : 0;   // (just inside the arch; and the castle's own shadow, as on the road before it)
+    for (let i = 0; i < 3; i++) d[k + i] = Math.round((G.data[q + i] * (1 - a) + (S ? S[k + i] * a : 0)) * dim);
+  }
+  c.putImageData(I, 0, 0);
+};
+C.GAME.on = true;
+window.bake = (realm, sun, tier) => {
+  selectRealm(realm); setDay(sun); roadOn(realm);
+  const gy = PTS[PTS.length - 1][1], { R, info } = C.build(gy, tier, -OUT, H + OUT), pass = cutPass(R, info.pass);
+  for (const cv of [pass, R.cv, R.front]) layRoad(cv, R, realm);
+  const ground = document.createElement("canvas"); ground.width = R.cv.width; ground.height = R.cv.height; const c = ground.getContext("2d"); c.drawImage(R.shade, 0, 0); c.drawImage(pass, 0, 0);
+  // where water meets the town's foot, a unit of the board at a time (render/coast.js), on a board whose sea comes up to it
+  const foot = COAST ? Array.from({ length: H + 1 }, (_, y) => Math.round((C.wallX(y - gy) - 5) * 2) / 2) : null;
+  const { spots, flags, torches, L } = info;
+  return { gy, x0: R.x0, y0: R.y0, w: R.w, h: R.h, foot, pics: { ground: url(ground), stone: R.bare ? url(masonry(pass, R)) : null, main: url(R.cv), front: url(R.front) }, info: { spots, flags, torches, L } };
+};
+window.bits = () => {
+  const o = {}, add = (n, cv, ax, ay) => { o[n] = [url(cv), ax, ay]; };
+  for (const k of ["pennant", "standard"]) flagFrames(k).forEach((f, i) => add(`${k}.${i}`, f.cv, f.ax, f.h));
+  for (const k of ["basket", "hood", "child", "rake"]) for (let i = 0; i < (k === "rake" ? 4 : 5); i++) add(`${k}.${i}`, C.folkPic(k, i), 6, 15.5);
+  for (const k of ["hen", "henb", "duck"]) for (let i = 0; i < 2; i++) { const b = C.beastOf(k, i); add(`${k}.${i}`, b, Math.floor(b.width / 2) / 2, b.height / 2); }
+  C.fires("small").forEach((b, i) => add(`fire.${i}`, b, 7.5, 12));
+  for (const k of ["pale", "dark"]) for (let a = 0; a < 6; a++) for (let v = 0; v < 4; v++) { const b = C.cloud(k, a, v); add(`${k}.${a}.${v}`, b, b.width / 4, b.height / 4); }
+  return o;
+};
+document.title = "READY";
+</script></body></html>

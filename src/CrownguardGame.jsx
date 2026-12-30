@@ -438,7 +438,7 @@ export default function Crownguard() {
   // (ui/SandboxSetup.jsx) arm the engine through sandbox.js, then the run
   // starts on its realm with its purse, walls, wave, hero and pace.
   const startSandboxRun = (settings) => {
-    if (!mustered("all", () => startSandboxRun(settings))) return;   // (its pictures are still coming in: ui/Muster.jsx)
+    if (!mustered("all", () => startSandboxRun(settings), settings.realm)) return;   // (its pictures are still coming in: ui/Muster.jsx)
     const sb = startSandbox(settings);
     dropBoard(); aheadFor.current = {};   // (one the campaign map left half made)
     setDay(sb.sun || "noon");   // Free Play: midday unless the run names a sun (data/sun.js)
@@ -486,7 +486,7 @@ export default function Crownguard() {
   // `ck` (data/checkpoint.js) picks a battle left unfinished back up between
   // waves: its halls, purse, walls and hero as the wave found them.
   const startLevel = (lv, ck = null) => {
-    if (!mustered(lv.chapter.faction, () => startLevel(lv, ck))) return;   // (its pictures are still coming in: ui/Muster.jsx)
+    if (!mustered(lv.chapter.faction, () => startLevel(lv, ck), lv.realm)) return;   // (its pictures are still coming in: ui/Muster.jsx)
     const [lvWx, sun] = skyOf(lv);
     if (!boardReady(lv.realm, sun)) selectRealm(lv.realm);   // (chosen already if the map had its board painted: as much of it as is done stands)
     dropBoard(); aheadFor.current = {};
@@ -784,7 +784,7 @@ export default function Crownguard() {
     // in the screen's upper right corner, only in a battle. Its own element, so no panel re-renders for it.
     const meter = document.createElement("div");
     meter.setAttribute("aria-hidden", "true");
-    meter.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top, 0px) + 2px);right:calc(env(safe-area-inset-right, 0px) + 3px);z-index:9999;pointer-events:none;font:700 9px/1 ui-monospace,Menlo,monospace;color:#5cff5c;text-shadow:0 0 2px #000,0 1px 0 #000;display:none";
+    meter.style.cssText = "position:fixed;top:calc(var(--safe-top, 0px) + 2px);right:calc(env(safe-area-inset-right, 0px) + 3px);z-index:9999;pointer-events:none;font:700 9px/1 ui-monospace,Menlo,monospace;color:#5cff5c;text-shadow:0 0 2px #000,0 1px 0 #000;display:none";
     document.body.appendChild(meter);
     let painted = 0, meterAt = 0, meterOn = false;
     // where the time goes (render/perfmark.js), and a sample of it kept in the crash log once per battle, plus
@@ -1597,7 +1597,7 @@ export default function Crownguard() {
       const gate = tierGate(sel.kind, tier, g);
       const pct = Math.min(100, Math.round((gate.have / Math.max(1, gate.need)) * 100));
       const waiting = tier === 4 ? Object.values(selDef.branches) : Object.values(selDef.branches[sel.branch]?.rank4 || {});
-      const how = sel.kind === "support" ? "every foe that falls in its aura" : sel.kind === "goldworks" ? "the wages it pays" : HARM_XP.has(sel.kind) ? "the harm it does" : "its kills";
+      const how = sel.kind === "support" ? "every foe that falls near her" : sel.kind === "goldworks" ? "the wages it pays" : HARM_XP.has(sel.kind) ? "the harm it does" : "its kills";
       return (
         <div className="cg-parch" style={{ padding: "7px 9px", fontSize: 10.5, lineHeight: 1.45, color: "#5a4630" }}>
           <div className="cg-label" style={{ marginBottom: 2, color: "#7a6446" }}>Locked · {tier === 4 ? "paths" : "final forms"}</div>
@@ -2001,7 +2001,7 @@ export default function Crownguard() {
             // a tap on the dark around the menu is Resume too
             <div onClick={closeMenu} style={{
               position: "fixed", inset: 0, zIndex: 50, background: "rgba(22,14,26,0.8)", boxSizing: "border-box",
-              padding: "max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))",
+              padding: "max(12px, var(--safe-top, 0px)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))",
             }}>
               <Fit max={1} deps={[two]}>
                 <div onClick={(e) => e.stopPropagation()} className="cg-frame cg-pop"

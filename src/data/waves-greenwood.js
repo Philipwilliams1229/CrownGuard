@@ -9,14 +9,14 @@
 //           ironclads, orcs; never loose goblins), slingers hidden behind trolls and plate, a warchief in the goblins his banner speeds and armours.
 //   A > B   B leaves later but FASTER, and overtakes A half way down the road, so both hit the line at once: slow
 //           bodies in front draw the towers' fire while goblins, wolves or bats run through. B must be the faster:
-//           troll 40, orc 46, armored 47, shaman 60, hobgoblin 64, slinger 78 (at his company's pace), goblin 82-94, boarrider 108, bat 135, wolf 145.
-//           ("armored > orc": since 2026-12-26 orcs walk at the ironclads' pace, so they join the back half of that column and arrive with it.)
+//           troll 35, armored 35, orc 46, shaman 60, hobgoblin 64, slinger 78 (at his company's pace), goblin 82-94, boarrider 108, bat 135, wolf 145.
+//           (Ironclads walk at the trolls' pace since 2026-12-30: in "troll > armored" they join the back half of that column and arrive with it.)
 //   A | B   a lull (LULL ms), then B: the second blow, when the player thinks the wave is over.
 // A boar charge goes in FRONT of its goblins ("20 boarrider, 60 goblin"): it flattens the first knight, they run over him.
 // Rules these were written by:
 //   - a foe the player has not met comes ALONE, or nearly, before it comes in a crowd, and each level teaches at
-//     most one or two: wolf, orc (1), bat (2), boar rider (3), ironclad (4), shaman (5), troll (7),
-//     warchief (9), slinger (10);
+//     most one or two: wolf, orc (1), bat (2), boar rider (3), shaman (5), troll (7),
+//     ironclad and warchief (9; no ironclad before it: owner, 2026-12-30), slinger (10);
 //   - every level has a character of its own (its heading), and no two waves of a level are the same;
 //   - waves climb in steps of three or four, a hard one and then a breather; the last is the hardest;
 //   - sizes were set by playing them: scripts/player/tune.mjs (ordinary players, on the save they would have).
@@ -94,28 +94,28 @@ W.gullwick = `
 46 boarrider, 94 goblin
 21 orc > 68 goblin > 24 boarrider | 110 wolf`;
 
-// 4. Millrace: iron. Armour that arrows bounce off, a few suits at a time.
+// 4. Millrace: weight. Orcs in companies, goblins and riders breaking round them. (Its ironclads went to Wolfrun: owner, 2026-12-30.)
 W.millrace = `
 11 goblin
 5 orc
-2 armored > 16 goblin
+3 orc > 16 goblin
 22 goblin > 12 wolf
-6 armored
+9 orc
 10 orc > 24 goblin
 14 bat, 12 wolf
-10 armored > 38 goblin
+9 orc > 38 goblin
 10 boarrider, 44 goblin
 38 wolf | 40 wolf
-26 armored
+22 orc
 9 orc > 12 bat
 172 goblin
-26 armored > 26 orc
+34 orc > 12 boarrider
 22 boarrider, 64 wolf
 30 bat, 42 goblin
-48 armored > 80 goblin
+34 orc > 80 goblin
 45 orc > 106 wolf
-34 armored > 32 boarrider
-32 armored > 30 orc | 118 goblin > 66 wolf`;
+25 orc > 32 boarrider
+52 orc | 118 goblin > 66 wolf`;
 
 // 5. Foxmere: the chant. Shamans mending the warband while it walks its circle.
 W.foxmere = `
@@ -123,103 +123,103 @@ W.foxmere = `
 4 orc
 24 goblin
 6 orc + 1 shaman
-5 armored > 5 orc
+7 orc > 12 goblin
 36 wolf
 13 orc + 1 shaman > 20 goblin
 20 goblin > 20 bat
 11 boarrider, 34 goblin
-18 armored + 1 shaman
+16 orc + 1 shaman > 6 boarrider
 134 goblin
 24 orc + 2 shaman > 38 wolf
 36 bat > 40 wolf
-26 armored > 12 orc
+28 orc > 40 goblin
 22 boarrider, 62 goblin
 39 orc + 4 shaman
-20 armored + 1 shaman > 168 goblin
+14 orc + 1 shaman > 168 goblin
 32 bat > 106 wolf
-26 armored + 3 shaman > 20 orc
-24 armored + 4 shaman > 24 orc | 16 boarrider, 104 goblin`;
+32 orc + 3 shaman > 56 wolf
+42 orc + 4 shaman | 16 boarrider, 104 goblin`;
 
 // 6. Oakmere Hollow: the night the wood empties. (The necromancers went to the Hollowfen: owner, 2026-12-26.)
 W.gw3 = `
 16 goblin
 5 orc > 7 wolf
 14 wolf, 10 bat
-6 armored > 18 goblin
+4 orc > 18 goblin
 12 orc
 42 goblin
 9 boarrider, 24 wolf
-18 armored + 2 shaman
+16 orc + 2 shaman
 104 goblin > 14 bat
-20 armored > 29 orc
+36 orc > 10 boarrider
 62 wolf | 32 bat > 62 wolf
 212 goblin
 28 boarrider, 62 goblin
-38 armored + 4 shaman
+36 orc + 4 shaman
 74 goblin > 50 bat
 68 orc > 92 wolf
 194 goblin | 20 orc
 190 wolf, 28 boarrider
-40 armored + 4 shaman > 24 orc
-24 armored + 4 shaman > 26 orc | 174 goblin | 78 wolf`;
+48 orc + 5 shaman > 16 boarrider
+42 orc + 4 shaman | 174 goblin | 78 wolf`;
 
 // 7. Bramblewick: the first trolls, one in the lane at a time, then all of the farm at once.
 W.bramblewick = `
 3 orc
 14 goblin > 5 wolf
 1 troll
-5 armored > 14 goblin
+5 orc > 14 goblin
 11 bat > 14 wolf
 9 orc + 1 shaman
 3 troll > 38 goblin
 11 boarrider
 100 goblin
-16 armored > 9 orc
+20 orc > 20 goblin
 86 wolf
 5 troll + 1 shaman > 17 orc
 56 goblin > 30 bat
-20 armored + 3 shaman > 25 orc
+38 orc + 3 shaman
 22 boarrider, 82 wolf
 10 troll + 3 shaman > 204 goblin
 206 goblin | 24 orc
 36 bat > 58 wolf
-11 troll + 5 shaman > 44 armored
-8 troll + 3 shaman > 32 armored | 26 boarrider, 232 goblin | 32 orc`;
+11 troll + 5 shaman > 36 orc
+8 troll + 3 shaman > 26 orc | 26 boarrider, 232 goblin | 32 orc`;
 
 // 8. The Barrowfields: trolls out of the mounds, their healers walking with them. The Troll Warlord last.
 W.gw4 = `
 6 orc > 14 goblin
 36 goblin > 14 wolf
-8 armored > 7 orc
+12 orc
 3 troll
 14 bat > 52 wolf
 25 orc + 2 shaman
 4 troll > 98 goblin
-40 armored
+34 orc > 10 boarrider
 26 boarrider, 86 goblin
 10 troll + 6 shaman
 198 goblin | 16 orc
 50 bat > 58 wolf
-32 armored + 6 shaman > 47 orc
+68 orc + 6 shaman
 12 troll > 118 goblin
 172 goblin | 78 wolf
 52 boarrider, 26 orc
-18 troll + 6 shaman > 36 armored
+18 troll + 6 shaman > 30 orc
 112 wolf | 32 bat > 112 wolf
-70 armored > 39 orc
+8 troll > 74 orc
 20 troll + 6 shaman > 192 goblin
 92 goblin > 54 bat
 248 goblin | 30 boarrider
-48 armored + 7 shaman > 48 orc
+8 troll + 7 shaman > 62 orc
 26 troll + 10 shaman > 30 orc
 7 troll + 4 shaman > 26 orc | 236 goblin > 96 wolf`;
 
-// 9. Wolfrun Ford: the warchief. His horn brings goblins; the wolves run before him.
+// 9. Wolfrun Ford: iron, armour that arrows bounce off, and the warchief. His horn brings goblins; the wolves run before him.
 W.wolfrun = `
 5 orc
 18 wolf
 16 goblin > 5 bat
-6 armored > 5 orc
+6 armored
 2 troll > 22 wolf
 32 goblin + 1 hobgoblin
 52 wolf

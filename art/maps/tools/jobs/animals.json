@@ -1,0 +1,86 @@
+[
+ {
+  "name": "an_deer",
+  "args": {
+   "width": 48,
+   "height": 48,
+   "no_background": true,
+   "description": "Tiny wild or farm animal sprite for a pixel art tower defence game map, seen from slightly above, side view facing LEFT. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones, sunlight from the upper left, bright warm storybook colours, no shadow on the ground, no ground. It fills most of the picture. A graceful red deer doe standing alert, slim long legs, warm russet brown coat, cream belly and tail, big ears.",
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "an_stag",
+  "args": {
+   "width": 50,
+   "height": 50,
+   "no_background": true,
+   "description": "Tiny wild or farm animal sprite for a pixel art tower defence game map, seen from slightly above, side view facing LEFT. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones, sunlight from the upper left, bright warm storybook colours, no shadow on the ground, no ground. It fills most of the picture. A young stag standing, small branching antlers, slim long legs, warm chestnut coat, cream chest and tail.",
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "an_hen",
+  "args": {
+   "width": 32,
+   "height": 32,
+   "no_background": true,
+   "description": "Tiny wild or farm animal sprite for a pixel art tower defence game map, seen from slightly above, side view facing LEFT. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones, sunlight from the upper left, bright warm storybook colours, no shadow on the ground, no ground. It fills most of the picture. A plump farmyard hen standing, cream white feathers, cocked tail, red comb and wattle, yellow beak and legs.",
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "an_rabbit",
+  "args": {
+   "width": 32,
+   "height": 32,
+   "no_background": true,
+   "description": "Tiny wild or farm animal sprite for a pixel art tower defence game map, seen from slightly above, side view facing LEFT. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones, sunlight from the upper left, bright warm storybook colours, no shadow on the ground, no ground. It fills most of the picture. A small wild rabbit sitting, sandy brown fur, long upright ears, white scut tail.",
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "an_cat",
+  "args": {
+   "width": 32,
+   "height": 32,
+   "no_background": true,
+   "description": "Tiny wild or farm animal sprite for a pixel art tower defence game map, seen from slightly above, side view facing LEFT. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones, sunlight from the upper left, bright warm storybook colours, no shadow on the ground, no ground. It fills most of the picture. A ginger tabby farm cat sitting, tail curled round its feet, white chest.",
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "shading"
+   ]
+  }
+ },
+ {
+  "name": "an_duck",
+  "args": {
+   "width": 32,
+   "height": 32,
+   "no_background": true,
+   "description": "Tiny wild or farm animal sprite for a pixel art tower defence game map, seen from slightly above, side view facing LEFT. Crisp hard-edged pixel art, one pixel dark tinted outline, three flat tones, sunlight from the upper left, bright warm storybook colours, no shadow on the ground, no ground. It fills most of the picture. A mallard drake floating on water, glossy green head, yellow bill, white neck ring, brown chest, grey body; flat along the waterline, no legs.",
+   "style_image_url": "sty_tower.png",
+   "style_copy": [
+    "outline",
+    "shading"
+   ]
+  }
+ }
+]

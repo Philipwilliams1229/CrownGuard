@@ -114,7 +114,7 @@ const ON = { background: "#5a4f2c", boxShadow: "inset 0 0 0 2px #7a6a3c" };
 const RUNG = "#454c5a";
 
 // the notch sits on a side when the phone lies down; keep clear of it
-const safe = (side, min) => `max(${min}px, env(safe-area-inset-${side}))`;
+const safe = (side, min) => `max(${min}px, ${side === "top" ? "var(--safe-top, 0px)" : `env(safe-area-inset-${side})`})`;
 
 
 // One skill node: its name and price, three rank pips, and what it does.

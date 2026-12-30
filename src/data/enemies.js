@@ -76,8 +76,8 @@ export const ENEMIES = {
   },
   wolf: { faction: "greenwood", hp: 37, speed: 145, bounty: 6, armor: 0, size: 15, name: "Dire Wolf", atk: 12, atkRate: 650, castleDmg: 1, note: "Extremely fast. Slows and stuns bring it to heel." },
   orc: { faction: "greenwood", hp: 175, speed: 46.5, bounty: 10, armor: 0, size: 18, name: "Orc", atk: 22, atkRate: 900, castleDmg: 2, note: "A heavy bruiser with a big pool of health." },
-  armored: { faction: "greenwood", hp: 185, speed: 47, bounty: 14, armor: 0.42, size: 17, name: "Ironclad", atk: 18, atkRate: 900, castleDmg: 2, note: "Nearly half of all physical damage bounces off — magic ignores its armor." },
-  troll: { faction: "greenwood", hp: 430, speed: 40, bounty: 26, armor: 0.15, regen: 5, size: 21, name: "Troll", atk: 38, atkRate: 1100, castleDmg: 3, note: "Regenerates health and hits knights hard. Burst it down fast." },
+  armored: { faction: "greenwood", hp: 185, speed: 35, bounty: 14, armor: 0.42, size: 17, name: "Ironclad", atk: 18, atkRate: 900, castleDmg: 2, note: "Nearly half of all physical damage bounces off — magic ignores its armor." },
+  troll: { faction: "greenwood", hp: 430, speed: 35, bounty: 26, armor: 0.15, size: 21, name: "Troll", atk: 57, atkRate: 1100, castleDmg: 3, note: "A mountain of hide that hits knights hard. Burst it down before it reaches them." },
   shaman: { faction: "greenwood", hp: 165, speed: 60, bounty: 16, armor: 0, mres: 0.6, size: 16, name: "Goblin Shaman", atk: 8, atkRate: 1000, castleDmg: 2, healPct: 0.1, healCap: 48, healEvery: 3400, healRange: 95, packRange: 95, note: "Rune-warded — most magic fizzles against him. His chant mends every foe walking near him, the big ones most, so he keeps to the trolls and ironclads. Silence the healer first." },
   // The horde's one shooter (owner, 2026-12-22): the crossbowman's rules, far weaker; he keeps to the pace of the
   // slow bodies he hides behind (packRange). `written`: only in the campaign's hand-written waves, not Free Play's roster.
@@ -127,12 +127,12 @@ export const ENEMIES = {
   // ---- the chiefs' seconds in command (art/briefs/mini-bosses.md; 2026-12-12, placeholders) ----
   // `lieutenant`: leads the last wave of his chapter's level 8; `slam` / `hurl` are engine/lieutenants.js
   trollwarlord: {
-    faction: "greenwood", hp: 2500, speed: 38, bounty: 80, armor: 0.25, regen: 8, size: 25,
-    name: "THE TROLL WARLORD", boss: true, lieutenant: true, atk: 55, atkRate: 1250, castleDmg: 5, immSlow: true,
+    faction: "greenwood", hp: 2500, speed: 35, bounty: 80, armor: 0.25, regen: 8, size: 25,
+    name: "THE TROLL WARLORD", boss: true, lieutenant: true, atk: 100, atkRate: 1250, castleDmg: 5, immSlow: true,
     slam: { every: 7000, r: 56, dmg: 30, down: 2200 },
     hurl: { every: 12000, first: 6000, range: 160, shock: 3500, fx: "boulder" },
     summonEvery: 22000, summonFirst: 10000, summonAtStart: true, summonType: "troll", summonCount: 2,
-    note: "The dragon's war-leader: a troll in goblin-beaten plate with a chained boulder. He slams it down among your soldiers and walks on past them while they lie flat; he hurls it at a hall and stuns it; and his war-cry brings more trolls out of the wood. Nothing slows him, and he mends like any troll.",
+    note: "The dragon's war-leader: a troll in goblin-beaten plate with a chained boulder. He slams it down among your soldiers and walks on past them while they lie flat; he hurls it at a hall and stuns it; and his war-cry brings more trolls out of the wood. Nothing slows him, and unlike his trolls he mends as he walks.",
   },
 
   // ---- THE IRON KINGDOM ----
@@ -404,10 +404,10 @@ export const ENEMIES = {
   // (render/rimefx.js aliases, each only until rigs-rime.js /
   // rigs-rimebeasts.js draws the real one). The clans' own flags:
   //   frostProof  cold-hardy (owner, 2026-10-03: "make freeze towers that slow
-  //             enemies ineffective in zone 4"): the Frost Altar's chill (its
-  //             aura slow, every form), its frost nova's freeze (and the
-  //             Permafrost brittleness that rides on it) and Absolute Zero's
-  //             cold damage do nothing. The nova's own blast still lands, and
+  //             enemies ineffective in zone 4"): the Warden Mage's slow
+  //             and Absolute Zero's cold damage do nothing; her freeze (and the
+  //             Permafrost brittleness that rides on it) lasts a third as long
+  //             (owner, 2026-12-30; none until then). Its blast still lands, and
   //             every non-frost slow (spikes, traps, caltrops, harpoons, the
   //             Earthshaker's cracked road, the Moon Prism's beam) still bites.
   //             Every Rime foe has it; no other foe does (update.js support loop)

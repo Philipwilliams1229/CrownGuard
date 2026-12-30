@@ -154,7 +154,9 @@ level("ir3");
 // ---- the weather meets the wave as it did the first time ----
 const sky = (g) => { const w = g.weather || {}, r = (v) => +(v || 0).toFixed(3); return { kind: w.kind, phase: w.phase, k: r(w.k), clock: r(w.clock), wet: r(w.wet), pud: r(w.pud), fog: r(w.fogP), moon: !!g.moonUp, says: forecast(g, g.wave + 1)?.text }; };
 // (its own clock: a hard blow holds the battle still for a moment, differently each time)
-const fight = (g, s) => { A.startWave(g); const c = g.weather.clock; if (g.weather.kind === "fog") return run(g, s); while (g.weather.clock < c + s && g.phase === "combat") updateGame(g, 1 / 30); };
+// (and with nobody shooting the wave can run out before `s` is up, a moment sooner or later with the dice: a last foe is kept back at the wood)
+const stay = (g) => { if (!g.spawnQueue.length) for (const e of g.enemies.slice(0, 1)) { e.dist = Math.min(e.dist, 5); e.hp = e.maxHp; } };
+const fight = (g, s) => { A.startWave(g); const c = g.weather.clock; if (g.weather.kind === "fog") return run(g, s); while (g.weather.clock < c + s && g.phase === "combat") { stay(g); updateGame(g, 1 / 30); } };
 for (const [id, wave, secs, name] of [["ir3", 6, 70, "storm (Ironford, Iron 13)"], ["frostmere", 6, 45, "blizzard (Frostmere, Rimewater 11)"], ["gw4", 5, 30, "fog (The Barrowfields, Greenwood 8)"],
   ["gw4", 24, 30, "fog's return, last wave"], ["bellmarsh", 12, 60, "blood moon at its horn (Bellmarsh, Hollowfen 4)"], ["bellmarsh", 14, 30, "blood moon already up"]]) {
   level(id);

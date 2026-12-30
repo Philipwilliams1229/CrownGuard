@@ -29,7 +29,7 @@ import { ENEMIES } from "../../data/enemies.js";
 import { dealDamage } from "../actions.js";
 import { isRising } from "../towers.js";
 import { isBuilt } from "../build.js";
-import { slowFoe } from "../slow.js";
+import { slowFoe, onIce } from "../slow.js";
 import { sfx } from "../../audio/sfx.js";
 
 export const isUndead = (e) => !!(e.revived || e.haunts || ENEMIES[e.type]?.faction === "hollow");
@@ -161,7 +161,7 @@ export default {
   strike: (g, b, u, target, dealt, tms) => {
     const sm = b.st.smite || 0;
     if (!sm || target.dead || target.guardFlash > tms || !isUndead(target)) return;
-    dealDamage(g, target, dealt * sm, "magic", false, false, b.id, true);
+    dealDamage(g, target, dealt * sm * onIce(target, tms), "magic", false, false, b.id, true);
   },
 
   world: (g, sdt, tms) => {

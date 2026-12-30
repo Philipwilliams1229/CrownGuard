@@ -1,0 +1,283 @@
+[
+ {
+  "name": "rkA",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": false,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sandy beach and sea in a top-down pixel art game map, the open sea at the bottom, a few rocks standing in the water",
+   "initial_pose": "surf resting on the sand",
+   "first_frame_url": "rk12.png",
+   "last_frame_url": "rk12.png",
+   "description": "The surf washes up the sand and drains back. Low swells travel from the bottom of the picture up toward the beach. As a swell meets each rock it breaks against the rock's lower, seaward side: a small burst of white foam and spray jumps up there, spills past the left and right sides of the rock and trails away toward the beach in broken streaks. The foam is ragged and one-sided. There are no circles and no rings in the water. The rocks stay still. The grass, the bank and the dry sand stay perfectly still. The camera does not move."
+  }
+ },
+ {
+  "name": "rkB",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": false,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sandy beach and sea in a top-down pixel art game map, the open sea at the bottom, a few rocks standing in the water",
+   "initial_pose": "surf resting on the sand",
+   "first_frame_url": "rk0.png",
+   "last_frame_url": "rk0.png",
+   "description": "The surf washes up the sand and drains back. Waves roll in from the open sea and crash on the front of each rock, white water splashing up on the side facing the sea, then sliding around the rock and breaking into short ragged streaks behind it on the beach side. Every rock is hit at a different moment. No ripples, no circles, no rings spreading out. The rocks stay still. The grass, the bank and the dry sand stay perfectly still. The camera does not move."
+  }
+ },
+ {
+  "name": "rkC",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": false,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sandy beach and sea in a top-down pixel art game map, the open sea at the bottom, a few rocks standing in the water",
+   "initial_pose": "surf resting on the sand",
+   "first_frame_url": "rk12.png",
+   "last_frame_url": "rk12.png",
+   "description": "The surf washes up the sand and drains back. Around each rock the water surges and falls: white foam piles up along the rock's lower edge, climbs a little way up the stone, then drains off and leaves a short wake of broken foam flecks behind it. The bright highlights drift gently toward the beach. No circular ripples. The rocks stay still. The grass, the bank and the dry sand stay perfectly still. The camera does not move."
+  }
+ },
+ {
+  "name": "nr1",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": false,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sandy beach and sea in a top-down pixel art game map",
+   "initial_pose": "surf resting on the sand",
+   "first_frame_url": "sea_norocks.png",
+   "last_frame_url": "sea_norocks.png",
+   "description": "The surf line washes up the sand and drains back, the bright highlights drift gently and shimmer. The stones under the water stay still. The open water stays calm. The grass, the bank and the dry sand stay perfectly still. The camera does not move.",
+   "seed": 11
+  }
+ },
+ {
+  "name": "nr2",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": false,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sandy beach and sea in a top-down pixel art game map",
+   "initial_pose": "surf resting on the sand",
+   "first_frame_url": "sea_norocks.png",
+   "last_frame_url": "sea_norocks.png",
+   "description": "The surf line washes up the sand and drains back, the bright highlights drift gently and shimmer. The stones under the water stay still. The open water stays calm. The grass, the bank and the dry sand stay perfectly still. The camera does not move.",
+   "seed": 27
+  }
+ },
+ {
+  "name": "hit_big1",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_big.png",
+   "last_frame_url": "rock_big.png",
+   "description": "A sea wave coming from below breaks on the rock: white foam surges up against the lower front of the rock, bursts into a small splash of spray in front of it, spills round its left and right sides, then trails off upward behind the rock as two short broken streaks of foam flecks and fades. The rock stays perfectly still. The camera does not move."
+  }
+ },
+ {
+  "name": "hit_big2",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_big.png",
+   "last_frame_url": "rock_big.png",
+   "description": "Surf hits the rock. A low lip of white water swells up along the bottom edge of the rock, throws a few chunky white droplets up over it, then the foam slides away past both sides and thins to a few flecks. The rock stays perfectly still. The camera does not move."
+  }
+ },
+ {
+  "name": "hit_a1",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_a.png",
+   "last_frame_url": "rock_a.png",
+   "description": "A sea wave coming from below breaks on the rock: white foam surges up against the lower front of the rock, bursts into a small splash of spray in front of it, spills round its left and right sides, then trails off upward behind the rock as two short broken streaks of foam flecks and fades. The rock stays perfectly still. The camera does not move."
+  }
+ },
+ {
+  "name": "hit_a2",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_a.png",
+   "last_frame_url": "rock_a.png",
+   "description": "Surf hits the rock. A low lip of white water swells up along the bottom edge of the rock, throws a few chunky white droplets up over it, then the foam slides away past both sides and thins to a few flecks. The rock stays perfectly still. The camera does not move."
+  }
+ },
+ {
+  "name": "hit_big2s",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_big.png",
+   "last_frame_url": "rock_big.png",
+   "description": "Surf hits the rock. A low lip of white water swells up along the bottom edge of the rock, throws a few chunky white droplets up over it, then the foam slides away past both sides and thins to a few flecks. The rock stays perfectly still. The camera does not move.",
+   "seed": 5
+  }
+ },
+ {
+  "name": "hit_big3",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_big.png",
+   "last_frame_url": "rock_big.png",
+   "description": "A low wave comes straight up from below and slaps the front of the rock. White foam heaps up against the lower front of the rock and leaps into a small ragged splash of chunky droplets, then the water pours off and slides past the left and right sides of the rock and runs on up the picture as two broken streaks that thin out and vanish. The rock stays perfectly still. The camera does not move.",
+   "seed": 5
+  }
+ },
+ {
+  "name": "hit_a3",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_a.png",
+   "last_frame_url": "rock_a.png",
+   "description": "A low wave comes straight up from below and slaps the front of the rock. White foam heaps up against the lower front of the rock and leaps into a small ragged splash of chunky droplets, then the water pours off and slides past the left and right sides of the rock and runs on up the picture as two broken streaks that thin out and vanish. The rock stays perfectly still. The camera does not move.",
+   "seed": 5
+  }
+ },
+ {
+  "name": "hit_b2",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_b.png",
+   "last_frame_url": "rock_b.png",
+   "description": "Surf hits the rock. A low lip of white water swells up along the bottom edge of the rock, throws a few chunky white droplets up over it, then the foam slides away past both sides and thins to a few flecks. The rock stays perfectly still. The camera does not move.",
+   "seed": 5
+  }
+ },
+ {
+  "name": "hit_b3",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_b.png",
+   "last_frame_url": "rock_b.png",
+   "description": "A low wave comes straight up from below and slaps the front of the rock. White foam heaps up against the lower front of the rock and leaps into a small ragged splash of chunky droplets, then the water pours off and slides past the left and right sides of the rock and runs on up the picture as two broken streaks that thin out and vanish. The rock stays perfectly still. The camera does not move.",
+   "seed": 5
+  }
+ },
+ {
+  "name": "hit_c2",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_c.png",
+   "last_frame_url": "rock_c.png",
+   "description": "Surf hits the rock. A low lip of white water swells up along the bottom edge of the rock, throws a few chunky white droplets up over it, then the foam slides away past both sides and thins to a few flecks. The rock stays perfectly still. The camera does not move.",
+   "seed": 5
+  }
+ },
+ {
+  "name": "hit_c3",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_c.png",
+   "last_frame_url": "rock_c.png",
+   "description": "A low wave comes straight up from below and slaps the front of the rock. White foam heaps up against the lower front of the rock and leaps into a small ragged splash of chunky droplets, then the water pours off and slides past the left and right sides of the rock and runs on up the picture as two broken streaks that thin out and vanish. The rock stays perfectly still. The camera does not move.",
+   "seed": 5
+  }
+ },
+ {
+  "name": "hit_dark2",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_dark.png",
+   "last_frame_url": "rock_dark.png",
+   "description": "Surf hits the rock. A low lip of white water swells up along the bottom edge of the rock, throws a few chunky white droplets up over it, then the foam slides away past both sides and thins to a few flecks. The rock stays perfectly still. The camera does not move.",
+   "seed": 5
+  }
+ },
+ {
+  "name": "hit_dark3",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "high top-down",
+   "direction": "south",
+   "subject_description": "a sea rock with a little white foam along its lower edge",
+   "initial_pose": "resting in calm water with a thin line of foam along its lower edge",
+   "first_frame_url": "rock_dark.png",
+   "last_frame_url": "rock_dark.png",
+   "description": "A low wave comes straight up from below and slaps the front of the rock. White foam heaps up against the lower front of the rock and leaps into a small ragged splash of chunky droplets, then the water pours off and slides past the left and right sides of the rock and runs on up the picture as two broken streaks that thin out and vanish. The rock stays perfectly still. The camera does not move.",
+   "seed": 5
+  }
+ }
+]

@@ -81,6 +81,12 @@ Xcode, so keep edits under `ios/` few and plain, and say they're unbuilt).
   a "Reload Crownguard" button. Tested on a local build with a page whose
   bundle was missing. Pushing main twice inside 10 minutes is what strands a
   device on a build without this guard.
+- **The dead strip along the bottom of an iPhone** (owner, 2026-12-30: about every other launch of the home-screen app): iOS lays the
+  page out one UPRIGHT status bar short (340 of 402 px) with the phone on its side; nothing can be drawn there until iOS grows the page.
+  `src/ui/fullGlass.js` (started by main.jsx) measures the page and puts on the iPad's rule (`html.cg-tall`, index.html) only while it is short;
+  always on, it pushed a healthy phone's HUD down. Each short launch and what iOS answered is in the crash report (`cg-screen`, kind
+  "short-screen": "filled" = cured, "no answer" = not). Seen filled on the owner's iPhone the same day, but iOS then claimed the upright status bar's 62 px along the top and the battle menu stood that far down: so NOTHING reads `env(safe-area-inset-top)` any more, only `var(--safe-top)` (index.html), which is 0 on a phone on its side; `useViewport` also watches the insets themselves, since they can change with no resize. Fallback if iOS never answers: drop `black-translucent`,
+  but that is thought to need the icon added again, and a new icon starts with an EMPTY save (copy the save code first).
 - **"Play offline" (owner, 2026-12-21: a flight; a SETTING, off for everyone unless turned on)**: Settings > Display
   (web build only; hidden in the iOS app, which always has its files, and on the dev server). On, `src/native/offline.js`
   registers `sw.js`, which vite.config.js's `offlineWorker` writes into dist at build with the list of every built file
@@ -777,6 +783,39 @@ same. He is their captain after all", "Militia soldiers following more aldrics s
 
 **The little helpers** (2026-12-30, owner): Captain Hale's followers are his gate guards now (`retWatchman`, pixrigs.js). The other four heroes' followers and the building crew / masons are being redrawn: `art/helpers/README.md`, private Artifact "Crownguard Helpers (PixelLab)" (slug e4945707-73cf-4d3f-87e9-ba96fe7c1df0): all PICKED and animated the same day (`picks/`, `frames/`; the page plays every move), awaiting the owner's look, not in the game. Rule from it: a hero's men wear his family look, plainer, and stand shorter than he does.
 
+## The maps' art from PixelLab: the Greenwood, round 1 (2026-12-27, owner: "start generating the elements ... for the actual game maps")
+
+CONCEPTS ONLY, nothing in `src/`, awaiting the owner's picks. `art/maps/README.md` has the method, costs, lessons and weak spots. In short: PixelLab paints ONE sample ground (road,
+river, meadow; beach, sea) and our script lays pieces of it along any board's real road and water (~15 s, 0 generations), so layouts may still change (owner: "I may still be doing
+changes to the map layouts here soon"); PixelLab animates the river; trees, ruins, houses and props are sprites. Seen in the real game through `pxl-map-lab.html` on The Vale Road
+(Greenwood 1), Gullwick Sands (3), Millrace (4) and Wolfrun Ford (9). 1,600 generations so far. Bridges are still today's. The owner asked whether PixelLab's pictures could
+be references our artists then draw, to save generations: one oak was tried (close, bark a step behind). Private Artifact "Greenwood maps by PixelLab" (slug 4f62794f-34c1-4673-a4bd-5922c7b17e79).
+**Shadows are darker shades of the same colour, never near-black** (owner, same day: PixelLab's maps were "a lot darker" and lost "some of its whimsy"; "dark fantasy designs with
+lighter and more vibrant colors"): `art/maps/tools/tone.py` recolours them for 0 generations, two strengths on the same page, awaiting the pick.
+**Map art stays simple so the towers stand out** (owner, same day: "too busy ... I liked it on its simpler side"): `tone.py 3 4` are calmer versions; the first sea was turned
+down, four new ones on the page (art/maps/README.md); the river "looks great". **Picks so far:** "Brighter 1 is the vibe", with the quiet road (`tone.py 5`: "Quiet road is great"); NO birches in the
+Greenwood; evergreens green, not blue; the ruins "looks good". The game's sunset / sunrise lighting works on these pictures (lab `sun=golden&light=1`). **The goblins come out of dense forest, not caves** (owner, same day): lab `wood=1` (our trees over the road) on every Greenwood map; PixelLab's
+oak arch, leaf tunnel and hollow were drawn twice and DROPPED ("Let's drop them for now"). Bridges, small pieces and the 4th mill approved; PixelLab draws the map art, not
+our artists. **The castle:** both PixelLab rounds were turned down ("I honestly was happy with the older layout we had. Maybe you could try redrawing it in the new style"): a repaint of today's
+castle to the pixel (`concept/castle-new.js`) was turned down as well ("Instead of tracing exactly take some more liberties but keep the general layout", roofs "flat triangles"); `concept/castle-r3.js` (PixelLab pieces standing up, 680 generations) was turned down too ("I didn't want you to use PL generations. I wanted you to draw the castle that
+we have now, from the more top down look but drawn by you"): three top-down variations drawn by US, 0 generations, are a session of their own, brief `art/briefs/castle-topdown.md`. **PARKED** ("Park it for now I don't like any of them"; `concept/castle-td-*.js`; don't offer them again), then "give me five totally new takes ... Do whatever you want with the perspective":
+**five castles in our own small 3D pixel renderer** (`concept/castle-3d-kit.js`, one file a castle `castle-3d-<1..5>.js`: Crown Citadel, Lake Castle, Mountain Gate, Walled Town, Black Keep; 0 generations; brief `art/briefs/castle-five.md`; private Artifact "Five new castles", slug 7f495ad5-9d23-44fa-813d-a6df43763519; art/maps/README.md "Five new castles"); the owner liked 4, the Walled Town ("I fux with it ... the gate actually spans the road correctly ... variations on the cities"): its gate now spans the road with foes walking UNDER the arch, and eight cities, two a chapter (`concept/castle-city-{g2,g3,r1,r2,h1,h2,i1,i2}.js`), are on the private Artifact "The gate and the cities" (https://claude.ai/artifact/SwRU5QVFi11Mv6RohC5MmB); the owner, 2026-12-29: "these are incredible and I love them. They need a bit of fine tuning"; the gate turned a little less steeply since (`GATE.TURN` 56 -> 62, the Lantern City 65), so its lower tower clears the board's edge; no mason ("knife sharpening guy") and no patrolling halberdier on the walls; which cities go on is open. Any OTHER new building is drawn from the TOWERS' camera. **Villagers and dogs** (approved 2026-12-29) run into their cottage when foes come (owner's idea). **The little animals must not be lost** (owner: "chickens pecking around or the random deer that would come out of the woods"): redrawn by PixelLab, on the lab maps (`concept/pixellab-animals.js`);
+whenever scenery is swapped, keep the game's small life with it. **The sea is Sea 2** ("Love this one"), bent along the real shore by `art/maps/tools/coast.py`, with waves breaking on its rocks, never rings round them ("looks like the rocks being dropped in"; `searocks.py`; picked: the LOW wave, with rock wave 8 on every other big rock, turned to roll in straight like the rest); Sea 4 (rollers) is "a variant in the rimewaters". **Black in the very darkest
+parts of every decoration's shadows** ("for all decorations ... especially these entrances", "don't overdo it"): the look is now `tone.py 7`. **Ruins, trees and the rest carry PixelLab light
+maps** (approved; `round1/normals/`, 0.1 generation each) so the level's sun turns their shading as it does the heroes'.
+
+## The Forest Town stands in the castle's place, Greenwood 1-7 (2026-12-30, owner: "put the forest city in the game for the first 7 levels of greenwood vale")
+
+ON MAIN since 2026-12-30 (owner, asked: "Yes live game"); not seen on a phone. Playable: private Artifact "Crownguard Preview: the Forest Town" (slug 301594df-2f69-4869-b479-43e0f06749e1). The Vale Road (1), Thornbrook Ford (2), Gullwick Sands (3), Millrace (4), Foxmere (5), Oakmere Hollow (6), Bramblewick (7);
+levels 8-15 and every other chapter keep the old castle. The castle's own people (`WALLMEN`) man its walls; no mason, no pacing halberdier (owner); the Gate Guard on the road stays.
+- **Painted ahead, never in the game** (4-6 s a picture): `node scripts/build-city.mjs forest [only=<realm>]` (dev server up; `python3 art/maps/tools/tone.py 7` once) opens `city-bake.html`, which runs `concept/castle-city-g2.js` for each board x its
+  level's sun x 4 steps of damage, and packs `src/render/city/forest/<realm>.webp` + `data.js` and `src/data/citySpots.js` (all GENERATED). **Rerun it after moving a level's road end, sun or order, or editing the city's file.** The road under the arch is the board's own road, carried on.
+- **Draws:** `src/render/city/index.js` (its header has the order of the layers); castle.js hands over to it through `cityNow()`. A battle waits for the picture (Muster.jsx); three failed tries = the old castle (`?oldcastle=1` in labs). Free Play under another hour wears the level's own sun's picture.
+- **Rules:** `src/data/city.js`: only the crews' feet (so where shots start), no tree under the gate, no hall on the gate's north tower. Reach and the leak are unchanged; a foe that gets through is seen walking in under the arch (effect `goin`, picture only).
+  `--endure`: five of the seven levels exact, Gullwick 252 / 278 -> 260 / 319, Foxmere 472 / 190 -> 481 / 190. ~+0.12 ms a frame; ~400 KB a board.
+- **Another city on other boards:** a painter with the same exports as castle-city-g2.js, a line in build-city.mjs; index.js reads only `./forest/` so far. Weak: its big flag can hide a townsman on Gullwick and Millrace; on a phone the hero's tiles cover part of the gate on boards whose road ends low (Foxmere, Oakmere).
+- Lab trap met again: `ahead-identity.mjs` on a dev server that ran through your edits reports false DIFFs (two copies of a module): use a fresh server.
+
 ## The new towers are in the game (2026-12-24, owner: "get everything into the game")
 
 All 14 halls (every form), their crews, the Garrison's soldiers, the Covert's blades, the River Watch's boats and the
@@ -808,6 +847,12 @@ contract: `art/briefs/newhalls-build.md`.
   short stride; a gun fired away from the road crosses the bombardier; Band 2 / a / ab, Falconry 2, Bladewheel 2 and every Catapult but the Comet Sling have no lamp (offered: PixelLab adds a lantern); none of it
   seen on a phone. Asked of the owner: the Lancer's longer lance, Champion and Errants planting their weapons at rest, whether
   the Paladin helm's gold brow and nose piece reads as a cross.
+
+**A new operator for the Bladewheel** (2026-12-30, owner: "it uses the same engineer as the catapult, I want a different engineer for it, and I want him to be more on the front of it"): five PixelLab people each with
+a machine were shown (`art/halls/bladewheel-operator/README.md`, private Artifact "Crownguard Bladewheel Operators", slug 1853dfa8-dbf5-46df-81d7-1f6e02b0b2c7); picked B, the **Pedaller** ("This is the one he's great lol", "Centered").
+ON MAIN since 2026-12-30 (owner, asked: "Yep fantastic"): he sits centred before the hall on every form, drawn over its front (halls/spiker.js `newBladewheel`; clips `man.wind` / `man.idle` from `art/halls/game/spiker/prep.py`);
+look only. Weak: his rust hood sinks into the fire towers' red brick, most on the Wildheart Pyre. `sun-halls.html` never loads the new sheets (it shows the old hall). Not seen on a phone.
+RULE from it (owner: "Remember we're like in a medieval setting"): crews wear medieval clothes: no goggles, spectacles, waistcoats or brass gearboxes; say so in every prompt.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 
@@ -1447,7 +1492,7 @@ uses; existing levels sim byte-identical). Read the headers of
   the foes they held (`releaseHeld`, rime.js); a stunned, silenced or
   burning seer can't cast; freezers are prey for the Covert. During a
   blizzard ground-only halls may hit the low fliers (`groundHitsLow`).
-- **Cold-hardy** (owner): every Rime foe is `frostProof` — the Frost Altar's
+- **Cold-hardy** (owner; since 2026-12-30 the Warden's freeze holds them a third as long, see "The Warden Mage freezes"): every Rime foe is `frostProof` — the Frost Altar's
   slows (every form), the frost nova's freeze and Permafrost's brittleness,
   Absolute Zero's cold DoT do nothing to them; the nova's blast damage still
   lands; non-frost slows (spikes, caltrops, Earthshaker, Harpooners, the
@@ -1966,7 +2011,7 @@ finals unchanged). Provisional. Per gold a path or final still adds about a thir
 tries; no replays needed; change only the Greenwood's waves and starting gold (other stats go to the owner first); Free Play and the Endless March keep random waves.
 **The Greenwood's waves are written by hand** (owner, same day: "yes start on the new waves"): `src/data/waves-greenwood.js`, one line a wave ("24 goblin, 8 wolf": the REAL
 heads, no swell, no push; its header has the rules), read through a level's `window.waves` (waves.js `waveSpec`). Each level has a character and teaches one or two foes (wolf, orc on
-the Vale Road; bats Thornbrook; boar riders Gullwick; ironclads Millrace; shamans Foxmere; necromancer Oakmere; trolls Bramblewick; warchief Wolfrun). `from` / `to` there only set
+the Vale Road; bats Thornbrook; boar riders Gullwick; shamans Foxmere; necromancer Oakmere; trolls Bramblewick; warchief Wolfrun). `from` / `to` there only set
 how tough the bodies are and the wave bonus; `tough` (new) is the last wave's extra hide, eased in over the level. Sizes set by `node scripts/player/tune.mjs [--from id] [--to id]
 [--saves f.json] [--write]` (~15 min for all; it aims each wave at a depth down the road and a number of lives lost), then edited by hand. To change a level: edit its lines, replay.
 Measured, 8 ordinary players, up to 4 tries, before -> after: first tries won 1-6 47/48 -> 43/48, 7-8 9/16 -> 11/16, 9-13 6/40 -> 29/40, Cinderholt 0/8 -> 4/8, the Warrens 2/8 -> 3/8;
@@ -2014,6 +2059,14 @@ stopped by a level. Saves after each chapter: `scripts/player/saves/after-<chapt
 **Orcs are bruisers, not chaff** (owner, 2026-12-26: "Drop orc spawn by 50 percent. Increase health by 25"): every orc count in `waves-greenwood.js` halved (6619 -> 3314 over the chapter) and `hp` 118 -> 148 (+25%, enemies.js;
 one number for the whole game, so Free Play's orcs are tougher too, their counts there unchanged). Speed, blow and bounty untouched, so the chapter's waves pay ~6% less (the Vale Road, Greenwood 1, ~12%). 8 ordinary players, up to 3 tries, before -> after:
 first tries won 106 -> 103 of 120 (within the dice); Millrace (Greenwood 4) 8 -> 6 of 8, Wolfrun Ford (Greenwood 9) 7 -> 5. `tune.mjs` can scale orc counts back up (GROW): don't `--write` over this. `scripts/player/saves/` and `table.json` not re-made. Pending the owner's play.
+**Trolls hit half again as hard** (owner, 2026-12-30: "up troll damage vs knights by 50%"): `atk` 38 -> 57 (enemies.js), pace of blows, health and castle damage untouched. A foe has ONE blow, so militia, heroes
+and barricades feel it too, and Free Play's trolls. Blows to fell a knight: level 1 3 -> 2, level 2 4 -> 3, level 3 6 -> 4, a Paladin 8 -> 5 (before his mending). The Troll Warlord (the Barrowfields, Greenwood 8) went 55 -> 100 the same day ("Make him 100"): two blows fell a level 1-2 knight, and a level-3 one (200 health) unless he has mended a sliver between them; three a Paladin before his mending; his slam and hurl untouched. Not simmed.
+**Trolls no longer mend themselves** (owner, same day: "remove the trolls passive health regen"): the troll's `regen` 5 a second is gone (enemies.js, so Free Play's too); a Goblin Shaman still heals him. The Troll Warlord keeps his own `regen` 8 (owner's call). Not simmed.
+**No Ironclad before Wolfrun Ford (Greenwood 9); Ironclads and trolls walk slower** (owner, same day: "ironclad should only show up at level 9 and beyond, and slow their movement speed by about 25 percent ... Trolls should also move maybe 10-15 percent slower"):
+Ironclad `speed` 47 -> 35, troll 40 -> 35 (enemies.js, so Free Play's too; strides untouched; the Troll Warlord 38 -> 35 too, his trolls' pace: "Slow him down but keep the healing"). In `waves-greenwood.js` the ~800 Ironclads of Millrace (4) to the Barrowfields (8) became orcs, about three for four, with a few boar riders,
+goblins, wolves and trolls; Millrace is now the orc companies' level and Wolfrun's wave 4 is the first Ironclads, alone. A level's `window.swap` ({ armored: "orc" } = `NO_PLATE`, campaign.js, on levels 1-8) keeps them out of the Endless March after a win too (waves.js). Free Play
+still sends them early. `troll > armored` now arrives as one block; orcs overtake Ironclads again. Bramblewick's (7) wave 19, which the owner could not beat (11 trolls, 5 shamans, 44 Ironclads), sends 36 orcs for the Ironclads. 6 ordinary players, up to 2 tries: first tries won 84 -> 85 of 90;
+Bramblewick 6 of 6 both ways (stars 3.3 -> 4.0), so these players never met the wall the owner did: his word counts, not theirs. `resume-test.mjs` passed only by luck of its dice (its test wave ran out before its clock); its `stay` keeps the wave going now.
 **Orcs are tougher and slower still** (owner, same day: "Give orcs 175 points health. Make them walk 25% slower. No need to change the animation"): `hp` 148 -> 175, `speed` 62 -> 46.5 (enemies.js, so Free Play's too); stride (`per`) untouched.
 They now walk at the Ironclads' pace (47): in the ~38 "armored > orc" waves they no longer run through the plate but join the back half of its column and arrive with it (marchOut works it out; no wave line changed; lint.mjs lets an equal pace pass).
 Wolves, goblins and bats behind orcs leave later, to still catch them half way. Not simmed. Pending the owner's play.
@@ -2109,6 +2162,7 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
   `art/STORY.md`; keep it current as the owner decides. Nothing built.
+- **The farmer joins the fight** (2026-12-27, owner: "sometimes the farmer ... helps to fight. Like he becomes a militia man basically. You can note it for later"): one of the maps' villagers (art/maps/README.md) now and then fights as a militia man instead of hiding. Put the rules to the owner before building.
 - **Hidden mechanics** (2026-11-20): secrets the game never shows or explains. First idea: two
   Powder Keg Runs facing each other whose kegs MEET mid-roll go up together in one much bigger
   blast. The owner would like more like it over time; put ideas to the owner before building any.
@@ -3433,6 +3487,25 @@ Blastworks 118/152, Minefield 191/249, Aerostat 110/239 (half its charges
 are balloons for fliers).
 Checked headless (`scripts`-style test: 30 sturdy goblins through each form)
 and `marathon.mjs --to 40` (no errors). The sims never build a Trapsmith.
+
+## The Warden Mage freezes (2026-12-30, owner request)
+
+"Her slow effect is underwhelming as the only thing her tower does. I think the main function should be the freeze, and the slow can be added up one of the
+trees." The owner picked every number in pop-ups. Provisional, pending their play. The rules are `src/engine/slow.js` (`canFreeze`, `freezeFoe`, `onIce`), the ring in update.js `supportAuras`.
+- **Every form's ring of ice** goes off every 6 s, as soon as there is someone in it she can freeze (owner kept that timing): 1.0 / 1.5 / 2.0 s at levels 1-3 (reach 75 / 82 / 90, no slow),
+  Rimecaller 2.2 s + a 20% slow between (reach 72 -> 90), Absolute Zero 2.2 s + 45% + cold 6 a second (was 11 in a smaller ring), Permafrost Heart 2.6 s + 20%, the Lifebinder line 2.0 s within 90 (`novaR`, a second pale ring when selected) and no slow.
+- **Soldiers hit a frozen foe x1.5** (`ICED_BLOW`; "like from knights", "all melee fighters"): knights, Paladins, militia, gate guards, melee heroes and their strikes, the Covert's blades; not arrows, stones, spells. Ysolde's Freeze Blast counts. A new hand-to-hand blow must multiply by `onIce(e, tms)`.
+- **Shatter** (Permafrost Heart): a foe killed while frozen does 15% of its health to every foe within 38, a physical blow (`shatterFoe`, effect `iceshatter` in rings.js, sound `shatter`); one that dies of it frozen shatters too. Brittle still +35% to every physical blow for 4 s.
+- **The Lifebinder's ring** also heals soldiers 10% of their health at once (`pulse`).
+- **Never for good:** thawed, a foe is safe from other Wardens 2.5 s, from the same one 1 s. **Bosses and the stun-proof** are slowed 40% for as long. **Rime foes** freeze a third as long (none before); her slow and cold still do nothing to them. A blue shield keeps it out.
+- Her skill tree's "slow" ranks lengthen the freeze too (ids kept). Path and final `desc`s are 64 characters at most: longer ones are cut on a phone.
+- Measured: `sim.mjs --endure` on five levels (Kingstones (Greenwood 11), The Goblin Warrens (Greenwood 15), Frostmere (Rimewater 11), Wightwood (Hollowfen 8), Ironford (Iron 13)), 2 seeds: within noise, none stuck. One garrison, two archers and a Warden against a steady column
+  (150 foes, how many got through, before -> after): Greenwood level 3 95 -> 82, Rimecaller 91 -> 70, Absolute Zero 53 -> 35, Permafrost 74 -> 54, Lifebinder 89 -> 63; Rime and Iron barely move (cold-hardy; shields). The headless players of `scripts/player/` never buy a Warden, so they say nothing about her. Levers: `novaFreeze`, `ICED_BLOW`.
+- **She lifts her hand only as a ring goes off** (owner, 2026-12-30; she used to every 5 s and all the while anyone stood near): halls/warden.js `handOf`, off the engine's stamp `t.castAt` (picture only).
+  A Lifebinder mending between rings keeps her hand down too.
+- **A frozen foe does nothing at all** (owner, same day: "some enemies are still attacking even when frozen"): his blows were already stopped, but a foe caught before his first blow had no attack clock, so his swing looped under the ice; and healers,
+  warders, horns, bells and necromancers really did keep casting. Now slow.js `iced(e, tms)` stops those clocks (freeze only; an ordinary stun still lets them cast), and enemies.js holds his picture on the frame the ice caught (`e._ice`). A new thing a foe does on a clock must ask `iced`.
+- `shotlab.html?kind=support&form=3,a,b&kill=500` shows a shatter. `rules-test.mjs` has a block of 13 checks. Not seen on a phone.
 
 ## Heroes stand on the road (2026-11-07, owner request)
 

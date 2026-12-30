@@ -8,6 +8,7 @@ import { startCrashLog, noteCrash } from "./native/crashlog.js";
 import { syncOffline } from "./native/offline.js";
 import { loadHalls, hallsHere, HALL_URLS } from "./render/pix/newhalls/index.js";
 import { loadPack, packsFor, tidyPacks, ALL_PACKS } from "./render/pix/sheetpacks.js";
+import { askCity, CITY_URLS } from "./render/city/index.js";
 import { loadProgress, currentLevel, levelById } from "./data/campaign.js";
 import { loadCheckpoint } from "./data/checkpoint.js";
 
@@ -47,9 +48,9 @@ else start();
 // other armies one at a time (a file is a few milliseconds to unpack, and nothing on screen is touched by its landing). A
 // battle tapped before its own are in waits for them (ui/Muster.jsx), so nothing here needs to have worked.
 (async () => {
-  const army = (levelById(loadCheckpoint()?.levelId) || currentLevel(loadProgress())).chapter.faction;
-  const all = await Promise.all([...packsFor(army).map(loadPack), loadHalls(hallsFor(army))]);
+  const next = levelById(loadCheckpoint()?.levelId) || currentLevel(loadProgress()), army = next.chapter.faction;
+  const all = await Promise.all([...packsFor(army).map(loadPack), loadHalls(hallsFor(army)), askCity(next.realm)]);
   await loadHalls();
   for (const p of ALL_PACKS) all.push(await loadPack(p));
-  if (!all.includes(false) && hallsHere()) tidyPacks(HALL_URLS);
+  if (!all.includes(false) && hallsHere()) tidyPacks([...HALL_URLS, ...CITY_URLS]);
 })().catch(() => { /* asked again at the next battle */ });

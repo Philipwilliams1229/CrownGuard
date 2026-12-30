@@ -120,3 +120,7 @@ exactly as before. `bake.js` passes a sheet's flip and rim through. The sheet al
 
 Ysolde's spend: ~120 generations in all (design rounds, 8-direction turn, 7 clips with retries, three walk tries +
 the narrowed walk, normal maps 0.1 each).
+
+## Map ground, water and scenery (2026-12-27)
+
+PixelLab cannot follow a board's layout, so it paints one sample ground and our script lays it: `art/maps/README.md` (method, prompts, costs, lessons).

@@ -65,9 +65,8 @@ export const arrowFrom = (t, [dx, dy]) => {
 // forward or back every other man, 8 below his slot; he faces west).
 export const wallArrowFrom = (bowX, slotY, big) => {
   if (newUnits()) { const [fx, fy] = wallFeet(bowX, slotY), [mx, my] = WALL_SHOT[big ? "cross" : "bow"].level; return [fx - mx / 2, fy + my / 2]; }
-  const [gx, gy] = bowHand(big);
-  const fx = bowX + 2 + (Math.round(slotY / 24) % 2 ? 4 : -1);
-  return [fx - gx, slotY + 8 + gy];
+  const [gx, gy] = bowHand(big), [fx, fy] = wallFeet(bowX, slotY);
+  return [fx - gx, fy + gy];
 };
 
 // The Wizard Spire's orb (and the Stormcaller's lightning) at the head of
@@ -285,7 +284,8 @@ export const bowFeet = (t, [dx, dy]) => { const N = newBowman(t, [dx, dy]); if (
 export const courtWizardTip = ([x, y], dir = -1, who = "court") => { if (newUnits()) { const S = STAFF[who], m = S.attack[S.hit]; return [x + dir * m[0] / 2, y + m[1] / 2]; } const [tx, ty] = mageTip(2, "strike"); return [x + dir * tx, y + ty]; };
 // which AIM table a wall archer uses
 export const wallKey = (big) => (newUnits() ? (big ? "wallcross" : "wallbow") : big ? "long" : "bow");
-export const wallFeet = (bowX, slotY) => [bowX + 2 + (Math.round(slotY / 24) % 2 ? 4 : -1), slotY + 8];
+// (`slotY` is a slot down the old wall, or a city wall's own standing place, [x, y]: data/castle.js bowmenSpots)
+export const wallFeet = (bowX, slotY) => Array.isArray(slotY) ? slotY : [bowX + 2 + (Math.round(slotY / 24) % 2 ? 4 : -1), slotY + 8];
 // Ysolde's apprentices (data/heroes/ysolde.js retinue): the orb leaves the open palm as he thrusts it
 // at the foe (the Spire's level-1 mage, folk-casters.js mageTip(1, "strike"), from his feet)
 export const bandOrbFrom = (u) => { const [tx, ty] = mageTip(1, "strike"); return [u.x + (u.face < 0 ? -1 : 1) * tx, u.y + 9 + ty]; };

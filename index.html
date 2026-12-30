@@ -28,6 +28,11 @@
       html, body { margin: 0; height: 100%; overflow: hidden; background: #20242c; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; touch-action: pan-x pan-y; }   /* (manipulation still let two fingers zoom the page in Safari, which ignores user-scalable=no) */
       body { -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; -webkit-touch-callout: none; }
       button { touch-action: manipulation; }
+      /* the room a status bar takes at the top: read this, never env(safe-area-inset-top). A phone on its side has no
+         status bar, but iOS can claim the upright one's 62 px there for a while (owner, 2026-12-30: the whole battle
+         menu stood that far down) */
+      :root { --safe-top: env(safe-area-inset-top, 0px); }
+      @media (orientation: landscape) and (max-height: 500px) { :root { --safe-top: 0px; } }
       /* the game's root is pinned to all four edges of the screen. On an iPad
          home-screen install 100vh / 100dvh / height:100% can come out a few
          px short of the real screen, leaving a gray strip along the bottom;
@@ -42,12 +47,14 @@
          installed app: in a Safari tab 100lvh is taller than the view and
          the page would scroll. Only on a tablet-sized screen, too: on an
          iPhone it pushed the whole battle HUD down a status bar's height
-         (it reads a top safe area even on its side), and the phone never
-         had the strip. */
+         (it reads a top safe area even on its side). */
       @media (display-mode: fullscreen) and (min-width: 600px) and (min-height: 600px),
              (display-mode: standalone) and (min-width: 600px) and (min-height: 600px) {
         html, body { height: auto; min-height: 100lvh; overflow: visible; }
       }
+      /* ...but on some launches the iPhone's home-screen app has the strip too (2026-12-30). There the same rule is
+         put on by src/ui/fullGlass.js, only while the page measures short of the glass */
+      html.cg-tall, html.cg-tall body { height: auto; min-height: 100lvh; overflow: visible; }
     </style>
   </head>
   <body>
