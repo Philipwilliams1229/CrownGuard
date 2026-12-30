@@ -29,10 +29,12 @@ def comps(m, eight=True):
                     if 0 <= u < m.shape[0] and 0 <= v < m.shape[1] and m[u, v] and not seen[u, v]: seen[u, v] = 1; q.append((u, v))
         C.append(c)
     return sorted(C, key=len, reverse=True)
-def frame(path, cut=None, keep=60):
+def frame(path, cut=None, keep=60, post=None):
     a = np.asarray(Image.open(path).convert("RGBA"))
     if cut: a = cut(a.copy())
-    a = snap(a); C = comps(a[..., 3] > 0); n = 0
+    a = snap(a)
+    if post: a = post(a)
+    C = comps(a[..., 3] > 0); n = 0
     for c in C[1:]:
         if len(c) >= keep: continue
         for p in c: a[p] = 0; n += 1
@@ -43,6 +45,6 @@ if __name__ == "__main__":
     for name, (roll, idx, ms, extra) in CLIPS.items():
         d = OUT + name; shutil.rmtree(d, ignore_errors=True); os.makedirs(d); info = []
         for k, i in enumerate(idx):
-            a, n = frame(f"{RAW}{roll}/{i:02d}.png", extra.get("cut", {}).get(i), extra.get("keep", 60)); info.append(n); Image.fromarray(a).save(f"{d}/frame_{k:03d}.png")
-        meta[name] = {"roll": roll, "from": list(idx), "ms": ms, **{k: v for k, v in extra.items() if k not in ("cut", "keep")}}; print(name, len(idx), "specks", info)
+            a, n = frame(f"{RAW}{roll}/{i:02d}.png", extra.get("cut", {}).get(i), extra.get("keep", 60), extra.get("post", {}).get(i)); info.append(n); Image.fromarray(a).save(f"{d}/frame_{k:03d}.png")
+        meta[name] = {"roll": roll, "from": list(idx), "ms": ms, **{k: v for k, v in extra.items() if k not in ("cut", "keep", "post")}}; print(name, len(idx), "specks", info)
     json.dump(meta, open(H + "/clips.json", "w"), indent=1)

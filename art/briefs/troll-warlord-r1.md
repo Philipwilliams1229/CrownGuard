@@ -58,4 +58,6 @@ Artifact "Crownguard: the Troll Warlord, moving", slug 54411a3a-3e80-4a09-93c6-4
 - PixelLab paints dust, streaks, ground cracks and a dug hole into a big blow whatever the prompt says. Wipe them with parts of a clean frame of the SAME roll (`patch`, `put`), never by painting.
 - **To put him in the game** (not done, waits for the owner): the slam, throw and war-cry have no clips on the board today (he plays the attack), so each needs a picture-only stamp in
   `src/engine/lieutenants.js` and an entry under `casts`; the rock in the throw leaves his hand at the clip's `hit` frame, where the game's own boulder should start; the attack reaches ~75 art px
-  ahead of him, so he will want a `ROOM` entry (render/enemies.js). Weak: attacks side-on only; the rock is as round and smooth as his own iron ball.
+  ahead of him, so he will want a `ROOM` entry (render/enemies.js). Weak: attacks side-on only.
+- **The rock** (the owner on the throw: "Animation is great just make it look more rocky"): PixelLab drew 25 craggy boulders (`rock/candidates.png`, job 94b2af8d, 10 generations, `create_image_pro` 48 x 48 with
+  its own stone palette), number 22 is `rock/rock.png`, and `clips.py` `rock()` sets it behind his fingers in place of the smooth ball in all seven frames. The game's boulder in flight should be this same drawing.
