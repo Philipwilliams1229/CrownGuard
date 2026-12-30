@@ -127,7 +127,7 @@ export const ENEMIES = {
   // ---- the chiefs' seconds in command (art/briefs/mini-bosses.md; 2026-12-12, placeholders) ----
   // `lieutenant`: leads the last wave of his chapter's level 8; `slam` / `hurl` are engine/lieutenants.js
   trollwarlord: {
-    faction: "greenwood", hp: 2500, speed: 38, bounty: 80, armor: 0.25, regen: 8, size: 25,
+    faction: "greenwood", hp: 2500, speed: 35, bounty: 80, armor: 0.25, regen: 8, size: 25,
     name: "THE TROLL WARLORD", boss: true, lieutenant: true, atk: 100, atkRate: 1250, castleDmg: 5, immSlow: true,
     slam: { every: 7000, r: 56, dmg: 30, down: 2200 },
     hurl: { every: 12000, first: 6000, range: 160, shock: 3500, fx: "boulder" },
