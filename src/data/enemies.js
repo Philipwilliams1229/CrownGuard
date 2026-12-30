@@ -103,10 +103,11 @@ export const ENEMIES = {
     faction: "greenwood", hp: 330, speed: 64, bounty: 32, armor: 0.2, size: 20,
     name: "Hobgoblin Warchief", atk: 30, atkRate: 900, castleDmg: 3,
     bannerRange: 130, bannerSpeed: 0.22, bannerArmor: 0.12,
-    // he never marches alone (waves.js partyOf) and keeps the pace of his party;
+    // he never marches alone (waves.js partyOf);
     // every 20 s his horn calls 25 more goblins out of the wood at the start of
     // the road (owner, 2026-10-03). Silence or kill him to stop the horn.
-    packRange: 110,
+    // (he slows for a slow company but never hurries for a fast one: his goblins run on past him; owner, 2026-12-30)
+    packRange: 110, paceMax: 1,
     summonEvery: 20000, summonFirst: 12000, summonType: "goblin", summonCount: 25, summonAtStart: true,
     // he always stops for it (owner, 2026-12-24: "always be stopped when he does it cause he plants the banner first"):
     // ms before the call and after it, his horn clip's own window (pixrigs.js casts)
@@ -127,7 +128,7 @@ export const ENEMIES = {
   // ---- the chiefs' seconds in command (art/briefs/mini-bosses.md; 2026-12-12, placeholders) ----
   // `lieutenant`: leads the last wave of his chapter's level 8; `slam` / `hurl` are engine/lieutenants.js
   trollwarlord: {
-    faction: "greenwood", hp: 2500, speed: 38, bounty: 80, armor: 0.25, regen: 8, size: 25,
+    faction: "greenwood", hp: 2500, speed: 35, bounty: 80, armor: 0.25, regen: 8, size: 25,
     name: "THE TROLL WARLORD", boss: true, lieutenant: true, atk: 100, atkRate: 1250, castleDmg: 5, immSlow: true,
     slam: { every: 7000, r: 56, dmg: 30, down: 2200 },
     hurl: { every: 12000, first: 6000, range: 160, shock: 3500, fx: "boulder" },
@@ -404,10 +405,10 @@ export const ENEMIES = {
   // (render/rimefx.js aliases, each only until rigs-rime.js /
   // rigs-rimebeasts.js draws the real one). The clans' own flags:
   //   frostProof  cold-hardy (owner, 2026-10-03: "make freeze towers that slow
-  //             enemies ineffective in zone 4"): the Frost Altar's chill (its
-  //             aura slow, every form), its frost nova's freeze (and the
-  //             Permafrost brittleness that rides on it) and Absolute Zero's
-  //             cold damage do nothing. The nova's own blast still lands, and
+  //             enemies ineffective in zone 4"): the Warden Mage's slow
+  //             and Absolute Zero's cold damage do nothing; her freeze (and the
+  //             Permafrost brittleness that rides on it) lasts a third as long
+  //             (owner, 2026-12-30; none until then). Its blast still lands, and
   //             every non-frost slow (spikes, traps, caltrops, harpoons, the
   //             Earthshaker's cracked road, the Moon Prism's beam) still bites.
   //             Every Rime foe has it; no other foe does (update.js support loop)

@@ -1,0 +1,57 @@
+{
+ "R1_squire": {
+  "job": "cafc7324-1cd8-4545-a394-95611a13d769",
+  "cost": 10,
+  "n": 16
+ },
+ "R2_squire": {
+  "job": "d51e2aeb-c222-4280-8d70-92c98fa08904",
+  "cost": 10,
+  "n": 16
+ },
+ "R1_archer": {
+  "job": "9b54d5c6-4bc5-4c1f-b79a-ba8df357964b",
+  "cost": 10,
+  "n": 16
+ },
+ "R2_archer": {
+  "job": "44551808-0e6a-4c04-826e-df461de40c02",
+  "cost": 10,
+  "n": 16
+ },
+ "R1_templar": {
+  "job": "323fdaa1-7463-4e9f-8341-d133be0b0837",
+  "cost": 10,
+  "n": 16
+ },
+ "R2_templar": {
+  "job": "5d52d959-7330-455a-88da-b1cef4d6eae9",
+  "cost": 10,
+  "n": 16
+ },
+ "R1_apprentice": {
+  "job": "e94f8c41-fc2a-4191-acc4-188a9ca6d22a",
+  "cost": 10,
+  "n": 16
+ },
+ "R2_apprentice": {
+  "job": "02dda320-d0bd-452d-b037-ff55a0ced18f",
+  "cost": 10,
+  "n": 16
+ },
+ "R1_mason": {
+  "job": "d3f80d19-f8eb-4557-bf46-4df06f128073",
+  "cost": 10,
+  "n": 16
+ },
+ "R1_hod": {
+  "job": "935ca1e2-8933-4891-8e1b-febecb8f7e52",
+  "cost": 10,
+  "n": 16
+ },
+ "R1_setter": {
+  "job": "e10cc5f4-d9e3-4797-8865-86af21635496",
+  "cost": 10,
+  "n": 16
+ }
+}

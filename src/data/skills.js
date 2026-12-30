@@ -99,13 +99,13 @@ export const SKILLS = {
   },
   support: {
     name: "Warden Mage",
-    blurb: "Slows, chills and mending. Force multipliers for the whole line.",
+    blurb: "Ice, cold and mending. Force multipliers for the whole line.",
     nodes: [
-      { id: "u1", tier: 1, name: "Biting Cold", per: { slow: P }, desc: "+5% slowing power a rank." },
+      { id: "u1", tier: 1, name: "Biting Cold", per: { slow: P }, desc: "Her freeze holds 5% longer a rank; any slow bites 5% harder." },
       { id: "u2", tier: 1, name: "Broad Ward", per: { range: P }, desc: "+5% aura radius a rank." },
-      { id: "u3", tier: 2, name: "Deep Frost", needs: ["u1"], per: { slow: P, dmg: P }, desc: "A further +5% slow a rank, and +5% damage where it deals any." },
+      { id: "u3", tier: 2, name: "Deep Frost", needs: ["u1"], per: { slow: P, dmg: P }, desc: "A further +5% freeze and slow a rank, and +5% frost damage." },
       { id: "u4", tier: 2, name: "Kind Hands", needs: ["u2"], per: { heal: P }, desc: "+5% mending on your knights a rank." },
-      { id: "u5", tier: 3, name: "Winter's Warden", needs: ["u3", "u4"], per: { slow: P, heal: P }, desc: "+5% slow AND +5% mending a rank." },
+      { id: "u5", tier: 3, name: "Winter's Warden", needs: ["u3", "u4"], per: { slow: P, heal: P }, desc: "+5% freeze and slow AND +5% mending a rank." },
     ],
   },
   goldworks: {
@@ -233,7 +233,7 @@ export function foldMods(kind, owned) {
 // "+15% damage · 15% faster" — what a node is actually giving right now.
 export function modSummary(node, rank) {
   if (!rank) return "";
-  const label = { dmg: "damage", range: "range", hp: "health", splash: "blast", slow: "slow", heal: "mending", rate: "faster", fragReach: "shard reach", tempo: "tempo given", reach: "reach given", might: "damage given" };
+  const label = { dmg: "damage", range: "range", hp: "health", splash: "blast", slow: "freeze and slow", heal: "mending", rate: "faster", fragReach: "shard reach", tempo: "tempo given", reach: "reach given", might: "damage given" };
   return Object.entries(node.per)
     .map(([k, v]) => `${k === "rate" ? "" : "+"}${Math.round(v * rank * 100)}% ${label[k] || k}`)
     .join(" · ");

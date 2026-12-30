@@ -779,7 +779,12 @@ style updated, one fresh take each"): 13 halls (level 3) and 17 crew, Today | A 
 
 **The castle's own people, round 1** (2026-12-29, owner: "Gate guards, militia, archers and mages on the castle"; then "Gate guards should follow cpt hales design or inspired by. Not exactly the
 same. He is their captain after all", "Militia soldiers following more aldrics style"): ten people, two or three options each, concepts only. `art/castle-people/README.md` (table, recipe, weak spots), private Artifact
-"Crownguard Castle People (PixelLab)" (slug b70ed825-ad20-4a06-80ca-5edee2769aba). All ten PICKED and animated the same day (`picks/`, `frames/`; the same page now plays every move), the court wizard is head A, the white hair. **IN THE GAME** (2026-12-30, owner: "ready for the game"; on the "New towers" switch, on the title screen too): `scripts/build-castle-people.sh` -> `src/render/pix/newunits/cp_*.js`, `castle.js` (road), `castlewall.js` (wall), `castlemarks.js` (where shots start; the wall's shooters have three drawn aims). Labs `castle-people-lab.html`, `levy-lab.html`. Not seen on a phone; the masons are still the old figure. Rule from it: a hero's men wear his family look, plainer, and stand shorter than he does.
+"Crownguard Castle People (PixelLab)" (slug b70ed825-ad20-4a06-80ca-5edee2769aba). All ten PICKED and animated the same day (`picks/`, `frames/`; the same page now plays every move), the court wizard is head A, the white hair. **IN THE GAME** (2026-12-30, owner: "ready for the game"; on the "New towers" switch, on the title screen too): `scripts/build-castle-people.sh` -> `src/render/pix/newunits/cp_*.js`, `castle.js` (road), `castlewall.js` (wall), `castlemarks.js` (where shots start; the wall's shooters have three drawn aims). Labs `castle-people-lab.html`, `levy-lab.html`. Not seen on a phone.
+
+**The little helpers** (2026-12-30, owner; IN THE GAME, not seen on a phone): `art/helpers/README.md`, private Artifact "Crownguard Helpers (PixelLab)" (slug e4945707-73cf-4d3f-87e9-ba96fe7c1df0). Hale's followers are his gate guards
+(`retWatchman`); Aldric's squire, Wren's ranger, Osric's templar and Ysolde's apprentice (a young man; his orb is pale blue, his bolts stay PURPLE, owner's word) are PixelLab's on the "New heroes" switch (`retSquire|retArcher|retTemplar|retApprentice`, pixrigs.js), and
+the building crew and the castle's masons on "New towers" (`newunits/buildcrew.js`: which drawing answers each of builders.js's old pose names; builders.js keeps every timing). `art/helpers/tools/game.py`, then `scripts/build-helpers.sh` -> `newunits/hp_<who>.js` (GENERATED). The old
+sculpts are the fallback; the drawings of 2026-12-14 left the game (`concept/hero-rig-<squire|archer|templar|apprentice>.js` stay). `helpers-lab.html`; `raise-lab.html?board=1&bps=`. Rule: a hero's men wear his family look, plainer, and stand shorter than he does.
 
 ## The maps' art from PixelLab: the Greenwood, round 1 (2026-12-27, owner: "start generating the elements ... for the actual game maps")
 
@@ -851,6 +856,12 @@ contract: `art/briefs/newhalls-build.md`.
   seen on a phone. Asked of the owner: the Lancer's longer lance, Champion and Errants planting their weapons at rest, whether
   the Paladin helm's gold brow and nose piece reads as a cross.
 
+**A new operator for the Bladewheel** (2026-12-30, owner: "it uses the same engineer as the catapult, I want a different engineer for it, and I want him to be more on the front of it"): five PixelLab people each with
+a machine were shown (`art/halls/bladewheel-operator/README.md`, private Artifact "Crownguard Bladewheel Operators", slug 1853dfa8-dbf5-46df-81d7-1f6e02b0b2c7); picked B, the **Pedaller** ("This is the one he's great lol", "Centered").
+ON MAIN since 2026-12-30 (owner, asked: "Yep fantastic"): he sits centred before the hall on every form, drawn over its front (halls/spiker.js `newBladewheel`; clips `man.wind` / `man.idle` from `art/halls/game/spiker/prep.py`);
+look only. Weak: his rust hood sinks into the fire towers' red brick, most on the Wildheart Pyre. `sun-halls.html` never loads the new sheets (it shows the old hall). Not seen on a phone.
+RULE from it (owner: "Remember we're like in a medieval setting"): crews wear medieval clothes: no goggles, spectacles, waistcoats or brass gearboxes; say so in every prompt.
+
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 
 All five heroes were signed off in their own sessions (Aldric, Wren, Osric, Hale, Ysolde; finals `concept/hero-rig-<hero>.js`
@@ -872,7 +883,7 @@ published with publish_files, all files but the webmanifests, vp.html, privacy.h
   them (gw1 sim identical).
 - **Facing left stays a mirror for now** (owner, same day, after true left-facing drawings were started: "lets drop it ... ive never
   noticed it lol"; `art/briefs/hero-left.md`): weapons swap hands when a figure turns, as every figure always has. "maybe well do the five later": the drawings for Aldric, Wren and Osric are in git history (7f63f45). Don't redo unasked.
-- **The heroes' followers are in too** (2026-12-14, owner: signed off, "Yes, wire them in"): Aldric's squire, Wren's
+- **The heroes' followers are in too** (their drawings were replaced by PixelLab's on 2026-12-30: "The little helpers"; the keys and the engine's side below still hold) (2026-12-14, owner: signed off, "Yes, wire them in"): Aldric's squire, Wren's
   archer, Osric's templar, Hale's watchman, Ysolde's apprentice (finals `concept/hero-rig-<name>.js`, records
   `art/briefs/roster-plan.md`). The same road: `build-hero-sheets.mjs` (FOLLOWERS) writes `newheroes/<name>.js`; the
   retinue draws its OWN keys `retSquire|retArcher|retTemplar|retWatchman|retApprentice` (pixrigs.js `RETINUE_KEY`,
@@ -1489,7 +1500,7 @@ uses; existing levels sim byte-identical). Read the headers of
   the foes they held (`releaseHeld`, rime.js); a stunned, silenced or
   burning seer can't cast; freezers are prey for the Covert. During a
   blizzard ground-only halls may hit the low fliers (`groundHitsLow`).
-- **Cold-hardy** (owner): every Rime foe is `frostProof` — the Frost Altar's
+- **Cold-hardy** (owner; since 2026-12-30 the Warden's freeze holds them a third as long, see "The Warden Mage freezes"): every Rime foe is `frostProof` — the Frost Altar's
   slows (every form), the frost nova's freeze and Permafrost's brittleness,
   Absolute Zero's cold DoT do nothing to them; the nova's blast damage still
   lands; non-frost slows (spikes, caltrops, Earthshaker, Harpooners, the
@@ -2058,12 +2069,14 @@ one number for the whole game, so Free Play's orcs are tougher too, their counts
 first tries won 106 -> 103 of 120 (within the dice); Millrace (Greenwood 4) 8 -> 6 of 8, Wolfrun Ford (Greenwood 9) 7 -> 5. `tune.mjs` can scale orc counts back up (GROW): don't `--write` over this. `scripts/player/saves/` and `table.json` not re-made. Pending the owner's play.
 **Trolls hit half again as hard** (owner, 2026-12-30: "up troll damage vs knights by 50%"): `atk` 38 -> 57 (enemies.js), pace of blows, health and castle damage untouched. A foe has ONE blow, so militia, heroes
 and barricades feel it too, and Free Play's trolls. Blows to fell a knight: level 1 3 -> 2, level 2 4 -> 3, level 3 6 -> 4, a Paladin 8 -> 5 (before his mending). The Troll Warlord (the Barrowfields, Greenwood 8) went 55 -> 100 the same day ("Make him 100"): two blows fell a level 1-2 knight, and a level-3 one (200 health) unless he has mended a sliver between them; three a Paladin before his mending; his slam and hurl untouched. Not simmed.
-**Trolls no longer mend themselves** (owner, same day: "remove the trolls passive health regen"): the troll's `regen` 5 a second is gone (enemies.js, so Free Play's too); a Goblin Shaman still heals him. The Troll Warlord keeps his own `regen` 8: put to the owner. Not simmed.
+**Trolls no longer mend themselves** (owner, same day: "remove the trolls passive health regen"): the troll's `regen` 5 a second is gone (enemies.js, so Free Play's too); a Goblin Shaman still heals him. The Troll Warlord keeps his own `regen` 8 (owner's call). Not simmed.
 **No Ironclad before Wolfrun Ford (Greenwood 9); Ironclads and trolls walk slower** (owner, same day: "ironclad should only show up at level 9 and beyond, and slow their movement speed by about 25 percent ... Trolls should also move maybe 10-15 percent slower"):
-Ironclad `speed` 47 -> 35, troll 40 -> 35 (enemies.js, so Free Play's too; strides untouched; the Troll Warlord keeps 38). In `waves-greenwood.js` the ~800 Ironclads of Millrace (4) to the Barrowfields (8) became orcs, about three for four, with a few boar riders,
+Ironclad `speed` 47 -> 35, troll 40 -> 35 (enemies.js, so Free Play's too; strides untouched; the Troll Warlord 38 -> 35 too, his trolls' pace: "Slow him down but keep the healing"). In `waves-greenwood.js` the ~800 Ironclads of Millrace (4) to the Barrowfields (8) became orcs, about three for four, with a few boar riders,
 goblins, wolves and trolls; Millrace is now the orc companies' level and Wolfrun's wave 4 is the first Ironclads, alone. A level's `window.swap` ({ armored: "orc" } = `NO_PLATE`, campaign.js, on levels 1-8) keeps them out of the Endless March after a win too (waves.js). Free Play
 still sends them early. `troll > armored` now arrives as one block; orcs overtake Ironclads again. Bramblewick's (7) wave 19, which the owner could not beat (11 trolls, 5 shamans, 44 Ironclads), sends 36 orcs for the Ironclads. 6 ordinary players, up to 2 tries: first tries won 84 -> 85 of 90;
 Bramblewick 6 of 6 both ways (stars 3.3 -> 4.0), so these players never met the wall the owner did: his word counts, not theirs. `resume-test.mjs` passed only by luck of its dice (its test wave ran out before its clock); its `stay` keeps the wave going now.
+**The Warchief walks at his own pace** (owner, same day: "Hobgoblin warchief walks too fast"): his `packRange` took his goblins' pace AND his own banner's on top, so he covered ground faster than they did (~85 to their 72, measured). `paceMax` 1 (enemies.js, read in update.js; every
+other `packRange` foe keeps 1.6) lets him slow for a slow company but never hurry for a fast one: ~61, still inside his party on the road, his later goblins running past him; `speed` 64 and stride untouched, Free Play too. Next lever if still too fast: `speed`. Not simmed.
 **Orcs are tougher and slower still** (owner, same day: "Give orcs 175 points health. Make them walk 25% slower. No need to change the animation"): `hp` 148 -> 175, `speed` 62 -> 46.5 (enemies.js, so Free Play's too); stride (`per`) untouched.
 They now walk at the Ironclads' pace (47): in the ~38 "armored > orc" waves they no longer run through the plate but join the back half of its column and arrive with it (marchOut works it out; no wave line changed; lint.mjs lets an equal pace pass).
 Wolves, goblins and bats behind orcs leave later, to still catch them half way. Not simmed. Pending the owner's play.
@@ -3368,7 +3381,7 @@ know with these changes").
   and raisers are placed, before `escortOf`) gives every wave that holds one a
   goblin party of `PARTY_BASE` 7 + `PARTY_PER` 0.3 x war-wave goblins a chief
   (the wave's own goblin group if it is big enough, else grown or appended),
-  and marks him `amid` it; `packRange` 110 keeps his pace with it. His horn is
+  and marks him `amid` it; `packRange` 110 slows him to a slow company's pace (`paceMax` 1 since 2026-12-30: he never hurries for a fast one). His horn is
   the summon engine with `summonAtStart` (enemies.js): every 20 s (first at
   12 s) 25 goblins are queued into `g.spawnQueue`, 110 ms apart, so they stream
   out of the wood at the head of the road at half bounty; a toll ring and the
@@ -3484,6 +3497,25 @@ Blastworks 118/152, Minefield 191/249, Aerostat 110/239 (half its charges
 are balloons for fliers).
 Checked headless (`scripts`-style test: 30 sturdy goblins through each form)
 and `marathon.mjs --to 40` (no errors). The sims never build a Trapsmith.
+
+## The Warden Mage freezes (2026-12-30, owner request)
+
+"Her slow effect is underwhelming as the only thing her tower does. I think the main function should be the freeze, and the slow can be added up one of the
+trees." The owner picked every number in pop-ups. Provisional, pending their play. The rules are `src/engine/slow.js` (`canFreeze`, `freezeFoe`, `onIce`), the ring in update.js `supportAuras`.
+- **Every form's ring of ice** goes off every 6 s, as soon as there is someone in it she can freeze (owner kept that timing): 1.0 / 1.5 / 2.0 s at levels 1-3 (reach 75 / 82 / 90, no slow),
+  Rimecaller 2.2 s + a 20% slow between (reach 72 -> 90), Absolute Zero 2.2 s + 45% + cold 6 a second (was 11 in a smaller ring), Permafrost Heart 2.6 s + 20%, the Lifebinder line 2.0 s within 90 (`novaR`, a second pale ring when selected) and no slow.
+- **Soldiers hit a frozen foe x1.5** (`ICED_BLOW`; "like from knights", "all melee fighters"): knights, Paladins, militia, gate guards, melee heroes and their strikes, the Covert's blades; not arrows, stones, spells. Ysolde's Freeze Blast counts. A new hand-to-hand blow must multiply by `onIce(e, tms)`.
+- **Shatter** (Permafrost Heart): a foe killed while frozen does 15% of its health to every foe within 38, a physical blow (`shatterFoe`, effect `iceshatter` in rings.js, sound `shatter`); one that dies of it frozen shatters too. Brittle still +35% to every physical blow for 4 s.
+- **The Lifebinder's ring** also heals soldiers 10% of their health at once (`pulse`).
+- **Never for good:** thawed, a foe is safe from other Wardens 2.5 s, from the same one 1 s. **Bosses and the stun-proof** are slowed 40% for as long. **Rime foes** freeze a third as long (none before); her slow and cold still do nothing to them. A blue shield keeps it out.
+- Her skill tree's "slow" ranks lengthen the freeze too (ids kept). Path and final `desc`s are 64 characters at most: longer ones are cut on a phone.
+- Measured: `sim.mjs --endure` on five levels (Kingstones (Greenwood 11), The Goblin Warrens (Greenwood 15), Frostmere (Rimewater 11), Wightwood (Hollowfen 8), Ironford (Iron 13)), 2 seeds: within noise, none stuck. One garrison, two archers and a Warden against a steady column
+  (150 foes, how many got through, before -> after): Greenwood level 3 95 -> 82, Rimecaller 91 -> 70, Absolute Zero 53 -> 35, Permafrost 74 -> 54, Lifebinder 89 -> 63; Rime and Iron barely move (cold-hardy; shields). The headless players of `scripts/player/` never buy a Warden, so they say nothing about her. Levers: `novaFreeze`, `ICED_BLOW`.
+- **She lifts her hand only as a ring goes off** (owner, 2026-12-30; she used to every 5 s and all the while anyone stood near): halls/warden.js `handOf`, off the engine's stamp `t.castAt` (picture only).
+  A Lifebinder mending between rings keeps her hand down too.
+- **A frozen foe does nothing at all** (owner, same day: "some enemies are still attacking even when frozen"): his blows were already stopped, but a foe caught before his first blow had no attack clock, so his swing looped under the ice; and healers,
+  warders, horns, bells and necromancers really did keep casting. Now slow.js `iced(e, tms)` stops those clocks (freeze only; an ordinary stun still lets them cast), and enemies.js holds his picture on the frame the ice caught (`e._ice`). A new thing a foe does on a clock must ask `iced`.
+- `shotlab.html?kind=support&form=3,a,b&kill=500` shows a shatter. `rules-test.mjs` has a block of 13 checks. Not seen on a phone.
 
 ## Heroes stand on the road (2026-11-07, owner request)
 

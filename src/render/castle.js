@@ -21,6 +21,7 @@ import { lightingOn } from "../data/prefs.js";
 import { nightOn } from "./nightlight.js";
 import { stampTorch, torchLate } from "./torchflame.js";
 import { wallFeet } from "../engine/muzzles.js";
+import { CREW as BUILDERS, newCrew } from "./pix/newunits/buildcrew.js";   // the masons on the wall
 import { WALLMEN, newWallmen, shotClip, staffTip } from "./pix/newunits/castlewall.js";   // the wall's people as PixelLab drew them
 import { REALM } from "../data/maps.js";
 import * as TERRAIN from "../data/terrain.js";
@@ -2810,7 +2811,8 @@ const paintWorks = (ctx, g, town) => {
     ctx.fillStyle = "#d8d0c0"; ctx.fillRect(bx + 1, y - 12, 6, 1.2);
     // lay, draw the mortar along, lift, scoop from the hawk, carry, set
     // (each man on his own round)
-    drawCrewPix(ctx, MASON, fx, y, dir, "work", loopFrame(MASON, "work", time, k));
+    const M = newCrew() ? BUILDERS.mason : MASON;
+    drawCrewPix(ctx, M, fx, y, dir, "work", loopFrame(M, "work", time, k));
   }
   if (bows) {
     const big = !!bows.pierce;

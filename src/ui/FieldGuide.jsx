@@ -47,7 +47,10 @@ const NUMBERS = [
   ["sear", (v) => `${v} searing damage/s`],
   ["arc", (v) => `each bolt strikes ${v} foes`],   // (the first one counts: `arc` 6 is five leaps)
   ["chain", (v) => `ricochets to ${v} more`],
-  ["nova", (v) => `${v} nova damage`],
+  ["novaFreeze", (v, s) => `freezes all near her for ${(v / 1000).toFixed(1)}s, every ${(s.novaEvery / 1000).toFixed(0)}s; soldiers hit the frozen half again as hard`],
+  ["novaR", (v) => `her freeze reaches ${v}`],
+  ["nova", (v) => `${v} frost damage`],
+  ["pulse", (v) => `each freeze heals soldiers ${Math.round(v * 100)}%`],
   ["income", (v) => `pays ${v}g per wave held`],
   ["compound", (v) => `payout grows +${v} each wave`],
   ["bountyAura", (v) => `kills nearby pay +${Math.round(v * 100)}%`],
@@ -88,9 +91,9 @@ const TRAITS = [
   ["crit", (s) => `every ${nth(s.crit)} shot lands ×${s.critMult}`],
   ["frenzy", "attacks quicken as it fights"],
   ["lifesteal", "heals from damage dealt"],
-  ["shield", "wards knights against one blow"],
+  ["shield", "wards soldiers against one blow"],
   ["mend", "restores 1 castle HP per wave — even past full, to 100"],
-  ["brittle", "leaves foes brittle — more physical damage taken"],
+  ["brittle", "leaves the frozen brittle — more physical damage taken, for a while after they thaw"],
   ["burnSpread", "fire leaps between foes"],
   ["breath", "a flamethrower — its damage is PER SECOND to everything in the cone"],
   ["frag", "bursts into shrapnel"],
@@ -99,7 +102,7 @@ const TRAITS = [
   ["rider", "mounted — very fast"],
   ["giant", "one colossal champion"],
   ["bolt", "screaming siege bolt"],
-  ["novaFreeze", "novas flash-freeze"],
+  ["shatter", (s) => `a foe killed while frozen shatters: ${Math.round(s.shatter.share * 100)}% of its health to those beside it`],
   ["targeting", "always hunts the mightiest foe"],
   ["hoard", "pays double — or nothing if the castle bled"],
   ["shredAura", "aura strips armor"],
@@ -267,6 +270,7 @@ function EnemyDetail({ type }) {
         <Row label="Armor">{e.armor > 0 ? `${Math.round(e.armor * 100)}% physical` : "none"}</Row>
         {e.mres > 0 ? <Row label="Magic resist">{Math.round(e.mres * 100)}%</Row> : e.mres < 0 ? <Row label="Weak to magic">+{Math.round(-e.mres * 100)}%</Row> : null}
         {e.fireBane > 1 ? <Row label="Weak to fire">+{Math.round((e.fireBane - 1) * 100)}%</Row> : null}
+        {e.frostProof ? <Row label="Cold-hardy">a freeze holds a third as long; no chill slows it</Row> : null}
         {e.trapBane ? <Row label="Weak to traps">through armor, +{Math.round((e.trapBane - 1) * 100)}%</Row> : null}
         {e.guard ? <Row label="Shield">swallows {e.guard} physical blow{e.guard > 1 ? "s" : ""}; magic and fire can't pass it</Row> : null}
         {e.regen ? <Row label="Regeneration">{e.regen}/s</Row> : null}

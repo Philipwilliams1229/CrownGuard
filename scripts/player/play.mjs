@@ -130,7 +130,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
   }
   // he has met this army before: some answer to its gryphons stands before the flight is on the road, not after his ground is full
   for (let w = 0; w < TOTAL; w++) { let m = null; for (let v = w; v < Math.min(TOTAL, w + 8); v++) if (needs[v].wing && (!m || needs[v].wing.hp > m.hp)) m = needs[v].wing; if (m && w > 1 && (needs[w].wing?.hp || 0) < m.hp * 0.7) needs[w].wing = { ...m, hp: m.hp * 0.7 }; }
-  const shipped = Math.min(1, 4 * sea / all0), frosty = lv.chapter.faction === "rime" ? 0.3 : 1;
+  const shipped = Math.min(1, 4 * sea / all0), frosty = lv.chapter.faction === "rime" ? 0.5 : 1;
   const zoneOf = (i) => 1 + (beach && i * STEP > beach - 20 ? shipped : 0) + G.zoneW * Math.exp(-(((i * STEP - zoneAt) / 90) ** 2));
   const worthCache = new Map();
   // the road (zone-weighted, units) a hall of `kind` at a spot watches in form f

@@ -904,6 +904,70 @@ const glazeS = (R) => memo(`glz|${R}|${PX}`, () => {
   return { cv: G.done(), ax: cx, ay: cy };
 });
 
+// ---- Permafrost Heart: a frozen foe goes to pieces (2026-12-30) ----------------------------------------------------
+// The shell of ice he stood in splits into plates, a spray of slivers flies out in low arcs to the reach of the blow
+// (update.js shatterFoe strikes each neighbour as they arrive, SHATTER_FLY), and a film of rime runs out over the ground
+// and breaks up. Two sheets a frame, baked once for every burst: ground (under the figures) and air. `r` in units.
+const SH_N = 13, SH_SQ = 0.55, SH_LINE = "#2c527e";
+const shFrame = (r, tall, k) => memo(`ish|${r}|${tall}|${k}`, () => {
+  const R = r * PX, W = 2 * R + 24, H = Math.ceil(R * SH_SQ * 2 + tall * 1.3 + 50), cx = W >> 1, cy = H - Math.ceil(R * SH_SQ) - 10, t = (k + 0.5) / SH_N;
+  const g = grid(W, H), a = grid(W, H), out = 1 - (1 - Math.min(1, t / 0.34)) ** 2, fade = clamp01((t - 0.5) / 0.5);
+  // the rime on the ground
+  const rr = R * (0.3 + 0.7 * out);
+  for (let y = Math.floor(-rr * SH_SQ) - 1; y <= rr * SH_SQ + 1; y++) for (let x = Math.floor(-rr); x <= rr; x++) {
+    const d = Math.hypot(x + 0.5, (y + 0.5) / SH_SQ) / rr, w = d + (vnoise(x + 200, y + 200, 7, 3) - 0.5) * 0.34;
+    if (w > 1) continue;
+    const den = (w > 0.84 ? 0.85 : 0.16 + 0.3 * w) * (1 - fade);
+    if (bay(x & 1023, y & 1023) < den) g.set(cx + x, cy + y, w > 0.84 ? ICE[1] : w > 0.6 ? ICE[2] : ICE[3], w > 0.84 ? 230 : 190);
+  }
+  // a piece of ice: a long thin diamond at an angle, lit on its upper-left half, one dark line under it
+  const piece = (G, x, y, len, wid, an, al) => {
+    const c = Math.cos(an), s = Math.sin(an), B = Math.ceil(len) + 1;
+    for (let j = -B; j <= B; j++) for (let i = -B; i <= B; i++) {
+      const u = (i * c + j * s) / len, v = (-i * s + j * c) / wid, m = Math.abs(u) + Math.abs(v);
+      if (m > 1.05) continue;
+      const lit = -(i * 0.6 + j * 0.8);
+      G.set(x + i, y + j, m > 0.62 && lit < 0 ? SH_LINE : lit > len * 0.22 ? ICE[0] : lit > -0.4 ? ICE[1] : ICE[3], al);
+    }
+  };
+  const items = [];
+  for (let n = 0; n < 34; n++) {
+    const an = (n / 34) * TAU + hash(n, 4) * 0.35, rho = R * (n % 3 ? 0.62 + 0.38 * hash(n, 5) : 0.3 + 0.25 * hash(n, 6)), big = n % 3 === 0;
+    const u = Math.min(1, t / (big ? 0.44 : 0.36)), e = 1 - (1 - u) ** 1.7, z0 = tall * (0.15 + 0.75 * hash(n, 7));
+    const s0 = Math.min(rho, tall * (0.2 + 0.18 * hash(n, 11))), gx = Math.cos(an) * (s0 + (rho - s0) * e), gy = Math.sin(an) * (s0 + (rho - s0) * e) * SH_SQ, z = z0 * (1 - u) + (big ? 16 : 12) * 4 * u * (1 - u) * (0.5 + 0.5 * hash(n, 8));
+    if (u >= 1 && bay(n * 5, n * 3) < fade * 1.05) continue;
+    const spin = u < 1 ? an + u * (3 + 4 * hash(n, 9)) : (hash(n, 10) - 0.5) * 0.9;     // (they tumble, then lie nearly flat)
+    items.push([gy, u >= 1, cx + Math.round(gx), cy + Math.round(gy - z), (big ? 9 : 5) * (u < 1 ? 1 : 0.75), (big ? 4.2 : 2.3) * (u < 1 ? 1 : 0.7), spin]);
+  }
+  items.sort((p, q) => p[0] - q[0]);
+  for (const [, down, x, y, l, w, an] of items) piece(down ? g : a, x, y, l, w, an, 255);
+  // the shell giving way: big plates thrown off the body in the first moments, over a white flash
+  if (t < 0.3) {
+    const q = t / 0.3;
+    if (q < 0.45) for (let y = -tall; y <= 2; y++) for (let x = -Math.round(tall * 0.42); x <= tall * 0.42; x++) {
+      const m = Math.hypot(x / (tall * 0.42), (y + tall / 2) / (tall * 0.55));
+      if (m < 1 && bay(x & 1023, y & 1023) < (1 - q * 1.6) * (1.25 - m)) a.set(cx + x, cy + y, m < 0.6 ? ICE[0] : ICE[1], 235);
+    }
+    for (let n = 0; n < 9; n++) {
+      const an = (n / 9) * TAU + hash(n, 30) * 0.7, k1 = 0.55 + 0.75 * hash(n, 31), d = tall * (0.1 + 0.22 * hash(n, 32) + 0.55 * q * (0.6 + 0.6 * hash(n, 33)));
+      piece(a, cx + Math.round(Math.cos(an) * d), cy + Math.round(-tall * 0.5 + Math.sin(an) * d * 0.9), tall * (0.24 - 0.08 * q) * k1, tall * (0.14 - 0.04 * q) * k1, hash(n, 34) * TAU + q * (hash(n, 35) - 0.5) * 4, 255);
+    }
+  }
+  // a few glints hanging where he stood
+  for (let n = 0; n < 9; n++) if (t > 0.12 && t < 0.85 && (n + k) % 3) {
+    const x = cx + Math.round((hash(n, 20) - 0.5) * tall * 1.1), y = cy - Math.round(hash(n, 21) * tall * (0.6 + t * 0.7));
+    a.set(x, y, ICE[0]); if ((n + k) % 4 === 1) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) a.set(x + i, y + j, ICE[1], 200);
+  }
+  const cut = (G) => { const c = cutCanvas(G.done(), boundsOf(G)); return { cv: c.cv, ax: cx - c.x, ay: cy - c.y }; };
+  return { g: cut(g), a: cut(a) };
+});
+const boundsOf = (G) => {
+  let x0 = G.W, y0 = G.H, x1 = 0, y1 = 0;
+  for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) if (G.has(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return x0 > x1 ? [0, 0, 0, 0] : [x0, y0, x1, y1];
+};
+// how tall the ice stood, in three steps, so every kind of foe shares the same bakes
+const shTall = (size) => (size < 16 ? 38 : size < 18 ? 54 : 78);
 
 // ---- the Plague Ghast's burst (Round 7 A, first half; owner: no pool, nothing left on the road) -----
 // Baked per frame in art px (1 unit = PX art px): a ground sheet (glow, landing dots, splats) and an air
@@ -1518,6 +1582,12 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
         }
       }
       ctx.restore();
+      return true;
+    }
+    case "iceshatter": {
+      const life = fx.life || 640, s = shFrame(Math.round(fx.r || 38), shTall(fx.size || 15), Math.max(0, Math.min(SH_N - 1, Math.floor((1 - fx.ttl / life) * SH_N)))), flip = seedOf(fx) % 2 === 1, y = fx.y + 5;
+      if (GR) put(ctx, s.g, fx.x, y, flip);
+      if (AIR) put(ctx, s.a, fx.x, y, flip);
       return true;
     }
     case "plagueburst": {

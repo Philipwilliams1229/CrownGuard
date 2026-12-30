@@ -100,23 +100,23 @@
  }
  },
  "support": {
-  "1": { "light": 2, "fast": 4, "orc": 3, "armor": 3, "heavy": 1, "air": 4, "ghost": 0, "pips": 0, "wall": 0, "captain": 0, "wing": 0
+  "1": { "light": 22, "fast": 7, "orc": 16, "armor": 15, "heavy": 9, "air": 8, "ghost": 0, "pips": 0, "wall": 3, "captain": 0, "wing": 7
  },
-  "2": { "light": 5, "fast": 6, "orc": 6, "armor": 7, "heavy": 1, "air": 7, "ghost": 0, "pips": 0, "wall": 0, "captain": 0, "wing": 0
+  "2": { "light": 34, "fast": 13, "orc": 29, "armor": 28, "heavy": 14, "air": 10, "ghost": 0, "pips": 0, "wall": 8, "captain": 2, "wing": 10
  },
-  "3": { "light": 9, "fast": 9, "orc": 8, "armor": 10, "heavy": 2, "air": 5, "ghost": 1, "pips": 0, "wall": 0, "captain": 0, "wing": 0
+  "3": { "light": 47, "fast": 18, "orc": 39, "armor": 45, "heavy": 24, "air": 16, "ghost": 2, "pips": 0, "wall": 10, "captain": 1, "wing": 16
  },
-  "3a": { "light": 34, "fast": 19, "orc": 39, "armor": 28, "heavy": 16, "air": 20, "ghost": 1, "pips": 0, "wall": 2, "captain": 0, "wing": 9
+  "3a": { "light": 70, "fast": 34, "orc": 67, "armor": 70, "heavy": 35, "air": 28, "ghost": 3, "pips": 0, "wall": 13, "captain": 2, "wing": 19
  },
-  "3b": { "light": 4, "fast": 4, "orc": 4, "armor": 4, "heavy": 1, "air": 5, "ghost": 0, "pips": 0, "wall": 0, "captain": 0, "wing": 0
+  "3b": { "light": 47, "fast": 18, "orc": 39, "armor": 45, "heavy": 24, "air": 16, "ghost": 2, "pips": 0, "wall": 10, "captain": 1, "wing": 16
  },
-  "3aa": { "light": 199, "fast": 113, "orc": 214, "armor": 179, "heavy": 75, "air": 62, "ghost": 3, "pips": 0, "wall": 15, "captain": 4, "wing": 71
+  "3aa": { "light": 211, "fast": 130, "orc": 248, "armor": 238, "heavy": 132, "air": 61, "ghost": 6, "pips": 0, "wall": 24, "captain": 5, "wing": 73
  },
-  "3ab": { "light": 50, "fast": 27, "orc": 52, "armor": 39, "heavy": 31, "air": 21, "ghost": 1, "pips": 0, "wall": 5, "captain": 5, "wing": 14
+  "3ab": { "light": 97, "fast": 40, "orc": 85, "armor": 85, "heavy": 49, "air": 34, "ghost": 2, "pips": 0, "wall": 13, "captain": 8, "wing": 22
  },
-  "3ba": { "light": 4, "fast": 4, "orc": 4, "armor": 4, "heavy": 1, "air": 4, "ghost": 0, "pips": 0, "wall": 0, "captain": 0, "wing": 0
+  "3ba": { "light": 47, "fast": 18, "orc": 39, "armor": 45, "heavy": 24, "air": 16, "ghost": 2, "pips": 0, "wall": 10, "captain": 1, "wing": 16
  },
-  "3bb": { "light": 3, "fast": 4, "orc": 5, "armor": 4, "heavy": 1, "air": 3, "ghost": 0, "pips": 0, "wall": 0, "captain": 0, "wing": 0
+  "3bb": { "light": 47, "fast": 18, "orc": 39, "armor": 45, "heavy": 24, "air": 16, "ghost": 2, "pips": 0, "wall": 10, "captain": 1, "wing": 16
  }
  },
  "riverwatch": {

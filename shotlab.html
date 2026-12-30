@@ -13,6 +13,7 @@
     &up=0.7      how much of the crop lies above the hall's foot
     &hero=wren   field Wren (or aldric) beside the hall, for the bands' bows
     &set=summonCd:1500,hp:9999   fields laid on every foe at the start
+    &kill=500    the second foe is killed this many ms after it is first frozen (the Permafrost Heart's shatter)
 
   Saved to .shots/shotlab_<tag>.png, frames left to right, four to a row,
   each stamped with its game time. Uses the same state shape as scripts/sim.mjs.
@@ -28,7 +29,7 @@
       import { selectFaction } from "/src/data/factions.js";
       import { TOTAL_LEN, posAt, angleAt } from "/src/engine/path.js";
       import { updateGame, spawnAt } from "/src/engine/update.js";
-      import { placeTower, upgradeTower, branchTower, ascendTower, buildableAt, fieldHero } from "/src/engine/actions.js";
+      import { dealDamage, placeTower, upgradeTower, branchTower, ascendTower, buildableAt, fieldHero } from "/src/engine/actions.js";
       import { draw } from "/src/render/draw.js";
       await (await import("/src/render/pix/newhalls/index.js")).loadHalls();   // the new towers' sheets
       const q = new URLSearchParams(location.search);
@@ -64,8 +65,9 @@
       FOES.forEach((type, i) => spawnAt(g, type, 1, d0 + Number(q.get("ahead") ?? 30) - i * 16, 0));
       // &set=summonCd:1500,hp:9999  fields laid on every foe at the start (a clock about to run out, a foe that won't die)
       for (const kv of (q.get("set") || "").split(",").filter(Boolean)) { const [k, v] = kv.split(":"); for (const e of g.enemies) { e[k] = Number(v); if (k === "hp") e.maxHp = Number(v); } }
-      const DT = 1 / 60;
-      for (let i = 0; i < WARM * 60; i++) updateGame(g, DT);
+      const DT = 1 / 60, KILL = Number(q.get("kill")) || 0, doomed = KILL && g.enemies[1]; let iceAt = null;
+      const tick = () => { updateGame(g, DT); const now = g.time * 1000; if (doomed && !doomed.dead && doomed.frozenUntil > now) { iceAt ??= now; if (now - iceAt >= KILL) dealDamage(g, doomed, 1e9, "phys", true, false, null); } };
+      for (let i = 0; i < WARM * 60; i++) tick();
       const cols = Math.min(4, N), rows = Math.ceil(N / cols);
       const out = document.createElement("canvas"); out.width = CW * SC * cols; out.height = (CH + 12) * SC * rows;
       const o = out.getContext("2d"); o.imageSmoothingEnabled = false; o.fillStyle = "#20242c"; o.fillRect(0, 0, out.width, out.height);
@@ -76,7 +78,7 @@
         const col = f % cols, row = Math.floor(f / cols);
         o.drawImage(cv, cx * k, cy * k, CW * k, CH * k, col * CW * SC, row * (CH + 12) * SC + 12 * SC, CW * SC, CH * SC);
         o.fillStyle = "#e8e0c8"; o.font = `${6 * SC}px monospace`; o.fillText(`${g.time.toFixed(3)}s`, col * CW * SC + 4, row * (CH + 12) * SC + 9 * SC);
-        for (let i = 0; i < EVERY; i++) updateGame(g, DT);
+        for (let i = 0; i < EVERY; i++) tick();
       }
       await fetch(`/__shot?name=shotlab_${TAG}`, { method: "POST", body: out.toDataURL("image/png").slice(22) });
       document.title = "DONE"; document.getElementById("status").textContent = `saved .shots/shotlab_${TAG}.png`;

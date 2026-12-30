@@ -50,6 +50,7 @@
 import { dealDamage, releaseEnemy } from "../actions.js";
 import { isRising, bowPosts } from "../towers.js";
 import { isBuilt } from "../build.js";
+import { onIce } from "../slow.js";
 import { nextId } from "../ids.js";
 import { nearestOnPath, lanePos } from "../path.js";
 import { floodFoe } from "../weather.js";
@@ -116,7 +117,7 @@ const swing = (g, b, u, br, i, tms) => {
     const dx = (e.x - u.x) * f, dy = (e.y - u.y) / FLAT;
     if ((!br.full && dx < -4) || Math.hypot(dx, dy) > br.r) continue;      // (a body's width of slack behind the line)
     const rider = e.mounted || e.trampleMax > 0;
-    dealDamage(g, e, br.dmg * (rider ? br.mounted : 1), "phys", false, false, b.id);
+    dealDamage(g, e, br.dmg * (rider ? br.mounted : 1) * onIce(e, tms), "phys", false, false, b.id);
     if (!e.dead && !e.immStun) e.stunUntil = Math.max(e.stunUntil || 0, tms + br.stun);
     g.effects.push({ type: "hit", x: e.x, y: e.y - 6, ttl: 240 });
     hit++;
@@ -170,7 +171,7 @@ const spinStrikes = (g, b, u, br, tms) => {
     if (n < 0 || n >= br.beats || a + n * TAU <= th0 || turnOf.get(e.id) === n) continue;
     turnOf.set(e.id, n);
     const rider = e.mounted || e.trampleMax > 0;
-    dealDamage(g, e, br.dmg * (rider ? br.mounted : 1), "phys", false, false, b.id);
+    dealDamage(g, e, br.dmg * (rider ? br.mounted : 1) * onIce(e, tms), "phys", false, false, b.id);
     // (caught till the spin is over, as it drags them: at 4x its turns are further apart in game time than the stun is long)
     if (!e.dead && !e.immStun) e.stunUntil = Math.max(e.stunUntil || 0, tms + br.stun, br.drag ? br.until : 0);
     g.effects.push({ type: "hit", x: e.x, y: e.y - 6, ttl: 240 });
@@ -373,7 +374,7 @@ export default {
     for (const id of u.holds) {
       const e = g.enemies.find((x) => x.id === id && !x.dead);
       if (!e || e === target) continue;
-      dealDamage(g, e, dealt, "phys", false, false, b.id);
+      dealDamage(g, e, dealt * onIce(e, tms), "phys", false, false, b.id);
       g.effects.push({ type: "spark", x: e.x, y: e.y - 6, ttl: 160, gold: u.atkBuff > 0 });
       n++;
     }

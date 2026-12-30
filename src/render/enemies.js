@@ -18,6 +18,7 @@ import { fillWet } from "./waterreach.js";
 import { drawNewSkiff } from "./pix/newunits/boats.js";   // PixelLab's boats ("New towers")
 import * as CROWN from "./rigs-crown.js";
 import { getStats } from "../engine/towers.js";
+import { iced } from "../engine/slow.js";
 import { PX } from "./paint.js";
 import { shadow as softShadow, ball, glow } from "./paint.js";
 import { drawStatus } from "./fx.js";
@@ -148,6 +149,10 @@ const castPose = (skin, e, tms, heading, moving) => {
   return { ps, pf, walking: ps.endsWith("Walk"), out: out / 2 };
 };
 const drawEnemyIn = (ctx, e, time, tms, fade) => {
+  // Caught in the ice he is a statue: the very frame, facing and height he was last drawn in, until he thaws (owner, 2026-12-30:
+  // "some enemies are still attacking even when frozen"; his swing, chant or wingbeat used to play on under the ice).
+  const ice = iced(e, tms), still = ice && e._ice ? e._ice : null;
+  if (!ice) e._ice = null;
   // mixed-party foes carry their drawn look on e.sprite; everyone else
   // wears their type's sheet; a berserker past half health wears his
   // frenzied sheet (his rage grows as he is wounded: engine/rime.js)
@@ -160,7 +165,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // dust first, so the shadow sits on top of it and the foot stays grounded
   // (on a packed road the rank and file's dust, far rim light and doubled shadow ease away: render/lod.js)
   const thin = smallFoe(e) ? LOD.k : 0;
-  if (!fighting && !airborne && !e.swimming && !e.goingIn) {   // (goingIn: under a city's gate already, where dust would show on the dark)
+  if (!fighting && !airborne && !e.swimming && !e.goingIn && !ice) {   // (goingIn: under a city's gate already, where dust would show on the dark)
     if (thin < 1) footfall(ctx, e.x, e.y + e.size * 0.55, e.face, walkRate, e.id, (e.size >= 15 || e.boss ? 0.55 : 0.28) * (1 - thin), time);
     if (skin === "loosehorse") gallopDust(ctx, e.x, e.y + e.size * 0.55, e.face, time, e.id, e._mv || 0);
   }
@@ -191,7 +196,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   if (rise < 1) ctx.globalAlpha = (0.12 + 0.88 * rise * rise) * fade;
   // a solid hit knocks them back a pixel or two before they lean in again
   const knock = e.hitFlash > tms ? -e.face * CELL : 0;
-  const lunge = (e.atkAnim > 0 ? CELL * e.face : 0) + knock;
+  const lunge = (e.atkAnim > 0 && !ice ? CELL * e.face : 0) + knock;
   // fliers hover; small quick critters get a lively hop on their off-frames
   let hover = airborne ? S(Math.sin(time * 3 + e.id) * 3) - (e.boss ? 10 : 7) : 0;
   if (rise < 1) hover += S((1 - rise) * (1 - rise) * 18);      // sunk in the body, coming up
@@ -205,6 +210,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // seized by a sea monster (engine/serpent.js): lifted a little off the
   // ground in its coils, wriggling
   if (e.seized) hover -= S(2.5 + Math.sin(time * 9 + e.id) * 0.8);
+  if (still) hover = still.hover;
   // rigged foes: baked frames, feet on the ground line, mirrored to face
   // (a gryphon at war with a war-eagle fights in the air: e.airFight)
   // (a flier caught in the Masons' net, e.net, flails at it: its blow plays on its own clock, the engine's meleeCd)
@@ -243,7 +249,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   } else {   // held by a soldier: his blows, or the cast he makes where he stands
     const cast = (airborne || !e.blockedBy) && !e.wailing ? null : castPose(skin, e, tms, 0, false);   // (a widow wails with a man's sword in her: court.js)
     if (cast) { ps = cast.ps; pf = cast.pf; }
-    else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
+    else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : e.stunUntil > tms && !e.immStun ? 0 : (time * 1.1 + e.id * 0.37) % 1; }   // (stunned before his first blow, he has no clock yet: he stands on his guard)
   }
   // an archer (`shoots`): standing to shoot (engine: e.aiming with time left to stand) he draws and looses on his own shot
   // clock; marching on into your men (his column is gone, or his time is up) he does it as he walks (e.markAt: a mark in reach)
@@ -254,10 +260,13 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
       ps = down && P.views.front.CLIPS.shootWalk ? "clipFront:shootWalk" : up && P.views.back.CLIPS.shootWalk ? "clipBack:shootWalk" : "clip:shootWalk"; pf = atkFrac(skin, e.rangedCd, e.rangedRate);
       e._wc = true; e._wOut = (P.shootOut?.[down ? "front" : up ? "back" : "side"] || 0) / 2; }   // (the walk goes on from the frame of 8 the shot ends on, as a cast's `walkOut`)
   }
+  let face = e.face;
+  if (still) { ps = still.ps; pf = still.pf; face = still.face; }
+  else if (ice) e._ice = { ps, pf, face, hover };
   // a foe archer's bow or crossbow turns to its last mark (engine: e.aimDeg, aim.js)
   const aim = e.rangedAtk && e.aimDeg ? e.aimDeg : 0;
   // a change of facing turns him through a squeeze, not a one-frame mirror (render/march.js)
-  const tn = e.swimming ? { face: e.face, sx: 1 } : turnOf(e, e.face, tms);
+  const tn = e.swimming ? { face, sx: 1 } : turnOf(e, face, tms);
   // a walker climbing out of its grave is cut off at the ground, so it comes up OUT of the dark earth (rings.js raise)
   const climbing = rise < 1 && !airborne;
   if (climbing) { ctx.save(); ctx.beginPath(); ctx.rect(e.x - 60, e.y + e.size * 0.55 - 120, 120, 121); ctx.clip(); }
