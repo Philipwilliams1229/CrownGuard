@@ -28,6 +28,7 @@ import { hasRig, rigCrumble, LAYERS, drawRig, rigDef } from "./rigs.js";
 import { STRIKE_MS, PASS_MS } from "../engine/update.js";
 import { ENEMIES } from "../data/enemies.js";
 import { drawEnemy, drawKnightUnit, drawBandUnit } from "./enemies.js";
+import { iceFrame, drawIceBreak } from "./icestatue.js";
 import { drawGroundBlend } from "./groundblend.js";
 import { drawTraps, drawTrapBalloons } from "./traps.js";
 import { drawBarricades, drawBarricadeBars } from "./barricade.js";
@@ -136,6 +137,7 @@ const lifeOfHit = (fx) => fx._l || (fx._l = Math.max(fx.ttl, 220));
 // fault on every frame would then show nothing, where now each frame stands as far as it got (2026-12-27).
 let torn = null;
 export function draw(g, canvas, bufRef) {
+  iceFrame(g);
   const cv = canvas;
   if (!cv) return;
   // The buffer is RES times the board on each side: everything below draws
@@ -717,7 +719,10 @@ export function draw(g, canvas, bufRef) {
       // (a flier only where it has views: vertSheet's foreshortened walks are for feet); views are never mirrored
       const dsheet = vertSheet(fx.etype, "walk", fx.mv || 0);
       const dface = isViewSheet(dsheet) ? 1 : fx.face;
-      if (fx.lite) {
+      if (fx.ice && drawIceBreak(ctx, fx.ice, fx.life - fx.ttl)) {   // felled in the ice: he goes to pieces with it (icestatue.js)
+        drawDeathPoof(ctx, fx, feet, ENEMIES[fx.etype]?.size || 15, prog);
+      } else if (fx.ice?.B) {   // (the last piece has fallen)
+      } else if (fx.lite) {
         // a crowd's worth of deaths: a white blink and a puff, no crumble
         if (prog < 0.3) drawRig(ctx, fx.etype, fx.x, feet, fx.face, dsheet, 0, "white", 0.9 * (1 - prog / 0.3));
         drawDeathPoof(ctx, fx, feet, ENEMIES[fx.etype]?.size || 15, prog);

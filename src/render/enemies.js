@@ -22,6 +22,7 @@ import { iced } from "../engine/slow.js";
 import { PX } from "./paint.js";
 import { shadow as softShadow, ball, glow } from "./paint.js";
 import { drawStatus } from "./fx.js";
+import { drawIced, drawIceBreak, icePose, iceSoon, readyIce } from "./icestatue.js";
 import { statusShield } from "./statusfx.js";
 import { noteEyes } from "./bloodmoon.js";
 import { canvasFont } from "../ui/fonts.js";
@@ -152,7 +153,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // Caught in the ice he is a statue: the very frame, facing and height he was last drawn in, until he thaws (owner, 2026-12-30:
   // "some enemies are still attacking even when frozen"; his swing, chant or wingbeat used to play on under the ice).
   const ice = iced(e, tms), still = ice && e._ice ? e._ice : null;
-  if (!ice) e._ice = null;
+  if (!ice && e._ice) { e._shed = e._ice.B ? { held: e._ice, at: tms } : null; e._ice = null; }   // (free: the ice bursts off him, icestatue.js)
   // mixed-party foes carry their drawn look on e.sprite; everyone else
   // wears their type's sheet; a berserker past half health wears his
   // frenzied sheet (his rage grows as he is wounded: engine/rime.js)
@@ -262,7 +263,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   }
   let face = e.face;
   if (still) { ps = still.ps; pf = still.pf; face = still.face; }
-  else if (ice) e._ice = { ps, pf, face, hover };
+  else if (ice) e._ice = { ps, pf: pf = icePose(ps, pf), face, hover };
   // a foe archer's bow or crossbow turns to its last mark (engine: e.aimDeg, aim.js)
   const aim = e.rangedAtk && e.aimDeg ? e.aimDeg : 0;
   // a change of facing turns him through a squeeze, not a one-frame mirror (render/march.js)
@@ -272,13 +273,16 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   if (climbing) { ctx.save(); ctx.beginPath(); ctx.rect(e.x - 60, e.y + e.size * 0.55 - 120, 120, 121); ctx.clip(); }
   LOD.small = thin > 0;
   drawTurned(ctx, e.x + lunge, feet, tn.sx, () => {
-    drawRig(ctx, skin, e.x + lunge, feet, tn.face, ps, pf, variant, 1, aim);
+    if (ice) drawIced(ctx, e, e._ice, skin, e.x + lunge, feet, tn.face, ps, pf, variant, aim, tms);
+    else drawRig(ctx, skin, e.x + lunge, feet, tn.face, ps, pf, variant, 1, aim);
     if (e.hitFlash > tms || ringFlash(e.x, e.y)) drawRig(ctx, skin, e.x + lunge, feet, tn.face, ps, pf, "white", 0.7, aim);
     // a flier the Masons' net has dragged down: the net hugs its silhouette (rigs.js netify)
     if (e.net) drawRig(ctx, skin, e.x + lunge, feet, tn.face, ps, pf, "net", 1, aim);
   });
   LOD.small = false;
   if (climbing) ctx.restore();
+  if (!ice && iceSoon(e)) readyIce(skin, tn.face, ps, pf, variant, aim);   // (a ring is about to go off round him)
+  if (e._shed && !(tms >= e._shed.at && drawIceBreak(ctx, e._shed.held, tms - e._shed.at))) e._shed = null;
   // under a blood moon the undead's eyes glow red in their own sockets (render/bloodmoon.js; drawn over the shade)
   if (rise >= 1 && fade > 0.5) noteEyes(e, skin, e.x + lunge + (e._ox || 0), feet + (e._ox ? e._oy : 0), tn.face, ps, pf, aim, time);
   // Status tells — slow's stars, a freeze's ice, a stun's ring, cracks,
@@ -301,7 +305,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
     }
   }
   // Stun (a jagged gold ring spinning over the crown) is drawn with the
-  // other holds — slow's dizzy stars, freeze's shell of ice — in drawStatus.
+  // other holds — slow's cold mist, the stun's ring — in drawStatus.
   // The health bar: slim, just over the creature's own head, and only once
   // it has been hurt — a fresh crowd of two hundred shows two hundred goblins,
   // not two hundred bars. Bosses always wear theirs.

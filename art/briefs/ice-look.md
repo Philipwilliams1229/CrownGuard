@@ -78,3 +78,6 @@ the lowest pixels of four columns under the body (`180 + {-28, -8, 10, 30}`, len
 per wing (`180 -+ 40`, `R*0.3`); the body sheathed (0.8), the wings 0.5.
 
 These are recipes, not orders: if a number looks wrong on the sheet, change it and say so. About 15 tool calls. Report in five lines.
+
+## Picked and built (2026-12-30)
+The owner: "A is great. This is the one. But let's not have ice affect flying foes. The slow aura would. But frozen flyers makes no sense." A fixed is in the game: `src/render/icestatue.js`.

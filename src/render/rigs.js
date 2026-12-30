@@ -215,6 +215,13 @@ export const rigSil = (type, sheet, frame) => {
   const rec = pixRec(type, sheet, frame);
   return rec.sil || (rec.sil = { cv: rec.cv, ax: rec.ox / 2, ay: rec.oy / 2, stand: standOf(type, rec) });
 };
+// A frame exactly as drawRig lays it (its look for `variant` and `aim`), with its feet in art pixels: { cv, ox, oy, of }, `of` the
+// cache's own record of it. For what redraws the figure itself (icestatue.js).
+export const rigLook = (type, sheet, frame, left, variant = "", aim = 0) => {
+  if (!hasPix(type)) { const f = rigFrame(type, sheet, frame, variant); return { cv: f.cv, ox: f.ax * PX, oy: f.ay * PX, of: f }; }
+  const rec = pixRec(type, sheet, frame, left, aim), cv = lookOf(rec, variant, type);
+  return { cv, ox: rec.ox, oy: rec.oy, of: variant ? cv : rec };
+};
 // A baked frame: { cv, ax, ay } with the anchor (feet, centre) inside it.
 export const rigFrame = (type, sheet, frame, variant = "") => {
   if (hasPix(type)) return pixSprite(type, sheet, frame, variant);

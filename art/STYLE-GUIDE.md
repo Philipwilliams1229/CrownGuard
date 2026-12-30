@@ -94,8 +94,8 @@ Osric: `slowUntil` and the caltrops' `e.auraDrag`) = DUST AND DRAG, patchy khaki
 flakes sifting off the shins, grit kicked back off the heel at each push-off of a side walk (owner's pick A,
 Round 21, 2026-11-27: statusfx.js `statusDust`, baked like the mist, `DUST_BUDGET` 12 MB, its climb capped in
 art px so big figures get dusty shins; `slow-lab.html?types=&lv=` shows plain / frost / both). Both can show
-on one foe. Freeze (`frozenUntil`) = an ice shell sized by the rig's
-body (`bodySpan`), stun = gold stars wheeling round the crown. Freeze beats
+on one foe. Freeze (`frozenUntil`) = the foe himself carved
+in ice, in place of his picture (`icestatue.js`; fliers never freeze), stun = gold stars wheeling round the crown. Freeze beats
 stun, either hides slow's stars (slow's frost ring at the feet stays under a
 stun: two holds, two tells), and an immune foe (`immSlow`/`immStun`) shows none. Shield pips sit ON the health bar's line,
 over the bar when it shows (`statusShield(..., mid)`; a pip standing means the

@@ -28,9 +28,12 @@ export const slowFoe = (e, pct, until, tms) => {
 // Her ring of ice stops whoever it takes (a stun that looks like ice: `frozenUntil`). A blue shield keeps it out, as it does
 // Ysolde's. A Rime foe is held a third as long (until then the clans shrugged it off whole). A boss, or a foe nothing can
 // stun, is never held: it is slowed BOSS_CHILL for as long instead (`chill`, which slows even the slow-proof).
+// Nor does her ice touch what is in the air (owner, 2026-12-30: "frozen flyers makes no sense"): no freeze, no blow, no slow, and a sky
+// full of bats never sets a ring off; only the Rimecaller line's cold between rings slows them. A flier in the Masons' net is still one.
 // Nobody is frozen for ever: thawed, a foe is safe from OTHER Wardens for THAW_MS, and from the same one for a second.
 const RIME_SHARE = 1 / 3, BOSS_CHILL = 0.4, THAW_MS = 2500, OWN_THAW_MS = 1000;
-export const canFreeze = (e, tms, by) => !e.dead && !e.neutral && !(e.guard > 0)
+export const aloft = (e) => !!(e.flying || e.net);
+export const canFreeze = (e, tms, by) => !e.dead && !e.neutral && !(e.guard > 0) && !aloft(e)
   && !(e.thawUntil - (e.thawBy === by ? THAW_MS - OWN_THAW_MS : 0) > tms);
 // (answers how long he is held, 0 = only slowed)
 export const freezeFoe = (e, ms, tms, by) => {
