@@ -804,7 +804,7 @@ maps** (approved; `round1/normals/`, 0.1 generation each) so the level's sun tur
 
 ## The Forest Town stands in the castle's place, Greenwood 1-7 (2026-12-30, owner: "put the forest city in the game for the first 7 levels of greenwood vale")
 
-On `claude/eager-johnson-b6qmkh`, NOT on main until the owner says; not seen on a phone. The Vale Road (1), Thornbrook Ford (2), Gullwick Sands (3), Millrace (4), Foxmere (5), Oakmere Hollow (6), Bramblewick (7);
+On `claude/eager-johnson-b6qmkh`, NOT on main until the owner says; not seen on a phone. Playable: private Artifact "Crownguard Preview: the Forest Town" (slug 301594df-2f69-4869-b479-43e0f06749e1). The Vale Road (1), Thornbrook Ford (2), Gullwick Sands (3), Millrace (4), Foxmere (5), Oakmere Hollow (6), Bramblewick (7);
 levels 8-15 and every other chapter keep the old castle. The castle's own people (`WALLMEN`) man its walls; no mason, no pacing halberdier (owner); the Gate Guard on the road stays.
 - **Painted ahead, never in the game** (4-6 s a picture): `node scripts/build-city.mjs forest [only=<realm>]` (dev server up; `python3 art/maps/tools/tone.py 7` once) opens `city-bake.html`, which runs `concept/castle-city-g2.js` for each board x its
   level's sun x 4 steps of damage, and packs `src/render/city/forest/<realm>.webp` + `data.js` and `src/data/citySpots.js` (all GENERATED). **Rerun it after moving a level's road end, sun or order, or editing the city's file.** The road under the arch is the board's own road, carried on.
