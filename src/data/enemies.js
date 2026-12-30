@@ -103,10 +103,11 @@ export const ENEMIES = {
     faction: "greenwood", hp: 330, speed: 64, bounty: 32, armor: 0.2, size: 20,
     name: "Hobgoblin Warchief", atk: 30, atkRate: 900, castleDmg: 3,
     bannerRange: 130, bannerSpeed: 0.22, bannerArmor: 0.12,
-    // he never marches alone (waves.js partyOf) and keeps the pace of his party;
+    // he never marches alone (waves.js partyOf);
     // every 20 s his horn calls 25 more goblins out of the wood at the start of
     // the road (owner, 2026-10-03). Silence or kill him to stop the horn.
-    packRange: 110,
+    // (he slows for a slow company but never hurries for a fast one: his goblins run on past him; owner, 2026-12-30)
+    packRange: 110, paceMax: 1,
     summonEvery: 20000, summonFirst: 12000, summonType: "goblin", summonCount: 25, summonAtStart: true,
     // he always stops for it (owner, 2026-12-24: "always be stopped when he does it cause he plants the banner first"):
     // ms before the call and after it, his horn clip's own window (pixrigs.js casts)

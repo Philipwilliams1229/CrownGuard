@@ -657,7 +657,7 @@ const makeEnemy = (type, mult) => {
     // Iron Kingdom traits: shields, discipline, charges, volleys, wards, banners
     drain: d.drain || 0,
     flying: !!d.flying, haunts: !!d.haunts, holyOnly: !!d.holyOnly, raisesOnKill: !!d.raisesOnKill, swarms: d.swarms || 0, guard: d.guard || 0, guardMax: d.guard || 0, guardFlash: 0,
-    roadBlock: d.roadBlock || 0, packRange: d.packRange || 0, capDist: Infinity,
+    roadBlock: d.roadBlock || 0, packRange: d.packRange || 0, paceMax: d.paceMax || 1.6, capDist: Infinity,
     airAtk: d.airAtk || 0, airReach: d.airReach || 0, airFight: null, airOx: 0, airOy: 0,
     heavy: !!d.heavy, blubber: d.blubber || 0, haul: d.haul || 0,
     immSlow: !!d.immSlow, immStun: !!d.immStun, crush: !!d.crush, crushDmg: d.crushDmg || 0, heroCrush: d.heroCrush || 0, mounted: !!d.mounted,
@@ -2319,7 +2319,7 @@ const moveFoes = (g, sdt, tms) => {
             if (!within(o.x - e.x, o.y - e.y, e.packRange)) continue;
             n++; sum += o.speed * (1 + (o.bannerSpeed || 0));
           }
-          if (n >= 2) pace = Math.min(1.6, (sum / n) / Math.max(1, e.speed * (1 + (e.bannerSpeed || 0))));
+          if (n >= 2) pace = Math.min(e.paceMax, (sum / n) / Math.max(1, e.speed * (1 + (e.bannerSpeed || 0))));
         }
         // a foe a step slower than his company (`paceK`, the necromancer 0.87: owner, 2026-11-27,
         // he kept ending up in front of his horde) drifts back into it instead of leading it

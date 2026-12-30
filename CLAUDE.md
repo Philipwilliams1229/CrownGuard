@@ -2070,6 +2070,8 @@ Ironclad `speed` 47 -> 35, troll 40 -> 35 (enemies.js, so Free Play's too; strid
 goblins, wolves and trolls; Millrace is now the orc companies' level and Wolfrun's wave 4 is the first Ironclads, alone. A level's `window.swap` ({ armored: "orc" } = `NO_PLATE`, campaign.js, on levels 1-8) keeps them out of the Endless March after a win too (waves.js). Free Play
 still sends them early. `troll > armored` now arrives as one block; orcs overtake Ironclads again. Bramblewick's (7) wave 19, which the owner could not beat (11 trolls, 5 shamans, 44 Ironclads), sends 36 orcs for the Ironclads. 6 ordinary players, up to 2 tries: first tries won 84 -> 85 of 90;
 Bramblewick 6 of 6 both ways (stars 3.3 -> 4.0), so these players never met the wall the owner did: his word counts, not theirs. `resume-test.mjs` passed only by luck of its dice (its test wave ran out before its clock); its `stay` keeps the wave going now.
+**The Warchief walks at his own pace** (owner, same day: "Hobgoblin warchief walks too fast"): his `packRange` took his goblins' pace AND his own banner's on top, so he covered ground faster than they did (~85 to their 72, measured). `paceMax` 1 (enemies.js, read in update.js; every
+other `packRange` foe keeps 1.6) lets him slow for a slow company but never hurry for a fast one: ~61, still inside his party on the road, his later goblins running past him; `speed` 64 and stride untouched, Free Play too. Next lever if still too fast: `speed`. Not simmed.
 **Orcs are tougher and slower still** (owner, same day: "Give orcs 175 points health. Make them walk 25% slower. No need to change the animation"): `hp` 148 -> 175, `speed` 62 -> 46.5 (enemies.js, so Free Play's too); stride (`per`) untouched.
 They now walk at the Ironclads' pace (47): in the ~38 "armored > orc" waves they no longer run through the plate but join the back half of its column and arrive with it (marchOut works it out; no wave line changed; lint.mjs lets an equal pace pass).
 Wolves, goblins and bats behind orcs leave later, to still catch them half way. Not simmed. Pending the owner's play.
@@ -3374,7 +3376,7 @@ know with these changes").
   and raisers are placed, before `escortOf`) gives every wave that holds one a
   goblin party of `PARTY_BASE` 7 + `PARTY_PER` 0.3 x war-wave goblins a chief
   (the wave's own goblin group if it is big enough, else grown or appended),
-  and marks him `amid` it; `packRange` 110 keeps his pace with it. His horn is
+  and marks him `amid` it; `packRange` 110 slows him to a slow company's pace (`paceMax` 1 since 2026-12-30: he never hurries for a fast one). His horn is
   the summon engine with `summonAtStart` (enemies.js): every 20 s (first at
   12 s) 25 goblins are queued into `g.spawnQueue`, 110 ms apart, so they stream
   out of the wood at the head of the road at half bounty; a toll ring and the
