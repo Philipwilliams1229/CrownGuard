@@ -8,7 +8,7 @@ import { mkdirSync } from "node:fs";
 const { chromium } = createRequire("/opt/node22/lib/node_modules/")("playwright");
 const A = Object.fromEntries(process.argv.slice(2).map((a) => a.split(/=(.*)/s).slice(0, 2))), [w, h] = (A.view || "1180x820").split("x").map(Number);
 const base = process.env.CG_DEV || "http://127.0.0.1:5173", out = A.out || ".shots/town", tag = A.tag || "now"; mkdirSync(out, { recursive: true });
-const levels = (A.only || "gw1,gw2,gullwick,millrace,foxmere,gw3,bramblewick").split(","), b = await chromium.launch(), done = [];
+const levels = (A.only || "gw1,gw2,gullwick,millrace,foxmere,gw3,bramblewick,gw4,wolfrun,thistlecrag,kingstones,ravenscar,blackbriar,cinderholt,gw5").split(","), b = await chromium.launch(), done = [];
 await Promise.all([0, 1, 2, 3].map(async () => { for (let lv; (lv = levels.shift());) {
   const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 3 });
   p.on("pageerror", (e) => console.log(lv, "ERR", e.message));

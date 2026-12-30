@@ -208,10 +208,12 @@ const gate = (S, gy, tier, I) => {
 // ============ THE PLAN ============ the fence WANDERS (owner: "more like uneven and stuff"): [x, y - gy, tower] from north to south. Down and right = its face of logs is seen; down and left = its walk is seen
 // Logs and walk stop at a tower's face; where the fence turns without a tower stands a stout post. Then every place, by hand: [x, y - gy, ...]
 const BANK = 7, WALK = { w: 13.8 };   // WALK.w: how wide the planks are (the first town's: 8.4; owner: "a bit wider", then picked this, take 2)
-const fence = () => {
+// Where a river runs in (Wolfrun Ford) the first tower stands north of it, the stretch over the water is left out (4th value 1) and a low water gate of stone stands there
+const riverAt = (gy) => { const w = []; for (let y = 70; y < 170; y++) if (inRiver(738, gy + y, 0)) w.push(y); return w.length ? (w[0] + w[w.length - 1]) / 2 : 0; };
+const fence = (yr) => {
   const J = 5;   // J: how much deeper the zigzag cuts than the first town's
   const N = [[752, -800], [751, -716, "watch"], [770 + J, -672], [752, -628, "deck"], [768 + J, -588], [751, -546, "yard"], [772 + J, -500], [751, -456, "watch"], [769 + J, -414], [752, -376, "deck"], [770 + J, -338], [751, -296, "yard"], [766 + J / 2, -256], [751, -214, "watch"], [771 + J / 2, -168], [757, -118], [757, -57]];
-  const S = [[817, 42], [756, 106, "deck"], [769 + J, 148], [751, 190, "watch"], [764 + J, 226], [751, 262, "yard"]];
+  const S = [[817, 42], ...(yr ? [[757, yr - 40, "deck"], [751, yr - 6, 0, 1], [786, yr + 15]] : [[756, 106, "deck"], [769 + J, 148]]), [751, 190, "watch"], [764 + J, 226], [751, 262, "yard"]];
   return [N, [...S, [773 + J, 306], [751, 350, "watch"], [769 + J, 388], [752, 426, "deck"], [772 + J, 470], [751, 512, "yard"], [768 + J, 552], [751, 594, "watch"], [772 + J, 640], [752, 760]]];
 };
 // a cottage: [x, y, kind, roof, more]; more.rot turns it, more.w and more.d size it
@@ -222,8 +224,8 @@ const fence = () => {
 // The fence is the same on all: its towers make pockets (y -546 -456 -376 -296 -214 | 106 190 262 350 426 512, room from x 768), its corners come close to the lane (y -500 -414 -338 -256 -168 | 148 226 306 388 470, room from x 790).
 const gold = { chim: 1, dorm: 1 }, OTHER = { straw: "cabin", cabin: "straw", gold: "bark", silver: "gold", bark: "straw", straw2: "silver" };
 const layout = (gy) => {
-  const low = gy > 400, high = gy < 200, all = (...a) => { const o = {}; for (const q of a) for (const k in q) o[k] = Array.isArray(q[k]) && o[k] ? [...o[k], ...q[k]] : q[k]; return o; };
-  const base = { path: fence().flat(), homes: [], garden: [], wash: [], apples: [], run: [], hay: [], small: [], trees: [], folk: [], hens: [], ladder: [12, 17, 21] };
+  const low = gy > 400, high = gy < 200, yr = riverAt(gy), all = (...a) => { const o = {}; for (const q of a) for (const k in q) o[k] = Array.isArray(q[k]) && o[k] ? [...o[k], ...q[k]] : q[k]; return o; };
+  const base = { yr, path: fence(yr).flat(), homes: [], garden: [], wash: [], apples: [], run: [], hay: [], small: [], trees: [], folk: [], hens: [], ladder: [12, 17, yr ? 22 : 21] };
   // ---- the pieces, north to south ----
   const top = { homes: [[790, -290, "cabin", "bark", { chim: 1, w: 23, d: 15, rot: 14 }], [831, -296, "round", "gold", { chim: 1, rot: 22, w: 24 }], [829, -352, "straw", "straw", { chim: 1, rot: 18, w: 25, d: 15 }], [789, -372, "round", "gold", { chim: 1, w: 22, rot: 12 }], [830, -410, "cabin", "silver", { chim: 1, stack: 1, rot: 20, w: 24, d: 15 }], [791, -450, "straw", "gold", { ...gold, rot: 15, w: 24, d: 16 }], [831, -468, "round", "straw", { rot: 10, w: 23 }]],
     garden: [[835, -318, 11, 9, 10], [835, -436, 11, 9, 12]], wash: [[793, -330, 12]], small: [[12, 782, -396]], hens: [[800, -350]] };
@@ -245,8 +247,12 @@ const layout = (gy) => {
   const L = high ? all(base, top, plainN, gateN, gateS, hallS, { lane: [...LN.slice(0, 9), [799, -180], [802, -146], [806, -122], ...LN.slice(12), ...LS, [787, 180], [790, 226], [806, 252], [811, 284], [800, 310], [796, 334], [797, 362], [808, 394], [811, 426], [809, 452], [812, 484], [812, 520], [808, 570], [806, 760]] })
     : low ? all(base, oakN, hallN, gateN, gateS, greenS, lowS, { pond: [834, 196], pond2: oakN.pond, lane: [[806, -800], [811, -560], [811, -500], [811, -440], [803, -404], [797, -380], [795, -340], [797, -310], [806, -278], ...LN.slice(7), ...LS, [797, 172], [808, 204], [811, 236], [808, 262], [821, 294], [803, 340], [808, 376], [814, 440], [800, 760]] })
     : all(base, top, hallN, gateN, gateS, oakS, lowS, { pond: [838, 378], lane: [...LN, ...LS, [797, 172], [808, 204], [811, 236], [808, 262], [821, 294], [803, 340], [808, 376], [814, 440], [800, 760]] });
-  // two boards of one kind: the second has its houses built another way
-  if (["thornbrook", "oakmere", "bramblewick"].includes(REALM.id)) L.homes = L.homes.map(([x, y, kind, roof, o]) => (kind === "round" ? [x, y, kind, roof === "gold" ? "straw" : "gold", { ...o, pl: "g2ochre" }] : kind === "straw" ? (o.loft ? [x, y, kind, "straw", { ...o, pl: "g2sage", door: "red" }] : [x, y, "cabin", OTHER[roof], { ...o, dorm: 0, stack: 0 }]) : [x, y, "straw", roof === "bark" ? "straw" : "gold", { ...o, stack: 0, dorm: 1 }]));
+  // where the river runs in, the lane keeps east of the water gate and nothing stands on its bank
+  if (yr) { L.oak = [838, 217]; L.lane = L.lane.map(([x, y]) => (y > 100 && y < 180 ? [y < 120 ? 812 : 811, y] : [x, y])); L.small = L.small.filter(([, , y]) => Math.abs(y - yr) > 44); L.folk = L.folk.filter((q) => Math.abs(q[2] - yr) > 40); }
+  // boards of one kind differ: the houses built another way (1), the same walls under other roofs and colours (2), or both (3)
+  const K = { thornbrook: 1, oakmere: 1, bramblewick: 1, wolfrun: 2, barrowfields: 2, kingstones: 2, thistlecrag: 3, blackbriar: 3, warrens: 3, cinderholt: 1 }[REALM.id] || 0;
+  if (K & 1) L.homes = L.homes.map(([x, y, kind, roof, o]) => (kind === "round" ? [x, y, kind, roof === "gold" ? "straw" : "gold", { ...o, pl: "g2ochre" }] : kind === "straw" ? (o.loft ? [x, y, kind, "straw", { ...o, pl: "g2sage", door: "red" }] : [x, y, "cabin", OTHER[roof], { ...o, dorm: 0, stack: 0 }]) : [x, y, "straw", roof === "bark" ? "straw" : "gold", { ...o, stack: 0, dorm: 1 }]));
+  if (K & 2) L.homes = L.homes.map(([x, y, kind, roof, o], i) => [x, y, kind, kind === "cabin" ? OTHER[roof] : roof === "gold" ? "straw" : "gold", kind === "cabin" ? o : { ...o, pl: ["g2sage", undefined, "g2ochre"][i % 3], door: i % 2 ? "red" : o.door }]);
   return L;
 };
 const wallX = (y) => { for (let i = 0; i < PATH.length - 1; i++) { const [ax, ay] = PATH[i], [bx, by] = PATH[i + 1]; if (y >= ay && y < by) return ax + ((bx - ax) * (y - ay)) / (by - ay); } return 1e9; };
@@ -295,7 +301,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
   // where each door's path runs to the lane: down the slope of the lawn before it
   PATHS = LAY.homes.flatMap(([x, y, kind, , o]) => { if (o.nopath) return []; const u = kind === "round" ? -3 : (o.dx || -1) * 6 - 2, X = x + u, V = y + 7, e = o.out ?? 7; return [[X, V, X + (street(V + e) - X) * 0.35, V + e * 0.7], [X + (street(V + e) - X) * 0.35, V + e * 0.7, street(V + e), V + e]]; }).concat([[hX - 40, hY + 28, street(hY + 31), hY + 31]]);
   // ---- the ground ----
-  const y0 = Math.max(ya - 40, Y(PATH[0][1])), y1 = Math.min(yb + 60, Y(END)), GX = 736, GWd = 250, GHt = Math.max(2, cl((y1 - y0) * 2)), hm = new Float32Array(GWd * GHt); for (let j = 0; j < GHt; j++) for (let i = 0; i < GWd; i++) { const x = GX + i / 2, d = y0 + j / 2 - gy; hm[j * GWd + i] = (Math.abs(d) <= GATE.SQUARE + 1 && x > 0) || inTunnel(x, d, 24) || (d > -76 && d < 0 && x < 762) ? -1 : inRiver(x, d + gy, -1) && x < 756 ? -1 : rawH(x, d) ?? -1; }
+  const y0 = Math.max(ya - 40, Y(PATH[0][1])), y1 = Math.min(yb + 60, Y(END)), GX = 736, GWd = 250, GHt = Math.max(2, cl((y1 - y0) * 2)), hm = new Float32Array(GWd * GHt); for (let j = 0; j < GHt; j++) for (let i = 0; i < GWd; i++) { const x = GX + i / 2, d = y0 + j / 2 - gy; hm[j * GWd + i] = (Math.abs(d) <= GATE.SQUARE + 1 && x > 0) || inTunnel(x, d, 24) || (d > -76 && d < 0 && x < 762) ? -1 : inRiver(x, d + gy, -1) && x < (LAY.yr ? 756 + (d - LAY.yr + 6) * 1.5 : 756) ? -1 : rawH(x, d) ?? -1; }
   const Hg = (x, y) => { const i = Math.round((x - GX) * 2), j = Math.round((y - y0) * 2); if (i < 0 || j < 0 || i >= GWd || j >= GHt) return null; const h = hm[j * GWd + i]; return h < 0 ? null : h; };
   const NAME = new Map(Object.entries(P).flatMap(([k, l]) => (k === "id" ? [] : Object.entries(l).map(([i, im]) => [im, k === "small" ? SMALL[i] : k])))); S.join("apple tree", "apple tree"); S.join("pond", "pond");   // (for scripts/city-overlap.mjs, as every S.tag, S.walk and S.lane here: no pixel reads them)
   S.lane((by) => { const y = by - gy; return (y > -126 && y < 72) || wallX(y) > 1e8 ? null : [street(y) - LANE(y), street(y) + LANE(y)]; }); S.tag("ground");
@@ -340,6 +346,8 @@ const plan = (S, { gy, tier, ya, yb }) => {
   const world = (g, x, y) => [g.ox + x * Math.cos(g.r) - y * Math.sin(g.r), g.oy + x * Math.sin(g.r) + y * Math.cos(g.r)];
   const stake = (g, x, y, z, h, k, s, i) => { if (onWalk(i, ...world(g, x, y))) return; const r = rnd(k, s, 86), q = tier && rnd(k, s, 87) < tier * 0.15 ? 0.4 : 1, R = 1.65 + rnd(k, s, 85) * 0.3; g.cyl(x, y, z, R, h * q + r * 2.2, { mat: "g2logv", seed: k + s, t0: r > 0.7 ? 0.5 : 0, top: "g2tip" }); if (q === 1) g.cyl(x, y, z + h + r * 2.2, R, 3, { mat: "g2tip", r2: 0.1, slope: true, seed: k }); };
   const picket = (g, x0, y0, x1, y1, z, h, s, i) => { const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 3.3)); for (let k = 0; k <= n; k++) stake(g, x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n, z, h, k, s, i); };
+  // ---- where a river runs in: a low water gate of stone, its arch over the stream, a deck on top ----
+  if (LAY.yr) { S.tag("water gate"); const f = S.at(767, Y(LAY.yr + 6), 44); f.box(0, -2, 0, 46, 17, 28, { ...STONE, sw: 8, moss: 0.3, ivy: 0.2, feat: [{ on: "s", u: 0, v: 0, w: 28, h: 17, kind: "gate", arch: true, deep: 5, frame: 2.2, fpal: "g2pale", up: 5, sillpal: "g2riv" }] }); f.box(0, -2, 28, 49, 20, 1.6, DECK_); picket(f, -23, 7, 23, 7, 27, 6, 9); }
   const TOWER = {
     deck: (g, s, i) => { const h = 22.4; g.ngon(0, 0, 0, 15.6, 9, 9, { ...STONE, pal: "g2foot", r2: 14, sw: 7, sh: 3.4, moss: 0.28, turn: 20 }); g.ngon(0, 0, 0, 13.6, h, 9, { ...STONE, sw: 7, sh: 3.8, moss: 0.24, ivy: 0.22, turn: 20, feat: [{ on: 0, v: h * 0.38, w: 1.4, h: 6, kind: "slit" }] }); for (let a = 0; a < 360; a += 30) g.at(0, 0, h - 5, a).box(0, 13.4, 0, 1.3, 3.6, 5, BEAM); g.ngon(0, 0, h, 16, 1.8, 12, { ...DECK_, mat: "g2beam", turn: 20 });
       const n = 26; for (let k = 0; k < n; k++) { const a = (k / n) * 2 * Math.PI; stake(g, Math.sin(a) * 14.4, Math.cos(a) * 14.4, h - 3, 9.6, k, cl(s * 90), i); } if (tier) hole(g, -5, 12, h * 0.7, 4 + tier); I.wiz.push([g, -1, 1, h + 1.8]); },

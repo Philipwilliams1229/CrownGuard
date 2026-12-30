@@ -27,7 +27,7 @@ const JOINTS = [["^wall", "^wall", { hide: true }], ["^wall", "^(tower|gate|wate
 
 const mod = process.argv[2] || "city-g2", A = Object.fromEntries(process.argv.slice(3).map((a) => a.split(/=(.*)/s).slice(0, 2))), out = A.out || ".shots/town", ch = CHAPTERS.find((c) => c.id[0] === mod.split("-").pop()[0]) || CHAPTERS[0];
 const all = ch.levels.map((lv, i) => [lv.realm, sunFor({ ...lv, chapter: ch, index: i }), lv.id, `${lv.name} (${ch.name.replace(/^.*?The /, "The ")} ${i + 1})`]), only = A.only?.split(",");
-const jobs = only ? all.filter(([r, , id]) => only.includes(r) || only.includes(id)) : all.slice(0, 7), order = jobs.map((j) => j[0]), res = {};
+const jobs = only ? all.filter(([r, , id]) => only.includes(r) || only.includes(id)) : all.slice(0, 15), order = jobs.map((j) => j[0]), res = {};
 if (!jobs.length) throw new Error(`no such board in ${ch.id}: ${all.map((j) => j[0]).join(" ")}`);
 if (mod === "city-g2" && !fs.existsSync("art/maps/greenwood/round1/tone7/tries/oakA/0.png")) throw new Error("the town's trees are missing: python3 art/maps/tools/tone.py 7");
 fs.mkdirSync(out, { recursive: true });

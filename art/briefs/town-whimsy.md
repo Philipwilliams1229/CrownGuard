@@ -47,11 +47,15 @@ Art and Claude usage are free to spend ("usage is not an obstacle"); PixelLab ge
 - Weak spots carried over: a Gullwick (Greenwood 3) tower stands in the sea with no foam; the big blue flags (`concept/castle-td-live.js`) are softly shaded; no fire on the gate at heavy damage.
 - `origin/main` has moved on: merge it before anything goes to main. Main deploys the live game: only on the owner's own yes to THIS version.
 
-## Round 3 done on all seven boards (2026-12-30; on the branch, NOT on main until the owner says live)
+## Round 3 done on all seven boards (2026-12-30; then live, below)
 - **The owner picked take 2** ("Take 2 is awesome let's get that in game"); take 1 is out of the code. Page: private Artifact "Crownguard: the Forest Town, charm back" (slug 3ba35066-b936-4d0a-88c4-9db176f1b423, comment boxes; builder `art/briefs/town-declutter/page4.py`; `page3.py` was the two takes).
 - **How the charm works** (`concept/castle-city-g2.js`): the fence zigzags between towers (`fence()`, the same on every board): down and right shows its face of logs, down and left shows its walk (`WALK.w` 13.8, first town 8.4; little flags under the rail). Logs and walk are cut at
   `FACE[tower]`; a tower's own stakes stand open where the walk comes in (`onWalk`); a turn with no tower gets a stout post and a rounded floor. The lane is a smooth line through hand-set points (`lane`).
 - **Places:** `layout(gy)` puts pieces together for three kinds of board (middle, low, high: its header says where the pockets are). Boards of one kind share a layout; thornbrook, oakmere and bramblewick build their houses another way.
 - **Checker:** 9-13 fails a board, no `a` anywhere; the live town 74-86. Left on purpose: the walk behind the gate and behind each roofed tower, the lane under the oak, the hall's corner over the lane.
 - **Sim** (`--endure --works archers:4,ballista:4,wizards:3`, one seed, castle damage swarm + burst over the seven): live 3500, now 3649. rules / quiet / resume / packs / play tests pass on a normal build. Not seen on a phone.
-- **NEXT:** the owner's yes to live, then merge to main; then, only if they say so, the other seven cities. `town-shot.mjs crew=1` mans the wall. Weak: the tower in the sea on Gullwick Sands (Greenwood 3) has no foam.
+## All 15 Greenwood levels, on main (2026-12-30, owner: "Looks great put it in for all the greenwood for now")
+- Levels 8-15 use the same fence and pieces; houses differ by `K` in `layout`. Wolfrun Ford (9): the river's own opening and water gate (`riverAt`). Ravenscar (12): the fence stands in the sea to the north, like Gullwick Sands (3).
+- Checker on the eight new boards: 8-11 fails, no `a`. Sim over all 15 (crews full, one seed): 14505 before, 14772 after, once halls could lean on the gate's tower (`TOWER.r` 7, data/city.js). All tests pass on a normal build. Not seen on a phone.
+- Don't edit `src/` or the city's file while `build-city.mjs` runs: the dev server reloads its page and the batch dies.
+- **NEXT:** the other seven cities only when the owner says so. `town-shot.mjs crew=1` mans the wall. Weak: the towers in the sea (3 and 12) have no foam; the big flag is softly shaded; the hall's corner leans over the lane.
