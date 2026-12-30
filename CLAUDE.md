@@ -3503,6 +3503,10 @@ trees." The owner picked every number in pop-ups. Provisional, pending their pla
   A Lifebinder mending between rings keeps her hand down too.
 - **A frozen foe does nothing at all** (owner, same day: "some enemies are still attacking even when frozen"): his blows were already stopped, but a foe caught before his first blow had no attack clock, so his swing looped under the ice; and healers,
   warders, horns, bells and necromancers really did keep casting. Now slow.js `iced(e, tms)` stops those clocks (freeze only; an ordinary stun still lets them cast), and enemies.js holds his picture on the frame the ice caught (`e._ice`). A new thing a foe does on a clock must ask `iced`.
+- **The frozen-solid look, a concept round** (owner, 2026-12-30: "Let's rework the frozen solid look. 3 options pls", "No Pixellab"; nothing in `src/` yet): brief `art/briefs/ice-look.md`,
+  `ice-look-lab.html?opt=<today|a|b|c|a-fix|b-fix|c-fix>` (the game's own foes caught, held, thawing; `column` = a packed column, the scene that tells most), one file an option
+  `concept/ice-look-<x>.js` + its `-fix`: A ice statue (the foe himself turns to ice), B clear crystal (a cut chunk to his own shape), C seized by ice (jagged crystals to the chest).
+  Private Artifact "Crownguard Frozen Solid Concepts" (slug b78cba65-382d-4d2d-a978-f0f5c5a84906). Awaiting the pick.
 - `shotlab.html?kind=support&form=3,a,b&kill=500` shows a shatter. `rules-test.mjs` has a block of 13 checks. Not seen on a phone.
 
 ## Heroes stand on the road (2026-11-07, owner request)
