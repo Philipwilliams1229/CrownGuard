@@ -1,0 +1,12 @@
+{
+ "S2_templar": {
+  "job": "bc0f796f-a0f2-4342-a096-f1af0412aea6",
+  "cost": 10,
+  "n": 16
+ },
+ "S1_mason": {
+  "job": "db20d6ca-00b0-449c-88b1-e8299290d71b",
+  "cost": 10,
+  "n": 16
+ }
+}
