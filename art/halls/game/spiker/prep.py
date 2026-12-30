@@ -2,8 +2,8 @@
 """The Bladewheel's set (nine forms), from the picked stills and PixelLab's frames kept in raw/ (one strip a job). Each building is cut
 into what stands (`back`, the holes behind the wheel, the sails and the flag filled with the stone, post and mast beside them) and what
 turns: `wheel.<1|aa|ab|b|ba|bb>` (levels 1-3 and the Razor Gale share one wheel; the Wildheart's is its whole burning crown), `sails.a`,
-the pennant `flag.*`, the furnace mouth `fire.*`. The engineer is the Catapult's man (the same clips, copied here so each hall is whole).
-Run catapult/prep.py first, then this, then scripts/build-newhalls.py spiker.   Units: art px from the anchor (64, 129) of the 128 x 152 stills."""
+the pennant `flag.*`, the furnace mouth `fire.*`. The operator is the Pedaller, centred in front.
+Run this, then scripts/build-newhalls.py spiker.   Units: art px from the anchor (64, 129) of the 128 x 152 stills."""
 import json, os, shutil
 import numpy as np
 from PIL import Image
@@ -66,14 +66,20 @@ for f in ('b', 'ba', 'bb'):
     clip('fire.' + f, fr, 33, 102, 800)
 for f in ('1', '2', '3', 'a', 'aa', 'ab', 'b', 'ba', 'bb'):
     Image.fromarray(base(f)).save(f'pics/{f}_back.png'); fire = f[0] == 'b'
-    F = forms[f] = dict(ox=OX, oy=OY, back=f'pics/{f}_back.png', shadow=dict(rx=30, ry=9, dx=3, dy=6), crew=[dict(fig='man', x=-46, y=10)], live=[], lights=[], wheel='wheel.' + (f if f in ('aa', 'ab', 'b', 'ba', 'bb') else '1'), hub=[0, -58], r=33, post=[-11 if f == '1' else -24, -8])
+    F = forms[f] = dict(ox=OX, oy=OY, back=f'pics/{f}_back.png', shadow=dict(rx=30, ry=9, dx=3, dy=6), crew=[dict(fig='man', x=0, y=20)], live=[], lights=[], wheel='wheel.' + (f if f in ('aa', 'ab', 'b', 'ba', 'bb') else '1'), hub=[0, -58], r=33)
     if f != '1': F['live'].append(dict(kind='clip', clip='flag.' + {'b': 'b', 'bb': 'b', 'ba': 'ba'}.get(f, 'a'), x=86 - OX, y=63 - OY, wind=True))
     if f[0] == 'a': F['sails'] = 'sails.a'
     if f not in '12': F['lights'].append(dict(key='torch', x=-32, y=-20, r=18, col='#ffb050', a=.6))
     if fire:
         F['live'].append(dict(kind='clip', clip='fire.' + f, x=0, y=0)); F['lights'] += [dict(key='ring', x=0, y=-56, r=24, col='#ff8a30', a=.7), dict(key='forge', x=1, y=-4, r=22, col='#ff8a30', a=.6)]
-M = json.load(open('../catapult/hall.json'))['clips']; G = [[5, -17], [6, -13], [9, -12], [12, -12], [14, -17], [12, -21], [6, -21], [4, -17]]
-for n in ('idle', 'set', 'wind'):
-    c = dict(M['man.' + n]); shutil.rmtree('clips/man_' + n, ignore_errors=True); shutil.copytree('../catapult/' + c['dir'], 'clips/man_' + n); clips['man.' + n] = c
-clips['man.wind']['marks'] = dict(grip=G)
+# the Pedaller (owner's pick, 2026-12-30: "This is the one he's great lol", "Centered"): the man, his stool and his treadle wheel are one
+# picture, PixelLab's frames in ../../bladewheel-operator/frames/pedal. `wind` = pedalling (two turns). `idle`: PixelLab's resting frames
+# keep his feet pumping, so only the head and hood are taken from them, laid on the still: he sits, looks round at us, looks back.
+PD = '../../bladewheel-operator/frames/pedal/%s/%02d.png'; pd = lambda c, i: hard(np.array(Image.open(PD % (c, i)).convert('RGBA')))
+def look(i, dy=0):
+    o, a = pd('work', 0), np.roll(pd('rest', i), dy, 0); o[:28, :32] = a[:28, :32]; return keep(o, 6)
+ST, HALF, FULL = keep(pd('work', 0), 6), look(2, 1), look(8)
+clip('man.wind', [keep(pd('work', i), 6) for i in range(16)], 0, 0, 1400); clip('man.idle', [ST, HALF, FULL], 0, 0, 4200, order=[0] * 9 + [1] + [2] * 6 + [1] + [0] * 4)
+for n in ('wind', 'idle'): clips['man.' + n].update(ox=38, oy=58)
+shutil.rmtree('clips/man_set', ignore_errors=True)
 json.dump(dict(forms=forms, clips=clips), open('hall.json', 'w'), indent=1)

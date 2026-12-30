@@ -2,7 +2,7 @@
 
 Owner: "Right now it uses the same engineer as the catapult, I want a different engineer for it, and I want him to be more on the front of it. Let's see some
 ideas." Then, seeing the work: "Remember we're like in a medieval setting yeah??", "Peddler is cool but he's wearing stuff that doesn't match our time period".
-Private Artifact "Crownguard Bladewheel Operators" (https://claude.ai/artifact/41EizQ8V7Ch9XLzoZsGij8, slug 1853dfa8-dbf5-46df-81d7-1f6e02b0b2c7), a comment box an option. **Awaiting the pick.** Nothing in `src/`.
+Private Artifact "Crownguard Bladewheel Operators" (https://claude.ai/artifact/41EizQ8V7Ch9XLzoZsGij8, slug 1853dfa8-dbf5-46df-81d7-1f6e02b0b2c7), a comment box an option. **PICKED: B, the Pedaller, centred** (owner, 2026-12-30: "This is the one he's great lol", "Centered"); wired in the same day (`../game/spiker/prep.py`, `src/render/halls/spiker.js`).
 
 - **Options** (`options/<key>.png`, moves in `frames/<key>/{work,rest}`, 16 frames, 64 x 64, person AND machine in one picture): A `crank` the Wheelwright (a woman at a crank wheel),
   B `pedal` the Pedaller (treadle), C `lever` the Old Millwright, D `rope` the Rope Hauler, E `warden` the Blade Keeper (capstan bar).
@@ -14,5 +14,4 @@ Private Artifact "Crownguard Bladewheel Operators" (https://claude.ai/artifact/4
   `tools/`: `jobs1..5.py` (prompts; run in a scratch folder with `run.py`, `px.py`), `keep.py`, `scene.py` + `strips.py` (the real hall's pieces), `page.py`, `board.mjs`.
 - **Weak:** A's and B's wheels drift a little at rest (hold the wheel's pixels still when wiring); B is low and his hood blends into the red brick; C's machine is small;
   D's cream is close to the stone; E reads as a guard.
-- **When one is picked:** clips `man.idle` / `man.wind` in `art/halls/game/spiker/prep.py` (it copies the Catapult's man today), `crew` x / y, drop the drawn shaft and `man("set")` in
-  `src/render/halls/spiker.js` `newBladewheel`, draw the man after the hall's front, then `python3 scripts/build-newhalls.py spiker`. The shots start at the hub, so no engine change.
+- **At rest** PixelLab's frames kept his feet pumping, so the game's idle is the still with only the head and hood taken from them (prep.py `look`).
