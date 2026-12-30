@@ -81,6 +81,12 @@ Xcode, so keep edits under `ios/` few and plain, and say they're unbuilt).
   a "Reload Crownguard" button. Tested on a local build with a page whose
   bundle was missing. Pushing main twice inside 10 minutes is what strands a
   device on a build without this guard.
+- **The dead strip along the bottom of an iPhone** (owner, 2026-12-30: about every other launch of the home-screen app): iOS lays the
+  page out one UPRIGHT status bar short (340 of 402 px) with the phone on its side; nothing can be drawn there until iOS grows the page.
+  `src/ui/fullGlass.js` (started by main.jsx) measures the page and puts on the iPad's rule (`html.cg-tall`, index.html) only while it is short;
+  always on, it pushed a healthy phone's HUD down. Each short launch and what iOS answered is in the crash report (`cg-screen`, kind
+  "short-screen": "filled" = cured, "no answer" = not). Not yet seen on a phone. Fallback if iOS never answers: drop `black-translucent`,
+  but that is thought to need the icon added again, and a new icon starts with an EMPTY save (copy the save code first).
 - **"Play offline" (owner, 2026-12-21: a flight; a SETTING, off for everyone unless turned on)**: Settings > Display
   (web build only; hidden in the iOS app, which always has its files, and on the dev server). On, `src/native/offline.js`
   registers `sw.js`, which vite.config.js's `offlineWorker` writes into dist at build with the list of every built file

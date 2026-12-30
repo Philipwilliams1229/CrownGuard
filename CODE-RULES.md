@@ -17,6 +17,7 @@ speed and bug pass learned, each rule from a fault shown failing first. Art rule
 | `node scripts/ahead-identity.mjs [from= to=] [ways=full,part,swap,back,flick]` | a board made ready while its card is read is the board its first frame paints | ~15 s a board |
 | `node scripts/packs-test.mjs` | the figure files a build cuts out come back whole, and every foe is in the file its battle waits for | seconds |
 | `node scripts/keep-test.mjs` | the iOS copy of the save | seconds |
+| `node scripts/screen-test.mjs` | an iPhone home-screen app that opens one status bar short is filled out (iOS's part is played by the script) | ~20 s |
 | `node scripts/map-identity.mjs`, `map-check.mjs`, `map-perf.mjs` | the campaign map: 44 pictures, taps and drags, cost | ~2 min |
 | `node scripts/hall-battle.mjs level=<id> set=0..8` | every kind of hall in one real battle in a browser, errors listed | ~1 min |
 

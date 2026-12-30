@@ -59,13 +59,13 @@ export const heartbeat = (now, info) => {
 export const quietBeat = () => { if (where) { where = null; lastBeat = 0; try { localStorage.removeItem(BEAT); } catch { /* */ } } };
 
 export const crashReport = () => {
-  const list = read(LOG) || [];
+  const list = [...(read(LOG) || []), ...(read("cg-screen") || [])];   // (cg-screen: launches that opened short of the glass, ui/fullGlass.js)
   if (!list.length) return "";
   return "CROWNGUARD-CRASH\n" + list.map((e) => JSON.stringify(e)).join("\n");
 };
 // what went wrong: the errors, and the battles that ran slow. (An ordinary battle's sample is in the report, but is no problem)
 export const crashCount = () => (read(LOG) || []).filter((e) => sortOf(e.kind) !== "perf").length;
-export const clearCrashes = () => { said.clear(); try { localStorage.removeItem(LOG); } catch { /* */ } };
+export const clearCrashes = () => { said.clear(); try { localStorage.removeItem(LOG); localStorage.removeItem("cg-screen"); } catch { /* */ } };
 
 // once, at launch
 export const startCrashLog = () => {
