@@ -11,3 +11,10 @@ for the goblins aesthetic". Concepts only, nothing in `src/`, awaiting the pick.
 - They come back 79-92 px tall; `small.py` (PixelLab's resize, 1 generation each) redraws them at his 72. It blurs the eyes and leaves stray red
   dots: clean the picked one before animating (eyes amber: rigs.js `boneify` looks for them).
 - After the pick: south and north views, walk in three views, attack; `art/briefs/pixellab-hordes.md` "Crisp stills into moving clips".
+
+## Round 2 (same day)
+
+Owner on F: "Yeah this is the vibe. But it's not quite there. Give me three variations on this guy. One where the iron is a little more obvious. The
+rusty almost reads like leather. And he can have an iron shield too." `r2-1` clear iron, `r2-2` patchwork scrap, `r2-3` cauldron: `edit_image_pro_flash`
+on `r1-scrap1` (5 each, first try), "cold blue-grey iron, rust only a thin line at the edges, leather only on straps, belt and boots". RULE: rust drawn
+brown reads as leather. `small-r2-*` at 72 px. Page: `page2.py`, private Artifact "Crownguard: the scrap Ironclad, round 2". 49 generations in all.
