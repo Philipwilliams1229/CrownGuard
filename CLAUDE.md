@@ -1484,7 +1484,7 @@ uses; existing levels sim byte-identical). Read the headers of
   the foes they held (`releaseHeld`, rime.js); a stunned, silenced or
   burning seer can't cast; freezers are prey for the Covert. During a
   blizzard ground-only halls may hit the low fliers (`groundHitsLow`).
-- **Cold-hardy** (owner): every Rime foe is `frostProof` — the Frost Altar's
+- **Cold-hardy** (owner; since 2026-12-30 the Warden's freeze holds them a third as long, see "The Warden Mage freezes"): every Rime foe is `frostProof` — the Frost Altar's
   slows (every form), the frost nova's freeze and Permafrost's brittleness,
   Absolute Zero's cold DoT do nothing to them; the nova's blast damage still
   lands; non-frost slows (spikes, caltrops, Earthshaker, Harpooners, the
@@ -3479,6 +3479,21 @@ Blastworks 118/152, Minefield 191/249, Aerostat 110/239 (half its charges
 are balloons for fliers).
 Checked headless (`scripts`-style test: 30 sturdy goblins through each form)
 and `marathon.mjs --to 40` (no errors). The sims never build a Trapsmith.
+
+## The Warden Mage freezes (2026-12-30, owner request)
+
+"Her slow effect is underwhelming as the only thing her tower does. I think the main function should be the freeze, and the slow can be added up one of the
+trees." The owner picked every number in pop-ups. Provisional, pending their play. The rules are `src/engine/slow.js` (`canFreeze`, `freezeFoe`, `onIce`), the ring in update.js `supportAuras`.
+- **Every form's ring of ice** goes off every 6 s, as soon as there is someone in it she can freeze (owner kept that timing): 1.0 / 1.5 / 2.0 s at levels 1-3 (reach 75 / 82 / 90, no slow),
+  Rimecaller 2.2 s + a 20% slow between (reach 72 -> 90), Absolute Zero 2.2 s + 45% + cold 6 a second (was 11 in a smaller ring), Permafrost Heart 2.6 s + 20%, the Lifebinder line 2.0 s within 90 (`novaR`, a second pale ring when selected) and no slow.
+- **Soldiers hit a frozen foe x1.5** (`ICED_BLOW`; "like from knights", "all melee fighters"): knights, Paladins, militia, gate guards, melee heroes and their strikes, the Covert's blades; not arrows, stones, spells. Ysolde's Freeze Blast counts. A new hand-to-hand blow must multiply by `onIce(e, tms)`.
+- **Shatter** (Permafrost Heart): a foe killed while frozen does 15% of its health to every foe within 38, a physical blow (`shatterFoe`, effect `iceshatter` in rings.js, sound `shatter`); one that dies of it frozen shatters too. Brittle still +35% to every physical blow for 4 s.
+- **The Lifebinder's ring** also heals soldiers 10% of their health at once (`pulse`).
+- **Never for good:** thawed, a foe is safe from other Wardens 2.5 s, from the same one 1 s. **Bosses and the stun-proof** are slowed 40% for as long. **Rime foes** freeze a third as long (none before); her slow and cold still do nothing to them. A blue shield keeps it out.
+- Her skill tree's "slow" ranks lengthen the freeze too (ids kept). Path and final `desc`s are 64 characters at most: longer ones are cut on a phone.
+- Measured: `sim.mjs --endure` on five levels (Kingstones (Greenwood 11), The Goblin Warrens (Greenwood 15), Frostmere (Rimewater 11), Wightwood (Hollowfen 8), Ironford (Iron 13)), 2 seeds: within noise, none stuck. One garrison, two archers and a Warden against a steady column
+  (150 foes, how many got through, before -> after): Greenwood level 3 95 -> 82, Rimecaller 91 -> 70, Absolute Zero 53 -> 35, Permafrost 74 -> 54, Lifebinder 89 -> 63; Rime and Iron barely move (cold-hardy; shields). The headless players of `scripts/player/` never buy a Warden, so they say nothing about her. Levers: `novaFreeze`, `ICED_BLOW`.
+- `shotlab.html?kind=support&form=3,a,b&kill=500` shows a shatter. `rules-test.mjs` has a block of 13 checks. Not seen on a phone.
 
 ## Heroes stand on the road (2026-11-07, owner request)
 

@@ -36,6 +36,8 @@ const withPerks = (kind, st) => {
   // a node's words are kept under the names these two halls use: "+5% damage where it deals any" (Deep Frost) is the
   // Warden's nova and Absolute Zero's cold, "+5% aura reach" (Longer Ledgers) the Transmuter's aura
   if (kind === "support" && mods.dmg) { if (st.nova) st.nova *= mods.dmg; if (st.colddps) st.colddps *= mods.dmg; }
+  // ...and her "slow" nodes are her cold: they lengthen the freeze (2026-12-30); reach and mending carry to the ring of ice too
+  if (kind === "support") { if (mods.slow && st.novaFreeze) st.novaFreeze *= mods.slow; if (mods.range && st.novaR) st.novaR *= mods.range; if (mods.heal && st.pulse) st.pulse *= mods.heal; }
   if (kind === "goldworks" && mods.range && st.auraRange) st.auraRange *= mods.range;
   // the Crossbow Company's bowmen are soldiers of the hall: the same perks
   // (damage, health, reach, pace) reach their numbers too
@@ -75,7 +77,7 @@ export const getStatsClear = (t) => {
 // Stormcaller's lightning leaps one foe further in the charged air (from
 // WX.charged 0.5) and up to 25% further each leap, and the River Watch rows
 // further on the swollen rivers (WX.riverReach).
-const REACH_KEYS = ["range", "mRange", "auraRange"];
+const REACH_KEYS = ["range", "mRange", "auraRange", "novaR"];
 const inWeather = (st, t) => {
   if (WX.charged > 0 && st.arc) {
     if (WX.charged >= 0.5) st.arc += 1;

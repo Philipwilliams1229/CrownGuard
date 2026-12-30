@@ -26,8 +26,8 @@ export const BEAT_MS = 600;   // one beat; the figures play two to a bar (1200 m
 
 // the stat keys each kind of buff touches
 const TEMPO_KEYS = ["rate", "mRate", "bowRate", "chargeEvery", "novaEvery", "eagleRate", "groundRate"];   // (not `poolEvery`: the Inferno's "every 5th fireball" is a count, and a count of 4.2 never comes round)
-const MIGHT_KEYS = ["dmg", "mDmg", "fragDmg", "bowDmg", "dps", "trapDmg", "logDmg", "logBlastDmg", "groundDmg", "eagleDmg", "income", "heal", "colddps", "nova", "poolDps"];
-const REACH_KEYS = ["range", "mRange", "bowRange", "auraRange"];
+const MIGHT_KEYS = ["dmg", "mDmg", "fragDmg", "bowDmg", "dps", "trapDmg", "logDmg", "logBlastDmg", "groundDmg", "eagleDmg", "income", "heal", "pulse", "colddps", "nova", "poolDps"];
+const REACH_KEYS = ["range", "mRange", "bowRange", "auraRange", "novaR"];
 const SWELL_KEYS = ["splash", "fragReach", "beamSplash", "poolR", "sporeR"];
 
 // which watch-list group a hall falls in (the Log Roller is a catapult form)

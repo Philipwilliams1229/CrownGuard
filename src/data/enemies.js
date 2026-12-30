@@ -404,10 +404,10 @@ export const ENEMIES = {
   // (render/rimefx.js aliases, each only until rigs-rime.js /
   // rigs-rimebeasts.js draws the real one). The clans' own flags:
   //   frostProof  cold-hardy (owner, 2026-10-03: "make freeze towers that slow
-  //             enemies ineffective in zone 4"): the Frost Altar's chill (its
-  //             aura slow, every form), its frost nova's freeze (and the
-  //             Permafrost brittleness that rides on it) and Absolute Zero's
-  //             cold damage do nothing. The nova's own blast still lands, and
+  //             enemies ineffective in zone 4"): the Warden Mage's slow
+  //             and Absolute Zero's cold damage do nothing; her freeze (and the
+  //             Permafrost brittleness that rides on it) lasts a third as long
+  //             (owner, 2026-12-30; none until then). Its blast still lands, and
   //             every non-frost slow (spikes, traps, caltrops, harpoons, the
   //             Earthshaker's cracked road, the Moon Prism's beam) still bites.
   //             Every Rime foe has it; no other foe does (update.js support loop)

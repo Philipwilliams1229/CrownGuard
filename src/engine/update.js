@@ -31,7 +31,7 @@ import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
 import { within } from "./near.js";
-import { slowFoe, settleSlow } from "./slow.js";
+import { slowFoe, settleSlow, canFreeze, freezeFoe, onIce } from "./slow.js";
 import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, wallKey, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
@@ -367,6 +367,21 @@ const runBlastHits = (g) => {
   g.blastHits = g.blastHits.filter((h) => h.at > now);
   for (const h of due) if (!h.e.dead && g.enemies.includes(h.e)) h.fn(h.e);
 };
+// Permafrost Heart (owner, 2026-12-30): a foe killed while frozen bursts, and its ice strikes every foe within `r` for a
+// `share` of ITS health, a physical blow each (a shield swallows it) as the pieces reach them. One that dies of it while
+// frozen bursts in turn, so a frozen column can go up like a string of glass; each burst is a share of a smaller body.
+const SHATTER_MS = 640, SHATTER_FLY = 160;
+const shatterFoe = (g, e) => {
+  const s = e.shatters, dmg = e.maxHp * s.share;
+  g.effects.push({ type: "iceshatter", x: e.x, y: e.y, ttl: SHATTER_MS, life: SHATTER_MS, r: s.r, size: e.size });
+  g.shattered = (g.shattered || 0) + 1;
+  sfx.play("shatter");
+  for (const o of g.enemies) {
+    if (o.dead || o === e || o.neutral || isRising(o, g.time * 1000)) continue;
+    const d = Math.hypot(o.x - e.x, o.y - e.y);
+    if (d <= s.r) queueHit(g, 60 + SHATTER_FLY * d / s.r, o, (v) => dealDamage(g, v, soak(v, dmg), "phys", false, false, s.src));
+  }
+};
 // the Plague Ghast's burst (owner, 2026-11-21): swell, split, the rot flies out; a soldier is
 // scalded when it reaches him (his distance over the reach of GHAST_FLY). rings.js "plagueburst"
 // reads the same numbers off the effect.
@@ -660,7 +675,7 @@ const makeEnemy = (type, mult) => {
     markUntil: 0, markAmp: 0, markShredAmt: 0, shredAura: 0,
     x: PTS[0][0], y: PTS[0][1], face: 1, atkAnim: 0, auraSlow: 0, auraCold: 0, auraDrag: 0,
     slowUntil: 0, slowPct: 0, slow2Until: 0, slow2Pct: 0, burnUntil: 0, burnDps: 0, poisonUntil: 0, poisonDps: 0,
-    brittleUntil: 0, brittleAmp: 0, burnSpread: false,
+    brittleUntil: 0, brittleAmp: 0, burnSpread: false, thawUntil: 0, thawBy: null, shatter: undefined, shatters: undefined,
     stunUntil: 0, dead: false, blockedBy: null, engaged: false, meleeCd: 0,
     silencedUntil: 0, noHealUntil: 0, sporeOn: null,
     // things that take the water instead of the road
@@ -670,8 +685,8 @@ const makeEnemy = (type, mult) => {
     raiseEvery: d.raiseEvery || 0, paceK: d.paceK || 1, standOff: d.standOff || 0, followColumn: !!d.followColumn, raiseCd: null, revived: false, healedFlash: 0,
     // zone IV's frost shroud (engine/rime.js): ice a hall every freezeEvery ms
     freezeEvery: d.freezeEvery || 0, freezeRange: d.freezeRange || 0, freezeFor: d.freezeFor || 0, freezeFirst: d.freezeFirst ?? null, freezeCd: null,
-    // the Rime Clans are cold-hardy (the Frost Altar's chill, nova freeze and
-    // cold do nothing), and their sea monsters move by engine/serpent.js
+    // the Rime Clans are cold-hardy (the Warden's slow and cold do nothing, her
+    // freeze holds a third as long: slow.js), and their sea monsters move by engine/serpent.js
     frostProof: !!d.frostProof, fireBane: d.fireBane || 1, sea: d.sea || null,
     // (the sea monsters are NEUTRAL hazards, and the serpent and kraken come
     // in submerged: serpent.js)
@@ -1446,7 +1461,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
               // shielded levy forever and the wave would never end
               const holy = st.magic && !(target.guard > 0);
               const hpBefore = target.hp;
-              dealDamage(g, target, dealt, holy ? "magic" : "phys", st.magic, false, t.id, !!st.magic);
+              dealDamage(g, target, dealt * onIce(target, tms), holy ? "magic" : "phys", st.magic, false, t.id, !!st.magic);
               const done = Math.max(0, hpBefore - target.hp);   // what the blow actually took off
               sfx.play("clink");
               if (st.frenzy) u.frenzy = (u.frenzy || 0) + 1;
@@ -1623,7 +1638,7 @@ const bandsAndBarricades = (g, sdt, tms) => {
               const f = Math.max(0, Math.min(1, ((e.x - x0) * mx + (e.y - y0) * my) / m2));
               if (Math.hypot(e.x - x0 - mx * f, e.y - y0 - my * f) > a.width) continue;
               u.dash.hit.push(e.id);
-              dealDamage(g, e, a.dmg, "phys", false, false, b.id);
+              dealDamage(g, e, a.dmg * onIce(e, tms), "phys", false, false, b.id);
               if (!e.dead && !e.boss && !e.heavy) { e.dist = Math.max(0, e.dist - a.knock); releaseEnemy(g, e); }
               g.effects.push({ type: "hit", x: e.x, y: e.y - 6, ttl: 220 });
             }
@@ -1812,34 +1827,37 @@ const supportAuras = (g, sdt, tms) => {
     for (const t of g.towers) {
       if (t.kind !== "support" || !fights(t, g)) continue;
       const st = getStats(t);
-      for (const e of g.enemies) {
-        if (e.dead) continue;
-        if (!e.frostProof && within(e.x - t.x, e.y - t.y, st.range)) {   // (cold-hardy Rime foes feel no chill: enemies.js frostProof)
-          e.auraSlow = Math.max(e.auraSlow, st.slow);
-          e.auraCold = Math.max(e.auraCold, st.slow);   // the only FROST slow: drawn as the cold mist
-          // Absolute Zero: the aura itself bites, dealing cold damage
-          if (st.colddps) dealDamage(g, e, st.colddps * sdt, "magic", false, true, t.id);
-        }
+      // the Rimecaller line's cold between the rings of ice: a slow, and Absolute Zero's bite
+      if (st.slow || st.colddps) for (const e of g.enemies) {
+        if (e.dead || e.frostProof || !within(e.x - t.x, e.y - t.y, st.range)) continue;   // (cold-hardy Rime foes feel no chill: enemies.js frostProof)
+        e.auraSlow = Math.max(e.auraSlow, st.slow);
+        e.auraCold = Math.max(e.auraCold, st.slow);   // the only FROST slow: drawn as the cold mist
+        if (st.colddps) dealDamage(g, e, st.colddps * sdt, "magic", false, true, t.id);
       }
-      // Rimecaller frost nova: periodically flash-freeze everything in the aura
+      // the ring of ice, every form's own work (owner, 2026-12-30; the Rimecaller's alone before): slow.js has the freeze
       if (st.nova) {
-        // it charges on its clock, then holds the charge until a foe is in the aura (owner,
+        const r = st.novaR || st.range, near = (o) => Math.hypot(o.x - t.x, o.y - t.y) <= r;
+        // it charges on its clock, then holds the charge until there is someone it can freeze (owner,
         // 2026-11-18: a nova only when it has someone to freeze)
         t.novaCd = Math.max(0, (t.novaCd ?? st.novaEvery * 0.5) - sdt * 1000);
-        if (t.novaCd <= 0 && g.enemies.some((e) => !e.dead && !e.neutral && !isRising(e, tms) && Math.hypot(e.x - t.x, e.y - t.y) <= st.range)) {
+        if (t.novaCd <= 0 && g.enemies.some((e) => canFreeze(e, tms, t.id) && !isRising(e, tms) && near(e))) {
           t.novaCd = st.novaEvery;
-          g.effects.push({ type: "frostnova", x: t.x, y: t.y, ttl: 800, life: 800, r: st.range });
+          g.effects.push({ type: "frostnova", x: t.x, y: t.y, ttl: 800, life: 800, r });
           sfx.play("nova");
           for (const e of g.enemies) {
-            if (e.dead) continue;
-            if (Math.hypot(e.x - t.x, e.y - t.y) > st.range) continue;
+            if (e.dead || !near(e)) continue;
+            const takes = canFreeze(e, tms, t.id) && !isRising(e, tms);   // (asked before the blow: it never breaks a shield anyway)
             dealDamage(g, e, soak(e, st.nova), "magic", false, false, t.id);
-            if (!e.dead && !e.frostProof) {   // (the blast lands; the freeze doesn't, on a cold-hardy foe)
-              e.stunUntil = Math.max(e.stunUntil, tms + st.novaFreeze);
-              // a freeze holds like a stun but LOOKS like ice (fx.js drawStatus)
-              e.frozenUntil = Math.max(e.frozenUntil || 0, tms + st.novaFreeze);
-              if (st.brittle) { e.brittleUntil = tms + (st.brittleDur || 4000); e.brittleAmp = st.brittle; }
-            }
+            if (e.dead || !takes) continue;
+            const held = freezeFoe(e, st.novaFreeze, tms, t.id);
+            if (!held) continue;
+            if (st.brittle) { e.brittleAmp = Math.max(e.brittleUntil > tms ? e.brittleAmp || 0 : 0, st.brittle); e.brittleUntil = Math.max(e.brittleUntil, tms + st.brittleDur * held / st.novaFreeze); }
+            if (st.shatter) e.shatter = { until: tms + held, r: st.shatter.r, share: st.shatter.share, src: t.id };
+          }
+          // the Lifebinder's ring mends as it freezes
+          if (st.pulse) for (const host of unitHosts(g)) for (const u of host.units) {
+            if (u.state === "dead" || u.hp >= u.maxHp || Math.hypot(u.x - t.x, u.y - t.y) > st.range) continue;
+            u.hp = Math.min(u.maxHp, u.hp + u.maxHp * st.pulse); u.healGlow = 400;
           }
         }
       }
@@ -2637,6 +2655,7 @@ const buryDead = (g, sdt, tms) => {
     for (const e of g.enemies) {
       if (!e.dead || e.deathDone) continue;
       e.deathDone = true;
+      if (e.shatters) shatterFoe(g, e);
       // Plague Bearer: whoever dies carrying the guild's venom bursts
       if (e.sporeOn) {
         g.grounds.push({ src: e.sporeOn.src, x: e.x, y: e.y, r: e.sporeOn.r, dps: e.sporeOn.dps, until: tms + e.sporeOn.dur, kind: "spores" });
@@ -3031,7 +3050,7 @@ const coverts = (g, sdt, tms) => {
               if (st.venomNoHeal) target.noHealUntil = tms + st.venomDur;
               if (st.spores) target.sporeOn = { dps: st.spores, r: st.sporeR, dur: st.sporeDur, src: t.id };
             }
-            dealDamage(g, target, dmg, "phys", !!st.pierce, false, t.id, false, true);   // (under any shield: `slips`)
+            dealDamage(g, target, dmg * onIce(target, tms), "phys", !!st.pierce, false, t.id, false, true);   // (under any shield: `slips`)
             if (!target.dead && st.silence) {
               target.silencedUntil = tms + st.silence;
               g.effects.push({ type: "silence", x: target.x, y: target.y - target.size - 6, ttl: 900 });
@@ -3687,6 +3706,7 @@ const settle = (g, sdt, tms) => {
       if (!fights(t, g)) continue;
       if (t.cd > 0) t.cd = Math.max(0, t.cd - ms);
       if (t.mCd > 0) t.mCd = Math.max(0, t.mCd - ms);
+      if (t.novaCd > 0) t.novaCd = Math.max(0, t.novaCd - ms);   // (the Warden's next ring of ice gathers)
       if (t.birds) for (const b of t.birds) if (b.cd > 0) b.cd = Math.max(0, b.cd - ms);
     }
     if (g.castleCd?.ballista > 0) g.castleCd.ballista = Math.max(0, g.castleCd.ballista - ms);   // (and the gate's ballistae their strings)

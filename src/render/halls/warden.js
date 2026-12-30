@@ -121,7 +121,8 @@ export const drawSupportTower = (ctx, t, time) => {
 
   // the aura shows itself only while it works: a pulse sweeping out
   const live = t._auraLive || 0;
-  if (live > 0) {
+  // (the slow and the mending light; the ring of ice shows itself, rings.js "frostnova")
+  if (live > 0 && (st.slow || st.heal)) {
     const pr = (time * 34 + t.id * 40) % st.range;
     pxArc(ctx, x, y, pr, pr * 0.55,   // the frost nova's angle (rings.js SQ), so the two rings lie on one ground
        rgba(auraCol, Math.min(0.8, (0.3 + Math.min(0.45, live * 0.08)) * (1.1 - pr / st.range))), { th: 3 });

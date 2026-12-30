@@ -289,6 +289,8 @@ export function draw(g, canvas, bufRef) {
   // two circles"): the bombardier's is the hall's own ring, the musketeer's
   // (`mRange`) a second one in steel blue, its fill fainter, under it.
   const MUSKET_RING = "rgba(150,196,236,0.9)";
+  // (the Lifebinder's two circles: her mending light is the hall's own ring, her ring of ice, `novaR`, a second in ice blue)
+  const iceRing = (cx, cy, st) => { if (st.novaR && st.novaR < st.range - 0.5) rangeRing(cx, cy, st.novaR, "rgba(168,228,240,0.9)", -g.time * 0.4, 0); };
   const musketRing = (cx, cy, st, clear, color = MUSKET_RING) => {
     if (!st.mRange) return;
     rangeRing(cx, cy, st.mRange, color, -g.time * 0.4, 0.6);
@@ -332,6 +334,7 @@ export function draw(g, canvas, bufRef) {
       }
       const radius = sel.kind === "knight" ? RALLY_RANGE : st.range;
       if (sel.kind === "gunpowder") musketRing(sel.x, sel.y, st, getStatsClear(sel));
+      iceRing(sel.x, sel.y, st);
       rangeRing(sel.x, sel.y, radius, "rgba(240,176,40,0.95)", g.time * 0.5);
       if (sel.kind !== "knight") fullRing(sel.x, sel.y, radius, getStatsClear(sel).range);
       if (st.minRange) rangeRing(sel.x, sel.y, st.minRange, "rgba(232,120,110,0.7)", -g.time * 0.7, 0);

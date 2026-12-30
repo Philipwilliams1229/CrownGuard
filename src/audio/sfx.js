@@ -208,6 +208,7 @@ const LIB = {
   arcane:    { ms: 110, fn: () => { tone({ type: "sine", f: 500, to: 900, dur: 0.09, gain: 0.12 }); tone({ type: "sine", f: 900, to: 300, dur: 0.14, gain: 0.12, delay: 0.08 }); } },
   zap:       { ms: 90,  fn: () => { tone({ type: "sawtooth", f: drift(1900), to: 180, dur: 0.11, gain: 0.13 }); noise({ dur: 0.06, gain: 0.09, type: "highpass", from: 3800, to: 6000 }); } },
   spike:     { ms: 140, fn: () => { tone({ type: "square", f: drift(2100), to: 1500, dur: 0.05, gain: 0.06 }); noise({ dur: 0.04, gain: 0.05, type: "highpass", from: 4000, to: 7000 }); } },
+  shatter:   { ms: 90, fn: () => { [2637, 3520, 3136].forEach((f, i) => tone({ type: "triangle", f, dur: 0.12, gain: 0.05, delay: i * 0.025 })); noise({ dur: 0.16, gain: 0.07, type: "highpass", from: 6500, to: 3000 }); } },
   nova:      { ms: 300, fn: () => { [1568, 1976, 2349].forEach((f, i) => tone({ type: "sine", f, dur: 0.4, gain: 0.06, delay: i * 0.03 })); noise({ dur: 0.3, gain: 0.05, type: "highpass", from: 4500, to: 9000 }); } },
   firenova:  { ms: 300, fn: () => { noise({ dur: 0.3, gain: 0.2, from: 2400, to: 200 }); tone({ type: "sawtooth", f: 160, to: 60, dur: 0.24, gain: 0.14 }); } },
 
