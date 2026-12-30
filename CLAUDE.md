@@ -3501,6 +3501,8 @@ trees." The owner picked every number in pop-ups. Provisional, pending their pla
   (150 foes, how many got through, before -> after): Greenwood level 3 95 -> 82, Rimecaller 91 -> 70, Absolute Zero 53 -> 35, Permafrost 74 -> 54, Lifebinder 89 -> 63; Rime and Iron barely move (cold-hardy; shields). The headless players of `scripts/player/` never buy a Warden, so they say nothing about her. Levers: `novaFreeze`, `ICED_BLOW`.
 - **She lifts her hand only as a ring goes off** (owner, 2026-12-30; she used to every 5 s and all the while anyone stood near): halls/warden.js `handOf`, off the engine's stamp `t.castAt` (picture only).
   A Lifebinder mending between rings keeps her hand down too.
+- **A frozen foe does nothing at all** (owner, same day: "some enemies are still attacking even when frozen"): his blows were already stopped, but a foe caught before his first blow had no attack clock, so his swing looped under the ice; and healers,
+  warders, horns, bells and necromancers really did keep casting. Now slow.js `iced(e, tms)` stops those clocks (freeze only; an ordinary stun still lets them cast), and enemies.js holds his picture on the frame the ice caught (`e._ice`). A new thing a foe does on a clock must ask `iced`.
 - `shotlab.html?kind=support&form=3,a,b&kill=500` shows a shatter. `rules-test.mjs` has a block of 13 checks. Not seen on a phone.
 
 ## Heroes stand on the road (2026-11-07, owner request)

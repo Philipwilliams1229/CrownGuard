@@ -31,7 +31,7 @@ import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
 import { within } from "./near.js";
-import { slowFoe, settleSlow, canFreeze, freezeFoe, onIce } from "./slow.js";
+import { slowFoe, settleSlow, canFreeze, freezeFoe, onIce, iced } from "./slow.js";
 import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, wallKey, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
@@ -2125,6 +2125,7 @@ const moveFoes = (g, sdt, tms) => {
     for (const e of g.enemies) {
       if (e.dead || e.ship || e.sea) continue;    // (a longship sails by rime.js, a sea monster swims by serpent.js, not the road)
       settleSlow(e, tms);
+      const ice = iced(e, tms);   // (in the ice he casts nothing: slow.js)
       if (e.regen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.regen * sdt);
       // the blood moon mends the undead (engine/weather.js g.moonMend), never while they burn
       if (g.moonMend && e.hp < e.maxHp && !e.neutral && !(e.burnUntil > tms) && (e.revived || e.haunts || ENEMIES[e.type]?.faction === "hollow"))
@@ -2132,7 +2133,7 @@ const moveFoes = (g, sdt, tms) => {
       // Goblin Shaman: a rhythmic chant mends the foes near him (the whole horde until 2026-12-22, owner)
       // Battle Chaplain: the same, but only for those near him, by a share of
       // each one's own health (capped, so a ram is not mended like a levy)
-      if ((e.healAmt || e.healPct) && e.silencedUntil <= tms) {
+      if ((e.healAmt || e.healPct) && e.silencedUntil <= tms && !ice) {
         e.healCd = (e.healCd ?? e.healEvery * 0.6) - sdt * 1000;
         if (e.healCd <= 0) {
           e.healCd = e.healEvery;
@@ -2158,7 +2159,7 @@ const moveFoes = (g, sdt, tms) => {
       // The Aegis Magister casts the same way, wider, and lays one more shield
       // (`wardStep`) on everyone around him, up to three, his own among them;
       // a warder with no wardStep tops every shield back up to wardHits.
-      if (e.wardEvery && e.silencedUntil <= tms) {
+      if (e.wardEvery && e.silencedUntil <= tms && !ice) {
         e.wardCd = (e.wardCd ?? e.wardEvery * (e.wardFx === "aegis" ? 0.25 : 0.5)) - sdt * 1000;
         if (e.wardCd <= 0) {
           e.wardCd = e.wardEvery;
@@ -2180,7 +2181,7 @@ const moveFoes = (g, sdt, tms) => {
       // Gravecaller / Hollow King: the bell tolls, and fresh dead climb out of
       // the road itself just behind the caller. No corpses required — this is
       // where the flood comes from, and why the caller dies first.
-      if (e.summonEvery && e.silencedUntil <= tms) {
+      if (e.summonEvery && e.silencedUntil <= tms && !ice) {
         e.summonCd = (e.summonCd ?? e.summonEvery * 0.6) - sdt * 1000;
         if (e.summonCd <= 0) {
           e.summonCd = e.summonEvery;
@@ -2209,7 +2210,7 @@ const moveFoes = (g, sdt, tms) => {
         }
       }
       // Necromancer: calls the fallen of this wave back to their feet at FULL strength, the nearest within NECRO_REACH (up to 5 every raiseEvery; the first at once; the clock only starts when a raise lands, so he is ready the moment one falls). 2026-10-05: reach 400 -> infinite, half -> full health, 3.8 -> 3 s, stands off soldiers (standOff) instead of fighting
-      if (e.raiseEvery && e.silencedUntil <= tms) {
+      if (e.raiseEvery && e.silencedUntil <= tms && !ice) {
         e.raiseCd = (e.raiseCd ?? 0) - sdt * 1000;
         if (e.raiseCd <= 0) {
           // 2026-11-27 (owner): the NEAREST of this wave's dead within

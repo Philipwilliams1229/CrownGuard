@@ -45,8 +45,12 @@ export const freezeFoe = (e, ms, tms, by) => {
   e.frozenUntil = Math.max(e.frozenUntil || 0, tms + dur);
   return dur;
 };
+// Stands he in the ice this moment? Then he does NOTHING (owner, 2026-12-30: "some enemies are still attacking even when
+// frozen"): no step, no blow (a freeze is a stun), and no chant, ward, horn, toll or raising either, whose clocks wait for the
+// thaw (update.js moveFoes; an ordinary stun never stopped those). render/enemies.js holds his picture on the frame it caught.
+export const iced = (e, tms) => e.frozenUntil > tms && !e.immStun && !(e.guard > 0);
 // What a frozen foe takes from whoever fights him hand to hand (owner: "more susceptible to physical damage. Like from
 // knights", "all melee fighters"): knights, militia, gate guards, the melee heroes and their own strikes, the Covert's blades,
 // Paladins and Osric too though their blows are magic. Not arrows, stones or spells. Ysolde's Freeze Blast counts as well.
 export const ICED_BLOW = 1.5;
-export const onIce = (e, tms) => (e.frozenUntil > tms && !e.immStun && !(e.guard > 0) ? ICED_BLOW : 1);
+export const onIce = (e, tms) => (iced(e, tms) ? ICED_BLOW : 1);
