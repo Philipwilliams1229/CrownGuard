@@ -61,3 +61,4 @@ Artifact "Crownguard: the Troll Warlord, moving", slug 54411a3a-3e80-4a09-93c6-4
   ahead of him, so he will want a `ROOM` entry (render/enemies.js). Weak: attacks side-on only.
 - **The rock** (the owner on the throw: "Animation is great just make it look more rocky"): PixelLab drew 25 craggy boulders (`rock/candidates.png`, job 94b2af8d, 10 generations, `create_image_pro` 48 x 48 with
   its own stone palette), number 22 is `rock/rock.png`, and `clips.py` `rock()` sets it behind his fingers in place of the smooth ball in all seven frames. The game's boulder in flight should be this same drawing.
+- **Approved on the page** (2026-12-30): the rock throw with the new boulder ("Looks good") and the war-cry's animation ("this animation is great"). The walks, attack and slam have no note yet.
