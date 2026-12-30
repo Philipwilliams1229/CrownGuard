@@ -2156,6 +2156,9 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   gw4 1515 -> 1776, Kestrel 3888 -> 4495, Wightwood 3388 -> 4411, Glacier Foot 3154 -> 3538; all held, none stuck (the sims field
   one hero). Not seen in a live battle in a browser (rigshot.html shows every figure drawing). Weak: the specials have no clips
   of their own on the board (slam / dive / mass raising play the attack), no front / back views, the afoot forms borrow figures.
+  **The Troll Warlord redone with PixelLab, round 1** (2026-12-30, owner: "some options for the troll boss at lvl 8 in the greenwood"; the Barrowfields, Greenwood 8): four stills, A goblin-forged (the
+  2026-12-12 pick restyled), B the Barrow King, C the Dragon's Champion, D the Boulder-Bearer; `art/hordes/greenwood/warlord/`, brief `art/briefs/troll-warlord-r1.md`, private Artifact "Crownguard: the Troll
+  Warlord, options" (slug c15f6fd7-0461-40ea-a185-868b5640b13b). Nothing in `src/`. Awaiting the pick.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
