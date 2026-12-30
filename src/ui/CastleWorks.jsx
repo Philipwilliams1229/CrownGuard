@@ -64,7 +64,7 @@ export default function CastleWorksList({ works, ranks = null, endless = false, 
               </div>
             </div>
             <div style={{ fontSize: 10.5, color: "var(--muted)", lineHeight: 1.45, margin: "7px 0 8px" }}>
-              {cur ? <span><b style={{ color: "var(--green)" }}>{cur.label}</b>{def.here ?? " stands on the wall"}{rank ? <>, <b style={{ color: "var(--gold-lt)" }}>veteran rank {rank}</b></> : null}.</span> : def.blurb}
+              {cur ? <span><b style={{ color: "var(--green)" }}>{cur.label}</b>{def.here}{rank ? <>, <b style={{ color: "var(--gold-lt)" }}>veteran rank {rank}</b></> : null}.</span> : def.blurb}
             </div>
             {next ? (() => {
               const id = `work:${key}`, armed = can && arm.is(id);

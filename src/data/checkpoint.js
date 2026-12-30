@@ -3,9 +3,9 @@
 // was the same at the beginning of the wave, and wave 16 was up next").
 //
 // ONE record on the device: the last unfinished campaign battle. It holds the
-// engine's between-waves snapshot (actions.js takeSnapshot: towers, gold,
-// lives, hero, barricades, cooldowns, the halls' unbanked XP ledger) plus the
-// run's tallies and the weather's clock. It is written by CrownguardGame.jsx
+// engine's between-waves snapshot (actions.js, "What a kept wave holds": the
+// same record a retried wave comes back from) plus the run's tallies. It is
+// written by CrownguardGame.jsx
 //   - at every horn (the wave's own retry snapshot: the wave as it began),
 //   - when a wave is cleared (the build phase that follows),
 //   - when the game is hidden or the battle is left during a build phase
@@ -22,6 +22,7 @@
 // these functions: campaign.js imports this file, so nothing here may touch it at module load.)
 import { levelById } from "./campaign.js";
 import { REALMS } from "./maps.js";
+import { TOWERS } from "./towers.js";
 const KEY = "crownguard.checkpoint.v1";
 const layoutOf = (levelId) => {
   const lv = levelById(levelId), r = lv && REALMS[lv.realm];
@@ -32,7 +33,14 @@ export function loadCheckpoint() {
   try {
     const c = JSON.parse(localStorage.getItem(KEY) || "null");
     if (!(c && c.levelId && c.snap && Array.isArray(c.snap.towers))) return null;
+    // (the weather lay beside the snapshot, not in it, until 2026-12-26. Only the one in it is handed on: the other was
+    // read a frame after the horn, when the blood moon had already begun to rise)
+    if (!c.snap.weather && c.weather) c.snap.weather = c.weather;
+    delete c.weather;
     if ((c.layout || 0) !== layoutOf(c.levelId)) { clearCheckpoint(); return null; }
+    // a hall this build doesn't know (a save brought over from a newer one) can't be laid out: no battle to continue
+    // here, but the record stays for the build that does
+    if (c.snap.towers.some((t) => { const d = TOWERS[t.kind], b = d?.branches?.[t.branch]; return !d || (t.branch && !b) || (t.rank4 && !b?.rank4?.[t.rank4]); })) return null;
     return c;
   } catch { return null; }
 }

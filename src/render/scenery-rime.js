@@ -47,17 +47,19 @@
 
 import { W, H, PATH_HALF, RES, MX, MY } from "../data/constants.js";
 import { PTS, TOTAL_LEN, posAt, angleAt, nearestOnPath } from "../engine/path.js";
-import { COAST, PONDS, RIVERS, inSea, seaDepthAt, coastLine, inRiver, forestDepthAt, DECOR } from "../data/terrain.js";
+import { COAST, FOREST, PONDS, RIVERS, inSea, seaDepthAt, coastLine, inRiver, forestDepthAt, DECOR } from "../data/terrain.js";
 import { REALM } from "../data/maps.js";
 import {
-  lighten, darken, mix, rgb, rgba, shadow, ball, glow, cylinder, hash, ellipse, lin, bakeSprite, inkOutline, part, PX,
+  lighten, darken, mix, rgb, rgba, shadow, ball, glow, cylinder, hash, ellipse, lin, bakeSprite, inkOutline, PX,
 } from "./paint.js";
 import { turfTones, groundLayer } from "./world.js";
 import { SEA_ICE } from "./coast.js";
 import { Pix, mat, flat, toCanvas } from "./pix/pix.js";
 import { decorSun, sunKey, longShade } from "./scenery-gwpix.js";
-import { onDay, DAY } from "../data/sun.js";
-import { releaseDeep } from "./release.js";
+import { onBoard, DAY } from "../data/sun.js";
+import { release, releaseDeep } from "./release.js";
+import { cutPixels } from "./trim.js";
+import { finish } from "./steps.js";
 
 // ---- the Rimewater's colours -------------------------------------------------
 const INK = "#241a26";
@@ -89,6 +91,134 @@ const WA = 0.2, WC = Math.cos(WA), WS = Math.sin(WA);
 const windU = (x, y) => x * WC + y * WS;           // along the wind
 const windV = (x, y) => -x * WS + y * WC;          // across it
 
+// ---- the snow field itself, a row of art pixels at a time ----
+// rimeTurf's and the land beyond the board's (apron.js rimeTones): one field, so the two always meet.
+//   snowField(seed, gx0, gy0, FW, FH, BX0, n) -> { row(BY) -> the row's wind-streak dither (0..1 a pixel), tones(out, skip) }
+// Its slow fields lie on a grid of world units two apart, node (0, 0) at (gx0 * 2, gy0 * 2), FW x FH nodes; a row is
+// the board's art pixels BX0 .. BX0 + n - 1 of line BY (2 a unit), and tones() then writes tone * 3 + temperature
+// (0 cool, 1 plain, 2 warm) for each of them not skipped. An art pixel is a quarter of the grid's step, so its
+// neighbours two units off, for the slope, are pixels of the same eased rows, and each row is eased along x once.
+// (one lattice noise that remembers its last cell: the fields are far slower than their grid)
+const noiseMemo = (seed) => {
+  let X = NaN, Y = NaN, a = 0, b = 0, c = 0, d = 0;
+  const s7 = seed * 7;
+  return (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi;
+    if (xi !== X || yi !== Y) { X = xi; Y = yi; a = hash(xi + s7, yi); b = hash(xi + 1 + s7, yi); c = hash(xi + s7, yi + 1); d = hash(xi + 1 + s7, yi + 1); }
+    const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    return (a + (b - a) * su) * (1 - sv) + (c + (d - c) * su) * sv;
+  };
+};
+const fbmMemo = (seed) => {
+  const a = noiseMemo(seed), b = noiseMemo(seed + 3), c = noiseMemo(seed + 7);
+  return (x, y) => a(x, y) * 0.55 + b(x * 2.03 + 5.1, y * 2.03 + 1.7) * 0.3 + c(x * 4.1 + 2.3, y * 4.1 + 8.9) * 0.15;
+};
+export function snowField(seed, gx0, gy0, FW, FH, BX0, n) {
+  const N = FW * FH, drift = new Float32Array(N), rip = new Float32Array(N), wood = new Float32Array(N);
+  // (upgrade 2026-11-22) wind-carved DUNES: a sawtooth along the wind, a long gentle windward back and a
+  // short steep lee scarp under a lit cornice; `dmask` says where they stand, `dwob` bends their crests
+  const dmask = new Float32Array(N), dwob = new Float32Array(N);
+  const n1 = noiseMemo(seed + 1), n2 = noiseMemo(seed + 2), n21 = noiseMemo(seed + 21), n45 = noiseMemo(seed + 45);
+  const f11 = fbmMemo(seed + 11), f31 = fbmMemo(seed + 31), f41 = fbmMemo(seed + 41);
+  const left = FOREST && FOREST.edge === "left";
+  const gridRow = (j) => {
+    const y = (gy0 + j) * 2, edge = left ? forestDepthAt(0, y) : 0;
+    for (let i = 0, k = j * FW; i < FW; i++, k++) {
+      const x = (gx0 + i) * 2, u = windU(x, y), v = windV(x, y);
+      const wx = (n1(x / 90, y / 90) - 0.5) * 40, wy = (n2(x / 90 + 7, y / 90) - 0.5) * 30;
+      drift[k] = f11((u + wx) / 150, (v + wy) / 48);
+      rip[k] = n21(u / 70, v / 34);
+      wood[k] = left ? edge - x : forestDepthAt(x, y);
+      dmask[k] = sstep(0.62, 0.8, f31(u / 170, v / 30));
+      // crests scalloped into crescents, horns trailing downwind, every ~40 units across the wind
+      const sv = v + (n45(u / 80, v / 60) - 0.5) * 40;
+      dwob[k] = (f41(u / 140, v / 90) - 0.5) * 60 + 16 * (1 - Math.cos(sv * Math.PI * 2 / 40)) * 0.5;
+    }
+  };
+  for (let j = 0; j < FH; j++) gridRow(j);
+  // the grid's rows eased along x, four pixels to either side of the row's own: the last four asked for of each field
+  const M = n + 8, ease = (F) => {
+    const kept = [0, 1, 2, 3].map(() => ({ j: -9, a: new Float64Array(M) }));
+    return (j) => {
+      const R = kept[j & 3];
+      if (R.j === j) return R.a;
+      R.j = j;
+      for (let q = 0; q < M; q++) {
+        const fx = Math.max(0, (BX0 + q - 4) / 4 - gx0), xi = fx | 0, u = fx - xi, k = j * FW + xi;
+        R.a[q] = F[k] * (1 - u) + F[k + 1] * u;
+      }
+      return R.a;
+    };
+  };
+  const eD = ease(drift), eR = ease(rip), eW = ease(wood), eM = ease(dmask), eB = ease(dwob);
+  // wind-streak dither: runs 3-7 px long along each row
+  const S0 = new Float64Array(n), S1 = new Float64Array(n);
+  const streaks = (out, px, py) => {
+    const L = 3 + (hash(py, seed + 5) * 5 | 0), off = hash(py, seed + 6) * 9, salt = py * 31 + seed;
+    let id = NaN, h = 0;
+    for (let q = 0; q < n; q++) { const w = Math.floor((px + q + off) / L); if (w !== id) { id = w; h = hash(w, salt); } out[q] = h; }
+  };
+  const SX = -DAY.side, LOW = DAY.on ? 1 - DAY.elev : 0;           // the sun's side (1 = west, as at noon); how low it stands
+  const G1 = 1 + 0.1 * LOW, G2 = 1 - 0.25 * LOW * (SX < 0 ? 1 : 0);
+  const DP = 110, FC = 0.8;                                          // dune spacing along the wind; where the crest stands in it
+  let py = 0;
+  const row = (BY) => { py = BY; streaks(S0, BX0, BY); streaks(S1, BX0 + 37, BY + 3); return S0; };
+  const tones = (out, skip = null) => {
+    const y = py / 2, fy = y / 2 - gy0, j = fy | 0, v = fy - j, w = 1 - v;
+    const d1 = eD(j), d2 = eD(j + 1), d3 = eD(j + 2), r1 = eR(j), r2 = eR(j + 1), w1 = eW(j), w2 = eW(j + 1), m1 = eM(j), m2 = eM(j + 1), b1 = eB(j), b2 = eB(j + 1);
+    // (two units up: the grid's top row stands for all above it)
+    const top = j === 0, d0 = top ? d1 : eD(j - 1), v0 = top ? 0 : v, w0 = top ? 1 : w;
+    for (let q = 0; q < n; q++) {
+      if (skip && skip[q]) continue;
+      const px = BX0 + q, x = px / 2, i = q + 4;
+      const D = d1[i] * w + d2[i] * v;
+      // the dune it stands on: its slope along the wind (per unit) and its height 0..1
+      const A = (m1[i] * w + m2[i] * v) * 0.5;
+      let dU = 0, dH = 0, dA = 0, df = 0, di = 0;
+      if (!(A < 0.004)) {
+        const p = (windU(x, y) + (b1[i] * w + b2[i] * v)) / DP;
+        di = Math.floor(p); df = p - di; dA = A;
+        if (df < FC) { const t = df / FC; dU = A * 6 * t * (1 - t) / FC / DP; dH = A * t * t * (3 - 2 * t); }
+        else { const t = (df - FC) / (1 - FC); dU = -A * 2 * (1 - t) / (1 - FC) / DP; dH = A * (1 - t) * (1 - t); }
+      }
+      // slope of the drifts and dunes, lit facing the level's sun (upper left at noon), blue where it turns away
+      const gx = ((d1[i + 4] * w + d2[i + 4] * v) - (d1[i - 4] * w + d2[i - 4] * v)) / 4 + dU * WC;
+      const gy = ((d2[i] * w + d3[i] * v) - (d0[i] * w0 + d1[i] * v0)) / 4 + dU * WS;
+      const sun = Math.max(-1.4, Math.min(1, -(gx * 0.42 * SX + gy * 0.58) * 42 * G1 * G2));
+      const dz = S0[q] - 0.5, dz2 = S1[q] - 0.5;
+      const tt = 0.5 + (D - 0.5) * 0.7 + dH * 0.55 + sun * 0.5 + dz * 0.05;
+      let tn = tt < 0.2 ? 1 : tt < 0.36 ? 2 : tt < 0.68 ? 3 : tt < 0.84 ? 4 : 5;
+      let tp = sun + dz2 * 0.45 < -0.3 ? 0 : sun + dz2 * 0.4 > 0.35 ? 2 : 1;
+      if (sun + dz2 * 0.4 < -0.95 && tn > 2) tn--;          // the deep lee, one step down and blue
+      // the dune's cornice: a lit lip right on the crest, a dark seam of shadow under its overhang
+      // a dune reads by its shade: a soft stepped blue wedge under the crest fading downwind (sun in the
+      // west); only the strongest third of crests carry a short, broken lit lip, never a seam
+      if (dA > 0.12) {
+        const e = df - FC;
+        if (e >= 0 && SX > 0) {
+          const t = e / (1 - FC), reach = Math.min(1, dA * 1.6);
+          if (t < reach && hash(px >> 1, py >> 1) < 1 - t / reach) { tn = Math.max(2, tn - 1); tp = 0; }
+        } else if (e < 0 && e > -0.012 && dA > 0.3 && hash(di, seed + 77) < 0.33 && S0[q] < 0.7) { tn = Math.min(6, tn + 1); tp = 2; }
+      }
+      // wind ripples on the drifts' backs: fine lines across the wind
+      const m = (r1[i] * w + r2[i] * v) * sstep(0.38, 0.62, D);
+      if (m > 0.62) {
+        const u = windU(x, y), V = windV(x, y);
+        const ph = (V + 2.2 * Math.sin(u * 0.045 + D * 7)) / 4.5, c = Math.floor(ph), f = ph - c;
+        const dash = hash(Math.floor((u + hash(c, seed) * 20) / (5 + (c & 3) * 2)), c + seed) < 0.45 + (m - 0.62) * 1.2;
+        if (dash) {
+          if (f < 0.11) { tn = Math.min(6, tn + 1); tp = 2; } else if (f < 0.22) { tn = Math.max(1, tn - 1); tp = 0; }
+        }
+      }
+      // the wood's floor: the spruces' cold shade
+      const wd = w1[i] * w + w2[i] * v;
+      if (wd + dz * 8 > -4) { tn = Math.max(1, tn - (wd > 18 ? 2 : 1)); tp = 0; }
+      out[q] = tn * 3 + tp;
+    }
+  };
+  return { row, tones };
+}
+
 // ============ THE GROUND ============
 // rimeTurf repaints every turf pixel of the layer (the sea, the beach and
 // anything off the board's turf are left as world.js painted them), so the
@@ -104,12 +234,13 @@ const windV = (x, y) => -x * WS + y * WC;          // across it
 //  - the edge wood's floor in the spruces' cold shade, needles on it.
 // Tones come from the realm's own turf ramp (world.js turfTones), so the
 // apron beyond the board (which paints that ramp) meets it at the seam.
-const rimeTurf = (ctx, kit) => {
+const rimeTurf = function* (ctx, kit) {
   if (typeof document === "undefined") return;
   const R = REALM, seed = (R.seed | 0) % 100000;
   const cv = ctx.canvas, PW = cv.width, PHh = cv.height, K = PW / W;
   const img = ctx.getImageData(0, 0, PW, PHh), d = img.data;
   const T0 = turfTones(R).meadow;         // [r, g, b] at tone * 3 + temp
+  yield;
   // look C on top of the realm's ramp: the lee (temp 0) sinks into blue-violet, the lit crests (temp 2) brighten
   const T = T0.map((c, k) => {
     const tp = k % 3, tn = (k / 3) | 0, m = (a, b, t) => [0, 1, 2].map((q) => Math.round(a[q] + (b[q] - a[q]) * t));
@@ -118,93 +249,35 @@ const rimeTurf = (ctx, kit) => {
     return c;
   });
   const sand = COAST ? (COAST.sand ?? 22) : 0;
-  // ---- the fields, every FS units, eased between
-  const FS = 2, FW = Math.ceil(W / FS) + 3, FH = Math.ceil(H / FS) + 3;
-  const drift = new Float32Array(FW * FH), rip = new Float32Array(FW * FH), wood = new Float32Array(FW * FH);
-  // (upgrade 2026-11-22) wind-carved DUNES: a sawtooth along the wind, a long gentle windward back and a
-  // short steep lee scarp under a lit cornice; `dmask` says where they stand, `dwob` bends their crests
-  const dmask = new Float32Array(FW * FH), dwob = new Float32Array(FW * FH);
-  for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) {
-    const x = i * FS, y = j * FS, u = windU(x, y), v = windV(x, y);
-    const wx = (vn(x / 90, y / 90, seed + 1) - 0.5) * 40, wy = (vn(x / 90 + 7, y / 90, seed + 2) - 0.5) * 30;
-    drift[j * FW + i] = fbm((u + wx) / 150, (v + wy) / 48, seed + 11);
-    rip[j * FW + i] = vn(u / 70, v / 34, seed + 21);
-    wood[j * FW + i] = forestDepthAt(x, y);
-    dmask[j * FW + i] = sstep(0.62, 0.8, fbm(u / 170, v / 30, seed + 31));
-    // crests scalloped into crescents, horns trailing downwind, every ~40 units across the wind
-    const sv = v + (vn(u / 80, v / 60, seed + 45) - 0.5) * 40;
-    dwob[j * FW + i] = (fbm(u / 140, v / 90, seed + 41) - 0.5) * 60 + 16 * (1 - Math.cos(sv * Math.PI * 2 / 40)) * 0.5;
-  }
-  const at = (F, x, y) => {
-    const fx = Math.max(0, x / FS), fy = Math.max(0, y / FS);
-    const xi = Math.min(FW - 2, fx | 0), yi = Math.min(FH - 2, fy | 0), u = fx - xi, v = fy - yi, k = yi * FW + xi;
-    return (F[k] * (1 - u) + F[k + 1] * u) * (1 - v) + (F[k + FW] * (1 - u) + F[k + FW + 1] * u) * v;
-  };
+  yield;
   // a pixel is ours if it is board turf: not the sea, the beach or its fringe
   const own = new Uint8Array(PW * PHh);
   const tone = new Uint8Array(PW * PHh), temp = new Uint8Array(PW * PHh);
   const put = (i, c) => { const o = i << 2; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; };
-  const SX = -DAY.side, LOW = DAY.on ? 1 - DAY.elev : 0;           // the sun's side (1 = west, as at noon); how low it stands
-  const DP = 110, FC = 0.8;                                          // dune spacing along the wind; where the crest stands in it
-  const DUNE = { f: 0, A: 0, i: 0 };
-  const dune = (x, y) => {                                          // its slope along the wind (per unit) and its height 0..1
-    const A = at(dmask, x, y) * 0.5;
-    if (A < 0.004) { DUNE.A = 0; DUNE.f = 0; return [0, 0]; }
-    const p = (windU(x, y) + at(dwob, x, y)) / DP, f = p - Math.floor(p);
-    DUNE.A = A; DUNE.f = f; DUNE.i = Math.floor(p);
-    if (f < FC) { const t = f / FC; return [A * 6 * t * (1 - t) / FC / DP, A * t * t * (3 - 2 * t)]; }
-    const t = (f - FC) / (1 - FC);
-    return [-A * 2 * (1 - t) / (1 - FC) / DP, A * (1 - t) * (1 - t)];
-  };
-  // wind-streak dither: runs 3-7 px long along each row
-  const streak = (px, py) => { const L = 3 + (hash(py, seed + 5) * 5 | 0), id = Math.floor((px + hash(py, seed + 6) * 9) / L); return hash(id, py * 31 + seed); };
-  for (let py = 0; py < PHh; py++) {
-    const y = py / K;
-    for (let px = 0; px < PW; px++) {
-      const x = px / K, i = py * PW + px;
-      if (COAST) {
-        const sd = seaDepthAt(x, y);
-        // (the beach's own dithered edge is kept: a streaky hand-over band)
-        if (sd > -sand - 2 || (sd > -sand - 6 && streak(px, py) < (sd + sand + 6) / 4)) continue;
-      }
-      own[i] = 1;
-      const D = at(drift, x, y);
-      // slope of the drifts and dunes, lit facing the level's sun (upper left at noon), blue where it turns away
-      const [dU, dH] = dune(x, y);
-      const gx = (at(drift, x + 2, y) - at(drift, x - 2, y)) / 4 + dU * WC, gy = (at(drift, x, y + 2) - at(drift, x, y - 2)) / 4 + dU * WS;
-      const sun = Math.max(-1.4, Math.min(1, -(gx * 0.42 * SX + gy * 0.58) * 42 * (1 + 0.1 * LOW) * (1 - 0.25 * LOW * (SX < 0 ? 1 : 0))));
-      const dz = streak(px, py) - 0.5, dz2 = streak(px + 37, py + 3) - 0.5;
-      let tt = 0.5 + (D - 0.5) * 0.7 + dH * 0.55 + sun * 0.5 + dz * 0.05;
-      let tn = tt < 0.2 ? 1 : tt < 0.36 ? 2 : tt < 0.68 ? 3 : tt < 0.84 ? 4 : 5;
-      let tp = sun + dz2 * 0.45 < -0.3 ? 0 : sun + dz2 * 0.4 > 0.35 ? 2 : 1;
-      if (sun + dz2 * 0.4 < -0.95 && tn > 2) tn--;          // the deep lee, one step down and blue
-      // the dune's cornice: a lit lip right on the crest, a dark seam of shadow under its overhang
-      // a dune reads by its shade: a soft stepped blue wedge under the crest fading downwind (sun in the
-      // west); only the strongest third of crests carry a short, broken lit lip, never a seam
-      if (DUNE.A > 0.12) {
-        const e = DUNE.f - FC;
-        if (e >= 0 && SX > 0) {
-          const t = e / (1 - FC), reach = Math.min(1, DUNE.A * 1.6);
-          if (t < reach && hash(px >> 1, py >> 1) < 1 - t / reach) { tn = Math.max(2, tn - 1); tp = 0; }
-        } else if (e < 0 && e > -0.012 && DUNE.A > 0.3 && hash(DUNE.i, seed + 77) < 0.33 && streak(px, py) < 0.7) { tn = Math.min(6, tn + 1); tp = 2; }
-      }
-      // wind ripples on the drifts' backs: fine lines across the wind
-      const m = at(rip, x, y) * sstep(0.38, 0.62, D);
-      if (m > 0.62) {
-        const u = windU(x, y), v = windV(x, y);
-        const ph = (v + 2.2 * Math.sin(u * 0.045 + D * 7)) / 4.5, f = ph - Math.floor(ph);
-        const dash = hash(Math.floor((u + hash(Math.floor(ph), seed) * 20) / (5 + (Math.floor(ph) & 3) * 2)), Math.floor(ph) + seed) < 0.45 + (m - 0.62) * 1.2;
-        if (dash) {
-          if (f < 0.11) { tn = Math.min(6, tn + 1); tp = 2; } else if (f < 0.22) { tn = Math.max(1, tn - 1); tp = 0; }
-        }
-      }
-      // the wood's floor: the spruces' cold shade
-      const wd = at(wood, x, y);
-      if (wd + dz * 8 > -4) { tn = Math.max(1, tn - (wd > 18 ? 2 : 1)); tp = 0; }
-      tone[i] = tn; temp[i] = tp;
-      put(i, T[tn * 3 + tp]);
+  yield;
+  // the waterline, once a column (or row): it runs along one edge (terrain.js seaDepthAt, the same numbers)
+  const cEdge = COAST ? COAST.edge : "", cAlong = cEdge === "top" || cEdge === "bottom";
+  const cLine = COAST ? new Float64Array(cAlong ? PW : PHh) : null;
+  if (cLine) for (let q = 0; q < cLine.length; q++) cLine[q] = coastLine(q / K);
+  const px32 = new Uint32Array(d.buffer), T32 = T.map((c) => (c[0] | (c[1] << 8) | (c[2] << 16) | (255 << 24)) >>> 0);
+  const snow = snowField(seed, 0, 0, Math.ceil(W / 2) + 3, Math.ceil(H / 2) + 3, 0, PW), tt = new Uint8Array(PW), skip = COAST ? new Uint8Array(PW) : null;
+  const snowRow = (py) => {
+    const y = py / K, o = py * PW, dz = snow.row(py);
+    if (COAST) for (let px = 0; px < PW; px++) {
+      const x = px / K, sd = cAlong ? cLine[px] - (cEdge === "top" ? y : H - y) : cLine[py] - (cEdge === "left" ? x : W - x);
+      // (the beach's own dithered edge is kept: a streaky hand-over band)
+      skip[px] = sd > -sand - 2 || (sd > -sand - 6 && dz[px] < (sd + sand + 6) / 4) ? 1 : 0;
     }
-  }
+    snow.tones(tt, skip);
+    for (let px = 0, i = o; px < PW; px++, i++) {
+      if (skip && skip[px]) continue;
+      const v = tt[px];
+      own[i] = 1; tone[i] = (v / 3) | 0; temp[i] = v % 3;
+      px32[i] = T32[v];
+    }
+  };
+  for (let py = 0; py < PHh; py++) { snowRow(py); if (!(py & 15)) yield; }
+  const SX = -DAY.side, LOW = DAY.on ? 1 - DAY.elev : 0;           // the sun's side (1 = west, as at noon); how low it stands
   const P = (v) => Math.round(v * K);
   const shift = (px, py, dt, tp = -1) => {
     if (px < 0 || py < 0 || px >= PW || py >= PHh) return;
@@ -225,10 +298,12 @@ const rimeTurf = (ctx, kit) => {
     return null;
   };
 
+  yield;
   // ---- scoured rock: a few black outcrops breaking the snow
   const RK = ROCK.map(hexRGB);
   const nRock = 4 + (rng() * 4 | 0);
   for (let n = 0; n < nRock; n++) {
+    yield;
     const big = n < 2, r = big ? 9 + rng() * 6 : 4 + rng() * 4;
     const at0 = spot(r + 6);
     if (!at0) continue;
@@ -256,10 +331,12 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- frozen puddles: sunk lenses of ice
   const IC = ICE.map(hexRGB);
   const nPud = 3 + (rng() * 4 | 0);
   for (let n = 0; n < nPud; n++) {
+    yield;
     const rx = 4.5 + rng() * 7, ry = rx * (0.4 + rng() * 0.12);
     const at0 = spot(rx + 5);
     if (!at0) continue;
@@ -299,10 +376,12 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- (upgrade 2026-11-22) wind tails: every standing piece holds a long tongue of snow in its lee,
   // downwind (east-south-east), a lit back on its north side, a blue flank and a sharp shadow on its south
   const TAILS = new Set(["rmspruce", "rmrock", "rmrunestone", "rmskaldstone", "rmcairn", "rmlonghouse", "rmrack", "rmwhale", "rmboat", "rmicefall"]);
   for (const q of DECOR) {
+    yield;
     if (q.forest || !TAILS.has(q.t) || q.x < 0 || q.x > W || q.y < 0 || q.y > H) continue;
     const sz = q.s || 1, big = q.t === "rmlonghouse" || q.t === "rmicefall" || q.t === "rmwhale";
     const R = (big ? 7 : q.t === "rmspruce" ? 3.2 : 4) * sz, Lt = R * (big ? 4.2 : 6.5) * (0.8 + hash(q.x, q.y) * 0.5);
@@ -327,10 +406,12 @@ const rimeTurf = (ctx, kit) => {
   }
 
   const ST = STRAW.map(hexRGB);
+  yield;
   // ---- scoured ground: the wind has stripped the snow off a few low rises down to frozen earth and dead grass
   const ER = [hexRGB("#3a3036"), hexRGB("#52463f"), hexRGB("#6c5e50"), hexRGB("#8a7a64")];
   const nEarth = 1 + (rng() * 2 | 0);
   for (let n = 0; n < nEarth; n++) {
+    yield;
     const rx = 6 + rng() * 9, ry = rx * (0.32 + rng() * 0.12), at0 = spot(rx + 4);
     if (!at0) continue;
     const [cx, cy] = at0, sd = (rng() * 1e5) | 0;
@@ -347,10 +428,12 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- animal tracks: a fox's line of prints and a hare's bounding groups, wandering across the open snow
   const print = (px, py) => { shift(px, py, -2, 0); shift(px + (SX > 0 ? 1 : -1), py + 1, 1, 2); };
   const nTrack = 2 + (rng() * 3 | 0);
   for (let n = 0; n < nTrack; n++) {
+    yield;
     const at0 = spot(4);
     if (!at0) continue;
     let [x, y] = at0, hd = rng() * 6.3;
@@ -371,9 +454,11 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- sastrugi: sharp ridges carved by the wind, in clusters
   const nSas = 4 + (rng() * 4 | 0);
   for (let n = 0; n < nSas; n++) {
+    yield;
     const at0 = spot(14);
     if (!at0) continue;
     const [cx, cy] = at0, cnt = 3 + (rng() * 5 | 0);
@@ -392,9 +477,11 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- tussocks: dead grass poking out of little drifts
   const nTus = 14 + (rng() * 8 | 0);
   for (let n = 0; n < nTus; n++) {
+    yield;
     const at0 = spot(6);
     if (!at0) continue;
     const cnt = 1 + (rng() * 4 | 0);
@@ -416,9 +503,11 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- needles and twigs on the wood's floor; glints on the open snow
   const NE = [hexRGB("#34463c"), hexRGB("#4a5a46"), hexRGB("#5a4a3a")];
   for (let k = 0; k < 2600; k++) {
+    yield;
     const x = rng() * kit.SW, y = rng() * H, px = P(x), py = P(y);
     const wd = forestDepthAt(x, y);
     if (wd > -2 && hash(px, py) < 0.5) { const c = NE[(rng() * 3) | 0]; set(px, py, c); if (rng() < 0.4) set(px + 1, py + (rng() < 0.5 ? 1 : -1), c); }
@@ -434,19 +523,22 @@ const rimeTurf = (ctx, kit) => {
 // tones from noise patches, never per stone), snow lying in their joints and
 // drifted over their ends; churned grit along the lanes. No flags in bends
 // (a flag belongs wholly to one arm) nor at the gate's cleft.
-const rimeRoad = (ctx) => {
+const rimeRoad = function* (ctx) {
   if (typeof document === "undefined" || PTS.length < 2) return;
   const R = REALM, seed = (R.seed | 0) % 100000;
   const cv = ctx.canvas, PW = cv.width, PHh = cv.height, K = PW / W;
   const img = ctx.getImageData(0, 0, PW, PHh), d = img.data;
+  yield;
   // the old flags: a cool grey only a few steps below the trodden snow
   const STN = ["#4e5a94", "#6272a4", "#7888b4", "#94a4c8", "#bccaea"].map(hexRGB);
   const DUST = [hexRGB("#cddcf4"), hexRGB("#eaf4ff")];
   const GRIT = [hexRGB("#8a8270"), hexRGB("#6e6656")];
   const put = (px, py, c) => { if (px < 0 || py < 0 || px >= PW || py >= PHh) return; const o = (py * PW + px) << 2; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; };
   const half = PATH_HALF - 5;
+  yield;
   // where the road bends, no flags
   const bendy = (dd) => { const a0 = angleAt(Math.max(0, dd - 16)), a1 = angleAt(Math.min(TOTAL_LEN, dd + 16)); let da = Math.abs(a1 - a0); if (da > Math.PI) da = 2 * Math.PI - da; return da > 0.06; };
+  yield;
   // courses: boundaries along the road
   const courses = [];
   for (let s = 0, k = 0; s < TOTAL_LEN; k++) { courses.push(s); s += 8 + hash(k, seed + 3) * 8; }
@@ -479,6 +571,7 @@ const rimeRoad = (ctx) => {
       put(px, py, STN[Math.max(0, Math.min(4, Math.round(tn)))]);
     }
   }
+  yield;
   // churned grit along the lanes, sparse
   const rng = mulberry((R.seed ^ 0x77a1) >>> 0);
   for (let k = 0; k < TOTAL_LEN * 0.9; k++) {
@@ -960,7 +1053,12 @@ const rmtussock = (ctx, x, y, s, o) => {
 // over each end of the ridge and carved into dragon heads (ochre, teal eyes),
 // a timber door with a teal lintel, a woodpile, smoke from the roof-hole.
 const BODIES = new Map();
-onDay(() => { releaseDeep(BODIES); releaseDeep(FLOE_SP); BODIES.clear(); FLOE_SP.clear(); });
+onBoard(() => {
+  releaseDeep(BODIES); releaseDeep(FLOE_SP); BODIES.clear(); FLOE_SP.clear();
+  dropGate();   // (its posts and shields are sculpted under the level's sun)
+  // the ice sheet is as big as the board, and no other chapter needs the last one
+  releaseDeep(ICE_SHEET.B?.sheets); ICE_SHEET.B = null; ICE_SHEET.key = ""; iceGoing = null;
+});
 const longhouseBody = (s, v) => {
   const key = `lh|${s}|${v}${sunKey()}`;
   let sp = BODIES.get(key);
@@ -1102,9 +1200,11 @@ const rmlonghouse = (ctx, x, y, s, o) => {
 // sort them and block halls, like the Iron camp's gatehouse.
 const G_HMAX = 30;
 const GEOM = { key: "" };
+const dropGate = () => { release(GEOM.far); release(GEOM.near); GEOM.far = GEOM.near = null; };
 const rimeGeom = () => {
   const key = `${REALM.id}|${PTS[0]}|${PTS[1]}|${PTS.length}`;
   if (GEOM.key === key) return GEOM;
+  dropGate();
   const [x0, y0] = posAt(0), [x1, y1] = posAt(Math.min(60, TOTAL_LEN));
   const left = x0 <= y0;
   const e0 = left ? x0 : y0, s0 = left ? y0 : x0;
@@ -1120,17 +1220,18 @@ const rimeGeom = () => {
   const amp = (s) => 1 - sstep(85, 170, Math.abs(s - sR));
   const F0 = foot(sR);
   const cw = (e) => PATH_HALF + 4 + 9 * sstep(F0 - SW - 8, F0 + 2, e);
-  const hgt = (e, s) => {
-    const a = amp(s);
+  const across = Math.cos(Math.atan(slope));
+  // (what depends on e or s alone is handed in: the bake below asks for a whole grid of heights)
+  const hgtOf = (e, s, a, ft, road, c) => {
     if (a <= 0) return 0;
-    const F = foot(s) - (1 - a) * 34;
+    const F = ft - (1 - a) * 34;
     let h = G_HMAX * Math.sqrt(a) * sstep(F, F - SW, e);
     if (h <= 0) return 0;
     h += 2.2 * (vn(e / 7, s / 7, sd + 5) - 0.5) * sstep(F - SW, F - SW - 6, e);
-    const b = Math.abs(s - sRoad(e)) * Math.cos(Math.atan(slope)), c = cw(e);
-    return Math.max(0, h * sstep(c, c + 6, b));
+    return Math.max(0, h * sstep(c, c + 6, Math.abs(s - road) * across));
   };
-  Object.assign(GEOM, { key, left, e0, s0, slope, sRoad, FD, SW, sR, F0, cw, hgt, foot, amp, sd, far: null, near: null });
+  const hgt = (e, s) => { const a = amp(s); return a <= 0 ? 0 : hgtOf(e, s, a, foot(s), sRoad(e), cw(e)); };
+  Object.assign(GEOM, { key, left, e0, s0, slope, sRoad, FD, SW, sR, F0, cw, hgt, hgtOf, foot, amp, sd, far: null, near: null });
   // the gate: posts either side of the road at the mouth; on a left entry
   // turned to face south-east (the north post set back), so its lintel reads
   const eg = F0 - 4, sg = sRoad(eg), off = PATH_HALF + 3, turn = left ? 9 : 0;
@@ -1207,33 +1308,41 @@ const bakeRimeGate = () => {
     D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = a;
   };
   const step = 0.5;
+  // the ice's height on the grid the march below walks (half a unit both ways), with room for its looks to the side
+  // (a unit) and back toward the light (7 across, 3 up, or the other way about): each height once, not up to six times
+  const NB = 14, ys = [];
+  for (let gy = by0 - 2; gy <= by1 + G_HMAX; gy += step) ys.push(gy);
+  const NR = ys.length, GW = PW + NB + 2, GH = NR + NB + 2, Z = new Float64Array(GW * GH);
+  const xOf = (i) => bx0 + (i - NB + 0.5) / PX, yOf = (j) => (j < NB ? ys[0] - (NB - j) * step : j - NB < NR ? ys[j - NB] : ys[NR - 1] + (j - NB - NR + 1) * step);
+  const eAt = Float64Array.from({ length: left ? GW : GH }, (_, i) => (left ? xOf(i) : yOf(i))), sAt = Float64Array.from({ length: left ? GH : GW }, (_, i) => (left ? yOf(i) : xOf(i)));
+  const roadE = eAt.map((v) => G.sRoad(v)), cwE = eAt.map((v) => G.cw(v)), ampS = sAt.map((v) => G.amp(v)), footS = sAt.map((v) => G.foot(v));
+  const zRow = (j) => { for (let i = 0, o = j * GW; i < GW; i++, o++) { const a = left ? i : j, b = left ? j : i; Z[o] = G.hgtOf(eAt[a], sAt[b], ampS[b], footS[b], roadE[a], cwE[a]); } };
+  for (let j = 0; j < GH; j++) zRow(j);
   // for each screen column: ground samples far (north) to near (south)
-  for (let px = 0; px < PW; px++) {
+  const column = (px) => {
     const bx = bx0 + (px + 0.5) / PX;
-    let prevSy = -1e9, prevH = 0, lipPy = -1e9, onTop = false;
+    let prevSy = -1e9, lipPy = -1e9, onTop = false;
     const icl = 2 + Math.floor(Math.pow(hash(px, 3 + sd), 2) * 9), icOn = hash(px >> 1, 91 + sd) < 0.55;
-    for (let gy = by0 - 2; gy <= by1 + G_HMAX; gy += step) {
-      const e = left ? bx : gy, s = left ? gy : bx;
-      const hh = G.hgt(e, s);
+    for (let r = 0, z = NB * GW + NB + px; r < NR; r++, z += GW) {
+      const gy = ys[r], e = left ? bx : gy, s = left ? gy : bx, ie = left ? NB + px : NB + r, is = left ? NB + r : NB + px;
+      const hh = Z[z];
       const sy = gy - hh, spy = Math.floor((sy - by0) * PX);
-      const nearSide = left && s > G.sRoad(e);
+      const nearSide = left && s > roadE[ie];
       const img = nearSide ? ni : fi;
       if (hh < 0.4) {
         // the cleft's floor (the road) in the north wall's shadow, and the
         // foot of the ice in its own
-        const inCleft = e < G.F0 + 2 && Math.abs(s - G.sRoad(e)) < G.cw(e) + 7 && G.amp(s) > 0.5;
-        const hn = left ? G.hgt(e - 3, s - 7) : G.hgt(e - 7, s - 3);
+        const inCleft = e < G.F0 + 2 && Math.abs(s - roadE[ie]) < cwE[ie] + 7 && ampS[is] > 0.5;
+        const hn = Z[z - 14 * GW - 6];
         if ((inCleft && e < G.F0 - 1 + (hash(px, spy) - 0.5) * 3) || hn > 6) {
           for (let q = Math.max(spy, Math.floor((prevSy - by0) * PX) + 1); q <= spy + 1; q++) put(fi, px, q, [40, 58, 92], 82);
         }
-        prevSy = sy; prevH = hh;
+        prevSy = sy;
         continue;
       }
       // the surface's slope and light
-      const hx = (G.hgt(e + (left ? 1 : 0), s + (left ? 0 : 1)) - G.hgt(e - (left ? 1 : 0), s - (left ? 0 : 1))) / 2;
-      const hy = (G.hgt(e + (left ? 0 : 1), s + (left ? 1 : 0)) - G.hgt(e - (left ? 0 : 1), s - (left ? 1 : 0))) / 2;
-      // (hx, hy) in board axes
-      const gxB = left ? hx : hy, gyB = left ? hy : hx;
+      // (on a board entered from the top the two have always been taken the other way about, and its ice is lit so)
+      const dx = (Z[z + 2] - Z[z - 2]) / 2, dy = (Z[z + 2 * GW] - Z[z - 2 * GW]) / 2, gxB = left ? dx : dy, gyB = left ? dy : dx;
       const sl = Math.hypot(gxB, gyB);
       const lit = (gxB * 0.42 + gyB * 0.58) / Math.max(0.25, sl) * Math.min(1, sl * 1.5) - (gyB < 0 ? Math.min(0.5, -gyB * 0.2) : 0);
       const dz = hash(px, Math.floor(gy * 2) + sd) - 0.5;
@@ -1242,7 +1351,7 @@ const bakeRimeGate = () => {
         // the top: snow, ridged by the wind, lit toward the sun
         let t = 3 + lit * 1.4 + dz * 0.6 + (vn(e / 6, s / 12, sd + 9) - 0.5) * 0.9;
         // crevasses across the ice, running out to the foot: a blue crack, lit lip
-        const F = G.foot(s), cr = (s + 5 * Math.sin(e / 7 + sd)) / 23, fc = cr - Math.floor(cr), ci = Math.floor(cr);
+        const F = footS[is], cr = (s + 5 * Math.sin(e / 7 + sd)) / 23, fc = cr - Math.floor(cr), ci = Math.floor(cr);
         if (e < F - G.SW - 2 && hash(ci, sd) < 0.55 && e > F - G.SW - 4 - hash(ci, sd + 1) * 26) { if (fc < 0.04) col = IC[0]; else if (fc < 0.08) col = IC[2]; else if (fc < 0.12) t = 4; }
         if (!col) col = SN[Math.max(1, Math.min(4, Math.round(t)))];
       } else {
@@ -1268,9 +1377,10 @@ const bakeRimeGate = () => {
       if (spy > p0 + 1 && prevSy > -1e8) {
         for (let q = p0 + 1; q <= spy; q++) put(img, px, q, col && sl >= 0.55 ? col : sl >= 0.55 ? faceT(q) : col);
       } else put(img, px, spy, sl >= 0.55 && !col ? faceT(spy) : col);
-      prevSy = sy; prevH = hh;
+      prevSy = sy;
     }
-  }
+  };
+  for (let px = 0; px < PW; px++) column(px);
   far.getContext("2d").putImageData(fi, 0, 0);
   near.getContext("2d").putImageData(ni, 0, 0);
   inkOutline(far, INK, 1, "under"); inkOutline(near, INK, 1, "under");
@@ -1306,11 +1416,13 @@ const bakeRimeGate = () => {
       for (let k = 0; k < 5; k++) shield(c, lx + 6 + k * (rx - lx - 12) / 4, top + 3.5, 2.6, 2.4, k);
     }
   };
+  // (never through part(): asked for from inside another sprite's bake, its layer is that sprite's size, and it cut the
+  // rope and its shields away)
   if (left) {
     draw(far, (c) => gatePost(c, pnx, pny, PH_, 1));
-    draw(near, (c) => { gatePost(c, psx, psy, PH_, 1); part(c, gate); });
+    draw(near, (c) => { gatePost(c, psx, psy, PH_, 1); gate(c); });
   } else {
-    draw(near, (c) => { gatePost(c, pnx, pny, PH_, -1); gatePost(c, psx, psy, PH_, 1); part(c, gate); });
+    draw(near, (c) => { gatePost(c, pnx, pny, PH_, -1); gatePost(c, psx, psy, PH_, 1); gate(c); });
   }
   G.far = far; G.near = near; G.box = [bx0, by0, w, h];
   return G;
@@ -1338,8 +1450,15 @@ const hasNear = () => {
 const rmgate = (ctx, x, y, s, o) => { if (PTS.length < 2 || typeof document === "undefined") return; if (o.v === GATE_NEAR_V) drawGateNear(ctx); };
 const rmice = () => {};
 // the edge wood round the gate: no tree on the ice, none hiding the mouth
+// (asked of every piece every frame: a tree remembers its answer; a board's trees are its own objects)
+const LIFT = new WeakMap();
 const rimeGateTree = (d) => {
   if (!d.forest || PTS.length < 2) return 0;
+  let v = LIFT.get(d);
+  if (v === undefined) LIFT.set(d, (v = gateTreeAt(d)));
+  return v;
+};
+const gateTreeAt = (d) => {
   const G = rimeGeom(), e = G.left ? d.x : d.y, s = G.left ? d.y : d.x;
   if (G.hgt(e, s) > 0.5 || G.hgt(e + 6, s) > 0.5 || G.hgt(e, s - 6) > 0.5) return -1;
   const sg = G.sRoad(G.gate.eg);
@@ -1382,6 +1501,9 @@ const RGB_SNOW = [SNOW_DK, SNOW_SH, SNOW, SNOW_LT].map(hexRGB);
 const RGB_CRACK = hexRGB("#3b5a70"), RGB_RIDGE_SH = hexRGB("#5d82a0");
 const lerp3 = (a, b, t) => [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
 
+// where the sea is iced (SEA_ICE.at, coast.js). Made out here, where it can see `cover` alone: a function made inside iceBake
+// keeps all of the bake's work sheets alive with it, 34 MB of them, and the sea holds on to it until the next coast
+const iceAt = (cover) => (x, y) => x >= 0 && y >= 0 && x < W && y < H && cover[(y | 0) * W + (x | 0)] > 0;
 // where the longships land: a lane of open water is kept through the ice
 const landingSpots = () => {
   const out = [];
@@ -1393,10 +1515,19 @@ const landingSpots = () => {
   return out;
 };
 
-const iceBake = () => {
+// (in steps, steps.js: begun, or gone on with from where the board's getting ready left it, ahead.js)
+let iceGoing = null;   // { key, it }
+function* iceSteps() {
   const key = `${REALM.id}|${PTS.length}|${PONDS.length}|${COAST ? COAST.edge + COAST.depth : ""}|${RES}`;
   if (ICE_SHEET.key === key) return ICE_SHEET.B;
-  ICE_SHEET.key = key; ICE_SHEET.B = null; SEA_ICE.at = null;
+  if (iceGoing?.key !== key) { releaseDeep(ICE_SHEET.B?.sheets); ICE_SHEET.key = ""; ICE_SHEET.B = null; SEA_ICE.at = null; SEA_ICE.id = REALM.id; iceGoing = { key, it: layIce() }; }
+  const me = iceGoing;
+  while (iceGoing === me && !me.it.next().done) yield;
+  if (iceGoing === me) { ICE_SHEET.key = key; iceGoing = null; }
+  return ICE_SHEET.B;
+}
+const iceBake = () => finish(iceSteps());
+function* layIce() {
   if (typeof document === "undefined" || REALM.rimeIce === false || RES !== PX) return null;
   const opt = REALM.rimeIce || {};
   const seaT = COAST && opt.sea !== false ? (opt.sea ?? SEA_THICK[COAST.edge] ?? 9) : 0;
@@ -1420,6 +1551,7 @@ const iceBake = () => {
       st[k] = i > (W - 96) * K ? 2 : 1; who[k] = 1;
     }
   }
+  yield;
   // ---- the meres, by the colour of the painted water (the shore is wobbled by water.js)
   if (ponds.length) {
     const g = groundLayer().getContext("2d").getImageData(0, 0, PW, PH).data;
@@ -1458,6 +1590,7 @@ const iceBake = () => {
       if (Math.hypot(x - lx, y - ly) < rr) { st[k] = 2; break; }
     }
   }
+  yield;
   // ---- distance to the nearest land pixel (two sweeps, carrying the seed)
   const sx = new Int16Array(N), sy = new Int16Array(N), d2 = new Int32Array(N);
   const FAR = 0x3fffffff;
@@ -1479,9 +1612,9 @@ const iceBake = () => {
     for (let i = PW - 1; i >= 0; i--) { const k = row + i; if (!d2[k]) continue; take(k, i, j, dn + i); if (i < PW - 1) { take(k, i, j, dn + i + 1); take(k, i, j, k + 1); } if (i) take(k, i, j, dn + i - 1); }
     for (let i = 1; i < PW; i++) { const k = row + i; if (d2[k]) take(k, i, j, k - 1); }
   }
+  yield;
   // ---- the sheet
-  const cv = document.createElement("canvas"); cv.width = PW; cv.height = PH;
-  const c = cv.getContext("2d"), img = c.createImageData(PW, PH), D = img.data;
+  const D = new Uint8ClampedArray(N * 4);
   // the painted box of each water (the sea, each mere), so a frame stamps only those
   const boxes = base.map(() => [PW, PH, 0, 0]);
   const put = (k, col) => {
@@ -1500,8 +1633,10 @@ const iceBake = () => {
   const thick = new Float32Array(N);                   // the local sheet thickness, for the dressing passes
   const starts = [], cakes = [], holes = [];
   const rng = mulberry((REALM.seed ^ 0x1ce5) >>> 0);
-  for (let k = 0, j = 0; j < PH; j++) for (let i = 0; i < PW; i++, k++) {
-    if (st[k] !== 1 || !d2[k]) continue;
+  // (as far out as any sheet or its brash can reach, squared, in pixels: past it the water is open)
+  const open2 = base.map((b, q) => { const t = b * 1.4 + 1.3; return (((q === 0 ? Math.min(t, SEA_CAP) : t) + 3.3) * K) ** 2; });
+  for (let k = 0, j = 0; j < PH; j++, (j & 63) || (yield)) for (let i = 0; i < PW; i++, k++) {
+    if (st[k] !== 1 || !d2[k] || d2[k] > open2[who[k] - 1]) continue;
     const d = Math.sqrt(d2[k]) / K, x = i / K, y = j / K, ax = sx[k] / K, ay = sy[k] / K;
     const nx = (x - ax) / d, ny = (y - ay) / d;         // the shore's outward normal, land to water
     // the sheet's reach from this stretch of shore: smooth along the shore, ragged at the pixel
@@ -1550,6 +1685,7 @@ const iceBake = () => {
     if ((i % K) === 0 && (j % K) === 0 && q > 0.3 && q < 0.7 && T > 6 && hash(i, j + 19) < 0.0025) starts.push([i, j, 2]);
     if (who[k] > 1 && (i % K) === 0 && (j % K) === 0 && q > 0.35 && q < 0.6 && hash(i, j + 17) < 0.004) holes.push([i, j, who[k]]);
   }
+  yield;
   // ---- cracks: from the shore inward and across the sheet, a lit lip up-left
   const crack = (i, j, a0, len, swing, depth) => {
     let x = i, y = j, a = a0;
@@ -1578,13 +1714,12 @@ const iceBake = () => {
       if (r < 1) put(k, WET); else if (r < 1.6) put(k, dy < 0 ? RGB_ICE[1] : RGB_ICE[4]); else if (r < 2.8 && hash(dx, dy + sd) < 0.25) put(k, RGB_SNOW[3]);
     }
   }
-  c.putImageData(img, 0, 0);
-  const box = boxes.filter((b) => b[2] >= b[0]).map((b) => [b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1]);
-  ICE_SHEET.B = { cv, cover, cakes, box };
+  const sheets = boxes.filter((b) => b[2] >= b[0]).map((b) => cutPixels(D, PW, PH, b));   // (a picture each: one of the whole board was 7 MB)
+  ICE_SHEET.B = { cover, cakes, sheets };
   // coast.js keeps its swell, surf and swash off the fast ice
-  if (seaT) SEA_ICE.at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && cover[(y | 0) * W + (x | 0)] > 0;
+  if (seaT) SEA_ICE.at = iceAt(cover);
   return ICE_SHEET.B;
-};
+}
 // How much fast ice lies on the sea at board point (x, y): 1 under the sheet,
 // 0 on open water (coast.js keeps its swell off the ice). Art only.
 export const rimeFastIceAt = (x, y) => {
@@ -1726,7 +1861,7 @@ const drawFloes = (ctx, time) => {
 const drawRimeGate = (ctx, time) => {
   if (typeof document !== "undefined") {
     const B = iceBake();
-    if (B) { for (const [x, y, w, h] of B.box) ctx.drawImage(B.cv, x, y, w, h, x / PX, y / PX, w / PX, h / PX); drawBrash(ctx, B, time); }
+    if (B) { for (const { cv, x, y } of B.sheets) ctx.drawImage(cv, x / PX, y / PX, cv.width / PX, cv.height / PX); drawBrash(ctx, B, time); }
   }
   drawFloes(ctx, time);
   if (PTS.length < 2 || typeof document === "undefined") return;
@@ -1758,6 +1893,7 @@ export const RIME_ART = {
   dress: {},
   spawn: { rimegate: drawRimeGate },
   cast: { rimegate: castRimeGate },
+  ready: { rimegate: iceSteps },   // (a level being made ready before it opens, ahead.js)
   gateTree: { rimegate: rimeGateTree },
   turf: { rime: rimeTurf },
   road: { rime: rimeRoad },

@@ -36,6 +36,7 @@
 
 import { lighten, darken, mix, lin, part, glow, bakeSprite, PX } from "./paint.js";
 import { drawRig, hasPix } from "./rigs.js";
+import { releaseDeep } from "./release.js";
 
 const TAU = Math.PI * 2;
 const q = (v) => Math.round(v * 2) / 2;               // snap to the art pixel
@@ -607,7 +608,7 @@ const holdSprite = (kind, adx, dy, hw, f, white, waist) => {
   const key = `${kind}|${adx}|${dy}|${hw}|${f}|${waist}|${white ? 1 : 0}`;
   let sp = HOLD_CACHE.get(key);
   if (sp) return sp;
-  if (HOLD_CACHE.size > 240) HOLD_CACHE.clear();
+  if (HOLD_CACHE.size > 240) { releaseDeep(HOLD_CACHE); HOLD_CACHE.clear(); }
   const x0 = -18, y0 = Math.min(-26, dy - 24), x1 = adx + hw + 18, y1 = Math.max(10, dy + waist + 10);
   const cv = bakeSprite(x1 - x0, y1 - y0, (c) => { c.translate(-x0, -y0); paintHold(c, kind, adx, dy, hw, f, waist); });
   if (white) { const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-in"; c.fillStyle = "#f4f2ea"; c.fillRect(0, 0, cv.width, cv.height); }

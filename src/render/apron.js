@@ -34,17 +34,19 @@ import { REALM } from "../data/maps.js";
 import { tintRing, mirrorsFor } from "./scenery-gwpix.js";
 import { PTS } from "../engine/path.js";
 import { DECOR, RIVERS, FOREST, COAST, forestDepthAt, seaDepthAt } from "../data/terrain.js";
-import { drawTree, drawRiver, decorShadowItem } from "./scenery.js";
+import { drawTree, decorShadowItem } from "./scenery.js";
 import { ovhOn, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
-ovhDefaults({ apronRiver: (ctx, rv) => drawRiver(ctx, rv, 0, REALM.water) });
-import { DAY, onDay } from "../data/sun.js";
+ovhDefaults({ apronRiver: (ctx, rv) => drawRiverSteps(ctx, rv, 0, REALM.water) });
+import { DAY, onBoard } from "../data/sun.js";
 import { VIEW as V, isBoardView, viewKey } from "./view.js";
-import { release } from "./release.js";
-import { paintCastShadows } from "./sceneryday.js";
+import { release, releaseDeep } from "./release.js";
+import { castShadowSteps } from "./sceneryday.js";
+import { steps, finish } from "./steps.js";
 import { IRON_ART } from "./scenery-iron.js";
 import { HOLLOW_ART } from "./scenery-hollow.js";
-import { RIME_ART } from "./scenery-rime.js";
-import { bakeCastleRun } from "./castle.js";
+import { RIME_ART, snowField } from "./scenery-rime.js";
+import { castleRunSteps } from "./castle.js";
+import { lightingOn } from "../data/prefs.js";
 import { mix, darken, lighten, rgba, hash, tuft, stone, shadow, soft, strokePts, blobBall, bakeSprite, part, PX } from "./paint.js";
 import { turfTones, setEdgeCasters, reliefOf, hillTone, HILL_CELL, HILL_AMP, bushSprite as boardBush } from "./world.js";
 import { punchCols, toneOf as meadowTone, rich } from "./look-c.js";
@@ -53,6 +55,7 @@ import { paintRoadStrip } from "./road.js";
 import { coastTones, coastPixel } from "./coast.js";
 import { gateCrag, hasCrag } from "../data/gatecrag.js";
 import { riverOut } from "./riverout.js";
+import { dropRiver, drawRiverSteps } from "./water.js";
 
 // ---- shared bits -----------------------------------------------------------
 
@@ -71,18 +74,41 @@ const vnoise = (seed, cell, x, y) => {
   return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
 };
 
+// The same for one field (a seed and a cell), remembering the last cell it was asked in: a row of a grid crosses few
+// cells, and a cell's four corners are four hashes.
+const openMemo = (seed, cell) => {
+  let X = NaN, Y = NaN, a = 0, b = 0, c = 0, d = 0;
+  return (x, y) => {
+    const fx = x / cell, fy = y / cell, xi = Math.floor(fx), yi = Math.floor(fy);
+    if (xi !== X || yi !== Y) {
+      X = xi; Y = yi;
+      a = hash(seed + xi * 7919, yi); b = hash(seed + (xi + 1) * 7919, yi); c = hash(seed + xi * 7919, yi + 1); d = hash(seed + (xi + 1) * 7919, yi + 1);
+    }
+    let u = fx - xi, v = fy - yi;
+    u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  };
+};
 // world.js's own lattice noise, evaluated on the fly: its lattice runs three
 // cells past the board's top/left edges and five past the others, so just
 // outside the board this IS the board's ground field, and the seam has
 // nothing to show
-const boardNoise = (seed, cell, x, y) => {
+const boardMemo = (seed, cell) => {
   const gw = Math.ceil(W / cell) + 8, gh = Math.ceil(H / cell) + 8;
-  const fx = Math.max(0, x / cell + 3), fy = Math.max(0, y / cell + 3);
-  const xi = Math.min(gw - 2, fx | 0), yi = Math.min(gh - 2, fy | 0);
-  let u = Math.min(1, fx - xi), v = Math.min(1, fy - yi);
-  u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
-  const i = yi * gw + xi;
-  return (hash(seed, i) * (1 - u) + hash(seed, i + 1) * u) * (1 - v) + (hash(seed, i + gw) * (1 - u) + hash(seed, i + gw + 1) * u) * v;
+  let I = -1, a = 0, b = 0, c = 0, d = 0;
+  return (x, y) => {
+    const fx = Math.max(0, x / cell + 3), fy = Math.max(0, y / cell + 3);
+    const xi = Math.min(gw - 2, fx | 0), yi = Math.min(gh - 2, fy | 0), i = yi * gw + xi;
+    if (i !== I) { I = i; a = hash(seed, i); b = hash(seed, i + 1); c = hash(seed, i + gw); d = hash(seed, i + gw + 1); }
+    let u = Math.min(1, fx - xi), v = Math.min(1, fy - yi);
+    u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  };
+};
+// value noise that is the board's own lattice at the seam and the unbounded one `wf` of the way out
+const fieldMemo = (seed, cell) => {
+  const near = boardMemo(seed, cell), far = openMemo(seed, cell);
+  return (x, y, wf) => (wf <= 0 ? near(x, y) : wf >= 1 ? far(x, y) : near(x, y) * (1 - wf) + far(x, y) * wf);
 };
 
 // how far outside the board (x, y) lies, in world units (0 inside)
@@ -193,13 +219,15 @@ const segsOf = (pts) => {
   }
   return segs;
 };
-const distSegs = (segs, x, y) => {
-  let best = Infinity;
-  for (const s of segs) {
-    const vx = s.x2 - s.x1, vy = s.y2 - s.y1;
+const distSegs = (segs, x, y) => {   // (the squares pass over what is plainly further off; Math.hypot, slow, decides the rest: to the last bit as before)
+  let best = Infinity, lim = Infinity;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i], vx = s.x2 - s.x1, vy = s.y2 - s.y1;
     const t = Math.max(0, Math.min(1, ((x - s.x1) * vx + (y - s.y1) * vy) / (s.len * s.len)));
-    const d = Math.hypot(x - (s.x1 + vx * t), y - (s.y1 + vy * t));
-    if (d < best) best = d;
+    const ex = x - (s.x1 + vx * t), ey = y - (s.y1 + vy * t);
+    if (ex * ex + ey * ey > lim) continue;
+    const d = Math.hypot(ex, ey);
+    if (d < best) { best = d; lim = d * d * (1 + 1e-9); }
   }
   return best;
 };
@@ -387,10 +415,6 @@ function stampLow(ctx, kind, R, x, y, h, dens, hold = null) {
 // own pixels (coastPixel). Then the turf's fleck layer, thinning with
 // distance, and the gate's crag carried on past the edge.
 
-// value noise that is the board's own lattice at the seam and the unbounded
-// one `wf` of the way out
-const fieldNoise = (seed, cell, x, y, wf) => (wf <= 0 ? boardNoise(seed, cell, x, y) : wf >= 1 ? vnoise(seed, cell, x, y) : boardNoise(seed, cell, x, y) * (1 - wf) + vnoise(seed, cell, x, y) * wf);
-
 // each country's crag (scenery.js cragMat): its stone and what grows on it
 const cragMatOf = (R) => {
   const grove = R.spawn === "grove";
@@ -405,15 +429,21 @@ const INK_C = [36, 26, 38], SHADOW_C = [28, 20, 30];
 // [vx0, vx0 + gw/r) x [vy0, vy0 + gh/r). Pixels under the board are left
 // clear. `road`: the road carried off the board ({ pts, segs }) or null.
 const IN = 3;
-function paintGround(vx0, vy0, gw, gh, r, dens, road) {
+// each turf pixel's tone and temperature turned into its colour (reg 0: the meadow's palette, 1: the wood floor's)
+const words = (pal) => Uint32Array.from(pal, (c) => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0);
+const layTones = (d, reg, tn8, tp8, pal0, pal1) => {
+  const D = new Uint32Array(d.buffer), A = words(pal0), B = words(pal1);
+  for (let i = 0; i < D.length; i++) { const g = reg[i]; if (g < 2) D[i] = (g ? B : A)[tn8[i] * 3 + tp8[i]]; }
+};
+function* paintGround(vx0, vy0, gw, gh, r, dens, road) {
   const R = REALM, seed = R.seed | 0;
   let T0 = performance.now();
-  const cv = document.createElement("canvas");
-  cv.width = gw; cv.height = gh;
-  const ctx = cv.getContext("2d");
-  const img = ctx.createImageData(gw, gh), d = img.data;
+  const img = new ImageData(gw, gh), d = img.data;
   const TT = turfTones(R), look = TT.look, DZ = TT.dith, lee = !!look.lee;
   const kind = groundKind(R);
+  // the Rimewater lays its own snow over all of the turf (rimeTones below): from this it wants only the sea and the
+  // beach, so nothing is worked out away from them
+  const snowy = R.groundArt === "rime";
   joinChapters();
   const B0 = BIOMES[biomeOf(R)], shadeK = B0.floor ? 0.16 : 0.05;
 
@@ -423,13 +453,17 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
   const UW = Math.ceil(gw / r / G) + 7, UH = Math.ceil(gh / r / G) + 7, N = UW * UH;
   const tone = new Float32Array(N), swell = new Float32Array(N), sun = new Float32Array(N);
   const sea = COAST ? new Float32Array(N) : null, wood = FOREST ? new Float32Array(N) : null, pools = FOREST ? new Float32Array(N) : null;
-  const L1 = seed + 11, L2 = seed + 23, L3 = seed + 37, Wa = seed + 41, Wb = seed + 53, Ld = seed + 67, Le = seed + 71;
+  const nWa = fieldMemo(seed + 41, 110), nWb = fieldMemo(seed + 53, 110), n1 = fieldMemo(seed + 11, 70), n2 = fieldMemo(seed + 23, 26), n3 = fieldMemo(seed + 37, 9);
+  const nHill = fieldMemo(seed + 89, HILL_CELL), nD = fieldMemo(seed + 67, 12), nE = fieldMemo(seed + 71, 5);
+  const sandW = COAST ? COAST.sand : 0;
   // the road's shade on the grass beside it (the board darkens 16 units of
   // verge): a coarse distance first, the fine one only near it
   const roadD = !road ? null : (x, y) => road.I.dist(x, y) - PATH_HALF;
   // the board's lone trees near an edge cast their shade on out
   const nearDecor = DECOR.filter((q) => !q.forest && (q.x < 40 || q.y < 40 || q.x > W - 40 || q.y > H - 40));
-  for (let j = 0; j < UH; j++) {
+  // (a row at a time in a function of its own, here and below: the engine takes a good while to compile a loop inside a
+  // function as long as this one, and runs it slowly until then; a screen's land is painted once)
+  const gridRow = (j) => {
     const y = uy0 + j * G;
     const rowIn = y > 14 && y < H - 14;
     for (let i = 0; i < UW; i++) {
@@ -437,18 +471,20 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
       // (deep under the board nothing is needed but the sun's neighbours)
       if (rowIn && x > 14 && x < W - 14) { i = Math.max(i, Math.floor((W - 14 - ux0) / G) - 1); continue; }
       const od = outside(x, y), wf = smooth((od - 3) / 26), k = j * UW + i;
-      const wx = (fieldNoise(Wa, 110, x, y, wf) - 0.5) * 44, wy = (fieldNoise(Wb, 110, x, y, wf) - 0.5) * 44;
-      const sw = fieldNoise(L1, 70, x + wx, y + wy, wf) * 0.56 + fieldNoise(L2, 26, x + wx * 0.5, y + wy * 0.5, wf) * 0.3;
-      swell[k] = sw + fieldNoise(seed + 89, HILL_CELL, x, y, wf) * HILL_AMP;   // (world.js: the long rise and fall)
+      if (sea) sea[k] = seaDepthAt(x, y);
+      if (snowy && sea[k] < -(sandW + 60)) continue;
+      const wx = (nWa(x, y, wf) - 0.5) * 44, wy = (nWb(x, y, wf) - 0.5) * 44;
+      const sw = n1(x + wx, y + wy, wf) * 0.56 + n2(x + wx * 0.5, y + wy * 0.5, wf) * 0.3;
+      if (!snowy) swell[k] = sw + nHill(x, y, wf) * HILL_AMP;   // (world.js: the long rise and fall)
       // the board's sun gradient, held at its edge values out here
       const cx = Math.min(W, Math.max(0, x)), cy = Math.min(H, Math.max(0, y));
-      let t = sw + fieldNoise(L3, 9, x, y, wf) * 0.14 + 0.05 - 0.1 * (cx / W * 0.55 + cy / H * 0.45);
+      let t = sw + n3(x, y, wf) * 0.14 + 0.05 - 0.1 * (cx / W * 0.55 + cy / H * 0.45);
       if (roadD) { const rd = roadD(x, y); if (rd < 16) t -= 0.06 * (1 - Math.max(0, rd) / 16); }
       if (FOREST) {
         const fd = forestDepthAt(x, y);
         wood[k] = fd;
         if (fd > -40) t -= 0.24 * Math.min(1, (fd + 40) / 40);
-        if (fd > 0) pools[k] = fieldNoise(Ld, 12, x + wx * 0.35 + y * 0.3, y + wy * 0.35, wf) * 0.8 + fieldNoise(Le, 5, x, y, wf) * 0.2;
+        if (fd > 0) pools[k] = nD(x + wx * 0.35 + y * 0.3, y + wy * 0.35, wf) * 0.8 + nE(x, y, wf) * 0.2;
       }
       for (const q of nearDecor) {
         const s = q.s || 1, tree = TALL.has(q.t), rr = (tree ? 17 : 10) * s;
@@ -456,27 +492,29 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
         if (qq < 4) t -= (tree ? 0.22 : 0.09) * Math.exp(-qq * 1.3);
       }
       t -= shadeK * wf * dens(x, y);
-      if (sea) sea[k] = seaDepthAt(x, y);
       tone[k] = t;
     }
-  }
+  };
+  if (!snowy || sea) for (let j = 0; j < UH; j++) { gridRow(j); if (!(j & 7)) yield; }
   PROF.grid += performance.now() - T0; T0 = performance.now();
   // the sun on the swells (world.js reliefOf: a slope facing the sun is lit)
   const RL = reliefOf(look), gain = RL.gain;
-  for (let j = 0; j < UH; j++) {
+  const sunRow = (j) => {
     const ya = Math.max(0, j - HS) * UW, yb = Math.min(UH - 1, j + HS) * UW;
     for (let i = 0; i < UW; i++) {
       const xa = Math.max(0, i - HS), xb = Math.min(UW - 1, i + HS);
       const v = ((swell[j * UW + xb] - swell[j * UW + xa]) * RL.ax + (swell[yb + i] - swell[ya + i]) * RL.ay) / (2 * HS * G) * gain;
       sun[j * UW + i] = v < -1 ? -1 : v > 1 ? 1 : v;
     }
-  }
+  };
+  if (!snowy) for (let j = 0; j < UH; j++) sunRow(j);
+  yield;
 
   // ---- each pixel: a tone on its ramp, a temperature, a region ----
   const NP = gw * gh;
   const tn8 = new Uint8Array(NP), tp8 = new Uint8Array(NP), reg = new Uint8Array(NP);   // reg: 0 meadow, 1 floor, 2 sea/sand/crag, 3 the board
   const pal = [TT.meadow, TT.floor];
-  const CT = COAST ? { ...coastTones(R), px: 1 / r } : null, sandW = COAST ? COAST.sand : 0;
+  const CT = COAST ? { ...coastTones(R), px: 1 / r } : null;
   const warmth = RL.warmth;
   const inv = 1 / r, iG = 1 / G;
   // the board's pixel grid under each column and row, for the dither
@@ -486,13 +524,14 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
   // the browser, clear pixels there would bleed into the seam's last row
   // and let the page show through)
   const pxA = Math.max(0, Math.ceil((IN - vx0) * r - 0.5)), pxB = Math.min(gw, Math.floor((W - IN - vx0) * r - 0.5) + 1);
-  for (let py = 0; py < gh; py++) {
+  const pxRow = (py) => {
     const y = vy0 + (py + 0.5) * inv;
     const rowIn = y > IN && y < H - IN;
     const fy = (y - uy0) * iG, yi = fy | 0, v = fy - yi, rowK = yi * UW;
     const bY = Math.floor(y * RES), drow = (bY & 127) * 128, trow = ((bY + 71) & 127) * 128;
     for (let px = 0; px < gw; px++) {
       if (rowIn && px === pxA && pxB > pxA) { for (let q = pxA; q < pxB; q++) reg[py * gw + q] = 3; px = pxB - 1; continue; }
+      if (snowy && !sea) continue;
       const x = vx0 + (px + 0.5) * inv, i = py * gw + px;
       const dz = DZ[drow + colD[px]], dt = DZ[trow + colT[px]];
       const fx = (x - ux0) * iG, xi = fx | 0, u = fx - xi, k = rowK + xi;
@@ -504,6 +543,7 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
         const c = coastPixel(CT, x > -24 && x < W + 24 && y > -24 && y < H + 24 ? seaDepthAt(x, y) : sI, t, dz, sandW, x, y);
         if (c) { const o = i << 2; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; reg[i] = 2; continue; }
       }
+      if (snowy) continue;
       const sn = sun[k] * w00 + sun[k + 1] * w10 + sun[k + UW] * w01 + sun[k + UW + 1] * w11;
       const depth = wood ? wood[k] * w00 + wood[k + 1] * w10 + wood[k + UW] * w01 + wood[k + UW + 1] * w11 : -999;
       let tn, rg = 0;
@@ -527,12 +567,13 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
       tn8[i] = tn; reg[i] = rg;
       tp8[i] = (lee ? sn + dt * 0.3 < -0.45 : wv < -0.42) ? 0 : wv > 0.42 ? 2 : 1;
     }
-  }
+  };
+  for (let py = 0; py < gh; py++) { pxRow(py); if (!(py & 15)) yield; }
 
   PROF.px += performance.now() - T0; T0 = performance.now();
   // ---- the fleck layer (world.js paintDetail), thinning with distance ----
   // (only at the board's own grain: coarser, a fleck would be a blot)
-  if (r > 1.5 && R.groundArt !== "rime") {   // (the Rimewater lays its own field over it, rimeTones)
+  if (r > 1.5 && !snowy) {
     const shift = (px, py, s) => {
       if (px < 0 || py < 0 || px >= gw || py >= gh) return;
       const i = py * gw + px;
@@ -544,12 +585,13 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
     // would be left without any)
     const open = (px, py) => px >= 0 && py >= 0 && px < gw && py < gh && reg[py * gw + px] !== 2;
     const wx0 = Math.floor(vx0 * RES), wy0 = Math.floor(vy0 * RES);   // board px of pixel (0, 0)
-    const driftAt = (x, y) => { const wf = smooth((outside(x, y) - 3) / 26); return fieldNoise(seed + 61, 36, x, y, wf); };
+    const nDr = fieldMemo(seed + 61, 36), driftAt = (x, y) => nDr(x, y, smooth((outside(x, y) - 3) / 26));
     const thin = (x, y) => 1 - 0.75 * smooth((outside(x, y) - 20) / 200);
     if (kind === "snow") {
       // wind-carved ridges along the one wind, thick in the drifts
       const tilt = -0.12;
       for (let ry = -6; ry < gh + gw * 0.12; ry += 6) {
+        if (!(ry % 48)) yield;
         const RY = ry + wy0;
         let px = Math.floor(hash(RY, seed + 5) * 24) - 12, run = 0;
         while (px < gw) {
@@ -573,7 +615,7 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
     } else {
       const ashy = kind === "ash" || (kind === "grass" && R.ambient === "embers"), burnt = kind === "grass";
       const step = 5;
-      for (let cy = -((wy0 % step) + step) % step; cy < gh; cy += step) {
+      const fleckRow = (cy) => {
         for (let cx = -((wx0 % step) + step) % step; cx < gw; cx += step) {
           const CX = cx + wx0, CY = cy + wy0;
           const h0 = hash(CX * 7 + 3, CY * 13 + seed);
@@ -595,20 +637,18 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
             if (h4 > 0.75) { shift(px - 2, py, -1); shift(px - 3, py - 1, 1); }
           }
         }
-      }
+      };
+      for (let cy = -((wy0 % step) + step) % step; cy < gh; cy += step) { fleckRow(cy); if (!(cy & 7)) yield; }
     }
   }
   // (the Rimewater: the board's own snow field, rimeTones below, in place of the ramp's)
-  const palR = R.groundArt === "rime" ? rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) : null;
-  for (let i = 0; i < NP; i++) {
-    const rg = reg[i];
-    if (rg > 1) continue;
-    const c = (palR || pal[rg])[tn8[i] * 3 + tp8[i]], o = i << 2;
-    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
-  }
+  const palR = snowy ? yield* rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) : null;
+  layTones(d, reg, tn8, tp8, palR || pal[0], palR || pal[1]);
   PROF.fleck += performance.now() - T0; T0 = performance.now();
-  paintCragOut(d, reg, gw, gh, vx0, vy0, r);
-  ctx.putImageData(img, 0, 0);
+  yield;
+  yield* paintCragOut(d, reg, gw, gh, vx0, vy0, r);
+  const cv = mkCanvas(gw, gh);
+  cv.getContext("2d").putImageData(img, 0, 0);
   PROF.crag += performance.now() - T0;
   return cv;
 }
@@ -616,21 +656,11 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
 // ---- the Rimewater's snow field, carried on -----------------------------------
 // The board's snow is scenery-rime.js rimeTurf's own field (drifts stretched along the wind, wind-carved
 // dunes with their lee wedges, ripples, the wood's cold shade), not the turf ramp's tone map, so the
-// apron's turf would meet it along a line. This is THAT field's tone and temperature, a copy of rimeTurf's
-// per-pixel loop (keep the two in step), evaluated on the same 2-unit grid (nodes at even world units,
-// so they are the board's own nodes at the seam) and the board's pixel grid; its rocks, puddles and
-// tussocks stay the board's. Returns rimeTurf's palette; writes tn8 / tp8 for every turf pixel.
-const rvn = (x, y, seed) => {
-  const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi;
-  const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
-  const a = hash(xi + seed * 7, yi), b = hash(xi + 1 + seed * 7, yi), c = hash(xi + seed * 7, yi + 1), d = hash(xi + 1 + seed * 7, yi + 1);
-  return (a + (b - a) * su) * (1 - sv) + (c + (d - c) * su) * sv;
-};
-const rfbm = (x, y, seed) => rvn(x, y, seed) * 0.55 + rvn(x * 2.03 + 5.1, y * 2.03 + 1.7, seed + 3) * 0.3 + rvn(x * 4.1 + 2.3, y * 4.1 + 8.9, seed + 7) * 0.15;
-const RWC = Math.cos(0.2), RWS = Math.sin(0.2);
-const rwU = (x, y) => x * RWC + y * RWS, rwV = (x, y) => -x * RWS + y * RWC;
-const rstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-function rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) {
+// apron's turf would meet it along a line. This is THAT field (snowField, shared), on the same 2-unit grid
+// (nodes at even world units, so they are the board's own nodes at the seam) and the board's pixel grid;
+// its rocks, puddles and tussocks stay the board's. Returns rimeTurf's palette; writes tn8 / tp8 for every
+// turf pixel. (The canvas is at the board's own grain: a pixel of it is an art pixel, bakeApron's r = RES.)
+function* rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) {
   const R = REALM, seed = (R.seed | 0) % 100000;
   const T0 = turfTones(R).meadow;
   const T = T0.map((c, k) => {
@@ -639,70 +669,17 @@ function rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) {
     if (tp === 2 && tn >= 3) return m(c, [255, 255, 255], 0.12 + tn * 0.03);
     return c;
   });
-  // the fields on the 2-unit grid over this canvas (+2 nodes all round for the slope's +-2 reach)
-  const FS = 2, gx0 = Math.floor(vx0 / FS) - 3, gy0 = Math.floor(vy0 / FS) - 3;
-  const FW = Math.ceil(gw / r / FS) + 8, FH = Math.ceil(gh / r / FS) + 8, N = FW * FH;
-  const drift = new Float32Array(N), rip = new Float32Array(N), wood = new Float32Array(N), dmask = new Float32Array(N), dwob = new Float32Array(N);
-  for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) {
-    const x = (gx0 + i) * FS, y = (gy0 + j) * FS, u = rwU(x, y), v = rwV(x, y), k = j * FW + i;
-    const wx = (rvn(x / 90, y / 90, seed + 1) - 0.5) * 40, wy = (rvn(x / 90 + 7, y / 90, seed + 2) - 0.5) * 30;
-    drift[k] = rfbm((u + wx) / 150, (v + wy) / 48, seed + 11);
-    rip[k] = rvn(u / 70, v / 34, seed + 21);
-    wood[k] = FOREST ? forestDepthAt(x, y) : -999;
-    dmask[k] = rstep(0.62, 0.8, rfbm(u / 170, v / 30, seed + 31));
-    const sv = v + (rvn(u / 80, v / 60, seed + 45) - 0.5) * 40;
-    dwob[k] = (rfbm(u / 140, v / 90, seed + 41) - 0.5) * 60 + 16 * (1 - Math.cos(sv * Math.PI * 2 / 40)) * 0.5;
-  }
-  const at = (F, x, y) => {
-    const fx = x / FS - gx0, fy = y / FS - gy0;
-    const xi = Math.max(0, Math.min(FW - 2, fx | 0)), yi = Math.max(0, Math.min(FH - 2, fy | 0)), u = fx - xi, v = fy - yi, k = yi * FW + xi;
-    return (F[k] * (1 - u) + F[k + 1] * u) * (1 - v) + (F[k + FW] * (1 - u) + F[k + FW + 1] * u) * v;
-  };
-  const SX = -DAY.side, LOW = DAY.on ? 1 - DAY.elev : 0, DP = 110, FC = 0.8, DUNE = { f: 0, A: 0, i: 0 };
-  const dune = (x, y) => {
-    const A = at(dmask, x, y) * 0.5;
-    if (A < 0.004) { DUNE.A = 0; DUNE.f = 0; return [0, 0]; }
-    const p = (rwU(x, y) + at(dwob, x, y)) / DP, f = p - Math.floor(p);
-    DUNE.A = A; DUNE.f = f; DUNE.i = Math.floor(p);
-    if (f < FC) { const t = f / FC; return [A * 6 * t * (1 - t) / FC / DP, A * t * t * (3 - 2 * t)]; }
-    const t = (f - FC) / (1 - FC);
-    return [-A * 2 * (1 - t) / (1 - FC) / DP, A * (1 - t) * (1 - t)];
-  };
-  const streak = (px, py) => { const L = 3 + (hash(py, seed + 5) * 5 | 0), id = Math.floor((px + hash(py, seed + 6) * 9) / L); return hash(id, py * 31 + seed); };
-  const inv = 1 / r;
-  for (let py = 0; py < gh; py++) {
-    const BY = Math.floor((vy0 + (py + 0.5) * inv) * RES), y = BY / RES;
-    for (let q = 0; q < gw; q++) {
-      const i = py * gw + q;
-      if (reg[i] > 1) continue;
-      const BX = Math.floor((vx0 + (q + 0.5) * inv) * RES), x = BX / RES, px = BX;
-      const D = at(drift, x, y);
-      const [dU, dH] = dune(x, y);
-      const gxs = (at(drift, x + 2, y) - at(drift, x - 2, y)) / 4 + dU * RWC, gys = (at(drift, x, y + 2) - at(drift, x, y - 2)) / 4 + dU * RWS;
-      const sun = Math.max(-1.4, Math.min(1, -(gxs * 0.42 * SX + gys * 0.58) * 42 * (1 + 0.1 * LOW) * (1 - 0.25 * LOW * (SX < 0 ? 1 : 0))));
-      const dz = streak(px, BY) - 0.5, dz2 = streak(px + 37, BY + 3) - 0.5;
-      const tt = 0.5 + (D - 0.5) * 0.7 + dH * 0.55 + sun * 0.5 + dz * 0.05;
-      let tn = tt < 0.2 ? 1 : tt < 0.36 ? 2 : tt < 0.68 ? 3 : tt < 0.84 ? 4 : 5;
-      let tp = sun + dz2 * 0.45 < -0.3 ? 0 : sun + dz2 * 0.4 > 0.35 ? 2 : 1;
-      if (sun + dz2 * 0.4 < -0.95 && tn > 2) tn--;
-      if (DUNE.A > 0.12) {
-        const e = DUNE.f - FC;
-        if (e >= 0 && SX > 0) {
-          const t = e / (1 - FC), reach = Math.min(1, DUNE.A * 1.6);
-          if (t < reach && hash(px >> 1, BY >> 1) < 1 - t / reach) { tn = Math.max(2, tn - 1); tp = 0; }
-        } else if (e < 0 && e > -0.012 && DUNE.A > 0.3 && hash(DUNE.i, seed + 77) < 0.33 && streak(px, BY) < 0.7) { tn = Math.min(6, tn + 1); tp = 2; }
-      }
-      const m = at(rip, x, y) * rstep(0.38, 0.62, D);
-      if (m > 0.62) {
-        const u = rwU(x, y), v = rwV(x, y);
-        const ph = (v + 2.2 * Math.sin(u * 0.045 + D * 7)) / 4.5, f = ph - Math.floor(ph);
-        const dash = hash(Math.floor((u + hash(Math.floor(ph), seed) * 20) / (5 + (Math.floor(ph) & 3) * 2)), Math.floor(ph) + seed) < 0.45 + (m - 0.62) * 1.2;
-        if (dash) { if (f < 0.11) { tn = Math.min(6, tn + 1); tp = 2; } else if (f < 0.22) { tn = Math.max(1, tn - 1); tp = 0; } }
-      }
-      const wd = at(wood, x, y);
-      if (wd + dz * 8 > -4) { tn = Math.max(1, tn - (wd > 18 ? 2 : 1)); tp = 0; }
-      tn8[i] = tn; tp8[i] = tp; reg[i] = 0;
-    }
+  // (three grid nodes to spare all round, for the slope's two-unit reach)
+  const gx0 = Math.floor(vx0 / 2) - 3, gy0 = Math.floor(vy0 / 2) - 3, inv = 1 / r;
+  const snow = snowField(seed, gx0, gy0, Math.ceil(gw / r / 2) + 8, Math.ceil(gh / r / 2) + 8, Math.floor((vx0 + 0.5 * inv) * RES), gw);
+  const tt = new Uint8Array(gw), skip = new Uint8Array(gw);
+  for (let py = 0, o = 0; py < gh; py++, o += gw) {
+    let any = false;
+    for (let q = 0; q < gw; q++) any = !(skip[q] = reg[o + q] > 1 ? 1 : 0) || any;
+    if (!any) continue;
+    snow.row(Math.floor((vy0 + (py + 0.5) * inv) * RES)); snow.tones(tt, skip);
+    if (!(py & 15)) yield;
+    for (let q = 0; q < gw; q++) if (!skip[q]) { const v = tt[q]; tn8[o + q] = (v / 3) | 0; tp8[o + q] = v % 3; reg[o + q] = 0; }
   }
   return T;
 }
@@ -739,7 +716,7 @@ const hillOut = () => {
 // the union once.
 const CRAGS = new Map();
 let VIEW = [0, 0, W, H];
-function paintCragOut(d, reg, gw, gh, gx0, gy0, r) {
+function* paintCragOut(d, reg, gw, gh, gx0, gy0, r) {
   const Hh = hillOut();
   if (!Hh) return;
   // (the screen's reach, padded and rounded out to 64 units, so a small
@@ -751,7 +728,7 @@ function paintCragOut(d, reg, gw, gh, gx0, gy0, r) {
   if (!same || need[0] < q0[0] || need[1] < q0[1] || need[2] > q0[2] || need[3] > q0[3]) {
     if (CRAGS.size > 8) CRAGS.clear();
     const req = same ? [Math.min(need[0], q0[0]), Math.min(need[1], q0[1]), Math.max(need[2], q0[2]), Math.max(need[3], q0[3])] : need;
-    ops = cragOps(Hh, r, req); ops.req = req; CRAGS.set(key, ops);
+    ops = yield* cragOps(Hh, r, req); ops.req = req; CRAGS.set(key, ops);
   }
   const { oi, oc, n, VW } = ops;
   if (!n) return;
@@ -771,7 +748,7 @@ function paintCragOut(d, reg, gw, gh, gx0, gy0, r) {
     } else { d[o] = c & 255; d[o + 1] = (c >> 8) & 255; d[o + 2] = (c >> 16) & 255; d[o + 3] = 255; reg[i] = 2; }
   }
 }
-function cragOps(Hh, r, box) {
+function* cragOps(Hh, r, box) {
   let TC = performance.now();
   const OI = [], OC = [], res = { C: Hh.C, n: 0 };
   const R = REALM, C = Hh.C, { seed, mx, my, nx, ny, tx, ty, FL } = C, mat = cragMatOf(R);
@@ -846,13 +823,14 @@ function cragOps(Hh, r, box) {
   const Gtop = Math.floor((Y0 - vy0) * r);
   // the crag, front to back per column (each ground row paints from where it
   // stands on screen up to what's already painted in front of it)
-  for (let px = c0; px <= c1; px++) {
+  // (a column, and below a row, at a time in a function of its own: paintGround's note on that)
+  const column = (px) => {
     const x = vx0 + (px + 0.5) * inv;
     let front = BH + r0;
     // (a column over the board only shows what rises past its top or stands
     // below its bottom edge)
     const over = x > 0 && x < W;
-    if (over && vy0 >= 0 && vy1 <= H) continue;
+    if (over && vy0 >= 0 && vy1 <= H) return;
     const skipA = over ? Math.floor((60 - vy0) * r) : 1e9, skipB = over ? Math.ceil((H - vy0) * r) : -1e9;
     for (let gy = G0; gy >= Gtop; gy--) {
       if (gy > skipA && gy < skipB) { gy = skipA + 1; front = Math.min(front, skipA); continue; }
@@ -871,7 +849,8 @@ function cragOps(Hh, r, box) {
       front = Math.max(r0, sp);
       if (front <= r0) break;
     }
-  }
+  };
+  for (let px = c0; px <= c1; px++) { column(px); if (!(px & 7)) yield; }
   PROF.cMarch = (PROF.cMarch || 0) + performance.now() - TC; TC = performance.now();
   // (the rest only looks inside the box the crag actually covers, a pixel or two round it)
   let tb0 = BH, tb1 = -1, tc0 = BW, tc1 = -1;
@@ -893,25 +872,27 @@ function cragOps(Hh, r, box) {
     }
     return id;
   };
-  for (let by = tb0; by <= tb1; by++) for (let b = by * BW + tc0, be = by * BW + tc1; b <= be; b++) if (kindB[b] === 1) cellB[b] = vor(vx0 + ((b % BW) + c0 + 0.5) * inv, gB[b], zB[b]);
+  const cellRow = (by) => { for (let b = by * BW + tc0, be = by * BW + tc1; b <= be; b++) if (kindB[b] === 1) cellB[b] = vor(vx0 + ((b % BW) + c0 + 0.5) * inv, gB[b], zB[b]); };
+  for (let by = tb0; by <= tb1; by++) { cellRow(by); if (!(by & 7)) yield; }
   const idx = (b) => (((b / BW) | 0) + r0) * gw + (b % BW) + c0;
   // (the board's pixels: the ground runs IN units under it, as paintGround's)
   const apronPx = (b) => { const x = vx0 + ((b % BW) + c0 + 0.5) * inv, y = vy0 + (((b / BW) | 0) + r0 + 0.5) * inv; return !(x > IN && x < W - IN && y > IN && y < H - IN); };
   PROF.cVor = (PROF.cVor || 0) + performance.now() - TC; TC = performance.now();
   // the crag's shadow on the field first
   let lastKey = -1, lastSh = false;
-  for (let by = tb0; by <= tb1; by++) for (let b = by * BW + tc0, be = by * BW + tc1; b <= be; b++) {
+  const shadeRow = (by) => { for (let b = by * BW + tc0, be = by * BW + tc1; b <= be; b++) {
     if (kindB[b] || !apronPx(b)) continue;
     const q = ((b / BW) | 0) + r0, x = vx0 + ((b % BW) + c0 + 0.5) * inv, y = vy0 + (q + 0.5) * inv;
     // (tested a world unit at a time)
     const key = Math.floor(x) * 65536 + Math.floor(y);
     if (key !== lastKey) { lastKey = key; const ck = cellOf(x, y); lastSh = ck >= 0 && Cc[ck] === 1 && hAt(x, y) <= 0.3; }
     if (lastSh) blend(idx(b), SHADOW_C, 70);
-  }
+  } };
+  for (let by = tb0; by <= tb1; by++) { shadeRow(by); if (!(by & 7)) yield; }
   PROF.cShadow = (PROF.cShadow || 0) + performance.now() - TC; TC = performance.now();
-  for (let by = tb0; by <= tb1; by++) for (let b = by * BW + tc0, be = by * BW + tc1; b <= be; b++) {
+  const stonePx = (b) => {
     const k = kindB[b];
-    if (!k || !apronPx(b)) continue;
+    if (!k || !apronPx(b)) return;
     const bx = b % BW, by = (b / BW) | 0, i = idx(b);
     const wxp = (bx + c0) * 2 * inv + vx0 * 2, wyp = (by + r0) * 2 * inv + vy0 * 2;   // board-art px, for the noise
     let t = tone(lB[b]) + castB[b];
@@ -937,7 +918,7 @@ function cragOps(Hh, r, box) {
     } else {
       const l = lB[b], z = zB[b];
       // the low foot is left to the field, along a ragged line
-      if (z < 3.6 + (vnoise(seed + 19, 5, wxp, wyp) - 0.5) * 3) { kindB[b] = 4; if (castB[b]) blend(i, SHADOW_C, 70); continue; }
+      if (z < 3.6 + (vnoise(seed + 19, 5, wxp, wyp) - 0.5) * 3) { kindB[b] = 4; if (castB[b]) blend(i, SHADOW_C, 70); return; }
       if (mat.bare) t = Math.min(2, (l > 0.52 ? 1 : 2) - (z > 6 && l > 0.52 && vnoise(seed + 3, 9, wxp, wyp) < 0.2 ? 1 : 0)) + castB[b];
       else {
         t = (l > 0.96 ? 0 : l > 0.52 ? 1 : l > 0.28 ? 2 : 3) + castB[b];
@@ -945,7 +926,9 @@ function cragOps(Hh, r, box) {
       }
       put(i, top[t]);
     }
-  }
+  };
+  const paintRow = (by) => { for (let b = by * BW + tc0, be = by * BW + tc1; b <= be; b++) stonePx(b); };
+  for (let by = tb0; by <= tb1; by++) { paintRow(by); if (!(by & 7)) yield; }
   PROF.cPaint = (PROF.cPaint || 0) + performance.now() - TC; TC = performance.now();
   // the turf's lit rim where it breaks over the rock
   for (let by = Math.max(tb0, 1); by <= Math.min(tb1, BH - 5); by++) for (let b = by * BW + tc0, be = by * BW + tc1; b <= be; b++) {
@@ -1136,24 +1119,19 @@ function paveOut(g, lx0, ly0, lw, lh, k, road) {
 // a taller screen needs a longer one.
 const RUNS = { key: "", top: null, bot: null };
 // a new sun: the castle runs (castle.js bakes the sun into them) bake again
-onDay(() => Object.assign(RUNS, { key: "", top: null, bot: null }));
-function paintWallOut(ctx, vy0, vy1) {
-  if (!PTS.length) return;
+const dropRuns = (key = "") => { release(RUNS.top?.cv); release(RUNS.bot?.cv); Object.assign(RUNS, { key, top: null, bot: null }); };
+onBoard(() => { dropRuns(); releaseDeep(LOWS); LOWS.clear(); dropGoing(); });   // (the tufts' key carries the board; a bake part way holds pieces given back here)
+// (in steps: a board made ready ahead asks for them a few ms at a time, ahead.js; the frame that needs them takes them whole)
+function* wallOutSteps(vy0, vy1) {
+  if (!PTS.length || typeof document === "undefined") return;
   const [gx, gy] = PTS[PTS.length - 1];
-  const key = `${REALM.id}|${gx}|${gy}`;
-  if (RUNS.key !== key) Object.assign(RUNS, { key, top: null, bot: null });
-  const lay = (R) => { if (R) ctx.drawImage(R.cv, R.x0, R.y0, R.w, R.h); };
-  if (vy0 < 0) {
-    const ya = Math.floor((vy0 - 16) / 64) * 64;
-    if (!RUNS.top || RUNS.top.y0 > ya) RUNS.top = bakeCastleRun(ya, 12);
-    lay(RUNS.top);
-  }
-  if (vy1 > H) {
-    const yb = H + Math.ceil((vy1 - H + 16) / 64) * 64;
-    if (!RUNS.bot || RUNS.bot.y0 + RUNS.bot.h < yb) RUNS.bot = bakeCastleRun(H - 12, yb);
-    lay(RUNS.bot);
-  }
+  const key = `${REALM.id}|${gx}|${gy}|${DAY.on && lightingOn()}`;   // (the runs carry the sun's shadow only while the board's castle does)
+  if (RUNS.key !== key) dropRuns(key);
+  const ya = Math.floor((vy0 - 16) / 64) * 64, yb = H + Math.ceil((vy1 - H + 16) / 64) * 64;
+  if (vy0 < 0 && !(RUNS.top?.y0 <= ya)) { const R = yield* castleRunSteps(ya, 12); release(RUNS.top?.cv); RUNS.top = R; yield; }
+  if (vy1 > H && !(RUNS.bot && RUNS.bot.y0 + RUNS.bot.h >= yb)) { const R = yield* castleRunSteps(H - 12, yb); release(RUNS.bot?.cv); RUNS.bot = R; yield; }
 }
+const paintWallOut = (ctx) => { for (const R of [RUNS.top, RUNS.bot]) if (R) ctx.drawImage(R.cv, R.x0, R.y0, R.w, R.h); };
 
 // ---- the whole apron ---------------------------------------------------------
 
@@ -1184,15 +1162,16 @@ export function paintApron(canvas) {
 // No light is baked in: the realm's grade, the hour's colour and the falloff into the distance are frame
 // passes over the whole view (atmosphere.js / daygrade.js). A board-only VIEW (every lab, sim) does nothing.
 // Cached per realm / VIEW / sun / overhaul; the old strips are released (release.js) when it changes.
-const AP = { key: "", strips: [] };
-const dropStrips = () => { for (const s of AP.strips) { release(s.ground); release(s.front); } AP.strips = []; };
+const AP = { key: "", strips: [], going: null };   // going: { key, it, made } a bake part way through and the canvases it holds
+const dropGoing = () => { if (AP.going) { AP.going.it.return(); for (const cv of AP.going.made) release(cv); } AP.going = null; };
+const dropStrips = () => { dropGoing(); for (const s of AP.strips) { release(s.ground); release(s.front); } AP.strips = []; AP.key = ""; };
 const mkCanvas = (w, h) => { const cv = document.createElement("canvas"); cv.width = Math.max(1, w); cv.height = Math.max(1, h); return cv; };
 
 // (FT: frames drawn and their ms, the bake left out; read with apronStats().frame)
 const FT = { n: 0, ms: 0 };
 export function drawApronGround(ctx) {
   if (isBoardView()) return;
-  try { bakeApron(); } catch (err) { console.error("apron bake failed", err); AP.key = apronKey(); return; }
+  try { finish(apronSteps()); } catch (err) { console.error("apron bake failed", err); dropGoing(); AP.key = apronKey(); return; }
   const t = performance.now();
   for (const s of AP.strips) ctx.drawImage(s.ground, s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0);
   FT.n++; FT.ms += performance.now() - t;
@@ -1204,14 +1183,20 @@ export function drawApronFront(ctx) {
   FT.ms += performance.now() - t;
 }
 
-const apronKey = () => `${REALM.id}|${viewKey()}|${PTS.length}|${PTS[0]}|${DAY.on ? DAY.id : ""}|${DAY.v}|${ovhOn() ? 1 : 0}`;
+// (the lighting switch counts only where a run of the castle shows, above or below the board)
+const apronKey = () => `${REALM.id}|${viewKey()}|${PTS.length}|${PTS[0]}|${DAY.on ? DAY.id + (V.y0 < 0 || V.y1 > H ? lightingOn() : "") : ""}|${DAY.v}|${ovhOn() ? 1 : 0}`;
 
-function bakeApron() {
-  const R = REALM;
+// the bake for the VIEW as it stands, in steps (steps.js): begun, or gone on with from where it was left
+export function* apronSteps() {
+  if (isBoardView()) return;
   const key = apronKey();
   if (AP.key === key) return;
-  dropStrips();
-  AP.key = key;
+  if (AP.going?.key !== key) { dropStrips(); const made = []; AP.going = { key, made, it: bakeApron(key, made) }; }
+  const G = AP.going;
+  try { while (AP.going === G && !G.it.next().done) yield; } catch (err) { if (AP.going === G) dropGoing(); throw err; }
+}
+function* bakeApron(key, made) {
+  const R = REALM;
   const t0 = performance.now();
   // the VIEW on the board's pixel grid, and its margin cut into strips (the corners go with top / bottom)
   const k = RES;
@@ -1221,11 +1206,12 @@ function bakeApron() {
   if (vy1 > H) rects.push({ side: "bot", x0: vx0, y0: H, x1: vx1, y1: vy1 });
   if (vx0 < 0) rects.push({ side: "left", x0: vx0, y0: 0, x1: 0, y1: H });
   if (vx1 > W) rects.push({ side: "right", x0: W, y0: 0, x1: vx1, y1: H });
-  if (!rects.length) { STATS = { ms: 0, items: 0, key }; return; }
+  if (!rects.length) { STATS = { ms: 0, items: 0, key }; AP.key = key; AP.going = null; return; }
   const strips = rects.map((r) => {
     const w = Math.round((r.x1 - r.x0) * k), h = Math.round((r.y1 - r.y0) * k);
     return { ...r, w, h, ground: mkCanvas(w, h), front: r.side === "bot" ? mkCanvas(w, h) : null };
   });
+  for (const s of strips) made.push(s.ground, s.front);
   // run a drawing pass into every strip it may touch (world units; `box` [x0, y0, x1, y1] culls)
   const each = (fn, box = null, which = "ground") => {
     for (const s of strips) {
@@ -1242,7 +1228,7 @@ function bakeApron() {
   const B = BIOMES[biomeOf(R)];
   const pick = mixFor(R, B);
   const seed = R.seed | 0;
-  const rightWall = (x) => x > W - WALL_W - 34;
+  const rightWall = (x) => x > W - WALL_W - 34, nGrove = openMemo(seed + 91, 58);
   // how thick the landmarks stand at (x, y): the realm's wood where it has
   // one, else thin at the board's edge and thickening away from it, in
   // groves and clearings
@@ -1251,7 +1237,7 @@ function bakeApron() {
     if (COAST && seaDepthAt(x, y) > -(COAST.sand + 8)) return 0;
     const wood = FOREST ? smooth((forestDepthAt(x, y) + 6) / 36) : 0;
     const far = B.near + (B.dense - B.near) * smooth(outside(x, y) / 150);
-    const grove = 0.35 + 1.25 * vnoise(seed + 91, 58, x, y);
+    const grove = 0.35 + 1.25 * nGrove(x, y);
     return Math.max(wood * 0.97, Math.min(1, far * grove));
   };
 
@@ -1269,11 +1255,13 @@ function bakeApron() {
     return { pts, segs: segsOf(pts), I: roadIndex(pts) };
   })();
   const rivers = riversOut();
-  const layer = (x0, y0, x1, y1, k) => {
+  const layer = function* (x0, y0, x1, y1, k) {
     const lx0 = Math.floor(x0 * k) / k, ly0 = Math.floor(y0 * k) / k;
     const lw = Math.ceil((x1 - lx0) * k), lh = Math.ceil((y1 - ly0) * k);
-    const cv = paintGround(lx0, ly0, lw, lh, k, dens, road);
-    if (ovhOn()) OVH.apronGround(cv.getContext("2d"), [lx0, ly0, lx0 + lw / k, ly0 + lh / k], k);
+    const cv = yield* paintGround(lx0, ly0, lw, lh, k, dens, road);
+    made.push(cv);
+    yield;
+    if (ovhOn()) yield* steps(OVH.apronGround(cv.getContext("2d"), [lx0, ly0, lx0 + lw / k, ly0 + lh / k], k));
     let T0 = performance.now();
     const g = cv.getContext("2d");
     // the rivers and the road into the ground's own pixels, at its grain
@@ -1292,18 +1280,19 @@ function bakeApron() {
         for (const rv of rivers) {
           const m = rv.w / 2 + 30;
           if (!rv.pts.some(([x, y]) => x > a - m && x < c2 + m && y > b - m && y < e + m)) continue;
-          if (ovhOn()) OVH.apronRiver(tc, rv, [a, b, c2, e], k); else drawRiver(tc, rv, 0, R.water);
+          if (ovhOn()) yield* steps(OVH.apronRiver(tc, rv, [a, b, c2, e], k)); else yield* drawRiverSteps(tc, rv, 0, R.water);
           any = true;
         }
         if (any) g.drawImage(tmp, Math.round((a - lx0) * k), Math.round((b - ly0) * k));
         release(tmp);
+        yield;
       }
     }
     PROF.river += performance.now() - T0; T0 = performance.now();
     // (paintRoadStrip wants the points in the direction of march)
-    if (road) paintRoadStrip(g, [...road.pts].reverse(), { x0: lx0, y0: ly0, k, extEnd: 30 });
+    if (road) yield* paintRoadStrip(g, [...road.pts].reverse(), { x0: lx0, y0: ly0, k, extEnd: 30 });
     PROF.strip = (PROF.strip || 0) + performance.now() - T0;
-    if (road && R.groundArt === "iron") paveOut(g, lx0, ly0, lw, lh, k, road);
+    if (road && R.groundArt === "iron") { yield; paveOut(g, lx0, ly0, lw, lh, k, road); yield; }
     PROF.road += performance.now() - T0;
     return { cv, x: lx0, y: ly0, w: lw / k, h: lh / k };
   };
@@ -1313,17 +1302,21 @@ function bakeApron() {
   const E = IN + 2, OV = 4;
   VIEW = [vx0, vy0, vx1, vy1];
   const layers = [];
-  if (vx0 < 0) layers.push(layer(vx0, vy0, E, vy1, r));
-  if (vx1 > W) layers.push(layer(W - E, vy0, vx1, vy1, r));
+  if (vx0 < 0) layers.push(yield* layer(vx0, vy0, E, vy1, r));
+  if (vx1 > W) layers.push(yield* layer(W - E, vy0, vx1, vy1, r));
   const sx0 = vx0 < 0 ? E - OV : vx0, sx1 = vx1 > W ? W - E + OV : vx1;
-  if (vy0 < 0 && sx1 > sx0) layers.push(layer(sx0, vy0, sx1, E, r));
-  if (vy1 > H && sx1 > sx0) layers.push(layer(sx0, H - E, sx1, vy1, r));
+  if (vy0 < 0 && sx1 > sx0) layers.push(yield* layer(sx0, vy0, sx1, E, r));
+  if (vy1 > H && sx1 > sx0) layers.push(yield* layer(sx0, H - E, sx1, vy1, r));
   const tG = performance.now();
   each((c) => { for (const L of layers) c.drawImage(L.cv, L.x, L.y, L.w, L.h); });
   for (const L of layers) release(L.cv);
+  for (const rv of rivers) dropRiver(rv);
 
   // 2. the castle wall running on
-  each((c) => paintWallOut(c, vy0, vy1));
+  yield;
+  yield* wallOutSteps(vy0, vy1);
+  each((c) => paintWallOut(c));
+  yield;
   const tR = performance.now();
 
   // 3. what stands on it: the small stuff, then the landmarks, sorted by
@@ -1396,12 +1389,12 @@ function bakeApron() {
   const lowBox = (L) => [L.x - 18, L.y - 16, L.x + 18, L.y + 8];
   if (DAY.on && DAY.len > 0) {
     const sh = [];
-    for (const d of [...items, ...DECOR]) { const it = decorShadowItem(d); if (it) { if (d.lift) it.lift = (it.lift || 0) + d.lift; sh.push(it); } }
+    for (const d of [...items, ...DECOR]) { const it = decorShadowItem(d); if (it) { if (d.lift) it.lift = (it.lift || 0) + d.lift; sh.push(it); } yield; }
     for (const L of lows) sh.push({ sp: { cv: L.cv, hw: 18, top: 16, bot: 8 }, x: L.x, y: L.y, mirror: mir, round: true });
     for (const s of strips) {
       const g = s.ground.getContext("2d");
       g.setTransform(k, 0, 0, k, -s.x0 * k, -s.y0 * k);
-      paintCastShadows(g, sh, s.x0, s.y0, s.x1, s.y1, r);
+      yield* castShadowSteps(g, sh, s.x0, s.y0, s.x1, s.y1, r);
     }
     // the pieces just past the board's edges throw their shadows onto it too (world.js lays them)
     // (each one whose shadow, along DAY.fall for up to its height x DAY.len, can reach the board)
@@ -1431,9 +1424,10 @@ function bakeApron() {
       if (!d.lift) { drawTree(g, d, 0); continue; }
       g.save(); g.translate(0, -d.lift); drawTree(g, d, 0); g.restore();
     }
+    yield;
   }
   const tI = performance.now();
-  AP.strips = strips;
+  AP.strips = strips; AP.key = key; AP.going = null;
   const mb = strips.reduce((a, s) => a + s.w * s.h * 4 * (s.front ? 2 : 1), 0) / 1048576;
   STATS = { ms: tI - t0, items: items.length, key, r, mb, parts: `[${Object.entries(PROF).map(([k, v]) => k + " " + v.toFixed(0)).join(", ")}] ground ${(tG - t0).toFixed(0)} water/road/wall ${(tR - tG).toFixed(0)} low ${(tL - tR).toFixed(0)} items ${(tI - tL).toFixed(0)}` };
 }

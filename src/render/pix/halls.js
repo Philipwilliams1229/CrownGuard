@@ -21,7 +21,7 @@ import { stampTorch, torchLate } from "../torchflame.js";
 const per7 = (v) => ((v % 7) + 7) % 7;
 import { noteHall, hallRim } from "../sunset.js";
 import { toCanvas } from "./pix.js";
-import { onDay, DAY } from "../../data/sun.js";
+import { onBoard, DAY } from "../../data/sun.js";
 import { bakeHall, groundShadow, pennantFrames, flameFrames, sparkFrames, orbFrames, bookFrames } from "./hall-kit.js";
 import { release, releaseDeep } from "../release.js";
 import { ovhOn, OVH } from "../overhaul/index.js";
@@ -37,7 +37,7 @@ const isWarm = (col) => {
   return w;
 };
 export const resetHallBakes = () => { releaseDeep(BAKES); releaseDeep(FRAMES); BAKES.clear(); FRAMES.clear(); };
-onDay(resetHallBakes);   // a new sun: every hall is sculpted again from its side
+onBoard(resetHallBakes);   // a new sun: every hall is sculpted again from its side (another board: only the forms built on it)
 const sprite = (img) => ({ cv: toCanvas(img), ox: img.ox, oy: img.oy });
 const framesOf = (key, make) => { let f = FRAMES.get(key); if (!f) FRAMES.set(key, (f = make().map(sprite))); return f; };
 // the shadow a hall lays on the turf: rows of whole pixels, in a small picture of its own
@@ -86,11 +86,11 @@ export const stampPix = (ctx, s, x, y, dir = 1) => {
 // a one-off picture a hall bakes for itself (a machine in two states): cached by key
 export const pixSprite = (key, make) => { let s = FRAMES.get("one|" + key); if (!s) FRAMES.set("one|" + key, (s = sprite(make()))); return s; };
 
-// one of a hall's box-sized pictures, mirrored about the anchor when dir < 0
+// one of a hall's box-sized pictures, mirrored about the anchor when dir < 0 (`bx`, `by`: the corner of one cut to what is drawn on it)
 const lay = (ctx, cv, H, x, y, dir) => {
-  const B = H.box;
-  if (dir >= 0) { ctx.drawImage(cv, x - B.ox / 2, y - B.oy / 2, B.w / 2, B.h / 2); return; }
-  ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(cv, -B.ox / 2, -B.oy / 2, B.w / 2, B.h / 2); ctx.restore();
+  const ox = (H.box.ox - (cv.bx || 0)) / 2, oy = (H.box.oy - (cv.by || 0)) / 2, w = cv.width / 2, h = cv.height / 2;
+  if (dir >= 0) { ctx.drawImage(cv, x - ox, y - oy, w, h); return; }
+  ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(cv, -ox, -oy, w, h); ctx.restore();
 };
 const FLICK = [1, 0.84, 0.94, 0.78, 1, 0.9, 0.74, 0.96];
 const live = (ctx, H, x, y, time, layer, id, dir = 1) => {
@@ -150,7 +150,7 @@ export const drawHallBack = (ctx, H, x, y, time, o = {}) => {
   if (H.shadow && !(DAY.on && lightingOn())) stampPix(ctx, H.shadow, x, y);   // under a fixed sun the hall throws its own cast shadow (render/dayshadows.js)
   lay(ctx, H.back, H, x, y, dir);
   if (ovhOn()) OVH.stormNoteHall(H, x, y, dir);   // the Iron storm notes each hall form for its struck-hall sparks
-  noteHall(H, x, y, dir, time, ctx.globalAlpha); hallRim(ctx, H, x, y, dir, "back", time);   // the setting sun (render/sunset.js)
+  noteHall(H, x, y, dir, time, ctx.globalAlpha, ctx); hallRim(ctx, H, x, y, dir, "back", time);   // the setting sun (render/sunset.js)
   live(ctx, H, x, y, time, "back", id, dir);
   glows(ctx, H, x, y, time, "back", o, id, dir);
 };

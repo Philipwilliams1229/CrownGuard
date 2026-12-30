@@ -11,7 +11,7 @@
 //   ruin     round 5's solid masonry: fall (ruined tower, wall stub, stump), stubs (stub + stump), whole (an aged watchtower
 //            and a whole wall stub). side -1 runs the group west of its anchor.
 // Pieces are sculpted under the sun's WEST twin (the kit's default) and flipped under an eastern sun; baked per sun and dropped
-// on onDay; nothing per pixel in a frame. Board units; (x, y) is each piece's FOOT.
+// on onBoard; nothing per pixel in a frame. Board units; (x, y) is each piece's FOOT.
 //
 // Exports (the lead combines them in iron/wire.js):
 //   ownsPlace(d)                   true for a decor piece a place replaces (it stops drawing)
@@ -21,7 +21,7 @@
 //   placeKey()                     joins the ground's cache key
 //   placeBlocks(id)                ellipses for the realm's `blocks` (every board)
 //   placeStats()                   labs: bakes kept now ({ n, bytes })
-import { DAY, onDay } from "../../../data/sun.js";
+import { DAY, onBoard } from "../../../data/sun.js";
 import { REALM } from "../../../data/maps.js";
 import { prefs } from "../../../data/prefs.js";
 import * as K from "../decor-kit.js";
@@ -117,7 +117,7 @@ let PLAN = null, PLAN_FOR = null;
 const plan = () => {
   const id = REALM ? REALM.id : "";
   if (PLAN && PLAN_FOR === id) return PLAN;
-  PLAN_FOR = id; BAKE = new Map(); SMOKE = new Map();
+  PLAN_FOR = id; releaseDeep(SMOKE); BAKE = new Map(); SMOKE = new Map();
   const L = layoutOf(id), items = [], flames = [], grounds = [];
   (L ? L.places : []).forEach((p, n) => {
     const spec = (p.k === "ruin" ? KIND.ruin(p.v, n, p.side) : KIND[p.k](p.v));
@@ -137,7 +137,7 @@ const flip = (s) => {
 };
 const mirrorNow = () => DAY.on && DAY.side === 1;
 let BAKE = new Map(), SMOKE = new Map(), GLOW = new Map();
-onDay(() => { releaseDeep(BAKE); releaseDeep(SMOKE); releaseDeep(GLOW); BAKE = new Map(); SMOKE = new Map(); GLOW = new Map(); });
+onBoard(() => { releaseDeep(BAKE); releaseDeep(SMOKE); releaseDeep(GLOW); BAKE = new Map(); SMOKE = new Map(); GLOW = new Map(); });
 const PHASES = 4, phaseOf = (time) => Math.floor(time * 1.6) % PHASES;
 const bakeOf = (p, phase = 0) => {
   const key = p.anim ? `${p.key}|${phase}` : p.key;
@@ -234,13 +234,14 @@ const contact = (c, b, x, y) => {
     if (bot[u + 1] === undefined || bot[u + 1] < 0) { c.fillStyle = "rgba(30,24,30,0.4)"; c.fillRect(X + 1, Y + 1, 1, 1); }
   }
 };
-export const placeGroundMarks = (ctx) => {
+export const placeGroundMarks = function* (ctx) {   // (in steps: ../../steps.js)
   if (typeof document === "undefined") return;
   const P = plan(); if (!P.items.length) return;
   ctx.save(); ctx.scale(0.5, 0.5); ctx.imageSmoothingEnabled = false;
-  for (const g of P.grounds) K.worn(ctx, g.x * 2, g.y * 2, g.rx, 22, EARTH, 5, 0.9);
-  for (const p of P.items) if (!p.round || p.key.endsWith("|tor")) contact(ctx, bakeOf(p, 0), snap(p.x), snap(p.y));
+  for (const g of P.grounds) { K.worn(ctx, g.x * 2, g.y * 2, g.rx, 22, EARTH, 5, 0.9); yield; }
+  for (const p of P.items) if (!p.round || p.key.endsWith("|tor")) { contact(ctx, bakeOf(p, 0), snap(p.x), snap(p.y)); yield; }
   ctx.restore();
+  for (const p of P.items) if (p.anim) for (let f = 1; f < PHASES; f++) { bakeOf(p, f); yield; }
 };
 
 // ---- the frame: standing pieces sorted with the actors; each fire's flame, smoke, glow and light ----

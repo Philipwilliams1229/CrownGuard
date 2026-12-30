@@ -17,7 +17,7 @@ Its companions:
 | Chapter | Painter | Kinds |
 |---|---|---|
 | Greenwood | `src/render/overhaul/bridges.js` + `bridge-bake.js` (`KINDS` per realm) | toll / mill / farm trestle, `flat` / `flatlamp` (today's bridge updated) |
-| Iron Marches | `src/render/overhaul/iron/bridges.js` (`planSpans`) | humpback (1 arch, or 3 at 40 / 30 / 30 %), fort, ruin; an up-screen skew span is today's bridge |
+| Iron Marches | `src/render/overhaul/iron/bridges.js` (`planSpans`) | humpback (1 arch, or 3 at 40 / 30 / 30 %); (fort and ruin are drawings in `concept/ovi5-water.js`, not in the game); an up-screen skew span is today's bridge |
 | Hollowfen, Rimewater | `src/render/bridge.js` (`REALM.bridge.kind`) | fen timber, stone |
 
 All three read the same span from `BRIDGES` (data/terrain.js), which is centred on its water, so every

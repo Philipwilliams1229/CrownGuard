@@ -25,9 +25,9 @@ import { REALM } from "../../data/maps.js";
 import { PATH_HALF, W, H, WALL_W } from "../../data/constants.js";
 import { sunCurves, SUN_DIR, SUN_SHEAR } from "../sunset.js";
 import { PTS, nearestOnPath } from "../../engine/path.js";
-import { DAY, onDay } from "../../data/sun.js";
+import { DAY, onBoard } from "../../data/sun.js";
 import * as SCN from "../scenery.js";
-import { releaseDeep } from "../release.js";
+import { release, releaseDeep } from "../release.js";
 
 const KINDS = new Set(["tree", "pine", "willow"]);
 const FOOT = 10;                 // the trunk's foot below the DECOR anchor, board units (today's sprites stand there too)
@@ -59,7 +59,7 @@ const liftOf = (p) => (p.forest && typeof SCN.treeLift === "function" ? SCN.tree
 // concept's 0.9, pines 1.2 x, willows 1.25 x; the lane rule then shrinks only the crowns that must
 const LONE_K = { broad: 0.9 * 1.3, oak: 0.75 * 1.3, pine: 0.9 * 1.2, willow: 0.9 * 1.25 };
 function planOf(d) {
-  if (REALM_ID !== REALM.id) { REALM_ID = REALM.id; ALL = null; WOOD.clear(); STATS.woodKeys = new Set(); STATS.shrunk = []; }
+  if (REALM_ID !== REALM.id) { REALM_ID = REALM.id; ALL = null; dropBakes(); WOOD.clear(); STATS.woodKeys = new Set(); STATS.shrunk = []; }
   let p = PLANS.get(d);
   if (p && p.realm === REALM.id) return p;
   p = null;
@@ -101,7 +101,8 @@ export const ownsTree = (d) => { const p = planOf(d); return !!p && !p.none; };
 
 // ---- the bakes (dropped on a new sun) ----
 let BASE = new Map(), POSES = new Map(), budget = BAKES_A_FRAME, FRAMES = 0, AFTER_GROUND = false;
-onDay(() => { releaseDeep(BASE); releaseDeep(POSES); BASE = new Map(); POSES = new Map(); STATS.bytes = 0; LIFE_KEY = ""; });
+const dropBakes = () => { releaseDeep(BASE); releaseDeep(POSES); BASE = new Map(); POSES = new Map(); STATS.bytes = 0; LIFE_KEY = ""; };
+onBoard(dropBakes);
 const bake = (p, lean) => {
   const t0 = performance.now();
   SWAY.at = lean ? () => lean : null;
@@ -155,7 +156,7 @@ const derive = (s, shift, see) => {
     tx.globalCompositeOperation = "destination-out"; tx.fillStyle = tx.createPattern(checker(), "repeat"); tx.fillRect(0, 0, w, h);
     leaves = t;
   }
-  if (!shift) { x.drawImage(leaves, 0, 0); return c; }
+  if (!shift) { x.drawImage(leaves, 0, 0); if (see) release(leaves); return c; }
   for (let j0 = 0; j0 < h;) {
     const d0 = shift(j0);
     let j1 = j0 + 1;
@@ -163,6 +164,7 @@ const derive = (s, shift, see) => {
     x.drawImage(leaves, 0, j0, w, j1 - j0, d0, j0, w, j1 - j0);
     j0 = j1;
   }
+  if (see) release(leaves);
   return c;
 };
 // the lean of a pose as a row function: broadleaves lean from the crown's foot up (lean x u^1.3, u 0 at the foot of
@@ -208,12 +210,12 @@ const ghostOf = (s) => {
 };
 
 // ---- every owned piece on the board (for the per-frame tests, the ground marks and the life) ----
-let ALL = null, ALL_N = -1;
+let ALL = null, ALL_FOR = null;
 const allPlans = () => {
-  if (ALL && ALL_N === DECOR.length && REALM_ID === REALM.id) return ALL;
+  if (ALL && ALL_FOR === DECOR && REALM_ID === REALM.id) return ALL;
   const out = [];
   for (const d of DECOR) { const p = planOf(d); if (p && !p.none) out.push(p); }
-  ALL = out; ALL_N = DECOR.length;
+  ALL = out; ALL_FOR = DECOR;
   return ALL;
 };
 
@@ -255,7 +257,8 @@ function moonShadows(ctx) {
 const crownBox = (p, s, lift) => [p.x + (s.lb[0] - s.ax) / 2, p.foot - lift + (s.lb[1] - s.ay) / 2, p.x + (s.lb[2] - s.ax) / 2, p.foot - lift + (s.lb[3] - s.ay) / 2];
 function treeFrame0(g) {
   // one lazy bake (a sway pose or a see-through crown, ~4-8 ms) every third frame at most, so no frame jumps much
-  budget = FRAMES++ === 0 || AFTER_GROUND ? 0 : BAKES_A_FRAME;
+  // (`dry`: a board being made ready before its level opens, ahead.js: no frame, so it counts for none and sways nothing)
+  budget = g.dry || FRAMES++ === 0 || AFTER_GROUND ? 0 : BAKES_A_FRAME;
   AFTER_GROUND = false; lazyMsFrame = 0;
   const w = g.weather;
   MOON = w && w.paint === "bloodmoon" && w.k > 0.01 ? sunCurves(Math.min(1, w.k)) : null;
@@ -325,9 +328,10 @@ export function treeShadowItem(d) {
 // ---- BAKE: the stand rings under the lone trees (an evergreen's is a needle floor), into the ground ----
 // Every base sprite is baked HERE, in the level's loading moment (the ground bake), so no tree is missing from the
 // first visible frame; only sway poses and see-through crowns stay lazy. warmTrees() does the same for any caller.
-export function warmTrees() { for (const p of allPlans()) { const b = baseOf(p); if (p.sw && b.leaf) splitOf(b); } }
-export function treeGroundMarks(ctx) {
-  warmTrees();
+export function warmTrees() { for (const p of allPlans()) warmTree(p); }
+const warmTree = (p) => { const b = baseOf(p); if (p.sw && b.leaf) splitOf(b); };
+export function* treeGroundMarks(ctx) {   // (in steps: ../steps.js)
+  for (const p of allPlans()) { warmTree(p); yield; }
   AFTER_GROUND = true;
   ctx.save(); ctx.scale(0.5, 0.5);
   // at noon (no cast shadows) every crown lays a small pool of shade round its foot, stepped: a solid core and a
@@ -342,9 +346,11 @@ export function treeGroundMarks(ctx) {
       if (d > 1 || (d > 0.72 && ((i + j) & 1))) continue;
       ctx.fillRect(cx + i, cy + j, 1, 1);
     }
+    yield;
   }
   for (const p of allPlans()) {
     if (!p.lone) continue;
+    yield;
     const [, rc] = REACH[p.kind] || REACH.oak, ever = p.kind === "pine";
     standRing(ctx, Math.round(p.x * 2), Math.round(p.foot * 2) - 2, Math.round(rc * 2 * p.k * (ever ? 1.15 : 0.95)), p.seed * 7, ever);
   }
@@ -353,10 +359,11 @@ export function treeGroundMarks(ctx) {
 export const treeKey = () => "b3.4";
 
 // ---- the life ----
-let LIFE_KEY = "";
+let LIFE_KEY = "", CAST = null;
 const lifeCast = () => {
   const plans = allPlans();
   const key = REALM.id + "|" + plans.length;
+  if (CAST && LIFE_KEY === key) return CAST;
   // a creature's ground: on the board short of the castle band, off the road, out of every water (rivers, ponds, the
   // sea AND its beach: no deer on the sand), and out of the wood
   const clear = (x, y, m) => x > 14 && y > 14 && x < W - WALL_W - 14 && y < H - 14 && (!PTS.length || nearestOnPath(x, y).d > PATH_HALF + m)
@@ -380,7 +387,7 @@ const lifeCast = () => {
     for (let k = dist; k > 6; k -= 6) { const ax = x + ux * k, ay = y + uy * k; if (clear(ax, ay, 10)) return [ax, ay]; }
     return [x, y];
   };
-  return layLife(key, { lone, front, edges, clear, road, away });
+  return CAST = layLife(key, { lone, front, edges, clear, road, away });
 };
 function treeDrawables0(list, ctx, g) {
   if (MOON && MOON.shadow > 0.01) list.push({ y: -1e9, fn: () => moonShadows(ctx) });   // first among the actors: on the land

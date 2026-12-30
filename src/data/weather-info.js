@@ -26,15 +26,15 @@ export const WEATHER_INFO = {
     blurb: "A morning fog hangs over the greenwood. The battle opens in it, and it thins as the day wears on.",
     effects: (d) => [`At its thickest, every hall reaches ${pct((1 - d.fx.reach) * (d.peak ?? 1))} less far. Their reach returns as the fog thins.`],
     rhythm: (d) => d.floor > 0
-      ? `Half as thick a quarter of the way through the level, then by halfway a light fog that stays all level (${pct((1 - d.fx.reach) * d.floor)} less reach)`
+      ? `Half as thick a quarter of the way through the level, then by halfway a light fog that stays all level (${pct((1 - d.fx.reach) * d.floor)} less reach)${d.back ? ", until it rolls back in thick for the last wave" : ""}`
       : "Half as thick a quarter of the way through the level, gone by halfway, and it does not come back",
-    tip: "Build closer to the road while the fog is thick. Knights fight what is in front of them, so they do not mind it.",
+    tip: "Build closer to the road while the fog is thick, and post your knights right where you want the fight: they reach less far from their flag too.",
     opens: () => "Opens in thick fog",
   },
   storm: {
     blurb: "Dark clouds roll in over the marches, the rain builds to a downpour and floods the road, and lightning begins to fall.",
     effects: (d) => [
-      `Lightning begins while the storm is still rolling in, then strikes about every ${secs(d.boltEvery)}, near a fighter or on one of your halls, and now and then in a flurry of three or four strokes in a moment: ${Math.round(d.boltDmg)} magic damage, and a struck hall and every soldier on foot in the blast, yours or theirs, are stunned ${+(d.boltShock / 1000).toFixed(1)} s. It runs on through the wet to up to ${d.boltArcs} more foes. Shielded and magic-resistant foes take nothing.`,
+      `Lightning begins while the storm is still rolling in, then strikes about every ${secs(d.boltEvery)}, near a fighter or on one of your halls, and now and then in a flurry of three or four strokes in a moment: ${Math.round(d.boltDmg)} magic damage, more as the waves toughen, and a struck hall and every soldier on foot in the blast, yours or theirs, are stunned ${+(d.boltShock / 1000).toFixed(1)} s. It runs on through the wet to up to ${d.boltArcs} more foes. Shielded and magic-resistant foes take nothing.`,
       `The thunder spooks the cavalry: a cavalier near a stroke may throw his knight, who fights on foot, while the riderless horse bolts for the gate even faster.`,
       `The road floods in places: anyone wading through, foe or soldier, moves and strikes ${pct(d.floodSlow)} slower. The mud slows foes on foot by ${pct(1 - d.fx.foeSpeed)} and siege rams by ${pct(1 - d.fx.foeSpeed * d.fx.ramMud)}.`,
       `Gryphons fly low in the downpour: halls that cannot hit the air can shoot them (traps still can't).`,
@@ -54,7 +54,7 @@ export const WEATHER_INFO = {
     blurb: "In the last waves the sun goes down over the fen and the moon comes up red. Under it the dead will not stay dead.",
     effects: (d) => [
       `While the moon is full, a Risen felled by steel, arrows or stones pulls itself back together once, at half health. Magic, fire and holy blows keep it down.${RISE_ONLY_IN_MOON ? " Before the moon, the dead stay down." : ""}`,
-      `Every undead foe mends ${pct(d.mend)} of its health a second while the moon is full, unless it is burning.`,
+      `Every undead foe mends ${Math.round(d.mend * 1000) / 10}% of its health a second while the moon is full, unless it is burning.`,
     ],
     opens: (d) => d.whole ? "The moon is up from the first horn" : `The sun sets for the last ${d.moonLast} waves`,
     rhythm: (d) => d.whole ? "It never sets this level" : `The red light creeps in for about ${secs(d.rollIn)}, and the moon stays up until the level is won`,
@@ -71,7 +71,7 @@ export const WEATHER_INFO = {
   eruption: {
     blurb: "The mountain wakes. Burning rocks fall on the road and around it.",
     effects: (d) => [
-      `Rocks land about every ${secs(d.rockEvery)} at the height of an eruption, a shadow and a whistle first: ${Math.round(d.rockDmg)} damage to foes in the blast.`,
+      `Rocks land about every ${secs(d.rockEvery)} at the height of an eruption, a shadow and a whistle first: ${Math.round(d.rockDmg)} magic damage to foes in the blast, more as the waves toughen.`,
       `A hall near a landing is set alight for ${+(d.hallBurn / 1000).toFixed(1)} s and holds its fire. Fire halls don't mind.`,
     ],
     tip: "Watch for the shadows; keep halls a little back from the road's bends where the rocks fall.",
@@ -107,7 +107,8 @@ export const nowOf = (g) => {
   // its strength now, against the strongest it can blow
   const level = Math.round(Math.min(1, k) * 100);
   let title;
-  if (def.fade) title = k <= 0.02 ? "Fog gone" : (w.thick ?? 1) >= 0.999 ? words.height : w.phase === "lingering" ? words.lingering : words.easing;
+  if (def.fade) title = k <= 0.02 ? "Fog gone" : (w.thick ?? 1) >= 0.999 ? words.height
+    : w.fogBack > 0 && w.thick <= w.fogBack ? words.rising : w.phase === "lingering" ? words.lingering : words.easing;
   else title = { calm: "Calm", rising: words.rising, squall: words.height, easing: words.easing }[w.phase] || def.name;
   // what it does at this moment (WX holds the multipliers the engine applies)
   const lines = [];

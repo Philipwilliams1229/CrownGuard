@@ -249,7 +249,8 @@ const lookOf = (R) => {
 // road leaving by a board edge); o.water: damper earth near rivers and ponds;
 // o.bridges: [{ d0, d1 }] along the road, kept clear of puddles and pebbles;
 // o.roots: roots from the board's trees (the board's own road only).
-export function paintRoadStrip(ctx, pts, o = {}) {
+// (in steps, steps.js: nothing else may touch the canvas between its first and its last)
+export function* paintRoadStrip(ctx, pts, o = {}) {
   if (!pts || pts.length < 2) return;
   const R = REALM, L = lookOf(R);
   const k = o.k ?? RES, x0 = o.x0 ?? 0, y0 = o.y0 ?? 0;
@@ -334,6 +335,148 @@ export function paintRoadStrip(ctx, pts, o = {}) {
     const ry = Math.abs(s.ux) * REACH;
     return { u0, u1, ymin: Math.min(ay, by) - ry - 1, ymax: Math.max(ay, by) + ry + 1 };
   });
+  // A run of one row measured against one segment: how far off it lies, where on the line, and on which side
+  const nearRun = (s, X0, X1, row, y, tlo, thi, iL2) => {
+    const sx1 = s.x1, sy1 = s.y1, vx = s.x2 - sx1, vy = s.y2 - sy1, ux = s.ux, uy = s.uy, st = s.start, len = s.len;
+    for (let px = X0, i = row + X0; px <= X1; px++, i++) {
+      const x = x0 + (px + 0.5) / k - sx1;
+      let t = (x * vx + y * vy) * iL2;
+      t = t < tlo ? tlo : t > thi ? thi : t;
+      const ex = x - vx * t, ey = y - vy * t, dd = ex * ex + ey * ey;
+      if (dd < bd[i]) { bd[i] = dd; bqx[i] = sx1 + vx * t; bqy[i] = sy1 + vy * t; bal[i] = st + t * len; bsg[i] = ey * ux - ex * uy > 0 ? 1 : -1; }
+    }
+  };
+  // One row of the band, painted (a function of its own, called a row at a time: the engine runs a loop in a function
+  // this long slowly for a good while before it has it compiled, and a level's road is only ever painted once)
+  const paintRow = (py, row, bx0, bx1, FB) => {
+    const y = y0 + (py + 0.5) / k, nFB = FB.length;
+    for (let px = bx0; px <= bx1; px++) {
+      const i = row + px, d2 = bd[i];
+      if (d2 >= R2 || (paved && d2 < PAV2)) continue;
+      let dist = Math.sqrt(d2);
+      const x = x0 + (px + 0.5) * ik, qx = bqx[i], qy = bqy[i], al = bal[i];
+      let s = dist > 0.01 ? ((x - qx) * SX + (y - qy) * SY) / dist : 0;   // > 0: this edge faces the sun
+      const a = dist;   // (the tone field keeps the true distance)
+      // the inside of a bend, worn round
+      for (let fi = 0; fi < nFB; fi++) {
+        const f = FB[fi];
+        if (x < f.x0 || x > f.x1 || y < f.y0 || y > f.y1) continue;
+        const rx = x - f.cx, ry = y - f.cy;
+        // (a margin on the road's side too: the ragged edge there must follow the fillet)
+        if (rx * f.m1x + ry * f.m1y < -4 || rx * f.m2x + ry * f.m2y < -4) continue;
+        if ((x - f.t1x) * f.u1x + (y - f.t1y) * f.u1y < 0 || (x - f.t2x) * f.u2x + (y - f.t2y) * f.u2y > 0) continue;
+        const gx = f.fx - x, gy = f.fy - y, gl = Math.sqrt(gx * gx + gy * gy), dF = HALF + FR - gl;
+        if (dF < dist && gl > 0.01) { dist = dF; s = (gx * SX + gy * SY) / gl; }
+      }
+      const ax = Math.floor(x * 2 + 1e-4), ay = Math.floor(y * 2 + 1e-4);    // the world's art pixel
+      const dz = clumpAt(RT, x, y), rn = (ay & 255) << 8 | (ax & 255);
+      // (where along the road, for the sampled profiles)
+      const fa = (al + extS) / STEP, ia = fa < 0 ? 0 : fa > nS - 2 ? nS - 2 : fa | 0, ua = fa - ia < 0 ? 0 : fa - ia > 1 ? 1 : fa - ia;
+      const edgeR = paved ? HALF - 0.4 : dist < EDGE_IN ? HALF : HALF - 0.7 + (nEdge(x, y) - 0.5) * 3.4 + wand[ia] + (wand[ia + 1] - wand[ia]) * ua;
+      const e = dist - edgeR, o4 = (py * PW + px) * 4;
+      if (e >= 0) {
+        // ---- beyond the edge: the bank's face, then trampled turf ----
+        if (paved) {
+          // the kerb stands proud: a shadow on the turf down-right of it,
+          // a strip of gravel and earth, then the worn verge
+          const sh = s < -0.1 ? (1 + 2.5 * -s) * ap : 0;
+          if (e < sh) { d[o4] *= 0.7; d[o4 + 1] *= 0.7; d[o4 + 2] *= 0.72; continue; }
+          const gw = (nVerge(x, y) - 0.35) * 3.2;
+          if (e - sh < gw) { const c = gravel[Math.floor(RT[rn ^ 0x5a5a] * 3)]; d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2]; continue; }
+        } else {
+          const bw = (s > 0.6 ? 2 : 1) * ap;
+          if (e < bw) {
+            const c = s > 0.18 ? L.bankDkC : s < -0.25 ? L.bankLtC : L.bankMidC;
+            d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2];
+            continue;
+          }
+          // (2026-11-22, second pass) the lip crumbles: clods of earth broken off onto the grass
+          // with a pixel of shade at their lower right, and pebbles spilled onto the verge
+          const ez = e - bw;
+          if (ez < 4.5) {
+            const rnU = ((((ay - 1) & 255) << 8) | ((ax - 1) & 255));
+            const pc = 0.32 * (1 - ez / 2.4), pp = 0.03 * (1 - ez / 4.5);
+            if (RT[rn ^ 0x7171] < pp) { const c = L.spillC; d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2]; continue; }
+            if (RT[rnU ^ 0x7171] < pp || (pc > 0 && RT[rnU ^ 0x4d4d] < pc)) { d[o4] *= 0.74; d[o4 + 1] *= 0.74; d[o4 + 2] *= 0.78; continue; }
+            if (pc > 0 && RT[rn ^ 0x4d4d] < pc) { const c = s > 0.18 ? L.bankMidC : T[2]; d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2]; continue; }
+          }
+          // dirt kicked out onto the grass, close to the edge
+          const f0 = 1 - (e - bw) / 2.2;
+          if (f0 > 0 && RT[rn ^ 0x3c3c] < 0.24 * f0 * f0) { const c = T[1]; d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2]; continue; }
+        }
+        const vw = 2.2 + nVerge(x, y) * 4.2;
+        if (e < vw) {
+          const f = 1 - e / vw;
+          if (f * 0.9 + dz * 0.75 + (RT[rn ^ 0x2e2e] - 0.5) * 0.12 > 0.42) {
+            const t = L.wornT * (0.55 + 0.45 * f), c = L.wornC;
+            d[o4] += (c[0] - d[o4]) * t; d[o4 + 1] += (c[1] - d[o4 + 1]) * t; d[o4 + 2] += (c[2] - d[o4 + 2]) * t;
+          }
+        }
+        continue;
+      }
+      if (paved) continue;   // (the paving covers it all)
+      onRoad[py * PW + px] = 1;
+      // ---- the road itself: one tone field, cut into five tones ----
+      let v = BIAS + CROWN * (1 - (a / HALF) * (a / HALF));
+      {
+        const fx = (x - DX0) * 0.5, fy = (y - DY0) * 0.5, ix = fx | 0, iy = fy | 0, u = fx - ix, w = fy - iy, q = iy * DW + ix;
+        if (!df[q]) dfill(q);
+        if (!df[q + 1]) dfill(q + 1);
+        if (!df[q + DW]) dfill(q + DW);
+        if (!df[q + DW + 1]) dfill(q + DW + 1);
+        const A = dv[q], B = dv[q + 1], C = dv[q + DW], D = dv[q + DW + 1];
+        v += (A + (B - A) * u) * (1 - w) + (C + (D - C) * u) * w;
+      }
+      // (second pass) a dried puddle in the low spots: a crisp patch of damp, darker earth
+      if (DAMP && v - BIAS < -0.12) v -= DAMP;
+      if (WATER) v -= (wet[ia] + (wet[ia + 1] - wet[ia]) * ua) * 0.14;
+      // (2026-11-22 upgrade) the road lies sunk between its banks: the half under the sunward bank
+      // a little in its lee, the far half rising into the light, so the track has a cross-section
+      { const q = a / HALF; v -= s * L.dish * (q < 1 ? q : 1); }
+      // the bank's shadow thrown into the road along the sunward edge
+      const inside = -e;
+      if (s > 0.2 && inside < (0.6 + 2.6 * (s - 0.2)) + dz * 1.1) v -= 0.17;
+      const ti = v + dz * 0.06;
+      let idx = ti < 0.25 ? 0 : ti < 0.4 ? 1 : ti < 0.63 ? 2 : ti < 0.79 ? 3 : 4;
+      // twin cart ruts: crisp grooves four art pixels across — a dark wall
+      // on the sun's side, a floor two pixels wide, a lit lip on the far
+      // side — each rut (left, right) running and breaking off on its own;
+      // where it only just runs, it is a shallow floor, so its ends fray
+      if (a > 1.5 && a < 23) {
+        const sg = bsg[i];
+        const wb = sg > 0 ? wobR : wobL;
+        const cj = gauge[ia] + (gauge[ia + 1] - gauge[ia]) * ua + sg * (lat[ia] + (lat[ia + 1] - lat[ia]) * ua) + wb[ia] + (wb[ia + 1] - wb[ia]) * ua;
+        const dq = (a - cj) * 2;   // art pixels from the rut's middle, + outward
+        if (dq > -2 && dq < 2) {
+          const rr = sg > 0 ? rutR : rutL, raw = rr[ia] + (rr[ia + 1] - rr[ia]) * ua + (RT[rn ^ 0x6b6b] - 0.5) * 0.06 - RUT_T;
+          if (raw > 0) {
+            const lateral = s < 0.2 && s > -0.2, ws = Math.floor(s >= 0 ? dq : -dq);   // + toward the sun
+            if (ws === -1 || ws === 0) idx -= RUT_F;
+            else if (raw > 0.035 && !lateral) idx += ws > 0 ? -1 : 1;
+          }
+        }
+      }
+      // the road's own rim: one pixel a step darker where it meets the bank
+      if (inside < ap && s > -0.3) idx -= 1;
+      else if (inside < ap) idx += 1;
+      // (2026-11-22, second pass) a stone worn smooth by the wheels, now and then, its lower right in shade
+      if (RT[rn ^ 0x2b2b] < 0.004) { const c = L.polishC; d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2]; continue; }
+      if (RT[((((ay - 1) & 255) << 8) | ((ax - 1) & 255)) ^ 0x2b2b] < 0.004) idx -= 1;
+      // (2026-11-22 upgrade) clods: a pixel of packed earth standing proud, lit, with a step of
+      // shade at its lower right, gathered in clumps (none in the deep-rutted floors)
+      if (CLOD) {
+        const pc = CLOD * (dz > 0.3 ? 1 : dz > -0.1 ? 0.55 : 0.18);
+        if (RT[((((ay - 1) & 255) << 8) | ((ax - 1) & 255)) ^ 0x1717] < pc) idx -= 1;
+        else if (RT[rn ^ 0x1717] < pc) idx += 1;
+      }
+      // grain: single pixels a step off
+      const h = RT[rn];
+      if (h < GR0) idx -= 1;
+      else if (h > GR1) idx += 1;
+      const c = T[idx < 0 ? 0 : idx > 4 ? 4 : idx];
+      d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2];
+    }
+  };
   for (let by = 0; by < PH; by += BAND) {
     const bh = Math.min(BAND, PH - by);
     bd.fill(1e9, 0, PW * bh);
@@ -343,7 +486,7 @@ export function paintRoadStrip(ctx, pts, o = {}) {
       const s = segs[si], sl = slabs[si];
       if (sl.ymax < wy0 || sl.ymin > wy1) continue;
       const tlo = si === 0 ? -extS / s.len : 0, thi = si === last ? 1 + extE / s.len : 1;
-      const vx = s.x2 - s.x1, vy = s.y2 - s.y1, iL2 = 1 / (s.len * s.len), sx1 = s.x1, sy1 = s.y1, ux = s.ux, uy = s.uy;
+      const iL2 = 1 / (s.len * s.len), sx1 = s.x1, sy1 = s.y1, ux = s.ux, uy = s.uy;
       const Y0 = Math.max(by, Math.floor((sl.ymin - y0) * k)), Y1 = Math.min(by + bh - 1, Math.ceil((sl.ymax - y0) * k));
       for (let py = Y0; py <= Y1; py++) {
         const y = y0 + (py + 0.5) / k - sy1, row = (py - by) * PW;
@@ -372,154 +515,22 @@ export function paintRoadStrip(ctx, pts, o = {}) {
             if (I0 <= I1) bd.fill(0, row + I0, row + I1 + 1); else { I0 = X1 + 1; I1 = X1; }
           }
         }
-        for (let px = X0; px <= X1; px++) {
-          if (px === I0) { px = I1; continue; }
-          const x = x0 + (px + 0.5) / k - sx1;
-          let t = (x * vx + y * vy) * iL2;
-          t = t < tlo ? tlo : t > thi ? thi : t;
-          const ex = x - vx * t, ey = y - vy * t, dd = ex * ex + ey * ey, i = row + px;
-          if (dd < bd[i]) { bd[i] = dd; bqx[i] = sx1 + vx * t; bqy[i] = sy1 + vy * t; bal[i] = s.start + t * s.len; bsg[i] = ey * ux - ex * uy > 0 ? 1 : -1; }
-        }
+        if (I0 > X1) nearRun(s, X0, X1, row, y, tlo, thi, iL2);
+        else { nearRun(s, X0, I0 - 1, row, y, tlo, thi, iL2); nearRun(s, I1 + 1, X1, row, y, tlo, thi, iL2); }
       }
     }
     // the fillets reaching into this band
     const FB = FIL.length ? FIL.filter((f) => f.y1 >= y0 + by / k && f.y0 <= y0 + (by + bh) / k) : FIL;
-    const nFB = FB.length;
-    for (let py = by; py < by + bh; py++) {
-      const y = y0 + (py + 0.5) / k, row = (py - by) * PW;
-      for (let px = bx0; px <= bx1; px++) {
-        const i = row + px, d2 = bd[i];
-        if (d2 >= R2 || (paved && d2 < PAV2)) continue;
-        let dist = Math.sqrt(d2);
-        const x = x0 + (px + 0.5) * ik, qx = bqx[i], qy = bqy[i], al = bal[i];
-        let s = dist > 0.01 ? ((x - qx) * SX + (y - qy) * SY) / dist : 0;   // > 0: this edge faces the sun
-        const a = dist;   // (the tone field keeps the true distance)
-        // the inside of a bend, worn round
-        for (let fi = 0; fi < nFB; fi++) {
-          const f = FB[fi];
-          if (x < f.x0 || x > f.x1 || y < f.y0 || y > f.y1) continue;
-          const rx = x - f.cx, ry = y - f.cy;
-          // (a margin on the road's side too: the ragged edge there must follow the fillet)
-          if (rx * f.m1x + ry * f.m1y < -4 || rx * f.m2x + ry * f.m2y < -4) continue;
-          if ((x - f.t1x) * f.u1x + (y - f.t1y) * f.u1y < 0 || (x - f.t2x) * f.u2x + (y - f.t2y) * f.u2y > 0) continue;
-          const gx = f.fx - x, gy = f.fy - y, gl = Math.sqrt(gx * gx + gy * gy), dF = HALF + FR - gl;
-          if (dF < dist && gl > 0.01) { dist = dF; s = (gx * SX + gy * SY) / gl; }
-        }
-        const ax = Math.floor(x * 2 + 1e-4), ay = Math.floor(y * 2 + 1e-4);    // the world's art pixel
-        const dz = clumpAt(RT, x, y), rn = (ay & 255) << 8 | (ax & 255);
-        // (where along the road, for the sampled profiles)
-        const fa = (al + extS) / STEP, ia = fa < 0 ? 0 : fa > nS - 2 ? nS - 2 : fa | 0, ua = fa - ia < 0 ? 0 : fa - ia > 1 ? 1 : fa - ia;
-        const edgeR = paved ? HALF - 0.4 : dist < EDGE_IN ? HALF : HALF - 0.7 + (nEdge(x, y) - 0.5) * 3.4 + wand[ia] + (wand[ia + 1] - wand[ia]) * ua;
-        const e = dist - edgeR, o4 = (py * PW + px) * 4;
-        if (e >= 0) {
-          // ---- beyond the edge: the bank's face, then trampled turf ----
-          if (paved) {
-            // the kerb stands proud: a shadow on the turf down-right of it,
-            // a strip of gravel and earth, then the worn verge
-            const sh = s < -0.1 ? (1 + 2.5 * -s) * ap : 0;
-            if (e < sh) { d[o4] *= 0.7; d[o4 + 1] *= 0.7; d[o4 + 2] *= 0.72; continue; }
-            const gw = (nVerge(x, y) - 0.35) * 3.2;
-            if (e - sh < gw) { const c = gravel[Math.floor(RT[rn ^ 0x5a5a] * 3)]; d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2]; continue; }
-          } else {
-            const bw = (s > 0.6 ? 2 : 1) * ap;
-            if (e < bw) {
-              const c = s > 0.18 ? L.bankDkC : s < -0.25 ? L.bankLtC : L.bankMidC;
-              d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2];
-              continue;
-            }
-            // (2026-11-22, second pass) the lip crumbles: clods of earth broken off onto the grass
-            // with a pixel of shade at their lower right, and pebbles spilled onto the verge
-            const ez = e - bw;
-            if (ez < 4.5) {
-              const rnU = ((((ay - 1) & 255) << 8) | ((ax - 1) & 255));
-              const pc = 0.32 * (1 - ez / 2.4), pp = 0.03 * (1 - ez / 4.5);
-              if (RT[rn ^ 0x7171] < pp) { const c = L.spillC; d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2]; continue; }
-              if (RT[rnU ^ 0x7171] < pp || (pc > 0 && RT[rnU ^ 0x4d4d] < pc)) { d[o4] *= 0.74; d[o4 + 1] *= 0.74; d[o4 + 2] *= 0.78; continue; }
-              if (pc > 0 && RT[rn ^ 0x4d4d] < pc) { const c = s > 0.18 ? L.bankMidC : T[2]; d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2]; continue; }
-            }
-            // dirt kicked out onto the grass, close to the edge
-            const f0 = 1 - (e - bw) / 2.2;
-            if (f0 > 0 && RT[rn ^ 0x3c3c] < 0.24 * f0 * f0) { const c = T[1]; d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2]; continue; }
-          }
-          const vw = 2.2 + nVerge(x, y) * 4.2;
-          if (e < vw) {
-            const f = 1 - e / vw;
-            if (f * 0.9 + dz * 0.75 + (RT[rn ^ 0x2e2e] - 0.5) * 0.12 > 0.42) {
-              const t = L.wornT * (0.55 + 0.45 * f), c = L.wornC;
-              d[o4] += (c[0] - d[o4]) * t; d[o4 + 1] += (c[1] - d[o4 + 1]) * t; d[o4 + 2] += (c[2] - d[o4 + 2]) * t;
-            }
-          }
-          continue;
-        }
-        if (paved) continue;   // (the paving covers it all)
-        onRoad[py * PW + px] = 1;
-        // ---- the road itself: one tone field, cut into five tones ----
-        let v = BIAS + CROWN * (1 - (a / HALF) * (a / HALF));
-        {
-          const fx = (x - DX0) * 0.5, fy = (y - DY0) * 0.5, ix = fx | 0, iy = fy | 0, u = fx - ix, w = fy - iy, q = iy * DW + ix;
-          if (!df[q]) dfill(q);
-          if (!df[q + 1]) dfill(q + 1);
-          if (!df[q + DW]) dfill(q + DW);
-          if (!df[q + DW + 1]) dfill(q + DW + 1);
-          const A = dv[q], B = dv[q + 1], C = dv[q + DW], D = dv[q + DW + 1];
-          v += (A + (B - A) * u) * (1 - w) + (C + (D - C) * u) * w;
-        }
-        // (second pass) a dried puddle in the low spots: a crisp patch of damp, darker earth
-        if (DAMP && v - BIAS < -0.12) v -= DAMP;
-        if (WATER) v -= (wet[ia] + (wet[ia + 1] - wet[ia]) * ua) * 0.14;
-        // (2026-11-22 upgrade) the road lies sunk between its banks: the half under the sunward bank
-        // a little in its lee, the far half rising into the light, so the track has a cross-section
-        { const q = a / HALF; v -= s * L.dish * (q < 1 ? q : 1); }
-        // the bank's shadow thrown into the road along the sunward edge
-        const inside = -e;
-        if (s > 0.2 && inside < (0.6 + 2.6 * (s - 0.2)) + dz * 1.1) v -= 0.17;
-        const ti = v + dz * 0.06;
-        let idx = ti < 0.25 ? 0 : ti < 0.4 ? 1 : ti < 0.63 ? 2 : ti < 0.79 ? 3 : 4;
-        // twin cart ruts: crisp grooves four art pixels across — a dark wall
-        // on the sun's side, a floor two pixels wide, a lit lip on the far
-        // side — each rut (left, right) running and breaking off on its own;
-        // where it only just runs, it is a shallow floor, so its ends fray
-        if (a > 1.5 && a < 23) {
-          const sg = bsg[i];
-          const wb = sg > 0 ? wobR : wobL;
-          const cj = gauge[ia] + (gauge[ia + 1] - gauge[ia]) * ua + sg * (lat[ia] + (lat[ia + 1] - lat[ia]) * ua) + wb[ia] + (wb[ia + 1] - wb[ia]) * ua;
-          const dq = (a - cj) * 2;   // art pixels from the rut's middle, + outward
-          if (dq > -2 && dq < 2) {
-            const rr = sg > 0 ? rutR : rutL, raw = rr[ia] + (rr[ia + 1] - rr[ia]) * ua + (RT[rn ^ 0x6b6b] - 0.5) * 0.06 - RUT_T;
-            if (raw > 0) {
-              const lateral = s < 0.2 && s > -0.2, ws = Math.floor(s >= 0 ? dq : -dq);   // + toward the sun
-              if (ws === -1 || ws === 0) idx -= RUT_F;
-              else if (raw > 0.035 && !lateral) idx += ws > 0 ? -1 : 1;
-            }
-          }
-        }
-        // the road's own rim: one pixel a step darker where it meets the bank
-        if (inside < ap && s > -0.3) idx -= 1;
-        else if (inside < ap) idx += 1;
-        // (2026-11-22, second pass) a stone worn smooth by the wheels, now and then, its lower right in shade
-        if (RT[rn ^ 0x2b2b] < 0.004) { const c = L.polishC; d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2]; continue; }
-        if (RT[((((ay - 1) & 255) << 8) | ((ax - 1) & 255)) ^ 0x2b2b] < 0.004) idx -= 1;
-        // (2026-11-22 upgrade) clods: a pixel of packed earth standing proud, lit, with a step of
-        // shade at its lower right, gathered in clumps (none in the deep-rutted floors)
-        if (CLOD) {
-          const pc = CLOD * (dz > 0.3 ? 1 : dz > -0.1 ? 0.55 : 0.18);
-          if (RT[((((ay - 1) & 255) << 8) | ((ax - 1) & 255)) ^ 0x1717] < pc) idx -= 1;
-          else if (RT[rn ^ 0x1717] < pc) idx += 1;
-        }
-        // grain: single pixels a step off
-        const h = RT[rn];
-        if (h < GR0) idx -= 1;
-        else if (h > GR1) idx += 1;
-        const c = T[idx < 0 ? 0 : idx > 4 ? 4 : idx];
-        d[o4] = c[0]; d[o4 + 1] = c[1]; d[o4 + 2] = c[2];
-      }
-    }
+    if (bx1 >= bx0) for (let py = by; py < by + bh; py++) { paintRow(py, (py - by) * PW, bx0, bx1, FB); if (!(py & 15)) yield; }
+    yield;
   }
   if (!paved) {
+    yield;
     const rutOff = (al, side) => side * along(gauge, al) + along(lat, al);
     const rutOn = (al, side) => along(side > 0 ? rutR : rutL, al) > RUT_T + 0.02;
     roadDetail(d, PW, PH, { R, L, M, k, x0, y0, extS, extE, seed, onRoad, bridges: o.bridges || [], roots: !!o.roots,
       wetAt: o.water ? wetAt : () => 0, rutOff, rutOn, bendAt: (al) => along(bend, al), latAt: (al) => along(lat, al) });
+    yield;
   }
   ctx.putImageData(img, 0, 0);
 }
@@ -869,12 +880,12 @@ function roadDetail(d, PW, PH, C) {
 
 // The board's road: PTS, run on 60 past the edge it enters by (the
 // landscape beyond carries it further), into the ground layer.
-export function paintRoad(ctx) {
+export function* paintRoad(ctx) {
   if (!PTS.length) return;
   const [x0, y0] = PTS[0];
   const edgeStart = x0 <= 30 || y0 <= 30 || x0 >= W - 30 || y0 >= H - 30;
   // (paintRoadStrip writes pixels, so it wants the canvas's own grid)
-  paintRoadStrip(ctx, PTS, { k: ctx.canvas.width / W, x0: 0, y0: 0, extStart: edgeStart ? 60 : 0, water: true, bridges: BRIDGES, roots: true });
+  yield* paintRoadStrip(ctx, PTS, { k: ctx.canvas.width / W, x0: 0, y0: 0, extStart: edgeStart ? 60 : 0, water: true, bridges: BRIDGES, roots: true });
 }
 
 // ---- the chevrons -------------------------------------------------------

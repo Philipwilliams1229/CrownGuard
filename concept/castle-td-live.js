@@ -11,6 +11,7 @@ import { workTier } from "/src/data/castle.js";
 import * as mageFig from "/src/render/pix/fig-mage.js";
 import * as bowmanFig from "/src/render/pix/fig-bowman.js";
 import * as halberdierFig from "/src/render/pix/fig-halberdier.js";
+import { WALLMEN, newWallmen, shotClip, staffTip } from "/src/render/pix/newunits/castlewall.js";   // the wall's people as PixelLab drew them (src/render/castle.js draws them the same way)
 import * as masonFig from "/src/render/pix/fig-mason.js";
 import { crew, drawCrewPix, loopFrame, shotFrame, fracFrame, markOf } from "/src/render/pix/crews.js";
 import { ballistaPix, PITCHES } from "/src/render/pix/castle-ballista.js";
@@ -188,8 +189,12 @@ const ballistaAim = (g, k, spot, gate, range, time, wa) => {
   if (bows) {
     const big = !!bows.pierce;
     const spots = SP.bow.slice(0, bows.count);
-    const tms = time * 1000;
+    const tms = time * 1000, fresh = newWallmen();
     for (let i = 0; i < spots.length; i++) {
+      if (fresh) {
+        const W = big ? WALLMEN.cross : WALLMEN.bow, ago = tms - (cd.loosed?.[i] ?? -1e9), on = ago < bows.rate * 1.35, nm = on ? shotClip(cd.aimDeg?.[i]) : "idle";
+        shadow(ctx, spots[i][0], spots[i][1], 5.5, 1.5, 0.28); drawCrewPix(ctx, W, ...spots[i], -1, nm, on ? shotFrame(W, nm, bows.rate - ago, bows.rate) : loopFrame(W, "idle", time + (spots[i][1] % 7) * 0.3, i)); continue;
+      }
       // A bowman who has loosed within the last beat or so is in the fight,
       // on the archer halls' cycle (folk-archer.js ARCHER_FRAMES), timed off
       // his own shot (engine: castleCd.loosed) and scaled to the works' rate:
@@ -221,7 +226,7 @@ const ballistaAim = (g, k, spot, gate, range, time, wa) => {
       // the new ballista (pix/castle-ballista.js), turned to the target the engine will pick (the
       // most health in reach), its string drawn back by the winch between this tower's shots
       const pitch = ballistaAim(g, k, spots[k], [gx, gy], bal.range, time, cd.balAim?.[bal.twin ? k : 0]);
-      const period = bal.rate / (bal.twin ? 2 : 1), mine = bal.twin ? (cd.shot ?? 0) === k : true;
+      const period = bal.rate / (bal.twin ? 2 : 1), mine = bal.twin ? (cd.bow ?? cd.shot ?? 0) === k : true;
       const since = left <= 0 ? 1e9 : mine ? period - left : 2 * period - left;
       const state = since < 140 ? 0 : Math.min(4, 1 + Math.floor(((since - 140) / Math.max(200, bal.rate * 0.7 - 140)) * 3.2));
       const sp = pixSprite(`cbal|${state}|${pitch}|${bal.burn ? 1 : 0}`, () => ballistaPix(state, pitch, !!bal.burn));
@@ -237,7 +242,7 @@ const ballistaAim = (g, k, spot, gate, range, time, wa) => {
     // mage, his cast clip run off his own last cast (engine: castleCd.wizAt), the orb in his
     // staff's fork swelling as his next cast gathers; at ease (idle) once the wall has nothing to hit
     const spots = SP.wizard.slice(0, wiz.count);
-    const tms = time * 1000, rate = wiz.rate, lvl = wiz.chain ? 3 : 2;
+    const tms = time * 1000, fresh = newWallmen(), rate = wiz.rate, lvl = wiz.chain ? 3 : 2;
     for (let k = 0; k < spots.length; k++) {
       const [x, y] = spots[k];
       const since = tms - (cd.wizAt?.[k] ?? -1e9);
@@ -248,6 +253,10 @@ const ballistaAim = (g, k, spot, gate, range, time, wa) => {
         else { clip = "hold"; f = loopFrame(MAGE, "hold", time, k); }
       } else f = loopFrame(MAGE, "idle", time + k * 0.7, k);
       shadow(ctx, x, y + 1, 6, 1.6, 0.3);
+      if (fresh) {
+        const who = wiz.chain ? "archmage" : "court", W = WALLMEN[who], nm = since < rate * 1.35 ? "attack" : "idle", ff = nm === "attack" ? shotFrame(W, nm, rate - since, rate) : loopFrame(W, "idle", time + k * 0.7, k);
+        drawCrewPix(ctx, W, x, y, -1, nm, ff); const [tx, ty] = staffTip(who, nm, ff, -1); glow(ctx, x + tx, y + ty, 5 + charge * 4, "#b08ad8", 0.12 + charge * 0.25); continue;
+      }
       const rec = drawCrewPix(ctx, MAGE, x, y, -1, clip, f, { variant: `${lvl}|base`, fx: false });
       const [tx, ty] = markOf(rec, "tip", -1) || [0, 0];
       const ox = x + tx, oy = y + ty + (clip === "idle" ? Math.sin(time * 2.5 + k) * 0.8 : 0);

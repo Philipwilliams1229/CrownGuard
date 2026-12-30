@@ -22,10 +22,12 @@
 //     nearby (LIGHTS, filled by draw.js each frame) stamps a rim overlay on
 //     whoever stands in it. "Spell light" in Settings turns both off.
 import { prefs, onPrefs } from "../../data/prefs.js";
+import { DAY, atNoon } from "../../data/sun.js";
 import { bakeFrame, rimOf } from "./bake.js";
 import { LOD } from "../lod.js";
 import { vertWalk, marchesOnFoot } from "./march.js";
 import { sheetFig } from "./sheetfig.js";
+import { packLost, onPackLost } from "./sheetpacks.js";
 import aldric2 from "./newheroes/aldric.js";
 import wren2 from "./newheroes/wren.js";
 import osric2 from "./newheroes/osric.js";
@@ -476,22 +478,34 @@ for (const k of ["bonesetter", "widow"]) OLD_HEROES[k] = { ...NEW_HEROES[k] };
 import garrisonUnits from "./newunits/garrison.js";
 import covertUnits from "./newunits/covert.js";
 import waterUnits from "./newunits/water.js";
+import castleUnits from "./newunits/castle.js";   // (the Gate Guard and the militia, 2026-12-30)
 import { newUnits } from "./newhalls/on.js";
 const HELP = { sheetFoe, sheetStill, blow, sheetHero };
-const NEW_UNITS = { ...garrisonUnits(HELP), ...covertUnits(HELP), ...waterUnits(HELP) };
+const NEW_UNITS = { ...garrisonUnits(HELP), ...covertUnits(HELP), ...waterUnits(HELP), ...castleUnits(HELP) };
+PIX.gatePlate = { ...PIX.halberdier };   // (the plate guard has no old figure of his own)
 const OLD_UNITS = Object.fromEntries(Object.keys(NEW_UNITS).map((k) => [k, { ...PIX[k] }]));
+// the packs (sheetpacks.js) that carry a foe with no old figure to stand in for him: no battle opens without one (ui/Muster.jsx)
+export const MUST_PACKS = new Set(Object.keys(NEW_HEROES).filter((k) => OLD_HEROES[k].fig === NEW_HEROES[k].fig).map((k) => NEW_HEROES[k].fig.pack));
 const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
-let heroStyle = null, unitStyle = null;
+let heroStyle = null;
+const worn = {};   // key -> the entry it wears
 const styleListeners = new Set();
 export const onHeroStyle = (fn) => { styleListeners.add(fn); return () => styleListeners.delete(fn); };
 export const newHeroesOn = () => heroStyle === true;
 const applyHeroStyle = () => {
   const on = prefs.newHeroes !== false && !forcedOld, units = newUnits();
-  if (on === heroStyle && units === unitStyle) return;
-  const wear = (k, d2) => { const d = PIX[k]; for (const f of Object.keys(d)) delete d[f]; Object.assign(d, d2); };
-  if (on !== heroStyle) for (const k of Object.keys(NEW_HEROES)) wear(k, on ? NEW_HEROES[k] : OLD_HEROES[k]);
-  if (units !== unitStyle) for (const k of Object.keys(NEW_UNITS)) wear(k, units ? NEW_UNITS[k] : OLD_UNITS[k]);
-  heroStyle = on; unitStyle = units;
+  let moved = false;
+  // (a figure whose frames would not come wears the old look until they do: sheetpacks.js goWithout)
+  const wear = (now, k, d1, d2) => {
+    const to = now && !packLost(d1.fig.pack) ? d1 : d2;
+    if (worn[k] === to) return;
+    const d = PIX[k]; for (const f of Object.keys(d)) delete d[f]; Object.assign(d, to);
+    worn[k] = to; moved = true;
+  };
+  for (const k of Object.keys(NEW_HEROES)) wear(on, k, NEW_HEROES[k], OLD_HEROES[k]);
+  for (const k of Object.keys(NEW_UNITS)) wear(units, k, NEW_UNITS[k], OLD_UNITS[k]);
+  heroStyle = on;
+  if (!moved) return;
   ICONS.clear(); warmed.clear();
   for (const fn of styleListeners) fn(on);
 };
@@ -548,9 +562,11 @@ const clipFrame = (d, sheet, frame) => {
 // `aim` (degrees in the figure's own frame, engine/aim.js) turns a shooter's bow or gun to its mark: the
 // figure reads it as "<variant>@<deg>" (art/briefs/aim-contract.md); only the shooting clip takes it
 export const isViewSheet = (sheet) => sheet === "walkFront" || sheet === "walkBack" || sheet === "spinFront" || sheet === "spinBack" || sheet === "shootFront" || sheet === "shootBack" || (typeof sheet === "string" && (sheet.startsWith("clipFront:") || sheet.startsWith("clipBack:")));
-export const pixRec = (type, sheet, frame, left = false, aim = 0) => {
+// `warm`: false for a picture in a menu (no walk is baked behind it). Nor behind one made aside (sun.js atNoon): the
+// quiet moments come after it, and would bake that walk in the level's own light, which the title never shows
+export const pixRec = (type, sheet, frame, left = false, aim = 0, warm = true) => {
   const d = PIX[type];
-  warmType(type);
+  if (warm && !DAY.aside) warmType(type);
   // a cast seen from the front or behind ("clipFront:<name>" / "clipBack:<name>", frame 0..1 through it; enemies.js
   // asks for it when the view has that clip): the view's own frames, never mirrored
   if (typeof sheet === "string" && (sheet.startsWith("clipFront:") || sheet.startsWith("clipBack:")) && d.views) {
@@ -582,21 +598,43 @@ export const pixRec = (type, sheet, frame, left = false, aim = 0) => {
 // for, the rest of its walk (both facings) is baked in the quiet moments after, a
 // few milliseconds at a time. Only the figures this battle actually shows: warming
 // every figure's walk up front held ~460 MB on a phone (2026-11-18 crash).
+// A sculpted figure's walk from the front and behind goes with it (the road's first turn asks for it), and a boss's blow.
+import { onBoard } from "../../data/sun.js";
 const warmed = new Set(), jobs = [];
 let warmRunning = false;
+export const coldFigures = () => { warmed.clear(); jobs.length = 0; };   // the bakes are gone: warm each type again as it comes on
+onBoard(coldFigures);   // (another board under the same sun too: the effects' own shelves are emptied for it, and an old key would keep them from being warmed again)
 const later = (fn) => (typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 60));
 const warmStep = () => {
   const t0 = performance.now();
-  while (jobs.length && performance.now() - t0 < 4) { const [d, f, flip] = jobs.shift(); bakeFrame(d.fig, "walk", f, { flip, variant: d.variant }); }
+  while (jobs.length && performance.now() - t0 < 4) {
+    const j = jobs.shift();
+    try { if (j() === true) jobs.unshift(j); } catch (e) { console.error("warm", e); }   // (what fails is baked on demand instead; the rest goes on)
+  }
   if (jobs.length) later(warmStep); else warmRunning = false;
 };
-const warmType = (type) => {
-  if (warmed.has(type) || typeof document === "undefined") return;
-  warmed.add(type);
-  const d = PIX[type], n = d.fig.CLIPS.walk.n;
-  for (const flip of [false, true]) for (let f = 0; f < n; f++) jobs.push([d, f, flip]);
+// `list()` gives what to bake, [figure, clip, facing left, variant] or a function (one that answers `true` has more to do:
+// it is called again), once a `key` until the bakes are next cleared.
+// `first`: ahead of all that waits (a foe is on the road already; the castle's crews are some 280 pictures, 10 s or more on an iPhone)
+export const warmOnce = (key, list, first = false) => {
+  if (warmed.has(key) || typeof document === "undefined") return;
+  warmed.add(key);
+  const out = [];
+  for (const q of list()) if (typeof q === "function") out.push(q); else { const [fig, clip, flip, variant] = q; for (let f = 0; f < fig.CLIPS[clip].n; f++) out.push(() => bakeFrame(fig, clip, f, { flip, variant })); }
+  if (first) jobs.unshift(...out); else jobs.push(...out);
   if (!warmRunning) { warmRunning = true; later(warmStep); }
 };
+// who marches with whom: the horn that calls one calls the other (the Levy's bowmen, castle.js bowRig; Captain Hale's watchmen and crossbows)
+const COMPANY = { yeoman: ["bowman"], squire: ["bowman"], heroCaptain: ["halberdier", "crossbow"] };
+const warmType = (type) => warmOnce(type, () => {
+  const d = PIX[type], v = d.variant, L = [[d.fig, "walk", false, v], [d.fig, "walk", true, v]];
+  for (const o of COMPANY[type] || []) L.push(() => warmType(o));
+  if (d.fig.sheet) return L;
+  if (d.views) L.push([d.views.front, "walk", false, v], [d.views.back, "walk", false, v]);
+  // (a boss's blow, 2 to 17 ms a frame in headless Chromium, while he marches: facing the castle. The dragon strikes no one)
+  if (d.fig.BOX.w * d.fig.BOX.h > 9000 && d.fig.CLIPS[d.atk] && type !== "dragon") L.push([d.fig, d.atk, false, v]);
+  return L;
+}, true);
 // kept for draw.js: nothing to do up front now (pixRec warms each type on first sight)
 export const warmPix = () => {};
 
@@ -647,12 +685,15 @@ export const pixRim = (rec, toward, col, line) => rimOf(rec, [toward, -0.35], co
 
 // ---- icons ------------------------------------------------------------------------
 // A figure standing, cropped to its own pixels (menus frame icons by the rig's
-// box, and a pix box has room for a swung sword in it).
+// box, and a pix box has room for a swung sword in it). Kept for good, so always in the noon light, never in the
+// light of the level it happened to be first seen in. `warm`: this foe is about to march (a wave's chips), so its
+// walk is baked in the quiet moments too; a menu asks for forty foes that will never walk, and goes without.
 const ICONS = new Map();
-export const pixIcon = (type) => {
+export const pixIcon = (type, warm = false) => {
+  if (warm) warmType(type);
   let ic = ICONS.get(type);
   if (ic) return ic;
-  const rec = pixRec(type, "idle", 0), src = rec.cv;
+  const rec = atNoon(() => pixRec(type, "idle", 0, false, 0, false)), src = rec.cv;
   const d = src.getContext("2d").getImageData(0, 0, src.width, src.height).data;
   let x0 = src.width, x1 = 0, y0 = src.height, y1 = 0;
   for (let y = 0; y < src.height; y++) for (let x = 0; x < src.width; x++) if (d[(y * src.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -665,4 +706,5 @@ export const pixIcon = (type) => {
 };
 
 onPrefs(applyHeroStyle);
+onPackLost(applyHeroStyle);
 applyHeroStyle();

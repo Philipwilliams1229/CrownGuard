@@ -10,14 +10,18 @@
 // so a wave of five hundred under a sky full of splash stays cheap: the cost
 // of a blast on screen is one or two blits, whatever it looks like.
 
-import { PX, INK_LINE, inkOutline, hash } from "./paint.js";
-import { inkTint } from "./inktint.js";
-import { drawFireGround, drawLavaFlames } from "./flames.js";
+import { PX, INK_LINE, inkOutline, inkPixels, hash } from "./paint.js";
+import { tintPixels } from "./inktint.js";
+import { cutPixels, boxOf, boxBoth, boxPad } from "./trim.js";
+import { release } from "./release.js";
+import { drawFireGround, drawLavaFlames, lavaFlameJob } from "./flames.js";
 import { hasRig, rigFrame } from "./rigs.js";
+import { onHeroStyle } from "./pix/pixrigs.js";
 import { canvasFont, typeEpoch } from "../ui/fonts.js";
 import * as PJ from "./pix/proj-sprites.js";
 import { statusBurn, statusPoison, statusSlow, statusDust, statusMist, statusStun, statusCrack } from "./statusfx.js";   // look B
 import { ovhOn, OVH } from "./overhaul/index.js";
+import { shared, asked } from "./release.js";   // (what a whole level never asked for goes back at the next)
 import { FLIGHT, drawFireball, drawStoneFire } from "./flightfire.js";   // fire in flight, Round 20 A
 
 // ---- palette ---------------------------------------------------------
@@ -33,14 +37,12 @@ const STONE = pal("#cdc6ba", "#9a948e", "#6a6470", "#4a4452");
 const SOOT = pal("#221a1e", "#3a2c28", "#4e3e32");
 
 // ---- pixel canvas ----------------------------------------------------
-// A canvas painted straight into its ImageData, one art pixel at a time:
+// A sprite painted straight into its pixels, one art pixel at a time:
 // nothing is antialiased, so every edge comes out as a clean pixel step.
+// `at` lays the finished sprite on a canvas no bigger than what was drawn, its anchor (ax, ay) moved with it (trim.js);
+// `whole` keeps the size it was painted at, for a painter that reads it (putRise).
 const grid = (w, h) => {
-  const cv = document.createElement("canvas");
-  cv.width = Math.max(1, Math.ceil(w)); cv.height = Math.max(1, Math.ceil(h));
-  const W = cv.width, H = cv.height;
-  const c = cv.getContext("2d", { willReadFrequently: true });
-  const img = c.createImageData(W, H), d = img.data;
+  const W = Math.max(1, Math.ceil(w)), H = Math.max(1, Math.ceil(h)), d = new Uint8ClampedArray(W * H * 4);
   const set = (x, y, k, a = 255) => {
     x = Math.floor(x); y = Math.floor(y);
     if (x < 0 || y < 0 || x >= W || y >= H) return;
@@ -48,21 +50,24 @@ const grid = (w, h) => {
     d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = a;
   };
   const rect = (x, y, w, h, k, a) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, k, a); };
-  const done = (ink = null, passes = 1, flat = false) => { c.putImageData(img, 0, 0); if (ink) (flat ? inkOutline : inkTint)(cv, ink, passes); return cv; };
-  return { cv, W, H, set, rect, done };
+  const outline = (ink, passes = 1, flat = false) => { if (ink) (flat ? inkPixels : tintPixels)(d, W, H, ink, passes); };
+  const at = (ax, ay, ink = null, passes, flat) => { outline(ink, passes, flat); const s = cutPixels(d, W, H); return { cv: s.cv, ax: ax - s.x, ay: ay - s.y }; };
+  const whole = (ax, ay) => ({ cv: cutPixels(d, W, H, [0, 0, W - 1, H - 1]).cv, ax, ay });
+  return { W, H, d, set, rect, outline, at, whole };
 };
 
 // Baked sprites: { cv, ax, ay } with the anchor in art pixels. Blasts are the
 // big ones, so they get their own, smaller budget.
-const SMALL = new Map(), BIG = new Map();
+const SMALL = shared(new Map()), BIG = shared(new Map());
 const memo = (key, make, M = SMALL, cap = 1600) => {
   let s = M.get(key);
   if (!s) {
-    // over budget: let the oldest quarter go (a Map keeps insertion order)
-    if (M.size >= cap) { let n = cap >> 2; for (const k of M.keys()) { M.delete(k); if (--n <= 0) break; } }
+    // over budget: let the oldest quarter go (a Map keeps insertion order), handed back at once: so a painter stamps a
+    // sprite before it asks for the next, never two held at a time
+    if (M.size >= cap) { let n = cap >> 2; for (const [k, old] of M) { M.delete(k); release(old.cv); if (--n <= 0) break; } }
     s = make(); M.set(key, s);
   }
-  return s;
+  return asked(s);
 };
 
 // stamp a sprite with its anchor on (x, y), snapped to the art grid
@@ -87,6 +92,18 @@ const vnoise = (x, y, cell, seed) => {
   const h = (i, j) => hash(gx + i + s, gy + j);
   return (h(0, 0) * (1 - fx) + h(1, 0) * fx) * (1 - fy) + (h(0, 1) * (1 - fx) + h(1, 1) * fx) * fy;
 };
+// the same noise for a whole painting: each lattice point is asked for dozens of times, so it is worked out once.
+// (x, y) must stay within x0..x1, y0..y1
+const noiseOver = (x0, y0, x1, y1, cell, seed) => {
+  const ax = Math.floor(x0 / cell), ay = Math.floor(y0 / cell), W = Math.floor(x1 / cell) - ax + 2, H = Math.floor(y1 / cell) - ay + 2, s = Math.floor(seed * 977), L = new Float64Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) L[j * W + i] = hash(ax + i + s, ay + j);
+  return (x, y) => {
+    const gx = Math.floor(x / cell), gy = Math.floor(y / cell), k = (gy - ay) * W + gx - ax;
+    let fx = x / cell - gx, fy = y / cell - gy;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    return (L[k] * (1 - fx) + L[k + 1] * fx) * (1 - fy) + (L[k + W] * (1 - fx) + L[k + W + 1] * fx) * fy;
+  };
+};
 const easeOut = (t) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 2;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 // the life an effect started with (the engine only counts ttl down)
@@ -102,11 +119,12 @@ const ball = (G, cx, cy, r, tones, seed, dens = 1, wk = 0.5, wl = 0.5) => {
   if (r < 0.8) return;
   const x0 = Math.floor(cx - r * 1.15), x1 = Math.ceil(cx + r * 1.15);
   const y0 = Math.floor(cy - r * 1.15), y1 = Math.ceil(cy + r * 1.15);
-  const n = tones.length, cell = Math.max(2, r * 0.5);
+  const n = tones.length, lumps = noiseOver(x0, y0, x1, y1, Math.max(2, r * 0.5), seed);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r;
     const d = Math.sqrt(dx * dx + dy * dy);
-    const edge = 0.8 + 0.32 * vnoise(x, y, cell, seed);
+    if (d > 1.13) continue;                           // (past the biggest lump)
+    const edge = 0.8 + 0.32 * lumps(x, y);
     if (d > edge) continue;
     if (dens < 1 && bay(x & 1023, y & 1023) >= dens) continue;
     const k = d / edge, l = -(dx * 0.55 + dy * 0.64);
@@ -169,11 +187,13 @@ const cloud = (G, puffs, tones, seed, o = {}) => {
     const cell = Math.max(2, r * 0.45);
     const bx0 = Math.max(x0, Math.floor(px - r * 1.14)), bx1 = Math.min(x1, Math.ceil(px + r * 1.14));
     const by0 = Math.max(y0, Math.floor(py - r * 1.14)), by1 = Math.min(y1, Math.ceil(py + r * 1.14));
+    if (bx1 < bx0 || by1 < by0) continue;
+    const lumps = noiseOver(bx0, by0, bx1, by1, cell, seed + i);
     for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
       const d = Math.hypot(x + 0.5 - px, y + 0.5 - py) / r;
       const j = (y - y0) * w + (x - x0);
       if (d > 1.14 || 1.14 - d <= depth[j]) continue;       // can't beat what's there
-      const v = 0.84 + 0.3 * vnoise(x, y, cell, seed + i) - d;
+      const v = 0.84 + 0.3 * lumps(x, y) - d;
       if (v > depth[j]) { depth[j] = v; owner[j] = i; }
     }
   }
@@ -621,13 +641,13 @@ const blastSprite = (type, rb, f, layer, v) => memo(`${type}|${rb}|${f}|${layer}
     const G = grid(w, 2 * Math.ceil(ry + pad));
     const cx = G.W >> 1, cy = G.H >> 1;
     BLAST[type].g(G, cx, cy, R, ry, p, seed);
-    return { cv: G.done(), ax: cx, ay: cy };
+    return G.at(cx, cy);
   }
   const up = Math.ceil(R * 1.25) + pad, dn = Math.ceil(ry) + pad;
   const G = grid(w, up + dn);
   const cx = G.W >> 1, cy = up;
   BLAST[type].a(G, cx, cy, R, ry, p, seed);
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 }, BIG, 240);
 
 export const isBlast = (t) => t in BLAST;
@@ -641,24 +661,9 @@ export const drawBlast = (ctx, fx, layer) => {
   // one painting per type and size, mirrored for half the blasts
   const flip = !!(((Math.floor(fx.x) * 7 + Math.floor(fx.y) * 3) >>> 0) & 2);
   const f = Math.min(NF - 1, Math.floor(p * NF));
-  if (fx.type === "dust" || fx.type === "shrapnelhit") { put(ctx, blastSprite(fx.type, bucket(r), f, layer, 0), fx.x, fx.y, flip); return; }
-  // the occlusion rule: the ground half of a blast (its shockwave ring and wash)
-  // is cut at its centre line; the BACK half (above) draws under the actors, the
-  // FRONT half (below) over them, so a figure in the blast stands inside the ring
-  const gs = blastSprite(fx.type, bucket(r), f, "g", 0), cut = gs.ay;
-  const w = gs.cv.width, h = gs.cv.height;
-  const X = Math.round(fx.x * PX) / PX, Y = Math.round(fx.y * PX) / PX;
-  const part = (y0, y1) => {
-    if (y1 <= y0) return;
-    if (!flip) { ctx.drawImage(gs.cv, 0, y0, w, y1 - y0, X - gs.ax / PX, Y - gs.ay / PX + y0 / PX, w / PX, (y1 - y0) / PX); return; }
-    ctx.save(); ctx.translate(X, Y); ctx.scale(-1, 1);
-    ctx.drawImage(gs.cv, 0, y0, w, y1 - y0, -gs.ax / PX, -gs.ay / PX + y0 / PX, w / PX, (y1 - y0) / PX);
-    ctx.restore();
-  };
   // (owner, 2026-11-16: the ring never draws over a foe's body, so the whole ground
   // half goes under the actors; a foe on its front arc covers it, the right depth)
-  if (layer === "g") { part(0, h); return; }
-  put(ctx, blastSprite(fx.type, bucket(r), f, "a", 0), fx.x, fx.y, flip);
+  put(ctx, blastSprite(fx.type, bucket(r), f, layer, 0), fx.x, fx.y, flip);
 };
 
 // ---- scorch & rime -----------------------------------------------------
@@ -699,7 +704,7 @@ const scorchSprite = (rb, frost, v) => memo(`sc|${rb}|${frost ? 1 : 0}|${v}`, ()
       }
     }
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 
 export const drawScorch = (ctx, fx) => {
@@ -843,7 +848,7 @@ const sparkSprite = (kind, f) => memo(`sp|${kind}|${f}`, () => {
     }
     if (f === 1) G.set(c, c, T[1]);
   }
-  return { cv: G.done(), ax: c, ay: c };
+  return G.at(c, c);
 });
 export const drawSpark = (ctx, fx, kind, dflt) => {
   const life = lifeOf(fx, dflt), p = 1 - fx.ttl / life;
@@ -860,7 +865,7 @@ const poofSprite = (f) => memo(`pf|${f}`, () => {
     const a = j * 1.7 + 0.4, d = 3 + p * 9;
     ball(G, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.6 - p * 5, 4.5 + p * 3.5, T, 70 + j, dens, 0.3, 0.7);
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 export const drawPoof = (ctx, fx) => {
   const life = lifeOf(fx, 400), p = 1 - fx.ttl / life;
@@ -874,7 +879,7 @@ const flashSprite = (f) => memo(`fl|${f}`, () => {
   const G = grid(2 * r + 4, 2 * r + 4), c = G.W >> 1;
   wash(G, c, c, r, r, CREAM, 130 * fa + 10);
   ring(G, c, c, r, r, 2, pal("#ffffff", "#f4ecd0"), fa + 0.2);
-  return { cv: G.done(), ax: c, ay: c };
+  return G.at(c, c);
 }, BIG);
 export const drawFlash = (ctx, fx) => {
   const f = Math.min(5, Math.floor((1 - fx.ttl / 450) * 6));
@@ -922,16 +927,19 @@ const bakeShard = (heat, v, d) => {
     else if (ch === "t") E.set(x, y, tones[0]);
     else if (ch === "e") E.set(x, y, tones[2]);
   }
-  const cv = G.done(INK_LINE, 1, true), cx = cv.getContext("2d");
-  cx.drawImage(E.done(), 0, 0);                            // the point and the tail, un-inked
+  G.outline(INK_LINE, 1, true);
   for (let i = 0; i < SHARD_TRAIL; i++) {
     const lx = -tail - i;
     S2.set(half + lx * c, half + lx * s, SHARD_STREAK[heat], Math.round(255 * (1 - i / SHARD_TRAIL)));
   }
+  const N = half * 2, box = boxPad(boxBoth(boxBoth(boxOf(G.d, N, N), boxOf(E.d, N, N)), boxOf(S2.d, N, N)), N, N);
+  const { cv, x, y } = cutPixels(G.d, N, N, box), cx = cv.getContext("2d");
+  const lay = (p) => { const s = cutPixels(p.d, N, N, box); cx.drawImage(s.cv, 0, 0); release(s.cv); };
+  lay(E);                                                  // the point and the tail, un-inked
   cx.globalCompositeOperation = "destination-over";        // the streak sits behind
-  cx.drawImage(S2.done(), 0, 0);
+  lay(S2);
   cx.globalCompositeOperation = "source-over";
-  return { cv, ax: half, ay: half };
+  return { cv, ax: half - x, ay: half - y };
 };
 // a plain array per heat, no key strings: a late board has a few hundred shards in the air
 const SHARD_BAKED = { iron: [], hot: [] };
@@ -953,7 +961,7 @@ const shadowSprite = (rx2) => memo(`sd|${rx2}`, () => {
     const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry;
     if (nx * nx + ny * ny <= 1) G.set(x, y, k, 80);
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 const groundShadow = (ctx, x, y, rx) => put(ctx, shadowSprite(Math.max(2, Math.round(rx * 2))), x, y);
 
@@ -1159,8 +1167,7 @@ const textSprite = (text, big, red) => memo(`tx|${text}|${big ? 1 : 0}|${red ? 1
         }
       });
     });
-    const cv = G.done(INK_LINE, 2, true);
-    return { cv, ax: cv.width >> 1, ay: cv.height >> 1 };
+    return G.at(G.W >> 1, G.H >> 1, INK_LINE, 2, true);
   }
   // anything else (banners, notices): the board face (fonts.js), thresholded to hard
   // pixels, shaded in the same bands and inked the same way
@@ -1214,7 +1221,7 @@ const flameSprite = (f) => memo(`flm|${f}`, () => {
     const h = (1 - dx) * (1 - t * 0.85);
     G.set(x, y, h > 0.5 ? FIRE[0] : h > 0.3 ? FIRE[1] : h > 0.12 ? FIRE[2] : FIRE[3]);
   }
-  return { cv: G.done("#7a2a2a"), ax: 5, ay: 17 };
+  return G.at(5, 17, "#7a2a2a");
 });
 const crustSprite = (sb) => memo(`ice|${sb}`, () => {
   const rx = sb * 0.72 * PX, ry = Math.max(3, rx * 0.36), G = grid(rx * 2 + 4, ry * 2 + 12);
@@ -1235,7 +1242,7 @@ const crustSprite = (sb) => memo(`ice|${sb}`, () => {
     const y0 = cy + (hash(sb, k + 3) - 0.3) * ry;
     for (let i = 0; i < L; i++) { G.set(x, y0 - i, i === L - 1 ? ICE[0] : ICE[1]); G.set(x + 1, y0 - i, i === L - 1 ? ICE[1] : ICE[3]); }
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 const bubbleSprite = (big) => memo(`bub|${big ? 1 : 0}`, () => {
   const G = grid(10, 10), K = pal("#f6ffd0", "#d0f060", "#98c83a", "#5a8a2a");
@@ -1247,7 +1254,7 @@ const bubbleSprite = (big) => memo(`bub|${big ? 1 : 0}`, () => {
   }
   G.set(c - 1, c - 1 - (big ? 1 : 0), K[0]);
   if (big) G.set(c - 2, c - 1, K[0]);
-  return { cv: G.done(INK_LINE), ax: c, ay: c };
+  return G.at(c, c, INK_LINE);
 });
 const crackSprite = (sb) => memo(`crk|${sb}`, () => {
   const R = sb * 0.42 * PX, G = grid(R * 2 + 6, R * 2.4 + 6), cx = G.W >> 1, cy = G.H >> 1;
@@ -1263,13 +1270,13 @@ const crackSprite = (sb) => memo(`crk|${sb}`, () => {
       x = ex; y = ey; a += (hash(sb + k, s + 20) - 0.5) * 1.8;
     }
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 const plusSprite = () => memo("plus", () => {
   const G = grid(11, 11), K = pal("#f0ffe8", "#9aee9a", "#4aa84a");
   G.rect(4, 1, 3, 9, K[1]); G.rect(1, 4, 9, 3, K[1]); G.rect(4, 4, 3, 3, K[0]); G.set(4, 1, K[0]); G.set(4, 2, K[0]);
   G.rect(6, 7, 1, 3, K[2]); G.rect(7, 6, 3, 1, K[2]);
-  return { cv: G.done(INK_LINE), ax: 5, ay: 5 };
+  return G.at(5, 5, INK_LINE);
 });
 const sizeBucket = (s) => Math.max(8, Math.min(40, Math.round((s || 14) / 4) * 4));
 
@@ -1293,8 +1300,8 @@ const sizeBucket = (s) => Math.max(8, Math.min(40, Math.round((s || 14) / 4) * 4
 
 // numeric keys in their own map (bounded by construction — a few hundred
 // sprites at most), so a crowd's text pops never push them out of SMALL
-const HELD = new Map();
-const hmemo = (k, make) => { let s = HELD.get(k); if (!s) { s = make(); HELD.set(k, s); } return s; };
+const HELD = shared(new Map());
+const hmemo = (k, make) => { let s = HELD.get(k); if (!s) { s = make(); HELD.set(k, s); } return asked(s); };
 
 // SLOW — the dizzy stars. A tilted wheel of four-point stars round the
 // crown, each with a faint wake along the wheel behind it: the near ones big
@@ -1334,7 +1341,7 @@ const starWheel = (n, sb, f) => hmemo(((n * 64 + sb) * 32 + f) * 8 + 1, () => {
     const tw = near && (f + i * 7) % 8 < 2 ? 1 : 0;
     starAt(G, Math.round(x), Math.round(y), near ? 4 + tw : far ? 2 : 3, K, far);
   }
-  return { cv: G.done(INK_LINE), ax: cx, ay: cy };
+  return G.at(cx, cy, INK_LINE);
 });
 
 // STUN — the ring of a knock to the head: a jagged gold ring spinning fast
@@ -1374,7 +1381,7 @@ const stunRing = (sb, f) => hmemo((sb * 16 + f) * 8 + 3, () => {
       if (q === 1) G.set(sx + dx * 2, sy + dy * 2, K[2]);
     }
   }
-  return { cv: G.done(INK_LINE), ax: cx, ay: cy };
+  return G.at(cx, cy, INK_LINE);
 });
 
 // FREEZE — a shell of ice over the body: a block of crystal with sharp peaks
@@ -1397,6 +1404,7 @@ const putRise = (ctx, s, x, y, p) => {
 // them, not a spear tip or a tail — measured once per look, so a siege ram
 // or a gryphon is frozen whole and not as a pillar in its middle
 const SPAN = new Map();
+onHeroStyle(() => SPAN.clear());   // (Settings can change the figures in mid-battle)
 const bodySpan = (skin) => {
   if (SPAN.has(skin)) return SPAN.get(skin);
   let s = null;
@@ -1424,10 +1432,16 @@ const topAt = (u) => {
 };
 // a shard jutting from a flank: [side, height (0..1), half-height, reach]
 const SHELL_SHARDS = [[-1, 0.46, 0.1, 0.2], [1, 0.68, 0.08, 0.16], [1, 0.2, 0.06, 0.1]];
+// (the ice itself stands still while the glint runs over it: each size's pixels are kept, [alpha, tone] a pixel, and its other
+// steps lay them again. Forty foes frozen at one stroke baked twenty shells in that frame)
+const ICED = new Map();
 const iceShell = (wb, hb, f) => hmemo(((wb * 64 + hb) * 8 + f) * 8 + 4, () => {
   const thaw = f === FRZ_N, w = wb * PX, h = hb * PX, rx = w / 2, ry = Math.max(3, rx * 0.34);
   const G = grid(w * 1.3 + 6, h * 1.05 + ry + 8), cx = G.W / 2, base = G.H - Math.ceil(ry * 0.6) - 3;
   const sh = thaw ? 0.9 : 1;
+  const old = thaw ? null : ICED.get(wb * 64 + hb), still = thaw || old ? null : new Uint16Array(G.W * G.H), lay = (x, y, k, a) => { G.set(x, y, k, a); if (still) still[y * G.W + x] = a * 8 + ICE.indexOf(k) + 1; };
+  if (old) for (let i = 0; i < old.length; i++) { if (old[i]) G.set(i % G.W, (i / G.W) | 0, ICE[(old[i] & 7) - 1], old[i] >> 3); }
+  else {
   // the flanks, row by row: a little ragged, with the shards
   const flank = (y, side) => {
     const v = (base - y) / h;
@@ -1435,13 +1449,11 @@ const iceShell = (wb, hb, f) => hmemo(((wb * 64 + hb) * 8 + f) * 8 + 4, () => {
     for (const [sd, vh, hh, reach] of SHELL_SHARDS) if (sd === side && Math.abs(v - vh) < hh) u = Math.max(u, 1 + reach * (1 - Math.abs(v - vh) / hh));
     return u;
   };
-  const inside = (x, y) => {
-    const u = (x + 0.5 - cx) / rx;
-    if (u < -flank(y, -1) || u > flank(y, 1)) return false;
-    const uc = Math.max(-1, Math.min(1, u));
-    const bot = base + ry * 0.6 * Math.sqrt(1 - uc * uc), top = base - h * topAt(uc) * sh;
-    return y + 0.5 >= top && y + 0.5 <= bot;
-  };
+  // (which pixels are ice, worked out once: every pixel asks for its neighbours too, and a foe's first freezing took 80 ms)
+  const MW = G.W + 2, ice = new Uint8Array(MW * (G.H + 2)), inside = (x, y) => ice[(y + 1) * MW + x + 1] === 1;
+  const span = []; for (let x = -1; x <= G.W; x++) { const u = (x + 0.5 - cx) / rx, uc = Math.max(-1, Math.min(1, u)); span.push([u, base - h * topAt(uc) * sh, base + ry * 0.6 * Math.sqrt(1 - uc * uc)]); }
+  for (let y = -1; y <= G.H; y++) { const l = -flank(y, -1), r = flank(y, 1); for (let x = -1; x <= G.W; x++) { const [u, top, bot] = span[x + 1]; if (u >= l && u <= r && y + 0.5 >= top && y + 0.5 <= bot) ice[(y + 1) * MW + x + 1] = 1; } }
+  const rimeN = noiseOver(0, 0, G.W, G.H, 5, wb + hb);
   for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) {
     if (!inside(x, y)) continue;
     const u = (x + 0.5 - cx) / rx, v = (base - y) / h, b = bay(x, y);
@@ -1455,7 +1467,7 @@ const iceShell = (wb, hb, f) => hmemo(((wb * 64 + hb) * 8 + f) * 8 + 4, () => {
     else if (Math.abs(u - seamR) * rx < 0.6) { k = ICE[2]; a = 200; }
     else {
       // rime clouds the ice toward the ground and the rims; the heart is clear
-      const rime = 0.12 + (1 - v) * 0.42 + Math.max(0, Math.abs(u) - 0.55) * 0.9 + (vnoise(x, y, 5, wb + hb) - 0.5) * 0.5;
+      const rime = 0.12 + (1 - v) * 0.42 + Math.max(0, Math.abs(u) - 0.55) * 0.9 + (rimeN(x, y) - 0.5) * 0.5;
       const face = u < seamL ? 0 : u > seamR ? 2 : 1;
       if (b < rime) { k = face === 2 ? ICE[1] : ICE[0]; a = face === 2 ? 170 : 185; }
       else { k = face === 0 ? ICE[1] : face === 1 ? ICE[2] : ICE[3]; a = face === 1 ? 95 : 125; }
@@ -1464,12 +1476,14 @@ const iceShell = (wb, hb, f) => hmemo(((wb * 64 + hb) * 8 + f) * 8 + 4, () => {
     const st = (x - cx) + (base - y) * 0.45;
     if (!edgeL && !edgeR && v > 0.35 && ((st > -rx * 0.62 && st < -rx * 0.62 + 2) || (st > -rx * 0.2 && st < -rx * 0.2 + 1))) { k = ICE[0]; a = 220; }
     if (thaw && b >= 0.5) a = Math.round(a * 0.45);
-    G.set(x, y, k, a);
+    lay(x, y, k, a);
   }
   // a deep blue rim round the whole shell
   for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) {
     if (inside(x, y)) continue;
-    if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) G.set(x, y, ICE[4], 230);
+    if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) lay(x, y, ICE[4], 230);
+  }
+  if (still) { if (ICED.size > 47) ICED.delete(ICED.keys().next().value); ICED.set(wb * 64 + hb, still); }
   }
   if (thaw) {
     // cracks running down from the crown as it lets go
@@ -1490,7 +1504,7 @@ const iceShell = (wb, hb, f) => hmemo(((wb * 64 + hb) * 8 + f) * 8 + 4, () => {
     G.set(gx, gy, ICE[0]);
     for (let i = 1; i <= (big ? 3 : 1); i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) G.set(gx + dx * i, gy + dy * i, i < 3 ? ICE[0] : ICE[1]);
   }
-  return { cv: G.done(), ax: Math.round(cx), ay: base };
+  return G.whole(Math.round(cx), base);
 });
 
 // Held, burning, poisoned, cracked, mended: drawn over the foe's body.
@@ -1601,7 +1615,7 @@ const groundSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
       if (hash(seed, k + 60) < 0.5) { G.set(x - 1, y - 1, IRON[2]); G.set(x + 1, y + 1, IRON[3]); }
     }
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 
 // Round 4, B (owner's pick): broken crust plates over glowing cracks (lava),
@@ -1609,15 +1623,22 @@ const groundSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
 // edge breathes and bubbles of many sizes swell and pop. Six looping frames.
 const POOL_F = 6;
 const LAVA_F = 16;           // = flames.js LAVA_STEPS (a literal: no top-level read across the import); the lava pool: 16 steps at 10 a second, the loop its flames run on (Effects Round 20 B, flames.js drawLavaFlames)
-const vor = (x, y, s, seed) => {
-  const gx = Math.floor(x / s), gy = Math.floor(y / s);
-  let d1 = 1e9, d2 = 1e9, id = 0, cx = 0, cy = 0;
-  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-    const ix = gx + i, iy = gy + j;
-    const px = (ix + 0.15 + 0.7 * hash(ix, iy + seed)) * s, py = (iy + 0.15 + 0.7 * hash(ix + 9, iy + seed)) * s, d = Math.hypot(x - px, y - py);
-    if (d < d1) { d2 = d1; d1 = d; id = ix * 57 + iy * 13; cx = px; cy = py; } else if (d < d2) d2 = d;
-  }
-  return { d1, d2, id, cx, cy };
+// broken plates: the nearest seed point to (x, y) and how far the next one is. The seeds of the whole painting are worked
+// out first (each pixel asks for nine), and one answer is written over the last
+const vorOver = (x0, y0, x1, y1, s, seed) => {
+  const ax = Math.floor(x0 / s) - 1, ay = Math.floor(y0 / s) - 1, W = Math.floor(x1 / s) - ax + 2, H = Math.floor(y1 / s) - ay + 2, PXS = new Float64Array(W * H), PYS = new Float64Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const ix = ax + i, iy = ay + j; PXS[j * W + i] = (ix + 0.15 + 0.7 * hash(ix, iy + seed)) * s; PYS[j * W + i] = (iy + 0.15 + 0.7 * hash(ix + 9, iy + seed)) * s; }
+  const V = { d1: 0, d2: 0, id: 0, cx: 0, cy: 0 };
+  return (x, y) => {
+    const gx = Math.floor(x / s), gy = Math.floor(y / s);
+    let d1 = 1e18, d2 = 1e18, at = 0, at2 = 0, id = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const ix = gx + i, iy = gy + j, k = (iy - ay) * W + ix - ax, dx = x - PXS[k], dy = y - PYS[k], d = dx * dx + dy * dy;
+      if (d < d1) { d2 = d1; at2 = at; d1 = d; id = ix * 57 + iy * 13; at = k; } else if (d < d2) { d2 = d; at2 = k; }
+    }
+    V.d1 = Math.hypot(x - PXS[at], y - PYS[at]); V.d2 = Math.hypot(x - PXS[at2], y - PYS[at2]); V.id = id; V.cx = PXS[at]; V.cy = PYS[at];
+    return V;
+  };
 };
 const poolBubble = (G, x, y, ph, rm, K, big) => {
   if (ph < 0.72) {
@@ -1635,11 +1656,12 @@ const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
   const R = rb * PX, ry = R * 0.62, seed = kind === "lava" ? 3 : kind === "plague" ? 8 : 4, t = f / (kind === "lava" ? LAVA_F : POOL_F), TOP = 18;
   const G = grid(2 * R + 14, 2 * ry + 10 + TOP), cx = G.W >> 1, cy = Math.round(ry + 5 + TOP);
   const ox = Math.cos(t * 6.283) * 2.6, oy = Math.sin(t * 6.283) * 2.6;
+  const mx = Math.ceil(R + 5), my = Math.ceil(ry + 5), jx = Math.cos(t * 6.283) * 4, jy = Math.sin(t * 6.283) * 4;
+  const noise = (cell, sd) => noiseOver(-mx - 8, -my - 8, mx + 8, my + 8, cell, sd), edgeN = noise(6, seed);
   const edgeOf = (x, y, breath) => {
-    const nx = (x + 0.5) / R, ny = (y + 0.5) / ry, jx = Math.cos(t * 6.283) * 4, jy = Math.sin(t * 6.283) * 4;
-    return Math.sqrt(nx * nx + ny * ny) + (vnoise(x + jx, y + jy, 6, seed) - 0.5) * 0.42 + breath * Math.sin(t * 6.283 + Math.atan2(ny, nx) * 2 + seed);
+    const nx = (x + 0.5) / R, ny = (y + 0.5) / ry, away = Math.sqrt(nx * nx + ny * ny) + (edgeN(x + jx, y + jy) - 0.5) * 0.42;
+    return away - Math.abs(breath) > 1.05 ? 2 : away + breath * Math.sin(t * 6.283 + Math.atan2(ny, nx) * 2 + seed);   // (well outside it: no need to ask how it breathes)
   };
-  const mx = Math.ceil(R + 5), my = Math.ceil(ry + 5);
   if (kind === "spores") {
     for (let y = -my - 2; y <= my + 2; y++) for (let x = -mx - 2; x <= mx + 2; x++) {
       const ed = edgeOf(x, y, 0.06); if (ed > 1.05) continue;
@@ -1654,15 +1676,15 @@ const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
       G.set(x, y, ph < 0.5 ? SPORE[0] : SPORE[1]); if (k % 2) G.set(x + 1, y, SPORE[2]);
     }
     for (let k = 0; k < 3; k++) poolBubble(G, Math.round(cx + (hash(k, 51) - 0.5) * R), Math.round(cy + (hash(k, 52) - 0.5) * ry), (t + k / 3) % 1, 2 + (k % 2), SPORE, true);
-    return { cv: G.done(), ax: cx, ay: cy };
+    return G.at(cx, cy);
   }
-  const K = kind === "lava" ? LAVA : ROT, cell = kind === "lava" ? 9.5 : 7.5;
+  const K = kind === "lava" ? LAVA : ROT, cell = kind === "lava" ? 9.5 : 7.5, churn = noise(4, kind === "lava" ? 17 : 13), plates = vorOver(-mx - 3 + 50, -my - 3 + 50, mx + 3 + 50, my + 3 + 50, cell, kind === "lava" ? 4 : 6);
   for (let y = -my; y <= my; y++) for (let x = -mx; x <= mx; x++) {
     const edge = edgeOf(x, y, 0.05); if (edge > 1) continue;
     const X = cx + x, Y = cy + y, up = x + y < 0, b = bay(x & 1023, y & 1023);
     if (kind === "lava") {
       if (edge > 0.9) { G.set(X, Y, up ? LAVA[4] : LAVA[5], 235); continue; }
-      const V = vor(x + ox + 50, y + oy + 50, cell, 4), crack = V.d2 - V.d1, ch = vnoise(x + ox * 2, y + oy * 2, 4, 17), plate = hash(V.id, 2) < 0.8;
+      const V = plates(x + ox + 50, y + oy + 50), crack = V.d2 - V.d1, ch = churn(x + ox * 2, y + oy * 2), plate = hash(V.id, 2) < 0.8;
       if (!plate || crack < 0.9) G.set(X, Y, crack < 0.9 && plate ? (ch > 0.6 ? LAVA[1] : LAVA[2]) : (ch > 0.7 ? LAVA[1] : ch > 0.45 ? LAVA[2] : LAVA[3]));
       else if (crack < 1.8) G.set(X, Y, up ? LAVA[3] : LAVA[4], 245);
       else {
@@ -1671,7 +1693,7 @@ const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
       }
     } else {
       if (edge > 0.88) { if (b < 0.55) G.set(X, Y, ROT[4], 190); continue; }
-      const V = vor(x + ox + 50, y + oy + 50, cell, 6), crack = V.d2 - V.d1, scum = hash(V.id, 5) < 0.62, ch = vnoise(x + ox * 2, y + oy * 2, 4, 13);
+      const V = plates(x + ox + 50, y + oy + 50), crack = V.d2 - V.d1, scum = hash(V.id, 5) < 0.62, ch = churn(x + ox * 2, y + oy * 2);
       if (!scum) G.set(X, Y, ch > 0.55 ? ROT[3] : ROT[4], 200);
       else if (crack < 1.1) G.set(X, Y, ROT[4], 200);
       else G.set(X, Y, up && crack < 2.4 ? ROT[0] : ch > 0.6 ? ROT[1] : ROT[2], 205);
@@ -1682,9 +1704,11 @@ const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
     const an = hash(k, seed + 20) * 6.283, d = Math.sqrt(hash(k, seed + 30)) * 0.62, rm = 1 + (k % 4) + (k > 4 ? 1 : 0);
     poolBubble(G, Math.round(cx + Math.cos(an) * R * d), Math.round(cy + Math.sin(an) * ry * d), (t + hash(k, seed + 40)) % 1, rm, K, rm > 2);
   }
-  return { cv: G.done(), ax: cx, ay: cy };
+  return G.at(cx, cy);
 });
 
+// a lava pool of radius r, every step of its loop with its flames, as jobs (warm.js: while Ysolde's Sunfall is still growing over her staff)
+export const lavaJobs = (r) => { const rb = r <= 24 ? Math.round(r / 4) * 4 : Math.round(r / 6) * 6; return Array.from({ length: LAVA_F * 2 }, (_, i) => (i & 1 ? lavaFlameJob(rb, i >> 1) : () => { poolSprite("lava", rb, i >> 1); })); };
 export const drawGround = (ctx, gr, time, tms) => {
   if (gr.kind === "fire") return drawFireGround(ctx, gr, time, tms);   // flames.js
   const r = Math.max(8, gr.r || 30);

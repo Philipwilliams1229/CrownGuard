@@ -79,14 +79,15 @@ function inPoly(x, y, v) {
   return c;
 }
 function edgeDist(x, y, v) {
-  let d = 1e9;
+  let d = 1e18;   // (squared: hypot is slow, and a shield asks this ten thousand times)
   for (let i = 0; i < v.length; i++) {
     const [ax, ay] = v[i], [bx, by] = v[(i + 1) % v.length];
     const dx = bx - ax, dy = by - ay;
     const t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1);
-    d = Math.min(d, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+    const ex = x - ax - t * dx, ey = y - ay - t * dy, q = ex * ex + ey * ey;
+    if (q < d) d = q;
   }
-  return d;
+  return Math.sqrt(d);
 }
 
 // ---- the post and its foot ----
@@ -125,6 +126,7 @@ const gild = (ch, i, j, w, h) => (ch === "d" ? GOLD[1] : j === h - 1 ? GOLD[2] :
 // style: 1 sculpted (still), 2 waving (frames 0..FLAG_FRAMES-1), 3 grand (fringe, cord and tassel,
 // a spear-point finial, a stepped plinth). frame: the wave's phase.
 export const FLAG_FRAMES = 6;
+export const FLAG_STYLE = 2, SHIELD_STYLE = 3;   // what the map wears (owner's picks, 2026-11-26: the waving flag, the studded shields)
 const FCACHE = new Map();
 export function flagPixels(style = 1, frame = 0) {
   const key = `${style}|${frame}`;
@@ -190,7 +192,7 @@ export function flagPixels(style = 1, frame = 0) {
 
 // ---- the shield on a post: a level still to fight ----
 // kind: "open" (the crown), "boss" (a skull), "shut" (a padlock), "bossShut". style 3 adds gold studs.
-const SCACHE = new Map();
+const SCACHE = new Map(), FACES = new Map();   // FACES: style -> [x, y, distance to the edge, light] of the shield's face, the same for every kind
 export function shieldPixels(style = 1, kind = "open") {
   const key = `${style}|${kind}`;
   if (SCACHE.has(key)) return SCACHE.get(key);
@@ -210,7 +212,8 @@ export function shieldPixels(style = 1, kind = "open") {
   for (let y = foot - 2; y < foot; y++) for (let x = cx - 3; x <= cx + 3; x++) put(g, x, y, y === foot - 2 ? STONE[3] : x > cx + 1 ? STONE[1] : STONE[2], "stone");
   // the face: a gentle dome, the rim a bevel that catches the light on its upper left
   const r = 10;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  let face = FACES.get(style);
+  if (!face) { FACES.set(style, face = []); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const X = x + 0.5, Y = y + 0.5;
     if (!inPoly(X, Y, pts)) continue;
     const e = edgeDist(X, Y, pts);
@@ -218,11 +221,13 @@ export function shieldPixels(style = 1, kind = "open") {
     const dd = 0.6;
     const gx = (hgt(X + dd, Y) - hgt(X - dd, Y)) / (2 * dd), gy = (hgt(X, Y + dd) - hgt(X, Y - dd)) / (2 * dd);
     let nx = -gx, ny = -gy, nz = 1; const m = Math.hypot(nx, ny, nz); nx /= m; ny /= m; nz /= m;
-    const s = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
+    face.push([x, y, e, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]]);
+  } }
+  for (const [x, y, e, s] of face) {
     if (e < rimW) put(g, x, y, s > 0.95 && lit ? rimRamp[6] : tone(rimRamp, (s - 0.55) * 2.2 + (lit ? 0 : 0.35), 2), "rim");
     else {
       // the field: lit toward the upper left, a soft shade toward the point
-      const f = (lit ? 0.95 : 0.7) - (X - L) / (R - L) * 0.4 - (Y - T) / (B - T) * 0.25 + (s - 0.85) * 1.2;
+      const f = (lit ? 0.95 : 0.7) - (x + 0.5 - L) / (R - L) * 0.4 - (y + 0.5 - T) / (B - T) * 0.25 + (s - 0.85) * 1.2;
       put(g, x, y, tone(field, f, 2), "field");
     }
   }

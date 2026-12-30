@@ -1,0 +1,217 @@
+{
+ "A_guard": {
+  "job": "dfb4c5c4-9c0d-4075-b2dd-a476adfb1765",
+  "cost": 10,
+  "n": 16
+ },
+ "B_guard": {
+  "job": "f04c9c01-7c72-499e-983c-046ca00d0a16",
+  "cost": 10,
+  "n": 16
+ },
+ "A_plateguard": {
+  "job": "4508b04f-753b-4a66-8d39-c779b5cd77ea",
+  "cost": 10,
+  "n": 16
+ },
+ "B_plateguard": {
+  "job": "71951e67-ebfd-4e4f-a951-1d15fb41263a",
+  "cost": 10,
+  "n": 16
+ },
+ "A_farmer": {
+  "job": "1aab0790-4020-4aa6-a17a-983513d138ee",
+  "cost": 10,
+  "n": 16
+ },
+ "B_farmer": {
+  "job": "23553c42-8dcc-483f-bccb-685d5d927214",
+  "cost": 10,
+  "n": 16
+ },
+ "A_yeoman": {
+  "job": "60202a58-e844-4d7f-bdc6-1c48c5e6f1a5",
+  "cost": 10,
+  "n": 16
+ },
+ "B_yeoman": {
+  "job": "fcdf6cb3-15f6-4f30-b2c0-d553c1a83f66",
+  "cost": 10,
+  "n": 16
+ },
+ "A_levybow": {
+  "job": "2d7cfbc1-2c6f-47a7-9b10-8e68617cd648",
+  "cost": 10,
+  "n": 16
+ },
+ "B_levybow": {
+  "job": "dde4526d-ed9a-47da-9b7e-79067437971e",
+  "cost": 10,
+  "n": 16
+ },
+ "A_levyknight": {
+  "job": "5cabe556-a947-434d-a124-c251e7da765c",
+  "cost": 10,
+  "n": 16
+ },
+ "B_levyknight": {
+  "job": "bd33af16-634b-4026-929b-5a4cee81484d",
+  "cost": 10,
+  "n": 16
+ },
+ "A_wallbow": {
+  "job": "9e3980c8-a9d6-45ca-8f93-87eb2a1e07da",
+  "cost": 10,
+  "n": 16
+ },
+ "B_wallbow": {
+  "job": "40151f28-bcd2-473b-be75-4506361d7adb",
+  "cost": 10,
+  "n": 16
+ },
+ "A_wallcross": {
+  "job": "5ac3ba74-9a0f-4721-a61d-e0d18c328d2e",
+  "cost": 10,
+  "n": 16
+ },
+ "B_wallcross": {
+  "job": "50e38689-d45a-4449-86f3-3b730f87055e",
+  "cost": 10,
+  "n": 16
+ },
+ "A_court": {
+  "job": "463b4898-3635-4406-ae5c-e7ef0e33b7a0",
+  "cost": 10,
+  "n": 16
+ },
+ "B_court": {
+  "job": "093707ed-ccdd-4913-afc1-c317ebaa1417",
+  "cost": 10,
+  "n": 16
+ },
+ "A_archmage": {
+  "job": "1dbefffc-7dba-4368-8033-3e78657e4e12",
+  "cost": 10,
+  "n": 16
+ },
+ "B_archmage": {
+  "job": "91e801d4-9a98-4738-8c24-9d4ac5b97ce3",
+  "cost": 10,
+  "n": 16
+ },
+ "r_A_yeoman": {
+  "job": "5448eb58-d2b1-4937-96b4-2ab30c04b14b",
+  "cost": 10,
+  "n": 16
+ },
+ "r_A_farmer": {
+  "job": "cd825665-fe8b-412e-9597-7de4855012a5",
+  "cost": 10,
+  "n": 16
+ },
+ "r_A_levyknight": {
+  "job": "705a67a6-a9c4-49a3-a549-d945ce345a66",
+  "cost": 10,
+  "n": 16
+ },
+ "H1_guard": {
+  "job": "647b15b0-ba84-45c9-bc97-88d94060a0c3",
+  "cost": 10,
+  "n": 16
+ },
+ "H2_guard": {
+  "job": "99f20c24-663a-47dd-a1c0-6d05a97e78e1",
+  "cost": 10,
+  "n": 16
+ },
+ "H1_plateguard": {
+  "job": "a61bded2-a403-444f-91a8-1d5e89d00699",
+  "cost": 10,
+  "n": 16
+ },
+ "H2_plateguard": {
+  "job": "2ebaad21-4efa-40de-a948-62993c7ceda5",
+  "cost": 10,
+  "n": 16
+ },
+ "H1_farmer": {
+  "job": "72e79d3a-8687-4dee-9e1c-85f72df74e74",
+  "cost": 10,
+  "n": 16
+ },
+ "H2_farmer": {
+  "job": "dd2f6d2a-09dd-4fdc-9a8f-15b88bb2e574",
+  "cost": 10,
+  "n": 16
+ },
+ "H1_yeoman": {
+  "job": "8fd8a4e1-eb6e-4e00-8d60-1cdcf4163c57",
+  "cost": 10,
+  "n": 16
+ },
+ "H2_yeoman": {
+  "job": "cb010423-bf47-4d30-9dc7-85333b56fcab",
+  "cost": 10,
+  "n": 16
+ },
+ "H1_levybow": {
+  "job": "3b85b045-e23f-48fe-8d3b-5d38c46283a3",
+  "cost": 10,
+  "n": 16
+ },
+ "H2_levybow": {
+  "job": "671c1520-567f-4909-9c15-851e3e0c3d85",
+  "cost": 10,
+  "n": 16
+ },
+ "H1_levyknight": {
+  "job": "d5d62299-1c6d-4aba-abdb-328bd36af70f",
+  "cost": 10,
+  "n": 16
+ },
+ "H2_levyknight": {
+  "job": "cc020a43-a122-436f-b9ef-7be0b290e045",
+  "cost": 10,
+  "n": 16
+ },
+ "H1_wallbow": {
+  "job": "e4b1d9da-2f6e-489b-9a0c-76ea96bba78c",
+  "cost": 10,
+  "n": 16
+ },
+ "H1_wallcross": {
+  "job": "ac053a30-9c79-41a8-94ca-e92988390021",
+  "cost": 10,
+  "n": 16
+ },
+ "H1_court": {
+  "job": "27350a3a-abaa-41dc-9e45-4fe29b57b16c",
+  "cost": 10,
+  "n": 16
+ },
+ "H1_archmage": {
+  "job": "e3d495e9-938d-4365-b8b8-0034ac297ec9",
+  "cost": 10,
+  "n": 16
+ },
+ "K1_guard": {
+  "job": "4c50bbbe-0f89-4688-96f4-0629658ab551",
+  "cost": 10,
+  "n": 16
+ },
+ "K1_plateguard": {
+  "job": "ad9fd85a-7729-453d-9416-91b070eb8c5e",
+  "cost": 10,
+  "n": 16
+ },
+ "K2_plateguard": {
+  "job": "8e78a25e-988a-492e-9c5b-53c9ab1274b5",
+  "cost": 10,
+  "n": 16
+ },
+ "K1_wallcross": {
+  "job": "25bf04f0-b198-46e3-a4aa-edf07aa220c3",
+  "cost": 10,
+  "n": 16
+ }
+}

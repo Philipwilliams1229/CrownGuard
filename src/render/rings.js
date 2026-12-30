@@ -24,8 +24,12 @@ import { PX, INK_LINE, hash } from "./paint.js";
 import { inkTint as inkOutline } from "./inktint.js";
 import { ringPx } from "./fx.js";
 import { LOD, RAISE_FULL } from "./lod.js";
+import { release, releaseDeep } from "./release.js";
+import { cutCanvas, cutPixels } from "./trim.js";
 import { PIX } from "./pix/pixrigs.js";
 import { newHalls } from "./pix/newhalls/on.js";
+import { shared, asked, releaseDeep as giveBack } from "./release.js";
+import { onBoard } from "../data/sun.js";
 
 // ---- palette -------------------------------------------------------------
 const ICE = ["#ffffff", "#d4f2fa", "#9fd4e8", "#62a4cc", "#3a6a98"];
@@ -84,11 +88,11 @@ const bm = (G, rows, map, ox, oy, shear = 0) => {
   });
 };
 
-const SPR = new Map();
+const SPR = shared(new Map());
 const memo = (key, make) => {
   let s = SPR.get(key);
   if (!s) { if (SPR.size > 900) SPR.clear(); s = make(); SPR.set(key, s); }
-  return s;
+  return asked(s);
 };
 // stamp a sprite with its anchor on (x, y), snapped to the art grid
 const put = (ctx, s, x, y, flip = false) => {
@@ -116,6 +120,7 @@ const lump = (G, cx, cy, r, tones, seed, dens = 1, wk = 0.3, wl = 0.8) => {
   const n = tones.length, cell = Math.max(2, r * 0.5);
   for (let y = Math.floor(cy - r * 1.15); y <= Math.ceil(cy + r * 1.15); y++) for (let x = Math.floor(cx - r * 1.15); x <= Math.ceil(cx + r * 1.15); x++) {
     const dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r;
+    if (dx * dx + dy * dy > 1.28) continue;                  // (past the biggest lump: most of the box)
     const d = Math.sqrt(dx * dx + dy * dy), edge = 0.8 + 0.32 * vnoise(x, y, cell, seed);
     if (d > edge) continue;
     if (dens < 1 && bay(x & 1023, y & 1023) >= dens) continue;
@@ -133,7 +138,9 @@ const PATS = new WeakMap();
 const dither = (ctx, h, dens) => {
   let m = PATS.get(ctx);
   if (!m) PATS.set(ctx, (m = new Map()));
-  const key = h + dens;
+  // only 17 densities look different on a 4 x 4 tile: a fading wash asks for a new one every frame, and must not get a new pattern
+  // each time (they are kept as long as the board's canvas)
+  const n = Math.max(0, Math.min(16, Math.ceil(dens * 16 - 0.5))), key = h + n; dens = n / 16;
   let p = m.get(key);
   if (!p) {
     const G = grid(4, 4);
@@ -642,6 +649,7 @@ const cracksS = (rb) => memo(`cr|${rb}`, () => {
   }
   // the crater at the heart: rubble rim round a dark pit
   for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) {
+    if (Math.abs(x + 0.5 - c) > 10 || Math.abs(y + 0.5 - c) > 10) continue;   // (well outside it: 9 at most, and the noise is 1 either way)
     const d = Math.hypot(x + 0.5 - c, y + 0.5 - c) + (vnoise(x, y, 2, seed) - 0.5) * 2;
     if (d < 5.5) G.set(x, y, bay(x, y) < 0.7 ? EARTH[5] : EARTH[4], 230);
     else if (d < 9) { if (bay(x, y) < 0.6) G.set(x, y, y < c ? EARTH[1] : EARTH[3], 220); }
@@ -907,7 +915,11 @@ const GB_R = 110, GB_SQ = 0.55;                      // reach in art px (55 unit
 const gbH = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 const gbCl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const gbEase = (t) => 1 - (1 - gbCl(t)) * (1 - gbCl(t));
-const gbP = (c, x, y, col, a = 1) => { c.globalAlpha = a; c.fillStyle = col; c.fillRect(Math.floor(x), Math.floor(y), 1, 1); c.globalAlpha = 1; };
+const gbP = (c, x, y, col, a = 1) => {              // (c.box: where it has painted; gbBake cuts each sheet to it)
+  x = Math.floor(x); y = Math.floor(y);
+  const b = c.box; if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y;
+  c.globalAlpha = a; c.fillStyle = col; c.fillRect(x, y, 1, 1); c.globalAlpha = 1;
+};
 const gbGobs = [];                                   // Round 8 A: heavy falls close, only small flecks carry to the rim
 for (let k = 0; k < 4; k++) gbGobs.push({ a: (k / 4) * TAU + 0.4 + gbH(k, 1) * 0.3, rho: GB_R * (k & 1 ? 0.38 + 0.06 * gbH(k, 2) : 0.18 + 0.06 * gbH(k, 2)), s: 6 - (k & 1), h: 12 + gbH(k, 3) * 6, big: 1 });
 for (let k = 0; k < 8; k++) gbGobs.push({ a: (k / 8) * TAU + 0.2 + gbH(k, 4) * 0.3, rho: GB_R * (0.48 + 0.26 * gbH(k, 5)), s: 3 + (k & 1), h: 22 + gbH(k, 6) * 8 });
@@ -939,7 +951,7 @@ const gbGlow = (c, rad, k) => {
   }
 };
 const gbBake = (ms, life, swell, fly, seedFlip, big) => {   // `big`: the redrawn Plague Ghast (59 art px, a belly 40 wide): the swelling starts as big as his belly, where it is
-  const { cw, ch, ax, ay } = GB_CELL, mk = () => { const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const k = cv.getContext("2d"); k.translate(ax, ay); return { cv, k }; };
+  const { cw, ch, ax, ay } = GB_CELL, mk = () => { const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const k = cv.getContext("2d"); k.translate(ax, ay); k.box = [1e9, 1e9, -1e9, -1e9]; return { cv, k }; };
   const g = mk(), a = mk(), BODY = big ? -12 : -2;
   const fadeT = gbCl((ms - (life - 220)) / 220);                       // the splats thin out over the last 220 ms
   // light: swells with the blob, flares at the split, then dies away
@@ -985,14 +997,16 @@ const gbBake = (ms, life, swell, fly, seedFlip, big) => {   // `big`: the redraw
       for (let y = -rr; y <= rr; y++) for (let x = -rr; x <= rr; x++) { const d = Math.hypot(x, y * 1.1); if (d <= rr && gbH(x, y) < q * 1.1) gbP(a.k, x, y + BODY, d < rr * 0.6 ? "#ffffff" : GB_SICK); }
     }
   }
-  return { g, a, flip: seedFlip };
+  // each sheet kept as big as what is on it: a burst is 30 frames of two sheets, 12 MB of mostly clear pixels otherwise
+  const cut = ({ cv, k }) => { const b = k.box, s = cutCanvas(cv, [b[0] + ax, b[1] + ay, b[2] + ax, b[3] + ay]); return { cv: s.cv, ax: ax - s.x, ay: ay - s.y }; };
+  return { g: cut(g), a: cut(a), flip: seedFlip };
 };
 const GB_CACHE = new Map();
 const gbFrame = (fx, life) => {
   const swell = fx.swell || 220, fly = fx.fly || 300, N = GB_CELL.N, ms = life - fx.ttl, k = Math.max(0, Math.min(N - 1, Math.floor(ms / life * N)));
   const big = !!PIX.ghast?.sheet, key = `${life}|${swell}|${fly}|${k}|${+big}`;
   let f = GB_CACHE.get(key);
-  if (!f) { if (GB_CACHE.size > 90) GB_CACHE.clear(); f = gbBake((k + 0.5) / N * life, life, swell, fly, undefined, big); GB_CACHE.set(key, f); }
+  if (!f) { if (GB_CACHE.size > 90) { releaseDeep(GB_CACHE); GB_CACHE.clear(); } f = gbBake((k + 0.5) / N * life, life, swell, fly, undefined, big); GB_CACHE.set(key, f); }
   return f;
 };
 
@@ -1009,6 +1023,7 @@ const HOOP_COL = [[255, 251, 224], [255, 226, 122], [255, 176, 48], [242, 106, 2
 const HOOP_SQ = 0.55, HOOP_BUDGET = 12e6, HOOP_PER_FRAME = 1;
 const HOOPS = new Map();
 let hoopBytes = 0, hoopFid = null, hoopLeft = HOOP_PER_FRAME;
+onBoard(() => { giveBack(HOOPS); HOOPS.clear(); hoopBytes = 0; giveBack(GB_CACHE); GB_CACHE.clear(); });   // (the wheel and the ghasts are the last level's)
 const hH = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 const hPer = (a, n) => ((a % n) + n) % n;
 const hSm = (u) => u * u * (3 - 2 * u);
@@ -1069,8 +1084,7 @@ export const hoopBake = (r, i, fa) => {
   }
   // each half: the nearer layer over the farther (far half: the trailing sheet is nearer; near half: the hoop is)
   const out = B.map((b, half) => {
-    const cv = document.createElement("canvas"); cv.width = Wd; cv.height = b.Hh;
-    const c = cv.getContext("2d"), img = c.createImageData(Wd, b.Hh), d = img.data;
+    const d = new Uint8ClampedArray(Wd * b.Hh * 4);
     const [uc, ua, oc, oa] = half ? [b.tc, b.ta, b.hc, b.ha] : [b.hc, b.ha, b.tc, b.ta];
     for (let k = 0; k < Wd * b.Hh; k++) {
       const a1 = uc[k] >= 0 ? ua[k] : 0, a2 = oc[k] >= 0 ? oa[k] : 0;
@@ -1079,10 +1093,10 @@ export const hoopBake = (r, i, fa) => {
       for (let j = 0; j < 3; j++) d[q + j] = ((a2 ? HOOP_COL[oc[k]][j] * a2 : 0) + (a1 ? HOOP_COL[uc[k]][j] * a1 * (1 - a2) : 0)) / A;
       d[q + 3] = Math.round(A * 255);
     }
-    c.putImageData(img, 0, 0);
-    return { cv, ax: -x0, ay: -b.y0 };
+    const { cv, x, y } = cutPixels(d, Wd, b.Hh);
+    return { cv, ax: -x0 - x, ay: -b.y0 - y };
   });
-  return { back: out[0], front: out[1], bytes: Wd * (B[0].Hh + B[1].Hh) * 4 };
+  return { back: out[0], front: out[1], bytes: (out[0].cv.width * out[0].cv.height + out[1].cv.width * out[1].cv.height) * 4 };
 };
 // the baked hoop for this radius / frame / fade, or the nearest one already baked when this frame's bakes are spent
 const hoopAt = (r, fa, fid) => {
@@ -1098,9 +1112,22 @@ const hoopAt = (r, fa, fid) => {
   hoopLeft--;
   s = hoopBake(r, r >> 1, fa);
   HOOPS.set(key, s); hoopBytes += s.bytes;
-  for (const [k, v] of HOOPS) { if (hoopBytes <= HOOP_BUDGET) break; HOOPS.delete(k); hoopBytes -= v.bytes; }
+  for (const [k, v] of HOOPS) { if (hoopBytes <= HOOP_BUDGET) break; HOOPS.delete(k); hoopBytes -= v.bytes; release(v.back.cv); release(v.front.cv); }
   return s;
 };
+// every hoop a ring of reach R will ask for as it flies out, as jobs (warm.js: painted while the hall is being raised)
+export const hoopJobs = (R) => {
+  const L = [], seen = new Set();
+  for (let q = 0; q < 200; q++) {
+    const p = q / 200, A = stepA(Math.min(1, (1 - p) * 450 / 300)), r = 2 * Math.round((R * (HOOP0 + (1 - HOOP0) * easeOut(p * 1.15)) * PX) / 2), key = r * 8 + Math.round(A * 4) - 1;
+    if (A <= 0 || r <= 4 || seen.has(key)) continue;
+    seen.add(key);
+    L.push(() => { if (HOOPS.has(key) || hoopBytes > HOOP_BUDGET * 0.8) return; const s = hoopBake(r, r >> 1, A); HOOPS.set(key, s); hoopBytes += s.bytes; });
+  }
+  return L;
+};
+// a ghast's burst, frame by frame, as the engine sends it (update.js GHAST_LIFE, GHAST_SWELL, GHAST_FLY: gbFrame's own defaults)
+export const burstJobs = () => Array.from({ length: GB_CELL.N }, (_, k) => () => { gbFrame({ ttl: 900 - (k + 0.5) / GB_CELL.N * 900 }, 900); });
 export const hoopStats = () => ({ n: HOOPS.size, mb: +(hoopBytes / 1e6).toFixed(2) });
 
 export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
@@ -1496,14 +1523,15 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
     case "plagueburst": {
       // The Plague Ghast's burst (Round 7 A, first half): a swollen blob flashes white and splits, gobbets arc
       // out (landing as the engine's damage front reaches that far), splats thin away. Baked per frame.
-      const life = fx.life || 900, f = gbFrame(fx, life), { cw, ch, ax, ay } = GB_CELL, X = sn(fx.x), Y = sn(fx.y);
+      const life = fx.life || 900, f = gbFrame(fx, life), X = sn(fx.x), Y = sn(fx.y);
+      const lay = (s) => ctx.drawImage(s.cv, -s.ax / PX, -s.ay / PX, s.cv.width / PX, s.cv.height / PX);
       const flip = (seedOf(fx) & 1) === 1;
       ctx.save();
       ctx.globalAlpha *= a;
       ctx.translate(X, Y);
       if (flip) ctx.scale(-1, 1);
-      if (GR) ctx.drawImage(f.g.cv, -ax / PX, -ay / PX, cw / PX, ch / PX);
-      if (AIR) ctx.drawImage(f.a.cv, -ax / PX, -ay / PX, cw / PX, ch / PX);
+      if (GR) lay(f.g);
+      if (AIR) lay(f.a);
       ctx.restore();
       return true;
     }

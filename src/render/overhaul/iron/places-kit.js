@@ -3,9 +3,9 @@
 // re-imagined). tent, standard, cauldron, rack, crates, washLine, forge, pavilion, fletch bench, shield trestle,
 // palisade, timber tower, gateway, stakes, brazier post, heather and round 5's masonry: watchtower / wallStub.
 // Every piece is sculpted under the sun's WEST twin (K.SUNM.twin stays true); places.js flips it under an eastern sun.
-// Bakes are memoised per sun (`mm` keys on DAY.id) and dropped, canvases handed back, on onDay.
+// Bakes are memoised per sun (`mm` keys on DAY.id) and dropped, canvases handed back, on onBoard.
 import { mat, flat } from "../../pix/pix.js";
-import { DAY, onDay } from "../../../data/sun.js";
+import { DAY, onBoard } from "../../../data/sun.js";
 import { lampPost, sprite, spriteL, rockMass, bottoms, silhouette, rng, hash, lerp, M, V, tufts, collar, worn, haystack, woodpile } from "../decor-kit.js";
 import { releaseDeep } from "../../release.js";
 const F_FRONT = [0, 0.18, 0.98], F_WEST = [-0.85, 0, 0.53], F_EAST = [0.85, 0.05, 0.52], F_TOP = [-0.12, -0.55, 0.83], F_ROOF = [-0.08, -0.32, 0.94];
@@ -398,7 +398,7 @@ export const wallStub = (len = 40, o = {}) => mm(`wst2|${len}|${JSON.stringify(o
     rubbleBlocks(px, R, x1 - 1, x1 + 11, 1.5, 6, 3, 3.3, pal);
   }
 }, 4));
-// per-sun memo cleared on a new sun (onDay), canvases handed back
-onDay(() => { releaseDeep(memo); memo.clear(); });
+// per-sun memo cleared on a new sun (onBoard), canvases handed back
+onBoard(() => { releaseDeep(memo); memo.clear(); });
 export const kitStats = () => { let n = 0, bytes = 0; for (const b of memo.values()) if (b && b.cv) { n++; bytes += b.cv.width * b.cv.height * 4; } return { n, bytes }; };
 export { I };

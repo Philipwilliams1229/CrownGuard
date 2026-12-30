@@ -21,7 +21,7 @@
 import { SUN_ORDER, SUN_POS } from "../data/sun.js";
 import { useState, useRef, useEffect, useMemo } from "react";
 import {
-  DEFAULTS, LIMITS, PRESETS, presetById, fromPreset, sanitize, saveSandbox, isHonest, typesOf, isBoss, allTowers, WEATHER_CHOICES,
+  DEFAULTS, LIMITS, PRESETS, presetById, fromPreset, sanitize, saveSandbox, isHonest, marchersOf, isBoss, allTowers, WEATHER_CHOICES,
 } from "../data/sandbox.js";
 import { FACTIONS } from "../data/factions.js";
 import { ENEMIES } from "../data/enemies.js";
@@ -241,7 +241,12 @@ const has = (list, id) => !list || list.includes(id);
 // ================================================================
 export default function SandboxSetup({ initial, onStart, onBack, initialTab = "field" }) {
   const vp = useViewport();
-  const [s, setS] = useState(() => sanitize(initial || fromPreset("classic")));
+  const [ticked, setS] = useState(() => sanitize(initial || fromPreset("classic")));
+  const riderKey = (() => { try { const h = localStorage.getItem("crownguard.hero"); return HEROES[h] ? h : "aldric"; } catch { return "aldric"; } })();
+  // A hero ticked to ride alongside and then made the lead is one hero on the field, not two: he is left out of the
+  // band in everything read, judged (stars and XP) and sent below, though his tick waits should another take the lead.
+  const lead = HEROES[ticked.heroKey] ? ticked.heroKey : riderKey;
+  const s = ticked.heroMore.includes(lead) ? { ...ticked, heroMore: ticked.heroMore.filter((k) => k !== lead) } : ticked;
   const [tab, setTab] = useState(initialTab);
   const set = (k, v) => setS((o) => ({ ...o, [k]: typeof v === "function" ? v(o[k]) : v }));
   const patch = (p) => setS((o) => ({ ...o, ...p }));
@@ -263,7 +268,7 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
   const edited = diffs(s);
   const custom = edited.length > 0;
   const honest = isHonest(s);
-  const allTypes = useMemo(() => typesOf(s), [s.army]); // eslint-disable-line react-hooks/exhaustive-deps
+  const allTypes = useMemo(() => marchersOf(s), [s.army]); // eslint-disable-line react-hooks/exhaustive-deps
   const halls = allTowers();
   const noFoes = Array.isArray(s.types) && s.types.length === 0;
   const noHalls = Array.isArray(s.towers) && s.towers.length === 0;
@@ -274,7 +279,7 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
   // a new army keeps only the foe picks it can still field
   const pickArmy = (army) => setS((o) => {
     if (!o.types) return { ...o, army };
-    const ok = typesOf({ ...o, army });
+    const ok = marchersOf({ ...o, army });
     const types = o.types.filter((t) => ok.includes(t));
     return { ...o, army, types: types.length && types.length < ok.length ? types : null };
   });
@@ -287,7 +292,6 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
 
   const realm = REALMS[s.realm] || REALMS.greenwood;
   const armyName = s.army === "all" ? "Every Army" : FACTIONS[s.army]?.name;
-  const riderKey = (() => { try { const h = localStorage.getItem("crownguard.hero"); return HEROES[h] ? h : "aldric"; } catch { return "aldric"; } })();
 
   // ---- the pieces ----
   const closeBtn = (
@@ -529,12 +533,12 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
           <div className="sbs-note" style={{ fontSize: 9.5 }}>Riding alongside{s.heroMore.length ? "" : " (none)"}: more heroes make the run easier, so it banks no stars or XP.</div>
           <div style={{ display: "flex", gap: 5 }}>
             {Object.entries(HEROES).map(([key, h]) => {
-              const lead = (s.heroKey || riderKey) === key, on = !lead && s.heroMore.includes(key);
+              const leads = lead === key, on = !leads && s.heroMore.includes(key);
               return (
-                <button type="button" key={key} disabled={!s.hero || lead} title={lead ? `${h.name} leads` : h.name} aria-label={`${h.name} alongside`}
-                  onClick={() => set("heroMore", on ? s.heroMore.filter((k) => k !== key) : [...s.heroMore, key])}
+                <button type="button" key={key} disabled={!s.hero || leads} title={leads ? `${h.name} leads` : h.name} aria-label={`${h.name} alongside`}
+                  onClick={() => set("heroMore", (more) => (on ? more.filter((k) => k !== key) : [...more, key]))}
                   className={cls("cg-btn cg-btn--slate", on && "is-on")}
-                  style={{ flex: 1, minWidth: 0, minHeight: 40, padding: 2, justifyContent: "center", opacity: lead ? 0.4 : 1 }}>
+                  style={{ flex: 1, minWidth: 0, minHeight: 40, padding: 2, justifyContent: "center", opacity: leads ? 0.4 : 1 }}>
                   {hasRig(h.rig) ? <EnemyIcon type={h.rig} box={28} /> : <SwordIcon size={18} />}
                 </button>
               );

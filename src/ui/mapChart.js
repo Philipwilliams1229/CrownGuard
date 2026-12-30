@@ -298,7 +298,7 @@ function survey(coast, land) {
 }
 
 // ---- one tile of the chart ----
-const KEEP = 10, CHARTS = new Map();
+const KEEP = 10, CHARTS = new Map();   // (KEEP sharp ones; the coarse nine, which stand in for every other, always)
 const EDGE = 9;   // the sheet's own ragged edge, in from the map's
 function chartFor(px, x0, y0, S, coast, land) {
   const key = `${px}|${x0}|${y0}`; let t = CHARTS.get(key);
@@ -379,7 +379,8 @@ function chartFor(px, x0, y0, S, coast, land) {
   }
   t = { idx, paper, rag: null };
   CHARTS.set(key, t);
-  while (CHARTS.size > KEEP) CHARTS.delete(CHARTS.keys().next().value);
+  let n = 0; for (const k of CHARTS.keys()) if (k[0] !== "1") n++;
+  for (const k of CHARTS.keys()) { if (n <= KEEP) break; if (k[0] !== "1") { CHARTS.delete(k); n--; } }
   return t;
 }
 // the paint's edge in this tile: rag = how far it strays, bd/br = the nearest blot (how far off its middle, how big)
@@ -412,20 +413,19 @@ function rags(t, px, x0, y0, S) {
 // ---- the compass rose, painted: it stays on the finished map (owner, 2026-12-21: "leave the compass rose even after discovered") ----
 // drawn on the real map at the very spot the chart inks it, so the paint reaching it simply colours it in
 const ROSE_COLS = { 20: "#0c1424", 22: "#a87c34", 23: "#dcb04c", 24: "#f6d878", 25: "#f0e4c4", 26: "#2b4c8e", 27: "#4a72b8" };
-const PAINTED = {};
-export function drawRose(g, z, ox, oy, px) {
-  const [w, h, ax, ay] = ART.rose;
-  if (ox + (ROSE[0] + w) * z < 0 || oy + (ROSE[1] + h) * z < 0 || ox + (ROSE[0] - w) * z > g.canvas.width || oy + (ROSE[1] - h) * z > g.canvas.height) return;
-  const r = (PAINTED[px] ??= (() => {
-    const p = plate(px, w, h, ax, ay, roseIn(ROSE_PAINT), 0.2), cv = document.createElement("canvas"); cv.width = p.W; cv.height = p.H;
-    const c = cv.getContext("2d"), im = c.createImageData(p.W, p.H), o = new Uint32Array(im.data.buffer);
-    for (let i = 0; i < o.length; i++) if (p.a[i]) { const s = ROSE_COLS[p.a[i]]; o[i] = pack([1, 3, 5].map((k) => parseInt(s.slice(k, k + 2), 16))); }
-    c.putImageData(im, 0, 0);
-    return { cv, p };
-  })());
-  const k = z / px, x = Math.round(ox + (Math.round(ROSE[0] * px) - r.p.ax) * k), y = Math.round(oy + (Math.round(ROSE[1] * px) - r.p.ay) * k);
-  g.imageSmoothingEnabled = z < px * 1.05;
-  g.drawImage(r.cv, x, y, Math.round(r.p.W * k), Math.round(r.p.H * k));
+// its picture at `px` art px a unit: { px, W, H, ax, ay, o (pixels) }. Slow (it held the page up for a few frames the first time the
+// rose came into view), so it is worked out with the tiles (mapVeil.js roseAt)
+function rose(px) {
+  const [w, h, ax, ay] = ART.rose, p = plate(px, w, h, ax, ay, roseIn(ROSE_PAINT), 0.2), o = new Uint32Array(p.W * p.H);
+  for (let i = 0; i < o.length; i++) if (p.a[i]) { const s = ROSE_COLS[p.a[i]]; o[i] = pack([1, 3, 5].map((k) => parseInt(s.slice(k, k + 2), 16))); }
+  return { px, W: p.W, H: p.H, ax: p.ax, ay: p.ay, o };
+}
+export function drawRose(g, z, ox, oy, px, at) {   // at(px, inView): its picture, or null while it is still to come
+  const [w, h] = ART.rose, inView = !(ox + (ROSE[0] + w) * z < 0 || oy + (ROSE[1] + h) * z < 0 || ox + (ROSE[0] - w) * z > g.canvas.width || oy + (ROSE[1] - h) * z > g.canvas.height), r = at(px, inView);
+  if (!inView || !r) return;
+  const k = z / r.px, x = Math.round(ox + (Math.round(ROSE[0] * r.px) - r.ax) * k), y = Math.round(oy + (Math.round(ROSE[1] * r.px) - r.ay) * k);
+  g.imageSmoothingEnabled = z < r.px * 1.05;
+  g.drawImage(r.cv, x, y, Math.round(r.W * k), Math.round(r.H * k));
 }
 
 export default {
@@ -433,7 +433,9 @@ export default {
   // what stands in for a hidden tile for a frame or two while it is being drawn
   blank: "#ddc293",
   warm(coast, land) { if (!GUESS) survey(coast, land); },
-  drop() { CHARTS.clear(); },
+  // the map is shut. The coarse sheets' ink stays (9 tiles, 4.7 MB): it is most of what a tile costs, so the map opens again at once
+  drop() { for (const [k, t] of CHARTS) if (k[0] === "1") t.rag = t.grain = t.bd = t.br = null; else CHARTS.delete(k); },
+  rose,
   paint(ctx, env) { ctx.putImageData(this.picture(env), 0, 0); },
   picture({ x0, y0, px, S, F, coast, land }) {
     const t = chartFor(px, x0, y0, S, coast, land), { idx, paper } = t;

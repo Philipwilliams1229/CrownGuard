@@ -146,6 +146,10 @@ class Sequencer {
         const e = ev[this.ei];
         const time = this.base + e.at * song.stepSec + ((e.at % 2) * (track.swing || 0) * song.stepSec);
         if (time > until) return;
+        // the page was held up for longer than LOOKAHEAD (a level's first bakes): the audio clock ran on, and notes
+        // whose time has gone would all be struck together now. The piece waits instead, and goes on from this note.
+        const now = this.ctx.currentTime;
+        if (time < now - 0.1) { this.base += now + 0.05 - time; continue; }
         this.fire(e, time);
         this.ei++;
       }
@@ -184,7 +188,7 @@ let want = null;
 let timer = null;
 let unlocked = false;
 
-function enabled() { return !settings.muted && settings.music; }
+function enabled() { return !settings.muted && settings.music && settings.musicVol > 0; }   // (at 0, nothing is built)
 
 function musicGain() { return settings.musicVol; }
 
@@ -270,20 +274,19 @@ function apply() {
 
 function unlock() {
   if (HEADLESS) return;
-  // a later tap wakes a context iOS stopped (it may only agree to during a gesture)
-  if (unlocked) { if (live && live.ctx.state !== "running") sfx.audio(); return; }
+  // a later tap wakes a context iOS stopped (it may only agree to during a gesture), music on or not
+  if (!settings.muted && sfx.state !== "running") sfx.audio(true);
+  if (unlocked) return;
   unlocked = true;
-  sfx.audio();
   apply();
 }
 
 if (!HEADLESS) {
-  onSettings(apply);
+  // (Sound turned on after a silent launch: the context is made here, inside that tap)
+  onSettings(() => { if (unlocked && sfx.state === "none" && !settings.muted) sfx.audio(true); apply(); });
   for (const ev of ["pointerdown", "keydown", "touchend"]) window.addEventListener(ev, unlock, { passive: true });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { live?.ctx.suspend?.(); }
-    else { live?.ctx.resume?.()?.catch?.(() => { /* iOS may refuse: sfx.js asks again on the next sound */ }); apply(); }
-  });
+  // (sfx.js stops the shared context with the page, and starts it again)
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) apply(); });
 }
 
 export const music = {

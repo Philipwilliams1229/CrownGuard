@@ -15,7 +15,7 @@
 //     a tidy block stack, a short palisade run. No workers, no wagon; clear of the river.
 // Every piece is sculpted under the level's sun (its WEST twin, the bake mirrored about the piece's own foot under an
 // eastern sun, as places.js / decor.js do), except the derricks, which always swing WEST over their face and are lit
-// by the true sun (work-kit.js mkpWest). Baked per sun, dropped on onDay (releaseDeep); nothing per pixel in a frame.
+// by the true sun (work-kit.js mkpWest). Baked per sun, dropped on onBoard (releaseDeep); nothing per pixel in a frame.
 //
 // Exports (the lead combines them in iron/wire.js):
 //   ownsWork(d)                    -> false (no decor piece is replaced)
@@ -25,7 +25,7 @@
 //   workKey()                      joins the ground's cache key
 //   workBlocks(id)                 ellipses for the realm's `blocks`
 //   workStats()                    labs: bakes kept now ({ n, bytes, ms })
-import { DAY, onDay } from "../../../data/sun.js";
+import { DAY, onBoard } from "../../../data/sun.js";
 import { REALM } from "../../../data/maps.js";
 import { prefs } from "../../../data/prefs.js";
 import * as K from "../decor-kit.js";
@@ -91,7 +91,7 @@ export const workKey = () => (lay() ? "w1" : "");
 // ---- bakes (per sun) ----
 const mirrorNow = () => DAY.on && DAY.side === 1;
 let BAKE = new Map(), MS = 0;
-onDay(() => { for (const m of [BAKE]) releaseDeep(m); BAKE = new Map(); MS = 0; });
+onBoard(() => { for (const m of [BAKE]) releaseDeep(m); BAKE = new Map(); MS = 0; });
 const timed = (fn) => { const t = typeof performance !== "undefined" ? performance.now() : 0, r = fn(); if (t) MS += performance.now() - t; return r; };
 // sculpt under the west twin (unless fixed), mirror under an eastern sun
 const sculpt = (make, fixed) => {
@@ -173,11 +173,13 @@ const contact = (c, b, x, y) => {
   c.fillStyle = "rgba(30,24,30,0.5)";
   for (let u = 0; u < bot.length; u++) { const v = bot[u]; if (v < 0 || v < b.oy - 3 || v > b.oy + 3) continue; c.fillRect(X0 + u, Y - b.oy + v + 1, 1, 1); }
 };
-export const workGroundMarks = (ctx) => {
+export const workGroundMarks = function* (ctx) {   // (in steps: ../../steps.js)
   const L = lay(); if (!L || typeof document === "undefined") return;
   ctx.save(); ctx.scale(0.5, 0.5); ctx.imageSmoothingEnabled = false;
   L.ground(ctx);
-  for (const p of placed(0)) contact(ctx, p.b, snap(p.x), snap(p.y));
+  yield;
+  for (const p of L.pieces) { pieceBake(p); yield; }
+  for (const p of placed(0)) { contact(ctx, p.b, snap(p.x), snap(p.y)); yield; }
   ctx.restore();
 };
 

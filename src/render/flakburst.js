@@ -6,7 +6,9 @@
 // 640 ms) are baked once, in art pixels, and stamped (bakeFrame / drawFlakBurst). The engine's shards still fly and
 // strike (update.js burstCharge, p.air); fx.js draws nothing for an air shard.
 //   g.effects.push({ type: "flakburst", x, y (the flier's body), ttl: FLAK_MS, life: FLAK_MS })
+import { cutCanvas } from "./trim.js";
 import { PX } from "./paint.js";
+import { shared, asked } from "./release.js";
 
 export const FLAK_MS = 640;
 const FRAME_MS = 40, NF = FLAK_MS / FRAME_MS, SHADOW_DY = 30;
@@ -15,7 +17,12 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const bay = (x, y) => (BAYER[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const fifth = (a) => Math.ceil(cl(a) * 5 - 1e-6) / 5;
-const dot = (c, x, y, col, a = 1) => { if (a <= 0) return; c.globalAlpha = fifth(a); c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), 1, 1); c.globalAlpha = 1; };
+let DB = [0, 0, 0, 0];        // where dot has painted (bakeFrame cuts its canvas to it)
+const dot = (c, x, y, col, a = 1) => {
+  if (a <= 0) return;
+  x = Math.round(x); y = Math.round(y); if (x < DB[0]) DB[0] = x; if (y < DB[1]) DB[1] = y; if (x > DB[2]) DB[2] = x; if (y > DB[3]) DB[3] = y;
+  c.globalAlpha = fifth(a); c.fillStyle = col; c.fillRect(x, y, 1, 1); c.globalAlpha = 1;
+};
 
 // ---- dials ---- (owner, 2026-12-03: "more pronounced ... more sparks, wider sparks ... keep it in visual size with
 // its aoe": the stars now fly out to the shards' own reach, `fragReach` world units, 0.8 as tall as wide like the
@@ -186,15 +193,25 @@ const groundLight = (c, R, t) => {
 
 // the baked frames, per reach (art px), the burst's heart at (ox, oy); the stars fly to R and droop ~25 px,
 // the ground light lies SHADOW_DY below
-const BAKES = new Map();
+const BAKES = shared(new Map());
 const bakeFrame = (R, i) => {
   const cw = 2 * R + 40, ox = cw >> 1, oy = Math.round(R * SQ) + 24, ch = oy + Math.round(R * SQ) + 56;
-  const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; cv.ox = ox; cv.oy = oy;
+  const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
   const c = cv.getContext("2d"); c.translate(ox, oy);
   const t = i * FRAME_MS;
+  DB = [1e9, 1e9, -1e9, -1e9];
   groundLight(c, R, t); smoke(c, R, t); hangers(c, R, t); glitter(c, R, t); sparks(c, R, t); flash(c, R, t);
-  return cv;
+  const s = cutCanvas(cv, [DB[0] + ox, DB[1] + oy, DB[2] + ox, DB[3] + oy]);
+  s.cv.ox = ox - s.x; s.cv.oy = oy - s.y;
+  return s.cv;
 };
+// the whole shell for shards that reach `r`, frame by frame, as jobs (warm.js: painted while the Flak Crew's hall is being raised)
+export const flakJobs = (r) => Array.from({ length: NF }, (_, i) => () => {
+  const R = Math.max(20, Math.round((r * PX) / 4) * 4);
+  let set = BAKES.get(R);
+  if (!set) { set = []; BAKES.set(R, set); }
+  if (!set[i]) set[i] = bakeFrame(R, i);
+});
 // drawn in the world's units at (fx.x, fx.y): the frame its age has reached, one art px = 1 / PX world; the stars
 // reach `fx.r` world units (the shards' fragReach; 60 if the push carries none)
 export const drawFlakBurst = (ctx, fx) => {
@@ -203,6 +220,7 @@ export const drawFlakBurst = (ctx, fx) => {
   const R = Math.max(20, Math.round(((fx.r || 60) * PX) / 4) * 4);
   let set = BAKES.get(R);
   if (!set) { set = []; BAKES.set(R, set); if (BAKES.size > 6) BAKES.delete(BAKES.keys().next().value); }
+  asked(set);
   const cv = set[i] || (set[i] = bakeFrame(R, i));
   const x = Math.round(fx.x * PX) / PX, y = Math.round(fx.y * PX) / PX;
   ctx.drawImage(cv, x - cv.ox / PX, y - cv.oy / PX, cv.width / PX, cv.height / PX);

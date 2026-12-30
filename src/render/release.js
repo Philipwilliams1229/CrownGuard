@@ -25,3 +25,13 @@ export const releaseDeep = (v, depth = 4) => {
   if (Object.getPrototypeOf(v) !== Object.prototype) return;
   for (const k in v) releaseDeep(v[k], depth - 1);
 };
+
+// Pictures every level shares (a blast, an arrow in flight, a lamp's pool): baked afresh for each level they would make its
+// first shots stumble (a blast's frame is 1.5 to 6 ms), kept for good they pile up a session long. So each is stamped with the
+// level it was last asked for in (`asked`), and as the next level starts the ones a whole level never asked for go back.
+const SHARED = [];
+let LEVEL = 0;
+export const shared = (map) => { SHARED.push(map); return map; };
+export const asked = (s) => { s.lv = LEVEL; return s; };
+// (rigs.js dropFigures, once a level)
+export const sweepShared = () => { for (const m of SHARED) for (const [k, s] of m) if (s.lv !== LEVEL) { releaseDeep(s); m.delete(k); } LEVEL++; };

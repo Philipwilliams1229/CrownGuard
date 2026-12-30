@@ -23,6 +23,7 @@ import "./hud/sandbox.css";
 const cls = (...a) => a.filter(Boolean).join(" ");
 const note = { fontFamily: "var(--body)", fontSize: 11, lineHeight: 1.4, color: "var(--muted)", textShadow: "none" };
 const say = { ...note, color: "var(--text)" };
+const intoView = (e) => e?.scrollIntoView({ block: "nearest" });   // (one function for good: a new one each render would scroll again each render)
 
 // a switch: one plank that reads its state, with a line under it
 function Switch({ label, on, onFlip, children }) {
@@ -80,7 +81,7 @@ function DisplayPanel() {
         The five heroes in their new hand-drawn style. Turn it off to see them as they were.
       </Switch>
       <Switch label="New towers" on={prefs.newHalls !== false} onFlip={() => setPrefs({ newHalls: prefs.newHalls === false })}>
-        Every tower and its crew in the new style. Turn it off to see them as they were.
+        Every tower and its crew, and the castle's guards, militia, archers and wizards, in the new style. Turn it off to see them as they were.
       </Switch>
       <Switch label="Lighting effects" on={prefs.spellLight} onFlip={() => setPrefs({ spellLight: !prefs.spellLight })}>
         Spell and fire glows, lamps, the time of day's colour and shadows, and the Blood Moon's night. Turn it off if this device runs hot or slow: the board is lit plainly.
@@ -119,13 +120,14 @@ const when = (iso) => {
   return isNaN(d) ? "an earlier date" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 };
 
-function ProgressPanel({ onCampaignReset, inBattle }) {
+function ProgressPanel({ onCampaignReset, onForget, inBattle }) {
   const arm = useArm();
   const [code, setCode] = useState("");
   const [copied, setCopied] = useState("");
   const [paste, setPaste] = useState("");
   const [msg, setMsg] = useState(null);   // { text, bad }
   const [crashes, setCrashes] = useState(() => crashCount());
+  const [noted, setNoted] = useState(() => !!crashReport());   // anything to copy: a healthy battle's frame rates are too
   const [crashText, setCrashText] = useState("");
   const [crashMsg, setCrashMsg] = useState("");   // "Copied!" (or how to copy it by hand), fades after a moment
   const crashTimer = useRef(0);
@@ -150,6 +152,7 @@ function ProgressPanel({ onCampaignReset, inBattle }) {
     if (!arm.is("restore")) setMsg({ text: `A save from ${when(save.at)}. Tap Restore again to replace everything on this device with it.` });
     arm.tap("restore", () => {
       try { restoreSave(save); } catch { setMsg({ text: "This device wouldn't store the save (private browsing?).", bad: true }); return; }
+      onForget?.();
       location.reload();
     });
   };
@@ -182,13 +185,14 @@ function ProgressPanel({ onCampaignReset, inBattle }) {
       <button className={cls("cg-btn", arm.is("restore") && "cg-btn--gold")} style={{ minHeight: 44 }} disabled={!paste.trim()} onClick={restore}>
         {arm.is("restore") ? "Tap again to restore" : "Restore"}
       </button>
-      {msg && <div style={{ ...say, color: msg.bad ? "#ff8a78" : "var(--text)" }}>{msg.text}</div>}
+      {/* (brought into view: on a phone it is under the panel's foot, and a bad code seemed to do nothing) */}
+      {msg && <div key={msg.text} ref={intoView} style={{ ...say, color: msg.bad ? "#ff8a78" : "var(--text)" }}>{msg.text}</div>}
 
       {head("Crash reports")}
       <div style={note}>{crashes ? `${crashes} problem${crashes > 1 ? "s" : ""} noted on this device. Copy the report and send it to the developer.` : "No problems noted on this device."}</div>
-      {crashes > 0 && <div style={{ display: "flex", gap: 8 }}>
+      {noted && <div style={{ display: "flex", gap: 8 }}>
         <button className="cg-btn" style={{ flex: 1, minHeight: 44 }} onClick={copyCrash}>Copy crash report</button>
-        <button className="cg-btn cg-btn--slate" style={{ flex: 1, minHeight: 44 }} onClick={() => { clearCrashes(); setCrashes(0); setCrashText(""); }}>Clear</button>
+        <button className="cg-btn cg-btn--slate" style={{ flex: 1, minHeight: 44 }} onClick={() => { clearCrashes(); setCrashes(0); setNoted(false); setCrashText(""); }}>Clear</button>
       </div>}
       {crashMsg && <div style={{ display: "flex", justifyContent: "center" }}>
         <div className="cg-pop" role="status" style={{ ...say, fontSize: 13, fontWeight: 700, color: "var(--ink)", background: "var(--gold)",
@@ -198,12 +202,12 @@ function ProgressPanel({ onCampaignReset, inBattle }) {
 
       {head("Start over")}
       <button className={cls("cg-btn", arm.is("campaign") && "cg-btn--gold")} style={{ minHeight: 44 }}
-        onClick={() => arm.tap("campaign", () => { onCampaignReset(resetProgress()); setMsg({ text: "The campaign starts fresh. Your stars and heroes are kept." }); })}>
+        onClick={() => arm.tap("campaign", () => { onForget?.(); onCampaignReset(resetProgress()); setMsg({ text: "The campaign starts fresh. Your stars and heroes are kept." }); })}>
         {arm.is("campaign") ? "Tap again to start over" : "Start the campaign over"}
       </button>
       <div style={note}>Forgets this save file’s levels held, castle works and treasury. Its stars, xp and heroes stay. The other save files are untouched.</div>
       <button className={cls("cg-btn cg-btn--slate", arm.is("erase") && "cg-btn--gold")} style={{ minHeight: 44 }}
-        onClick={() => arm.tap("erase", () => { eraseAll(); location.reload(); })}>
+        onClick={() => arm.tap("erase", () => { eraseAll(); onForget?.(); location.reload(); })}>
         {arm.is("erase") ? "Tap again to erase it all" : "Erase everything"}
       </button>
       <div style={note}>Everything this device remembers: all three save files and the settings. Copy a save code first if you may want it back.</div>
@@ -220,7 +224,8 @@ const TABS = [
 // onCampaignReset(progress): the fresh progress after "Start the campaign
 // over", handed back so the screen can redraw (the pause menu leaves for the
 // map). Without it there is no Progress tab. inBattle: opened from the pause menu.
-export default function SettingsPanel({ onClose, onCampaignReset, inBattle = false }) {
+// onForget(): the battle behind the menu lets go of its kept record, before the save it would land in is replaced.
+export default function SettingsPanel({ onClose, onCampaignReset, onForget, inBattle = false }) {
   const tabs = TABS.filter((t) => !t.needsReset || onCampaignReset);
   const [tab, setTab] = useState(tabs[0].id);
   const { Body } = tabs.find((t) => t.id === tab);
@@ -239,7 +244,7 @@ export default function SettingsPanel({ onClose, onCampaignReset, inBattle = fal
         </div>
         {/* only the tab's own panel scrolls; the title, the tabs and Done stay put */}
         <div className="cg-panel" role="tabpanel" style={{ padding: 12, flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", touchAction: "pan-y", scrollbarWidth: "thin" }}>
-          <Body onCampaignReset={onCampaignReset} inBattle={inBattle} />
+          <Body onCampaignReset={onCampaignReset} onForget={onForget} inBattle={inBattle} />
         </div>
         <button className="cg-btn cg-btn--gold" style={{ minHeight: 44, flexShrink: 0 }} onClick={onClose}>Done</button>
       </div>

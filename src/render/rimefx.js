@@ -28,6 +28,9 @@
 
 import { S, CELL, W, H as BH } from "../data/constants.js";
 import { PX } from "./paint.js";
+import { release } from "./release.js";
+import { cutCanvas } from "./trim.js";
+import { warmOnce } from "./pix/pixrigs.js";
 import { drawArcherTower, drawWizardSpire, drawGarrison, drawSupportTower, drawCatapult, drawBladewheel, drawGoldworks, drawTrapsmith, drawFalconry, drawSunforge, drawAssassin, drawRiverwatchHall, drawGunpowder, drawBandTower } from "./towers.js";
 import { RIGS, drawRig } from "./rigs.js";
 import { Pix, mat, toCanvas } from "./pix/pix.js";
@@ -155,14 +158,19 @@ const line = (c, x0, y0, x1, y1, col, a = 1) => {
 };
 // open the art-pixel frame at a world point
 const art = (ctx, x, y, fn) => { ctx.save(); ctx.translate(Math.round(x * PX) / PX, Math.round(y * PX) / PX); ctx.scale(1 / PX, 1 / PX); fn(); ctx.restore(); };
-// baked sprites: a cell of w x h art pixels whose origin is (ax, ay)
-const BK = new Map();
+// baked sprites: a cell of w x h art pixels whose origin is (ax, ay). Held to BK_BUDGET, the longest unused going first
+// and handing its pixels back at once: each caller stamps its sprite before it asks for the next. (A frozen hall form is
+// 32 of them, ~1.8 MB; they were capped by count alone, ~58 MB, and never given back.)
+// A painter that knows where it drew returns that box, [left, top, right, bottom] in its own art pixels: only that part is kept.
+const BK = new Map(), BK_BUDGET = 24 * 1048576;
+let BK_BYTES = 0;
+const forget = (k, s) => { BK.delete(k); BK_BYTES -= s.cv.width * s.cv.height * 4; release(s.cv); };
 const bake = (key, w, h, ax, ay, draw, ink) => {
   let s = BK.get(key);
-  if (s) return s;
-  if (BK.size > 700) { let n = 200; for (const k of BK.keys()) { BK.delete(k); if (--n <= 0) break; } }
-  const cv = mk(w, h), g = cv.getContext("2d", { willReadFrequently: !!ink });
-  g.imageSmoothingEnabled = false; g.translate(ax, ay); draw(g);
+  if (s) { BK.delete(key); BK.set(key, s); return s; }
+  for (const [k, o] of BK) { if (BK_BYTES + w * h * 4 <= BK_BUDGET) break; forget(k, o); }
+  let cv = mk(w, h); const g = cv.getContext("2d", { willReadFrequently: !!ink });
+  g.imageSmoothingEnabled = false; g.translate(ax, ay); const at = draw(g);
   if (ink) {   // the tinted one-pixel line round whatever was drawn, in its neighbour's own dark
     g.setTransform(1, 0, 0, 1, 0, 0);
     const img = g.getImageData(0, 0, w, h), d = img.data, out = new Uint8ClampedArray(d);
@@ -175,7 +183,8 @@ const bake = (key, w, h, ax, ay, draw, ink) => {
     }
     img.data.set(out); g.putImageData(img, 0, 0);
   }
-  s = { cv, ax, ay }; BK.set(key, s);
+  if (at) { const c = cutCanvas(cv, [at[0] + ax, at[1] + ay, at[2] + ax, at[3] + ay]); cv = c.cv; ax -= c.x; ay -= c.y; }
+  s = { cv, ax, ay }; BK.set(key, s); BK_BYTES += cv.width * cv.height * 4;   // (counted once it is kept: a painter that throws leaves nothing behind)
   return s;
 };
 const stamp = (ctx, s, dx = 0, dy = 0) => ctx.drawImage(s.cv, dx - s.ax, dy - s.ay);
@@ -217,6 +226,9 @@ const landingWarn = (ctx, fx, g) => {
     if (p < 0.98) stamp(ctx, hornSprite(), 0, -34 + Math.round(Math.sin(t * 8)));
   });
 };
+
+// what a landing asks for the moment it is announced: the ship from both sides, the red ring's steps, the horn (warm.js: from the wave's horn)
+export const shipJobs = () => [() => { hornSprite(); }, ...[0, 1, 2, 3, 4, 5].map((k) => () => { warnSprite(k); }), () => { shipSprite(1, true); }, () => { shipSprite(-1, true); }];
 
 // ---- the longship: hull clipped at the waterline, a bow wave and a wake; holed, it snaps and goes under ----
 const hull = (ctx, sp, dx, dy, tilt, wl, half) => {
@@ -363,8 +375,11 @@ const serpentRise = (ctx, fx) => {
 
 // ---- frozen halls: ice creeps up from the ground, facets, icicles, a frost sheet; then it cracks and melts ----
 const ICE = ["#f2fcff", "#c8eafa", "#94cbe8", "#5f98c6"], ICE_INK = "#2c4c78";
+// a hall as it stands, for painting apart from the board: the painters keep their own notes on the tower (how far its wheel has turned, which
+// frame its men are in), and a painting at time 0 with the live ones made the wheel on the board jump
+const still = (t) => { const f = { ...t }; for (const k of ["_bw", "_bowSeen", "_pw", "_pwF"]) if (f[k]) f[k] = structuredClone(f[k]); return f; };
 const paintHallRaw = (c, t) => {
-  const f = { ...t, x: 0, y: 0, units: [], iceLeft: 0 };
+  const f = { ...still(t), x: 0, y: 0, units: [], iceLeft: 0 };
   switch (t.kind) {
     case "archer": return drawArcherTower(c, f, 0);
     case "wizard": return drawWizardSpire(c, f, 0);
@@ -384,15 +399,18 @@ const paintHallRaw = (c, t) => {
 };
 // a hall's silhouette (art pixels from its foot), baked once per kind / level / form
 const MASKS = new Map();
+const formKey = (t) => `${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}|${t._head ?? ""}`;   // (a Log Roller's heading is part of how it stands)
+const frostKey = (form, gi, ti, ground) => `${ground ? "icg" : "ice"}|${form}|${gi}|${ti}`;
 const MW = 240, MH = 280, MAX = 120, MAY = 230;
 const hallMask = (t) => {
-  const key = `${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}|${t._head ?? ""}`;
+  const key = formKey(t);
   let r = MASKS.get(key);
   if (r) return r;
   const cv = mk(MW, MH), g = cv.getContext("2d", { willReadFrequently: true });
   g.imageSmoothingEnabled = false; g.translate(MAX, MAY); g.scale(PX, PX);
-  try { paintHallRaw(g, t); } catch (err) { console.warn("frost mask", t.kind, err); g.fillStyle = "#000"; g.fillRect(-22, -56, 44, 60); }
+  try { paintHallRaw(g, NOTED.get(key) || t); } catch (err) { console.warn("frost mask", t.kind, err); g.fillStyle = "#000"; g.fillRect(-22, -56, 44, 60); }
   const d = g.getImageData(0, 0, MW, MH).data, m = new Uint8Array(MW * MH);
+  release(cv);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (d[(y * MW + x) * 4 + 3] > 90) { m[y * MW + x] = 1; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x0 > x1) { x0 = MAX - 22; x1 = MAX + 22; y0 = MAY - 56; y1 = MAY + 4; }
@@ -406,12 +424,29 @@ const hallMask = (t) => {
   MASKS.set(key, r);
   return r;
 };
+// a colour at a strength as the canvas itself lays it on an empty pixel (what px() would leave there), read once each
+const SWATCH = new Map();
+let SWC = null;
+const swatch = (col, a) => {
+  const k = `${col}|${a}`;
+  let v = SWATCH.get(k);
+  if (v) return v;
+  if (!SWC) SWC = mk(1, 1).getContext("2d", { willReadFrequently: true });
+  if (SWATCH.size > 400) SWATCH.clear();
+  SWC.clearRect(0, 0, 1, 1); px(SWC, 0, 0, col, a);
+  v = SWC.getImageData(0, 0, 1, 1).data;
+  SWATCH.set(k, v);
+  return v;
+};
 // one shell frame: gi 1..8 how far it has grown up the hall, ti 0..8 how far it has thawed
 const frostSprite = (t, gi, ti, ground) => {
-  const M = hallMask(t), key = `${ground ? "icg" : "ice"}|${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}|${t._head ?? ""}|${gi}|${ti}`;
+  const M = hallMask(t), key = frostKey(formKey(t), gi, ti, ground);
   const grow = gi / 8, th = ti / 8, melt = cl((th - 0.5) / 0.5), crk = cl(th / 0.5);
   const MG = 32, cx0 = M.x0 - MG, cy0 = M.y0 - 14, w = (M.x1 - M.x0) + MG * 2 + 1, h = (M.y1 - M.y0) + 14 + 22;
-  return bake(key, w, h, -cx0, -cy0, (g) => {
+  // the ground frame is a flat ellipse at the hall's foot: only its rows are kept, not the hall's whole height
+  const Rg = (M.x1 - M.x0) / 2 + 12, gy0 = ground ? Math.max(cy0, Math.floor(M.y1 - Rg * 0.28) - 3) : cy0;
+  const gh = ground ? Math.min(cy0 + h, Math.ceil(M.y1 + 2 + Rg * 0.28) + 3) - gy0 : h;
+  return bake(key, w, gh, -cx0, -gy0, (g) => {
     const inD = (X, Y) => (X + MAX < 0 || Y + MAY < 0 || X + MAX >= MW || Y + MAY >= MH ? 0 : M.D[(Y + MAY) * MW + X + MAX]);
     const inM = (X, Y) => (X + MAX < 0 || Y + MAY < 0 || X + MAX >= MW || Y + MAY >= MH ? 0 : M.m[(Y + MAY) * MW + X + MAX]);
     const top = M.y0 - 2, bot = M.y1 + 2, span = bot - top, mid = (M.x0 + M.x1) / 2;
@@ -419,39 +454,55 @@ const frostSprite = (t, gi, ti, ground) => {
       const gs = ez(grow) * (1 - cl(th * 1.5)), r = ((M.x1 - M.x0) / 2 + 12) * gs;
       ell(g, mid, bot - 2, r, r * 0.28, "#d6eaf4", { dens: 0.55, a: 0.9 }); ell(g, mid, bot - 2, r * 0.7, r * 0.2, "#f2fcff", { dens: 0.33 }); ring(g, mid, bot - 2, r, r * 0.28, "#5f98c6", { th: 1, dens: 0.5 });
       if (melt > 0) { const pr = melt * (M.x1 - M.x0) * 0.55; ell(g, mid, bot - 1, pr, pr * 0.22, "#7fb4d6", { dens: 0.8, a: 0.9 }); ell(g, mid - 2, bot - 2, pr * 0.6, pr * 0.12, "#d6f0ff", { dens: 0.5 }); }
-      return;
+      const R = Math.max(r, melt * (M.x1 - M.x0) * 0.55, 1);
+      return [Math.floor(mid - R) - 1, Math.floor(bot - 2 - R * 0.28), Math.ceil(mid + R) + 1, Math.ceil(bot - 1 + R * 0.28)];
     }
-    const V = new Uint8Array(w * h), tone = new Uint8Array(w * h), ALP = new Float32Array(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const X = x + cx0, Y = y + cy0; if (!inD(X, Y)) continue;
-      const hh = (bot - Y) / span, noise = (H(X * 0.8, 3) - 0.5) * 0.16 + Math.sin(X * 0.35) * 0.04;
-      if (hh > grow + noise) continue;
-      if (hh > 1 - melt * 1.25 + (H(X, Y * 0.3) - 0.5) * 0.18) continue;
-      const rim = !inM(X, Y), j = y * w + x, f = Math.floor((X * 0.8 + Y * 0.55 + 100) / 7) % 3;
-      V[j] = 1; ALP[j] = rim ? 0.95 : [0.56, 0.7, 0.48][f] * (1 - melt * 0.45);
-      let tn = [1, 2, 1][f] + (bay(X, Y) < 0.28 ? (f === 1 ? 1 : -1) : 0); if (H(X, Y) > 0.985) tn = 0;
-      tone[j] = cl(tn, 0, 3);
+    // (which facet each pixel lies on and how ragged each column's edge is hold for every step: worked out once a form)
+    const S = M.still ||= (() => {
+      const col = new Float64Array(w), ton = new Uint8Array(w * h), cls = new Uint8Array(w * h);
+      for (let x = 0; x < w; x++) { const X = x + cx0; col[x] = (H(X * 0.8, 3) - 0.5) * 0.16 + Math.sin(X * 0.35) * 0.04; }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const X = x + cx0, Y = y + cy0, j = y * w + x; if (!inD(X, Y)) continue;
+        const f = Math.floor((X * 0.8 + Y * 0.55 + 100) / 7) % 3;
+        let tn = f < 0 ? 0 : [1, 2, 1][f] + (bay(X, Y) < 0.28 ? (f === 1 ? 1 : -1) : 0); if (H(X, Y) > 0.985) tn = 0;
+        ton[j] = cl(tn, 0, 3); cls[j] = !inM(X, Y) ? 1 : f < 0 ? 5 : f + 2;        // 0 bare, 1 the rim, 2-4 the facets, 5 those far up and left, which come out solid
+      }
+      return { col, ton, cls };
+    })();
+    const V = new Uint8Array(w * h), tone = S.ton, away = 1 - melt * 1.25;
+    for (let y = 0; y < h; y++) for (let x = 0, hh = (bot - y - cy0) / span; x < w; x++) {
+      const j = y * w + x; if (!S.cls[j] || hh > grow + S.col[x]) continue;
+      if (hh > away - 0.1 && hh > away + (H(x + cx0, (y + cy0) * 0.3) - 0.5) * 0.18) continue;
+      V[j] = 1;
     }
     const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : V[y * w + x]);
+    // the ice and its line go down as ONE image (thousands of pixels, each its own fillRect, took 11-20 ms a frame of the
+    // first freeze); the icicles and cracks are drawn over it as before. Its colours: [tone][strength], each read once
+    const img = g.createImageData(w, h), D32 = new Uint32Array(img.data.buffer), word = (col, a = 1) => { const c = swatch(col, a); return (c[0] | c[1] << 8 | c[2] << 16 | c[3] << 24) >>> 0; };
+    const ALP = [0.95, 0.56, 0.7, 0.48].map((a, i) => Math.fround(i ? a * (1 - melt * 0.45) : a)), LAY = ICE.slice(0, 4).map((c) => [word(c, 0.95), ...ALP.map((a) => word(c, a)), word(c)]), inked = word(ICE_INK);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const j = y * w + x; if (!V[j]) continue;
       let tn = tone[j];
       if (!at(x - 1, y - 1) || !at(x, y - 1) && !at(x - 1, y)) tn = 0; else if (!at(x + 1, y + 1) || !at(x, y + 1) && !at(x + 1, y)) tn = 3;
       const edge = tn === 0 || tn === 3 ? !(at(x - 1, y - 1) && at(x + 1, y + 1)) : false;
-      px(g, x + cx0, y + cy0, ICE[tn], edge ? 0.95 : ALP[j]);
+      D32[j] = LAY[tn][edge ? 0 : S.cls[j]];
     }
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = y * w + x; if (V[j] || !(at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) continue; px(g, x + cx0, y + cy0, ICE_INK); }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = y * w + x; if (V[j] || !(at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) continue; D32[j] = inked; }
+    g.putImageData(img, 0, 0);
+    let L0 = w, T0 = h, R0 = -1, B0 = -1;   // (the box round the ice; its ink stands a pixel outside it)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (V[y * w + x]) { if (x < L0) L0 = x; if (x > R0) R0 = x; if (y < T0) T0 = y; B0 = y; }
     for (let x = 0; x < w; x++) for (let y = 0; y < h - 1; y++) {   // icicles off the lower edges
       if (!(V[y * w + x] && !V[(y + 1) * w + x]) || y + cy0 > bot - 8) continue;
       const hs = H(x + cx0, 7); if (hs < 0.5) continue;
       const L = Math.round((2 + Math.floor(hs * 6)) * (1 - melt * 1.1) * cl(grow * 1.4 - 0.2));
       for (let n = 1; n <= L; n++) { px(g, x + cx0, y + cy0 + n, n === L ? ICE[0] : ICE[1]); if (n > 1 && n < L) px(g, x + cx0 + 1, y + cy0 + n, ICE_INK, 0.5); }
-      px(g, x + cx0, y + cy0 + L + 1, ICE_INK);
+      px(g, x + cx0, y + cy0 + L + 1, ICE_INK); if (y + L + 1 > B0) B0 = y + L + 1;
     }
     if (crk > 0) for (let n = 0; n < 4; n++) {   // cracks, each with a lit lip
       let cx = M.x0 + 6 + (n * (M.x1 - M.x0 - 10)) / 3 + H(n, 5) * 4, cy = top + 8 + H(n, 6) * span * 0.35; const len = Math.round(crk * span * 0.6);
       for (let s = 0; s < len; s++) { cx += (H(n, s) - 0.5) * 2.2; cy += 1; const jx = Math.round(cx), jy = Math.round(cy); if (V[(jy - cy0) * w + (jx - cx0)]) { px(g, jx, jy, "#4a78a6"); px(g, jx - 1, jy, ICE[0], 0.9); } }
     }
+    return R0 < 0 ? [cx0, cy0, cx0, cy0] : [L0 - 1 + cx0, T0 - 1 + cy0, R0 + 1 + cx0, B0 + 1 + cy0];
   });
 };
 // where a frozen hall stands in its growth / thaw
@@ -469,23 +520,44 @@ export const drawFrostGround = (ctx, g) => {
     try { const sp = frostSprite(t, gi, ti, true); art(ctx, t.x, t.y, () => stamp(ctx, sp)); } catch (err) { if (!frostWarned) { frostWarned = true; console.error("frost ground failed", err); } }
   }
 };
-// warm one not-yet-cached hall form (mask + its first shell frame) per frame while a freezer walks, so the
-// first freeze does not hitch
-let warmI = 0;
+// the hall forms' masks and first shells, made in the quiet moments while a freezer walks (pix/pixrigs.js warmOnce), so the first freeze
+// does not hitch and no frame pays for one. A form a frame is noted, its hall as it stands then (which way its crew faces is in the mask):
+// the picture is the same whenever the moment comes, or if the hall is frozen first
+const NOTED = new Map();
+let warmI = 0, battle = 0;
 const warmFrost = (g) => {
   if (!g.enemies.some((e) => e.freezeEvery && !e.dead)) return;
   for (let n = 0; n < g.towers.length; n++) {
     const t = g.towers[(warmI + n) % g.towers.length];
-    const key = `${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}`;
-    if (MASKS.has(key)) continue;
+    const form = formKey(t);
+    if (NOTED.has(form) || MASKS.has(form) && BK.has(frostKey(form, 1, 0, true))) continue;
     warmI = (warmI + n + 1) % g.towers.length;
-    try { frostSprite(t, 1, 0); frostSprite(t, 1, 0, true); } catch (err) { /* the shell will report */ }
+    const as = still(t);
+    NOTED.set(form, as);
+    warmOnce(`frost ${battle} ${form}`, () => [() => { hallMask(as); }, () => { frostSprite(as, 1, 0); }, () => { frostSprite(as, 1, 0, true); }]);
     return;
   }
+};
+// and the steps a hall already freezing comes to next (its growth, then its thaw), one a frame, so no frame has to bake its own
+const frostAhead = (g, tms) => {
+  for (const t of g.towers) {
+    if (!(t.iceLeft > 0)) continue;
+    const { gi, ti } = frostPhase(t, tms), form = formKey(t);
+    for (let q = gi + ti + 1; q <= Math.min(16, gi + ti + 4); q++) {
+      const G = Math.min(8, q), T = Math.max(0, q - 8);
+      for (let n = 0; n < 2; n++) if (!BK.has(frostKey(form, G, T, n === 1))) { try { frostSprite(t, G, T, n === 1); } catch (err) { /* the shell will report */ } return; }
+    }
+  }
+};
+// a new battle (weatherfx.js resetSky): the last one's hall forms go
+export const resetFrost = () => {
+  for (const [k, s] of BK) if (k.startsWith("ice|") || k.startsWith("icg|")) forget(k, s);
+  MASKS.clear(); NOTED.clear(); battle++;
 };
 export const drawFrostShells = (ctx, g) => {
   const tms = g.time * 1000;
   warmFrost(g);
+  frostAhead(g, tms);
   for (const t of g.towers) {
     if (!(t.iceLeft > 0)) continue;
     const { k, grow, th, gi, ti } = frostPhase(t, tms);
@@ -545,7 +617,7 @@ const drawDowned = (ctx, g, tms) => {
 const drawDazed = (ctx, g, tms) => {
   const star = (x, y) => { ctx.fillStyle = "#f8e890"; ctx.fillRect(S(x), S(y), CELL, CELL); };
   const one = (u) => {
-    if (!(u.dazedUntil > tms) || u.state === "dead") return;
+    if (!(u.dazedUntil > tms) || u.dazedBy !== "stomp" || u.state === "dead") return;   // (lightning's daze is weatherfx.js dazed)
     for (let i = 0; i < 3; i++) { const a = tms / 220 + i * 2.1; star(u.x + Math.cos(a) * 7, u.y - 26 + Math.sin(a) * 2); }
   };
   for (const t of g.towers) if (t.units) for (const u of t.units) one(u);

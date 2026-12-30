@@ -29,6 +29,7 @@ import { ENEMIES } from "../../data/enemies.js";
 import { dealDamage } from "../actions.js";
 import { isRising } from "../towers.js";
 import { isBuilt } from "../build.js";
+import { slowFoe } from "../slow.js";
 import { sfx } from "../../audio/sfx.js";
 
 export const isUndead = (e) => !!(e.revived || e.haunts || ENEMIES[e.type]?.faction === "hollow");
@@ -181,7 +182,7 @@ export default {
         dealDamage(g, e, c.dmg * (und ? 1 : 0.5) * sdt, "magic", false, true, c.src, true);
         // and the hallowed earth drags at the dead, so they linger in it
         // (movement ignores it on a shielded or slow-proof foe)
-        if (und && c.slow && !e.dead) { e.slowUntil = tms + 250; e.slowPct = Math.max(e.slowPct || 0, c.slow); }
+        if (und && c.slow && !e.dead) slowFoe(e, c.slow, tms + 250, tms);
       }
       // once a second the blessing mends whoever stands on it (and glints)
       if (tms - c.ping >= 1000) {

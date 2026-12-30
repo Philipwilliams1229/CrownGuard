@@ -29,18 +29,23 @@ const TH = [0.06, 0.5, 0.86];
 const nearTH = (v) => Math.min(Math.abs(v - TH[0]), Math.abs(v - TH[1]), Math.abs(v - TH[2]));
 const tone = (v) => (v > TH[0]) + (v > TH[1]) + (v > TH[2]);
 
-function geom(M, px, py) {
+// a tier's two terms that hang on the row alone: how far down it (0..1), its half width there
+const tierT = (M, py) => clamp((py - M.top) / (M.hem - M.top), 0, 1);
+const tierW = (M, t) => M.hw * (0.12 + 0.88 * Math.pow(t, 0.8)) + 1;
+// (into `o`: asked at every pixel of every crown, so it makes nothing of its own there)
+function geom(M, px, py, t, w, o) {
   if (M.tier) {
-    const t = clamp((py - M.top) / (M.hem - M.top), 0, 1), w = M.hw * (0.12 + 0.88 * Math.pow(t, 0.8)) + 1;
     const u = (px - M.x) / w;
     let d = Math.abs(u);
     if (py < M.top) d = 9;
     if (py > M.hem - 2) d = Math.max(d, 1 + (py - M.hem + 2) / 3 - Math.cos(u * 4) * 0.25);
     const nx = clamp(u, -1, 1) * 0.72, ny = -0.5 + 0.95 * t * t, nz = Math.sqrt(Math.max(0.05, 1 - nx * nx - ny * ny));
-    return { d, nx, ny, nz, v: t };
+    o.d = d; o.nx = nx; o.ny = ny; o.nz = nz; o.v = t;
+    return o;
   }
   const u = (px - M.x) / M.rx, v = (py - M.y) / M.ry, d = Math.hypot(u, v), dm = Math.min(d, 0.97), nz = Math.sqrt(1 - dm * dm);
-  return { d, nx: (u / Math.max(d, 1e-3)) * dm, ny: (v / Math.max(d, 1e-3)) * dm, nz, v };
+  o.d = d; o.nx = (u / Math.max(d, 1e-3)) * dm; o.ny = (v / Math.max(d, 1e-3)) * dm; o.nz = nz; o.v = v;
+  return o;
 }
 const bbox = (M) => M.tier ? [M.x - M.hw - 6, M.top - 4, M.x + M.hw + 6, M.hem + 6] : [M.x - M.rx - 6, M.y - M.ry - 6, M.x + M.rx + 6, M.y + M.ry + 6];
 
@@ -51,28 +56,48 @@ function splitMass(M, n) {
 }
 
 // one leaf mass through the treatment (the concept's crown(), cascades dropped: the strand willow has none)
+// The leaf cells' centres are tabled over the mass's box first: every pixel asks its nine nearest, and hashing them there
+// was a third of a tree's bake. (Math.hypot is slow: it stays only in geom, whose distance is DRAWN; here distances are only compared.)
+const PUT = { bias: 0, edge: true }, shape = () => ({ d: 0, nx: 0, ny: 0, nz: 0, v: 0, h: 0 }), HERE = shape();
 function crown(P, M, T, seed, L) {
   const cl = T.leaf, mn = M.tier ? Math.max(4, M.hw * 0.6) : Math.min(M.rx, M.ry), ebD = T.edge / mn;
-  const sx = M.sx || 0;
-  const ctr = (ix, iy) => [(ix + 0.1 + 0.8 * h2(ix, iy, seed)) * cl, (iy + 0.1 + 0.8 * h2(iy, ix, seed + 7)) * cl];
+  const sx = M.sx || 0, still = !sx && !P._sxm;
   const [x0, y0, x1, y1] = bbox(M);
+  const cX = Math.floor((x0 - 2 - sx) / cl) - 1, cY = Math.floor((y0 - 2) / cl) - 1, cW = Math.floor((x1 + 2 - sx) / cl) + 3 - cX, cH = Math.floor((y1 + 2) / cl) + 3 - cY;
+  const QX = new Float64Array(cW * cH), QY = new Float64Array(cW * cH), GC = new Array(cW * cH).fill(null);   // GC: the mass's shape at a cell's centre, and the cell's own hash (h)
+  for (let q = 0, iy = cY; iy < cY + cH; iy++) for (let ix = cX; ix < cX + cW; ix++, q++) { QX[q] = (ix + 0.1 + 0.8 * h2(ix, iy, seed)) * cl; QY[q] = (iy + 0.1 + 0.8 * h2(iy, ix, seed + 7)) * cl; }
+  const G = 6.5 * (T.gapG || 1), far = (1 + ebD) * (1 + ebD) * 1.001, holes = !M.tier && !M.noGaps && (T.gaps || T.sky);
   const dot = (g) => g.nx * L[0] + g.ny * L[1] + g.nz * L[2];
-  for (let j = Math.floor(y0 + P.oy); j <= Math.ceil(y1 + P.oy); j++) for (let i = Math.floor(x0 + P.ox); i <= Math.ceil(x1 + P.ox); i++) {
-    const px = i + 0.5 - P.ox, py = j + 0.5 - P.oy, g = geom(M, px, py);
+  for (let j = Math.floor(y0 + P.oy); j <= Math.ceil(y1 + P.oy); j++) {
+   const py = j + 0.5 - P.oy, rt = M.tier ? tierT(M, py) : 0, rw = M.tier ? tierW(M, rt) : 0;
+   for (let i = Math.floor(x0 + P.ox); i <= Math.ceil(x1 + P.ox); i++) {
+    const px = i + 0.5 - P.ox;
+    // well outside the mass: geom says so exactly, just below
+    if (M.tier) { if (Math.abs(px - M.x) > far * rw) continue; } else { const u = (px - M.x) / M.rx, v = (py - M.y) / M.ry; if (u * u + v * v > far) continue; }
+    const g = geom(M, px, py, rt, rw, HERE);
     if (g.d > 1 + ebD) continue;
+    const z = M.z + g.nz * 8;
+    if (still && (i < 0 || j < 0 || i >= P.w || j >= P.h || z < P.z[j * P.w + i])) continue;   // off the sprite, or behind a mass already there: _put would drop it
     const TX = px - sx, TY = py, gx = Math.floor(TX / cl), gy = Math.floor(TY / cl);
-    let f1 = 1e9, f2 = 1e9, bx = 0, by = 0, cx = 0, cy = 0;
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-      const [qx, qy] = ctr(gx + a, gy + b), dd = Math.hypot(TX - qx, TY - qy);
-      if (dd < f1) { f2 = f1; f1 = dd; by = qy; bx = qx + sx; cx = gx + a; cy = gy + b; } else if (dd < f2) f2 = dd;
+    let s1 = 1e18, s2 = 1e18, bq = 0;
+    for (let a = -1; a <= 1; a++) for (let b = -1, q = (gy - 1 - cY) * cW + gx + a - cX; b <= 1; b++, q += cW) {
+      const ex = TX - QX[q], ey = TY - QY[q], dd = ex * ex + ey * ey;
+      if (dd < s1) { s2 = s1; s1 = dd; bq = q; } else if (dd < s2) s2 = dd;
     }
-    const gc = geom(M, bx, by), cellH = h2(cx, cy, seed + 3);
-    const edge = g.d > 1 - ebD;
+    const f1 = Math.sqrt(s1), f2 = Math.sqrt(s2);
+    const by = QY[bq], bx = QX[bq] + sx;
+    let gc = GC[bq];
+    if (!gc) { const t = M.tier ? tierT(M, by) : 0; gc = GC[bq] = geom(M, bx, by, t, M.tier ? tierW(M, t) : 0, shape()); gc.h = h2(cX + bq % cW, cY + ((bq / cW) | 0), seed + 3); }
+    const cellH = gc.h, edge = g.d > 1 - ebD;
     if (edge && !(gc.d < 1 + ebD * (0.15 + 0.7 * cellH) - ebD * 0.4 && f1 < cl * (0.5 + 0.2 * cellH))) continue;
-    const G = 6.5 * (T.gapG || 1), hx = Math.floor((px - sx) / G), hy = Math.floor(py / G), hc = h2(hx, hy, seed + 21);
-    const hcx = (hx + 0.5) * G + sx, hcy = (hy + 0.5) * G, hd = Math.hypot((px - hcx) / G, (py - hcy) / (G * 0.8));
-    if (!M.tier && !M.noGaps && T.gaps && g.v > 0.05 && g.d < 0.8 && hc < T.gaps && hd < 0.42) continue;
-    if (!M.tier && !M.noGaps && T.sky && g.d > 0.62 && g.d < 0.92 && hc > 1 - T.sky && hd < 0.36) continue;
+    if (holes) {   // the bough gaps low in the mass, the sky holes near its rim
+      const hx = Math.floor((px - sx) / G), hy = Math.floor(py / G), hc = h2(hx, hy, seed + 21), gap = hc < T.gaps, sky = hc > 1 - T.sky;
+      if (gap || sky) {
+        const hcx = (hx + 0.5) * G + sx, hcy = (hy + 0.5) * G, hd = Math.hypot((px - hcx) / G, (py - hcy) / (G * 0.8));
+        if (gap && g.v > 0.05 && g.d < 0.8 && hd < 0.42) continue;
+        if (sky && g.d > 0.62 && g.d < 0.92 && hd < 0.36) continue;
+      }
+    }
     let n = g, bias = M.bias || 0;
     const v = dot(g), vc = dot(gc), t = tone(v), tc = tone(vc);
     const sepPx = (f2 - f1) < 1.05 && (px - bx) + (py - by) > 0;
@@ -90,8 +115,9 @@ function crown(P, M, T, seed, L) {
     } else if (edge) n = gc;
     if (M.tier && py > M.hem - 3.5 && g.d < 1.2) bias -= (py > M.hem - 1.5 ? 2 : 1);
     if (T.core && g.v > 0.25 && !M.tier) bias -= T.core * clamp((g.v - 0.25) * 2.4, 0, 1) * (g.d < 0.85 ? 1 : 0.5);
-    if (sx || P._sxm) (P._sxm ||= new Int8Array(P.w * P.h))[j * P.w + i] = sx;
-    P._put(i, j, M.m, M.z + g.nz * 8, n.nx, n.ny, n.nz, { bias, edge: true }, (1 - g.d) * mn);
+    if (!still) (P._sxm ||= new Int8Array(P.w * P.h))[j * P.w + i] = sx;
+    PUT.bias = bias; P._put(i, j, M.m, z, n.nx, n.ny, n.nz, PUT, (1 - g.d) * mn);
+   }
   }
 }
 
@@ -113,23 +139,25 @@ export function sprite(w, h, foot, T, build) {
   const P = new Pix(w, h, Math.floor(w / 2), h - foot);
   build(P);
   const R = P.resolve({ line: "tint", keepLv: true });
-  const d = R.data, ring = P._ring, lv = P._lv;
+  const d = R.data, ring = P._ring, lv = P._lv, pm = P.m, n = w * h;
+  const LM = new Uint8Array(Math.max(0, ...LEAFM) + 1); for (const m of LEAFM) LM[m] = 1;   // the leaf materials as a table: asked at every pixel
+  const isLeaf = (q) => pm[q] >= 0 && LM[pm[q]] === 1;
   if (T && T.broken) {
     for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) {
       const k = j * w + i;
       if (!ring[k]) continue;
       let lit = false, sq = 0;
-      for (const q of [k + 1, k + w, k - 1, k - w]) if (P.m[q] >= 0 && LEAFM.has(P.m[q]) && lv[q] >= 3 && !ring[q]) { lit = true; sq = P._sxm ? P._sxm[q] : 0; }
+      for (const q of [k + 1, k + w, k - 1, k - w]) if (isLeaf(q) && lv[q] >= 3 && !ring[q]) { lit = true; sq = P._sxm ? P._sxm[q] : 0; }
       if (lit && h2((i - sq) >> 1, j >> 1, 91) <= T.broken) d[k * 4 + 3] = 0;
     }
   }
   let leaf = null, lb = null;
   if (LEAFM.size) {
-    leaf = new Uint8Array(w * h); let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    leaf = new Uint8Array(n); let x0 = w, y0 = h, x1 = -1, y1 = -1;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const k = j * w + i;
-      let on = P.m[k] >= 0 && LEAFM.has(P.m[k]);
-      if (!on && ring && ring[k]) for (const q of [k + 1, k + w, k - 1, k - w]) if (q >= 0 && q < w * h && P.m[q] >= 0 && LEAFM.has(P.m[q])) { on = true; break; }
+      let on = isLeaf(k);
+      if (!on && ring && ring[k]) for (const q of [k + 1, k + w, k - 1, k - w]) if (q >= 0 && q < n && isLeaf(q)) { on = true; break; }
       if (on && d[k * 4 + 3]) { leaf[k] = 1; if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
     }
     if (x1 >= 0) lb = [x0, y0, x1, y1];
@@ -216,6 +244,9 @@ const oakCol2 = (seed) => { const n = PAL.oak.length, i = Math.abs(seed | 0) % n
 // the wood's depth: deeper trees take a cooler, darker leaf
 const hx2 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const deep = (c, dk) => { if (!dk) return c; const a = hx2(c), b = [34, 62, 52], t = dk > 1 ? 0.55 : 0.3; return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+
+// the kit above, for the Iron Marches' own species (iron/tree-art.js): ONE copy, so a fix to a crown or a trunk reaches both sets
+export { T4, sunL, crown, bark, trunk, leafMat, fillVar, skelOf, dressMasses, clothe, WOOD, hx2, deep };
 
 // ---- species: (k size, dk wood depth 0..2, seed, o { flare, form, wet }) -> { cv, ax, ay, leaf, lb } ----
 export const SP = {

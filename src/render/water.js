@@ -46,9 +46,11 @@ import { W, H, RES, WALL_W, PATH_HALF } from "../data/constants.js";
 import { nearestOnPath } from "../engine/path.js";
 import { lighten, darken, mix, rgb, hash, PX } from "./paint.js";
 import { lookOf, depthStep, BAYER4, DEPTH_N, waterPal } from "./waterlook.js";
-import { DAY } from "../data/sun.js";
+import { DAY, onBoard } from "../data/sun.js";
 import { VIEW, isBoardView } from "./view.js";
 import { riverOut, RUN_NEED } from "./riverout.js";
+import { release, releaseDeep } from "./release.js";
+import { finish } from "./steps.js";
 
 const DEFAULT_WATER = { deep: "#3a6a86", edge: "#5590a8", shine: "#a8d8e8" };
 const SWAMP_WATER = { deep: "#2c4a3c", edge: "#3d5c44", shine: "#7aa078" };
@@ -691,7 +693,8 @@ const islandPx = (R, B, WT, x, y, seed, wet) => {
 // Paint every river in `rivers` over the view [x0, y0, x1, y1] (world units)
 // at r pixels per unit, with any pond it runs into. Returns the baked body
 // and where the rocks stand.
-const riverBody = (rivers, wa, view, r) => {
+// (a body is painted in steps, steps.js: rivers and ponds alike)
+const riverBody = function* (rivers, wa, view, r) {
   if (!rivers.length) return null;
   sunBanks();
   const key = bankKey(), fen = key === "fen";
@@ -727,7 +730,9 @@ const riverBody = (rivers, wa, view, r) => {
   const pw = Math.round((x1 - x0) * r), ph = Math.round((y1 - y0) * r);
   if (pw < 2 || ph < 2) return null;
   const R = raster(x0, y0, pw, ph, r);
+  yield;
   const { FA, FB, SA, SB, segs, LO, HI } = riverField(R, rivers);
+  yield;
   // (second pass) how hard each stretch bends, signed: a point bar of sand builds on the inside
   for (let q = 0; q < segs.length; q++) {
     const sg = segs[q], pv = q > 0 && segs[q - 1].ri === sg.ri ? segs[q - 1] : sg, nx2 = q < segs.length - 1 && segs[q + 1].ri === sg.ri ? segs[q + 1] : sg;
@@ -755,7 +760,9 @@ const riverBody = (rivers, wa, view, r) => {
     SV[o] = vn(X, Y, 42, s + 11); SV[o + 1] = vn(X, Y, 90, s + 13); SV[o + 2] = vn(X, Y, 52, s + 15);
     SV[o + 3] = vn(X, Y, 30, s + 5); SV[o + 4] = vn(X, Y, 21, s + 17); SV[o + 5] = vn(X, Y, 13, s); SV[o + 6] = vn(X, Y, 7, s + 19);
   };
-  for (let j = 0; j < ph; j++) {
+  // (a row at a time in a function of its own, as every long loop of the bakes here: the engine takes a good while to
+  // compile a loop inside a function as long as this one, and runs it slowly until then; a level's water is baked once)
+  const waterRow = (j) => {
     const y = y0 + (j + 0.5) / r, gj = R.gy + j;
     const rowJP = JP.length ? JP.filter((P) => y > P.y - P.ry - 12 && y < P.y + P.ry + 12) : JP;
     const [lo, hi] = rowSpan(j);
@@ -939,12 +946,13 @@ const riverBody = (rivers, wa, view, r) => {
       }
       TB[k] = t + 1 + (shade ? 32 : 0);
     }
-  }
+  };
+  for (let j = 0; j < ph; j++) { waterRow(j); if (!(j & 7)) yield; }
   // the water's colours; a gravel bar stands up out of the stream, lit on
   // its upper-left rim and shaded on its lower-right one
   const bedAt = (v) => v && (v & 31) - 1 === T_BED;
   const edgeAt = (v) => { const t = (v & 31) - 1; return t === T_LAP || t === T_LINE || t === T_FOAM; };
-  for (let j = 0; j < ph; j++) {
+  const colourRow = (j) => {
     for (let i = 0; i < pw; i++) {
       const k = j * pw + i, v = TB[k];
       if (!v) continue;
@@ -961,9 +969,11 @@ const riverBody = (rivers, wa, view, r) => {
       const c = (v & 32 ? S : T)[t], o = k * 4;
       D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255;
     }
-  }
+  };
+  for (let j = 0; j < ph; j++) { colourRow(j); if (!(j & 31)) yield; }
   // pebbles on the gravel
   for (let q = 0; q < pebbles.length; q += 2) {
+    if (!(q & 31)) yield;
     const sz = (0.55 + hash(pebbles[q], pebbles[q + 1]) * 0.5) * r;
     stonePx(R, pebbles[q], pebbles[q + 1], sz * 1.3, sz, WT.pebs[(q >> 1) % 2], null, null);
   }
@@ -977,6 +987,7 @@ const riverBody = (rivers, wa, view, r) => {
   const inside = (x, y, m) => x > x0 + m && x < x1 - m && y > y0 + m && y < y1 - m;
   const wetAt = (x, y, lo, hi) => { const pe = pastEdge(rivers, x, y); return pe >= lo && pe <= hi; };
   const seen = new Set();
+  yield;
   for (const rv of rivers) {
     const HS = segHalfs(rv);
     rv.segs.forEach((sg, sq) => {
@@ -1043,6 +1054,7 @@ const riverBody = (rivers, wa, view, r) => {
   stand.sort((a, b) => a.y - b.y);
   const wet = (i, j) => i >= 0 && j >= 0 && i < pw && j < ph && TB[j * pw + i] !== 0;
   for (const o of stand) {
+    yield;
     const [ci, cj] = R.at(o.x, o.y);
     if (o.k === "rock") {
       const rx = 3.2 * o.s * r, ry = 2.3 * o.s * r;
@@ -1560,7 +1572,10 @@ const viewOf = (ctx) => {
 // the current on it at `time`. The board bakes its rivers through
 // bakeWater instead; this is for the landscape beyond it and the lab pages.
 const BODIES = new WeakMap();
-export const drawRiver = (ctx, rv, time, water) => {
+// (done with a river: the land past the board paints each of its strips once and keeps none of the bodies)
+export const dropRiver = (rv) => { const b = BODIES.get(rv); if (b) { release(b.cv); BODIES.delete(rv); } };
+export const drawRiver = (ctx, rv, time, water) => finish(drawRiverSteps(ctx, rv, time, water));
+export const drawRiverSteps = function* (ctx, rv, time, water) {
   const wa = water || waterPal();
   const { rect, scale } = viewOf(ctx);
   const cells = (rect[2] - rect[0]) * (rect[3] - rect[1]);
@@ -1568,7 +1583,9 @@ export const drawRiver = (ctx, rv, time, water) => {
   const key = `${rect.map(Math.round).join(",")}|${r}|${wa.deep}|${REALM.id}|${DAY.v}`;
   let body = BODIES.get(rv);
   if (!body || body.key !== key) {
-    body = riverBody([rv], wa, rect, r);
+    if (body) release(body.cv);
+    BODIES.delete(rv);
+    body = yield* riverBody([rv], wa, rect, r);
     if (body) body.key = key;
     BODIES.set(rv, body || { key });
   }
@@ -1738,7 +1755,17 @@ const pondTone = (P, x, y, dp, df, L, shade, gi, gj, r) => {
 };
 
 const POND_BODIES = new Map();
-const pondBody = (p) => {
+// (asked for every pond every frame, so each pond remembers its own: working its key out means its shape, its
+// palette and a walk along the rivers. A pond is a new object on every board, and a body in play is never released)
+const PB = new WeakMap();
+const pondKept = (p) => { const m = PB.get(p); return m && m.realm === REALM && m.rivers === RIVERS && m.v === DAY.v ? m : null; };
+const pondBody = (p) => { const m = pondKept(p); return m ? m.body : finish(pondBodySteps(p)); };   // (asked every frame)
+const pondBodySteps = function* (p) {
+  let m = pondKept(p);
+  if (!m) PB.set(p, (m = { realm: REALM, rivers: RIVERS, v: DAY.v, body: yield* pondBodyFor(p) }));
+  return m.body;
+};
+const pondBodyFor = function* (p) {
   const P = pondPrep(pondShape(p));
   // a pond that runs into a river is painted with the river (riverBody), in
   // its colours; its own body holds only what stands in it
@@ -1759,7 +1786,7 @@ const pondBody = (p) => {
   const WT = waterTones(pal, B), T = WT.T, S = WT.S;
   const WM = new Uint8Array(pw * ph);   // which pixels are water, for the dressing
   const pebbles = [];
-  if (!joined) for (let j = 0; j < ph; j++) {
+  const toneRow = (j) => {
     const y = y0 + (j + 0.5) / r, gj = R.gy + j;
     for (let i = 0; i < pw; i++) {
       const x = x0 + (i + 0.5) / r, gi = R.gx + i;
@@ -1847,8 +1874,11 @@ const pondBody = (p) => {
       if (t === T_BED && dp > 1 && hash(gi * 5 + 1, gj * 3 + 2) > 0.982) pebbles.push(i, j);
       R.put(i, j, (shade ? S : T)[t]);
     }
-  }
+  };
+  if (!joined) for (let j = 0; j < ph; j++) { toneRow(j); if (!(j & 7)) yield; }
+  yield;
   for (let q = 0; q < pebbles.length; q += 2) {
+    if (!(q & 31)) yield;
     const sz = (0.55 + hash(pebbles[q], pebbles[q + 1]) * 0.5) * r;
     stonePx(R, pebbles[q], pebbles[q + 1], sz * 1.3, sz, WT.pebs[(q >> 1) % 2], null, null);
   }
@@ -1980,6 +2010,9 @@ const overlaps = (A, B) => {
   }
   return false;
 };
+// (a board the overhaul's water paints never comes through bakeWater, which hands the last one's back: up to 6 MB of a
+// Rimewater board's ice stood through the Iron Marches)
+onBoard(() => { releaseDeep(POND_BODIES); releaseDeep(GROUP_BODIES); POND_BODIES.clear(); GROUP_BODIES.clear(); });
 // the board's loose ponds in groups (a lone pond is a group of one)
 const pondGroups = () => {
   const loose = PONDS.filter((p) => !pondBody(p).joined);
@@ -1995,7 +2028,7 @@ const pondGroups = () => {
   return [...out.values()];
 };
 const GROUP_BODIES = new Map();
-const groupBody = (ps) => {
+const groupBody = function* (ps) {
   const Ps = ps.map((p) => pondPrep(pondShape(p))), P0 = Ps[0], kind = P0.kind, pal = pondPalette(ps[0]);
   const key = ps.map((p) => `${p.x}|${p.y}|${p.w}|${p.h}|${p.t || ""}`).join(";") + `|${REALM.id}|${pal.deep}|${DAY.v}`;
   let body = GROUP_BODIES.get(key);
@@ -2015,7 +2048,7 @@ const groupBody = (ps) => {
   for (const P of Ps) for (const [k, v] of P.dashes) TP.dashes.set(k, [...(TP.dashes.get(k) || []), ...v]);
   const WM = new Uint8Array(pw * ph), pebbles = [];
   const wetAt = (x, y) => { let g = 99; for (const P of Ps) { const v = pondG(P, x, y); g = g === 99 ? v : psmin(g, v); } return g; };
-  for (let j = 0; j < ph; j++) {
+  const bodyRow = (j) => {
     const y = y0 + (j + 0.5) / r, gj = R.gy + j;
     for (let i = 0; i < pw; i++) {
       const x = x0 + (i + 0.5) / r, gi = R.gx + i;
@@ -2047,8 +2080,10 @@ const groupBody = (ps) => {
       if (t === T_BED && dp > 1 && hash(gi * 5 + 1, gj * 3 + 2) > 0.982) pebbles.push(i, j);
       R.put(i, j, (shade ? S : T)[t]);
     }
-  }
+  };
+  for (let j = 0; j < ph; j++) { bodyRow(j); if (!(j & 7)) yield; }
   for (let q = 0; q < pebbles.length; q += 2) {
+    if (!(q & 31)) yield;
     const sz = (0.55 + hash(pebbles[q], pebbles[q + 1]) * 0.5) * r;
     stonePx(R, pebbles[q], pebbles[q + 1], sz * 1.3, sz, WT.pebs[(q >> 1) % 2], null, null);
   }
@@ -2315,25 +2350,31 @@ export const drawPond = (ctx, p, time) => {
 
 // The board's rivers, baked together (so where two meet they merge), with
 // the rocks the current foams round.
+// (by the sun's name, as the ground is kept, not DAY.v: a card of another hour looked at and left would lose a finished ground its foam)
 const BOARD = { key: "", rocks: [] };
-const boardKey = () => `${REALM.id}|${RIVERS.length}|${RIVERS[0]?.pts.length}|${PONDS.length}|${REALM.water?.deep}|${DAY.v}`;
+const boardKey = () => `${REALM.id}|${RIVERS.length}|${RIVERS[0]?.pts.length}|${PONDS.length}|${REALM.water?.deep}|${DAY.id}`;
 
 // Painted once into the ground layer (world.js groundLayer, after the road
 // and the chapter's road art): every pond and every river, still.
-export const bakeWater = (ctx) => {
+export const bakeWater = function* (ctx) {
+  // the ponds of other boards and other suns go back first (release.js); this board's stay
+  const own = `|${REALM.id}|`, day = `|${DAY.v}`;
+  for (const m of [POND_BODIES, GROUP_BODIES]) for (const [k, b] of m) if (!k.includes(own) || !k.endsWith(day)) { release(b.cv); m.delete(k); }
   const sm = ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled = false;
+  for (const p of PONDS) yield* pondBodySteps(p);
   const late = PONDS.map(pondBody).filter((b) => b.joined);
   // loose ponds, a group of overlapping ones painted as one water
   for (const ps of pondGroups()) {
-    const b = ps.length > 1 ? groupBody(ps) : pondBody(ps[0]);
+    const b = ps.length > 1 ? yield* groupBody(ps) : pondBody(ps[0]);
     ctx.drawImage(b.cv, b.x, b.y, b.w, b.h);
   }
   BOARD.key = boardKey();
   BOARD.rocks = [];
-  const body = riverBody(RIVERS, REALM.water, [0, 0, W, H], RES);
+  const body = yield* riverBody(RIVERS, REALM.water, [0, 0, W, H], RES);
   if (body) {
     ctx.drawImage(body.cv, body.x, body.y, body.w, body.h);
+    release(body.cv);   // (as big as the board, and in the ground now)
     BOARD.rocks = body.rocks.concat(boardPiers());
   }
   // a pond painted with its river: what stands in it goes over the water

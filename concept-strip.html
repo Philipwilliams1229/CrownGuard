@@ -29,8 +29,10 @@
       rows.forEach((r, j) => r.forEach((f, i) => {
         ctx.fillStyle = (i + j) % 2 ? bg : bg + "e6"; ctx.fillStyle = bg; ctx.fillRect(i * w * Z, j * h * Z, w * Z, h * Z);
         if ((i + j) % 2) { ctx.fillStyle = "rgba(0,0,0,0.05)"; ctx.fillRect(i * w * Z, j * h * Z, w * Z, h * Z); }
-        ctx.fillStyle = "rgba(42,28,44,0.28)"; ctx.fillRect((i * w + f.ox - cx0 - 7) * Z, (j * h + f.oy - cy0 - 1) * Z, 15 * Z, 2 * Z);
-        for (const layer of [f.cv, q.get("light") === "0" ? null : f.glow, f.fx]) if (layer) ctx.drawImage(layer, cx0, cy0, w, h, i * w * Z, j * h * Z, w * Z, h * Z);
+        ctx.fillStyle = "rgba(42,28,44,0.28)"; ctx.fillRect((i * w + f.ox + f.cut[0] - cx0 - 7) * Z, (j * h + f.oy + f.cut[1] - cy0 - 1) * Z, 15 * Z, 2 * Z);
+        ctx.save(); ctx.beginPath(); ctx.rect(i * w * Z, j * h * Z, w * Z, h * Z); ctx.clip();   // (a frame is cut to what is drawn, `cut` its place in the box: bake.js)
+        for (const layer of [f.cv, q.get("light") === "0" ? null : f.glow, f.fx]) if (layer) ctx.drawImage(layer, (i * w + f.cut[0] - cx0) * Z, (j * h + f.cut[1] - cy0) * Z, layer.width * Z, layer.height * Z);
+        ctx.restore();
       }));
       document.body.append(cv);
       const tag = q.get("tag");

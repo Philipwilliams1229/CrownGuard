@@ -5,12 +5,13 @@
 // The water shade: once after a bake (the first live frame) the ground layer is read ONCE over the
 // lanes' points to find which lie in a cast shadow (shadows are baked after the water); a dash there
 // is drawn in the shaded tones, so a shadow on the river is never lit up by the current.
+// Both chapters' water runs on this file (the Iron rivers too: iron/water.js): only one board is ever live.
 import { lineAt, probe, hs, vn, clamp } from "./field.js";
 import { underBridge } from "../../data/terrain.js";
 import { W, H, WALL_W } from "../../data/constants.js";
 import { groundLayer } from "../world.js";
 import { VIEW, isBoardView, MARGIN_CAP } from "../view.js";
-import { ovhBridgePiers } from "./bridges.js";
+import { releaseDeep } from "../release.js";
 
 const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 const WA = ["#18384a", "#1f4a5a", "#28606c", "#33787c", "#46908a", "#68aa98", "#96c6ac"].map(hex);
@@ -71,12 +72,16 @@ const pastIn = (x, y) => x > -MARGIN_CAP - 8 && y > -MARGIN_CAP - 8 && y < H + M
 const pastOk = (B, x, y) => (pastIn(x, y) && probe(x, y, PO, true).B === B && PO.d < -2 ? 2 : 0);
 const inView = (x, y) => x > VIEW.x0 - 6 && y > VIEW.y0 - 6 && x < VIEW.x1 + 6 && y < VIEW.y1 + 6;
 
-export function buildLive(F, img) {
-  if (!F) { LIVE = null; return; }
+// piers(): every foot of this chapter's bridges that stands in the water ({ x, y, r }), asked at the first live frame
+// (in steps, ../steps.js; dropLive: no moving water)
+export const dropLive = () => { releaseDeep(LIVE?.weirs); LIVE = null; };
+export function* buildLive(F, img, piers) {
   const lanes = [], feet = [], rings = [], weirs = [];
   const IP = img.data, XR = W - WALL_W;
   const pt = {};
-  F.bodies.forEach((B, bi) => {
+  for (let bi = 0; bi < F.bodies.length; bi++) {
+    const B = F.bodies[bi];
+    yield;
     if (B.type === "lake") {
       // still water: the river's own dashes lying in slow wind-lanes across it, drifting east
       const [bx0, by0, bx1, by1] = B.box;
@@ -94,11 +99,12 @@ export function buildLive(F, img) {
         const nd = Math.max(1, Math.round(any / 26));
         lanes.push({ xs, ys, an, ok, lum, shade: new Uint8Array(n), n, v: 2.2 + hs(yy | 0, 1, 77) * 1.5, dashes: Array.from({ length: nd }, (_, i) => ({ ph: hs(i, yy | 0, 79) * n, len: hs(i, 3, 80) > 0.5 ? 1 : 0, tone: 1 })) });
       }
-      return;
+      continue;
     }
     const hw0 = B.hwMax, flow = B.plan.flow || 1, weir = B.plan.weir;
     const lats = hw0 >= 12 ? [-0.62, -0.32, 0, 0.32, 0.62] : [-0.5, 0, 0.5];
     for (const lat of lats) {
+      yield;
       const n = Math.ceil(B.total), xs = new Float32Array(n), ys = new Float32Array(n), an = new Uint8Array(n), ok = new Uint8Array(n), lum = new Float32Array(n);
       for (let s = 0; s < n; s++) {
         const p = lineAt(B, s, pt), x = p.x - p.uy * lat * p.hw, y = p.y + p.ux * lat * p.hw;
@@ -171,7 +177,8 @@ export function buildLive(F, img) {
         weirs.push({ x: F.x0 + i0 / F.k, y: F.y0 + j0 / F.k, w: ww / F.k, h: wh / F.k, frames });
       }
     }
-  });
+  }
+  yield;
   // rings: a few spots of slack water well clear of the banks
   const cand = [];
   for (let j = 0; j < F.h; j += 6) for (let i = 0; i < F.w; i += 6) {
@@ -185,7 +192,7 @@ export function buildLive(F, img) {
   }
   cand.sort((a, b) => b.r - a.r);
   for (const c of cand) { if (rings.length >= 6) break; if (rings.some((r) => Math.hypot(r.x - c.x, r.y - c.y) < 50)) continue; rings.push({ ...c, per: 3.5 + c.r * 2.5, ph: c.r * 7 }); }
-  LIVE = { lanes, feet, rings, weirs, shaded: false, x0: F.x0, y0: F.y0, x1: F.x0 + F.w / F.k, y1: F.y0 + F.h / F.k };
+  LIVE = { lanes, feet, rings, weirs, piersOf: piers, fa: [], fb: [], tq: NaN, vx0: 0, vy0: 0, vx1: 0, vy1: 0, shaded: false, x0: F.x0, y0: F.y0, x1: F.x0 + F.w / F.k, y1: F.y0 + F.h / F.k };
 }
 
 // once a bake: which lane points lie in a baked cast shadow
@@ -230,7 +237,7 @@ export function drawLive(ctx, g) {
   if (!LIVE.piers) {
     LIVE.piers = [];
     try {
-      for (const f of ovhBridgePiers()) {
+      for (const f of LIVE.piersOf()) {
         const o = probe(f.x, f.y); if (!o.B || o.d > 0.5) continue;
         LIVE.piers.push({ x: Math.round(f.x * 2) / 2, y: Math.round(f.y * 2) / 2, r: Math.max(1, f.r || 1.5), ux: o.B.type === "lake" ? 0 : o.ux, uy: o.B.type === "lake" ? 0 : o.uy, k: LIVE.piers.length });
       }
@@ -260,21 +267,23 @@ export function drawLive(ctx, g) {
     const u = (((time + r.ph) / r.per) % 1 + 1) % 1; if (u >= 0.6) continue;
     ctx.drawImage(RS[Math.floor((u / 0.6) * 8)], r.x - 5, r.y - 3, 10, 6);
   }
-  // foam working at the feet of the faces, scrolling downstream (10 steps a second)
-  const tq = Math.floor(time * 10) / 10;
+  // foam working at the feet of the faces, scrolling downstream (10 steps a second): which specks are lit is worked
+  // out once a step (and when the view moves), into two flat lists drawn every frame
+  const tq = Math.floor(time * 10) / 10, { fa, fb } = LIVE;
+  if (LIVE.tq !== tq || LIVE.vx0 !== VIEW.x0 || LIVE.vy0 !== VIEW.y0 || LIVE.vx1 !== VIEW.x1 || LIVE.vy1 !== VIEW.y1) {
+    LIVE.tq = tq; LIVE.vx0 = VIEW.x0; LIVE.vy0 = VIEW.y0; LIVE.vx1 = VIEW.x1; LIVE.vy1 = VIEW.y1;
+    fa.length = fb.length = 0;
+    for (const f of LIVE.feet) {
+      if (f.past && (board || !inView(f.x, f.y))) continue;
+      const h = hs(Math.floor((f.s - tq * (f.quay ? 9 : 6)) / 1.25), f.side, f.quay ? 41 : 43);
+      if (h > (f.quay ? 0.78 : 0.62)) fa.push(f.x, f.y, h > 0.85 ? 1 : 0.5);
+      if (hs(Math.floor((f.s - tq * 6) / 2.5), f.side, 47) > 0.7) fb.push(f.x + 0.5, f.y + 0.5);
+    }
+  }
   ctx.fillStyle = FOAM;
-  for (const f of LIVE.feet) {
-    if (f.past && (board || !inView(f.x, f.y))) continue;
-    const cell = Math.floor((f.s - tq * (f.quay ? 9 : 6)) / 1.25);
-    const h = hs(cell, f.side, f.quay ? 41 : 43);
-    if (h > (f.quay ? 0.78 : 0.62)) ctx.fillRect(f.x, f.y, h > 0.85 ? 1 : 0.5, 0.5);
-  }
+  for (let i = 0; i < fa.length; i += 3) ctx.fillRect(fa[i], fa[i + 1], fa[i + 2], 0.5);
   ctx.fillStyle = FOAM2;
-  for (const f of LIVE.feet) {
-    if (f.past && (board || !inView(f.x, f.y))) continue;
-    const cell = Math.floor((f.s - tq * 6) / 2.5), h = hs(cell, f.side, 47);
-    if (h > 0.7) ctx.fillRect(f.x + 0.5, f.y + 0.5, 0.5, 0.5);
-  }
+  for (let i = 0; i < fb.length; i += 2) ctx.fillRect(fb[i], fb[i + 1], 0.5, 0.5);
   ctx.imageSmoothingEnabled = sm;
   LAST_MS = LAST_MS * 0.9 + (performance.now() - T0) * 0.1;
 }

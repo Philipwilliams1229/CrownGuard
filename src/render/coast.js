@@ -220,6 +220,19 @@ export const coastTones = (R) => {
 const breakAt = (G, u, i) => Math.max(7, 12 + 2 * Math.sin(u * 0.031 + G.seed) + 2.6 * (vn(u, 11.5, 23) - 0.5) + (G.line[i] - G.lineM[i]) * 0.9) + (G.mouths ? mouthAt(G, U0 + i / 2) * 4 : 0);
 // where the breakers are spilling (foam) rather than still standing (a lit swell)
 const breaking = (u) => vn(u, 7.1, 6) > 0.42;
+// what a pixel of sea asks of its own sample of the shore, worked out once a sample (seaPx runs for every pixel of the
+// sea and the one above it): where the breakers stand, how far a river's mouth takes the surf off, whether the crest
+// spills there, the uneven thickness of the waterline's foam and the wander of the long swell
+const shoreCols = (G) => {
+  if (G.cols) return G.cols;
+  const brk = new Float64Array(G.n), mouth = new Float64Array(G.n), lip = new Float64Array(G.n), long = new Float64Array(G.n), spill = new Uint8Array(G.n);
+  for (let i = 0; i < G.n; i++) {
+    const u = G.arc[i], m = mouthAt(G, U0 + i / 2);
+    brk[i] = breakAt(G, u, i); mouth[i] = m; lip[i] = vn(u, 2.5, 7); long[i] = (vn(u, 7, 40) - 0.5) * 1.6;
+    spill[i] = breaking(u) && vn(u, 9.4, 3) > m * 1.05 ? 1 : 0;
+  }
+  return (G.cols = { brk, mouth, lip, long, spill });
+};
 // A mark on the open water at (u, dp): 0 none, 1 a swell's crest (its tail),
 // 2 its crest (the middle), 3 a glint. A swell is a short arch of lit water
 // running along the shore, one pixel thick.
@@ -256,10 +269,13 @@ const swellMark = (G, u, dp, kd, cb, px, nfs = 1) => {
 const nfK = (G, i, dp) => { const t = (dp - 8) / 40, e = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); return G.nfM[i] + (G.nfS[i] - G.nfM[i]) * e; };
 
 const seaPx = (T, G, i, dp, kd, x, y, dpA, kdA, iA) => {
-  const R = T.ramp, px = T.px, u = G.arc[i], uA = G.arc[iA];
+  const R = T.ramp, px = T.px, u = G.arc[i], S = shoreCols(G);
   // the waterline's own foam: a lip of uneven thickness, lacy to seaward
-  const fl = vn(x, y, 2.6), lip = 0.45 + 1.1 * fl + 0.8 * vn(u, 2.5, 7);
-  if (dp < lip) return dp < 0.5 || fl > 0.42 ? R[0] : R[1];
+  // (never more than 2.35 out: past it the noise isn't asked)
+  if (dp < 2.4) {
+    const fl = vn(x, y, 2.6), lip = 0.45 + 1.1 * fl + 0.8 * S.lip[i];
+    if (dp < lip) return dp < 0.5 || fl > 0.42 ? R[0] : R[1];
+  }
   // the sea slapping at the foot of the castle: a collar of white water
   // hugging the stones with a ragged rim, clots of foam torn off it, a
   // broken line of lace farther out and the aerated water between (a step
@@ -277,22 +293,22 @@ const seaPx = (T, G, i, dp, kd, x, y, dpA, kdA, iA) => {
     // the aerated water's edge is frayed, not ruled
     wall = wx - lace + (vn(x, y, 2.4) - 0.5) * 3;
   }
-  const cb = breakAt(G, u, i), fb = dp - cb;
+  const cb = S.brk[i], fb = dp - cb;
   if (fb < 0) {
     // the breaking wave's face, just under its crest, in shade
-    const fbA = dpA - breakAt(G, uA, iA);
-    if (fbA >= 0 && fbA < 2 * px && breaking(uA) && vn(uA, 9.4, 3) > mouthAt(G, U0 + iA / 2) * 1.05) return R[4];
+    const fbA = dpA - S.brk[iA];
+    if (fbA >= 0 && fbA < 2 * px && S.spill[iA]) return R[4];
     // lace over the shallows: streaks strung along the shore, thinning out
     // toward the breakers
     // (the mouth's calm narrows with depth and its edge wanders, so the plume
     // has no box round it: nothing of it past ~70 px out)
-    const n = vn(u * 0.28, dp, 2.1), w = (0.012 + 0.06 * (1 - dp / cb)) * (1 - mouthAt(G, U0 + i / 2) * Math.max(0, 1 - dp / 70 - (vn(u, dp, 7) - 0.5) * 0.5));
+    const n = vn(u * 0.28, dp, 2.1), w = (0.012 + 0.06 * (1 - dp / cb)) * (1 - S.mouth[i] * Math.max(0, 1 - dp / 70 - (vn(u, dp, 7) - 0.5) * 0.5));
     if (Math.abs(n - 0.5) < w && vn(u, 3.3 + dp * 0.3, 5) > 0.38) return R[1];
     return shallowPx(T, G, i, dp, kd, x, y, cb);
   }
   // the breakers' crest: foam where it spills, a lit swell where it stands;
   // spray thrown back ragged over the wave's back
-  const mth = mouthAt(G, U0 + i / 2), brk = breaking(u) && vn(u, 9.4, 3) > mth * 1.05;
+  const brk = S.spill[i];
   if (fb < 2 * px) return brk ? R[0] : fb < px ? R[2] : R[3];
   if (brk && fb < 2 * px + vn(x, y, 1.5) * 1.9 && vn(x + 40, y, 0.9) > 0.3) return R[1];
   // the open water: bands by depth, their edges wandering
@@ -309,15 +325,14 @@ const seaPx = (T, G, i, dp, kd, x, y, dpA, kdA, iA) => {
   // in the sunlit patches the crests catch a step more light
   if (s) return R[Math.max(1, b - s - (vn(x + 300, y, 46) > 0.64 ? 1 : 0))];
   // the pixel under a swell's crest is its shade
-  if (swellMark(G, G.arcS[iA], dpA, kdA, breakAt(G, uA, iA), px, nfK(G, iA, dpA)) >= 2) return b >= 8 ? T.lee : R[b + 1];
+  if (swellMark(G, G.arcS[iA], dpA, kdA, S.brk[iA], px, nfK(G, iA, dpA)) >= 2) return b >= 8 ? T.lee : R[b + 1];
   if (lag) return T.shal[b - 2];
   // the long low swell's troughs and backs out on the deep: broad soft bands along the contours,
   // a step darker in the trough, the sky in a few streaks on the backs (dithered, never ruled)
   if (b >= 5) {
     // (period ~13 units, the troughs only in patches, so the deep is not a ruled field)
-    const ph = (kd * 0.075 + (vn(u, 7, 40) - 0.5) * 1.6 + 10) % 1, pat = vn(x * 0.6, y, 26);
-    const bz = BAYER4(ai, aj);
-    if (ph > 0.5 && ph < 0.53 && vn(u * 0.5, kd, 5) > 0.66 && pat < 0.55) return T.sky;
+    const ph = (kd * 0.075 + S.long[i] + 10) % 1;
+    if (ph > 0.5 && ph < 0.53 && vn(u * 0.5, kd, 5) > 0.66 && vn(x * 0.6, y, 26) < 0.55) return T.sky;
   }
   return R[b];
 };
@@ -425,7 +440,7 @@ export const coastPixel = (T, sd, t, dz, sandW, x, y) => {
   if (sd > 0) {
     const dp = sd * nf, kd = deep(dp, (G.lineS[i] - G.line[i] + sd) * G.nfS[i]);
     // the pixel above, for the shade under a crest
-    const [uA, vA] = toUV(G.edge, x, y - px), iA = idx(G, uA);
+    const yA = y - px, e = G.edge, uA = G.along ? x : yA, vA = e === "top" ? yA : e === "bottom" ? H - yA : e === "left" ? x : W - x, iA = idx(G, uA);
     const dpA = (G.line[iA] - vA) * G.nf[iA], kdA = deep(dpA, (G.lineS[iA] - vA) * G.nfS[iA]);
     return seaPx(T, G, i, dp, kd, x, y, dpA, kdA, iA);
   }
@@ -642,10 +657,11 @@ const rockSpots = (G) => {
 
 // ---- the things on the shore -----------------------------------------------------
 // The sea's surface and the beach's litter, over the tone map.
-export function paintShore(ctx) {
+export function* paintShore(ctx) {   // (in steps, steps.js)
   if (!COAST) return;
   const G = geo(), R = REALM, T = coastTones(R), X = T.hex, kind = T.kind;
   const seaSide = G.edge === "top" ? -1 : G.edge === "bottom" ? 1 : 0;   // which way the sea lies, on screen
+  yield;
   // a point dp (square to the shore; + is seaward) off the waterline at u
   const at = (u, dp) => { const i = idx(G, u); return toXY(G.edge, u, G.line[i] - dp / G.nf[i]); };
   const onBoard = (x, y, m) => x > m && y > m && x < W - WALL_W - m && y < H - m;
@@ -661,9 +677,11 @@ export function paintShore(ctx) {
     ctx.drawImage(cv, (Math.round(x * PX) - ax) / PX, (Math.round(y * PX) - ay) / PX, cv.width / PX, cv.height / PX);
   };
 
+  yield;
   // ---- rocks awash, out past the breakers (clear of the skiffs' lane) ----
   const S = rockSpots(G), rocks = S.rocks;
   for (const r of rocks) {
+    yield;
     const big = 7 + Math.floor(hash(r.k, 63) * 5);
     // a big stone, a lesser one leaning on it, sometimes a third; back to front
     const parts = [[big + 3, -1, Math.max(3, big - 4)], [0, 0, big]];
@@ -671,10 +689,12 @@ export function paintShore(ctx) {
     for (const [ox, oy, rr] of parts) rock(r.x + ox / PX, r.y + oy / PX, rr, Math.round(rr * 0.72), r.k * 5 + ox, 0.45);
   }
 
+  yield;
   // ---- rocks at the waterline, a tide pool left on the sand beside each ----
   const shoreRocks = S.shoreRocks;
   const lee = seaSide === -1 ? { wetDk: rgb(X.wetDk), sheen: rgb(X.sheen) } : null;
   for (const r of shoreRocks) {
+    yield;
     const rr = 8 + Math.floor(hash(r.k, 92) * 4);
     // the pool, clear of the stones: a ragged rim, the far (north) bank's
     // face in shade and its shadow on the water, a lit near lip, the sky
@@ -721,10 +741,12 @@ export function paintShore(ctx) {
     rock(r.x + (rr + 3) / PX, r.y + (lee ? 0.5 : 1.5), 4, 3, r.k * 17 + 3, 0.4, lee);
   }
 
+  yield;
   // ---- the tideline: shells, pebbles, weed, a bone or two in the fen ----
   const shells = kind === "fen" ? ["#d8d0b8", "#b8b098"] : kind === "iron" ? ["#e8e0cc", "#c8b8a8"] : ["#f4e8d0", "#eab8a0", "#e8d0b0"];
   const pebble = kind === "iron" ? ["#9a968c", "#7a7870", "#b0aca0"] : ["#a8a090", "#8a8478", "#c0b8a8"];
   for (let k = 0, n = Math.floor(G.span / (kind === "iron" ? 5 : 8)); k < n; k++) {
+    yield;
     const u = hash(seed + k, 64) * G.span;
     const off = -(tideAt(G, u) + (hash(seed + k, 65) - 0.5) * 4);
     const [x, y] = at(u, off);
@@ -749,8 +771,10 @@ export function paintShore(ctx) {
       dot(ctx, i, j + 1, "#b8b098"); dot(ctx, i + 3, j + 1, "#b8b098");
     }
   }
+  yield;
   // shingle: a scatter of pebbles over the dry sand (thicker in the Marches)
   for (let k = 0, n = Math.floor(G.span / (kind === "iron" ? 6 : 16)); k < n; k++) {
+    yield;
     const u = hash(seed + k, 71) * G.span, off = -(tideAt(G, u) + 2 + hash(seed + k, 72) * (beachW(G, u) - tideAt(G, u) - 4));
     const [x, y] = at(u, off);
     if (!onBoard(x, y, 3) || !clearOf(x, y, 4)) continue;
@@ -759,11 +783,13 @@ export function paintShore(ctx) {
     dot(ctx, i, j, c); dot(ctx, i + 1, j, darken(c, 0.25)); dot(ctx, i, j - 1, lighten(c, 0.25));
   }
 
+  yield;
   // ---- driftwood, high on the dry sand ----
   const woodCol = kind === "fen" ? "#4a4038" : kind === "iron" ? "#9a9386" : "#ad9e86";
   let logs = 0;
   const logSpots = [];
   for (let k = 0; k < 20 && logs < 2; k++) {
+    yield;
     const u = 110 + hash(seed + k, 67) * (G.span - 240);
     // above the tideline, but never past the dune edge on a narrow beach
     // (a log lies along the shore: none where the shore runs steep)
@@ -782,6 +808,7 @@ export function paintShore(ctx) {
     logs++;
   }
 
+  yield;
   // ---- marram on the dune edge, gathered into drifts ----
   const g0 = R.GRASS_DK || "#5e8a3c", g1 = R.GRASS || "#82b256";
   const tones = kind === "fen"
@@ -790,6 +817,7 @@ export function paintShore(ctx) {
   const cols = tones.map(rgb);
   const clumps = [];
   for (let u = 2, k = 0; u < G.span; u += 4 + hash(seed + k, 75) * 7, k++) {
+    yield;
     if (vn(u, 13.3, 38) < 0.4) continue;
     const i = idx(G, u), lim = -COAST.sand - Math.min(4.5, COAST.sand * (1 / G.nf[i] - 1));
     const dp = (lim + 1 + hash(seed + k, 76) * 7) * G.nf[i];
@@ -802,6 +830,7 @@ export function paintShore(ctx) {
   clumps.sort((a, b) => a.y - b.y);
   const sprites = [0, 1, 2, 3, 4, 5].map((s) => marramSprite(seed + s * 17, cols));
   for (const c of clumps) {
+    yield;
     const cv = sprites[Math.floor(hash(c.k, 77) * sprites.length)];
     const i0 = Math.round(c.x * PX) - 10, j0 = Math.round(c.y * PX) - 22;
     // a contact shadow on the sand, down and right of its root
@@ -831,14 +860,16 @@ export function paintShore(ctx) {
 const SW_S = 36, SW_N = 3, SW_K = SW_S * SW_N, SW_KS = 2, SW_SPEED = 5.5;
 // the Rimewater's scenery may set `at(x, y)` true where fast ice lies on the
 // sea: no crest, surf or swash there
-export const SEA_ICE = { at: null };
+// (`id`: whose board it is. The last one is kept, for going back to it; other boards must not read it)
+export const SEA_ICE = { at: null, id: null };
+const iceNow = () => (SEA_ICE.id === REALM.id ? SEA_ICE.at : null);
 let LIVE = null;
 const liveGeo = () => {
   // (a screen that shows the land beyond the board: the swell runs in from past the board's edge too, so its
   // crests and glints come on over the sea beyond instead of starting at the board's edge; 2026-12-11)
   const G0 = geo(), vMin = isBoardView() ? 0 : -Math.max(0, G0.edge === "top" ? -VIEW.y0 : G0.edge === "bottom" ? VIEW.y1 - H : G0.edge === "left" ? -VIEW.x0 : VIEW.x1 - W);
-  if (LIVE && LIVE.coast === COAST && LIVE.id === REALM.id && LIVE.ice === SEA_ICE.at && LIVE.day === DAY.v && LIVE.vMin === vMin) return LIVE;
-  const G = G0, T = coastTones(REALM), X = T.hex, R = T.ramp, ice = SEA_ICE.at;
+  if (LIVE && LIVE.coast === COAST && LIVE.id === REALM.id && LIVE.ice === iceNow() && LIVE.day === DAY.v && LIVE.vMin === vMin) return LIVE;
+  const G = G0, T = coastTones(REALM), X = T.hex, R = T.ramp, ice = iceNow();
   const cold = REALM.groundArt === "rime";
   const speed = cold ? SW_SPEED * 0.65 : SW_SPEED;
   // a narrow inlet is sheltered: a smaller swell, a shorter swash
@@ -991,6 +1022,8 @@ const vAt = (L, c, K) => {
   return a === a && b === b ? a + (b - a) * f : NaN;
 };
 
+// (the rects of a frame, four numbers each, a buffer per fill style: kept, so a frame grows no arrays)
+const BUF = [], CNT = [];
 export function drawShoreLive(ctx, g) {
   if (!COAST) return;
   const L = liveGeo(), t = g.time || 0, e = L.edge, n = L.n;
@@ -998,17 +1031,20 @@ export function drawShoreLive(ctx, g) {
   const sn = (v) => Math.round(v * PX) / PX;
   // a rect in (u, v) space: [u, u + du) x [v0, v1), gathered per fill style;
   // a column the same as the one before it just widens that one
-  const batches = L.styles.map(() => []);
+  const nb = L.styles.length;
+  for (let i = 0; i < nb; i++) { if (!BUF[i]) BUF[i] = new Float64Array(4096); CNT[i] = 0; }
   const rect = (si, u, du, v0, v1) => {
     if (v1 - v0 < hp * 0.5) return;
-    const arr = batches[si], m = arr.length - 4;
+    let arr = BUF[si];
+    const q = CNT[si], m = q - 4;
     if (m >= 0 && arr[m + 2] === v0 && arr[m + 3] === v1 && arr[m] + arr[m + 1] === u) { arr[m + 1] += du; return; }
-    arr.push(u, du, v0, v1);
+    if (q + 4 > arr.length) { const a = arr; arr = BUF[si] = new Float64Array(a.length * 2); arr.set(a); }
+    arr[q] = u; arr[q + 1] = du; arr[q + 2] = v0; arr[q + 3] = v1; CNT[si] = q + 4;
   };
   // the pixel under one on screen, in v: shoreward on a top coast, seaward
   // on a bottom one (the sun stands upper left whichever way the sea lies)
   const below = e === "bottom" ? -hp : hp;
-  const ice = SEA_ICE.at;
+  const ice = iceNow();
 
   // ---- the swell and the surf ----
   const nc = L.nc, NK = L.NK, VT = L.VT, cold = L.cold, rocks = L.rocks, rockOf = L.rockOf, rockDu = L.rockDu, okA = L.ok, mtA = L.mt, cbA = L.cbK, xA = L.xC, yA = L.yC;
@@ -1209,12 +1245,12 @@ export function drawShoreLive(ctx, g) {
     }
     ctx.fill();
   }
-  for (let si = 0; si < batches.length; si++) {
-    const arr = batches[si];
-    if (!arr.length) continue;
+  for (let si = 0; si < nb; si++) {
+    const arr = BUF[si], end = CNT[si];
+    if (!end) continue;
     ctx.fillStyle = L.styles[si];
     ctx.beginPath();
-    for (let i = 0; i < arr.length; i += 4) {
+    for (let i = 0; i < end; i += 4) {
       const u = arr[i], du = arr[i + 1], v0 = arr[i + 2], v1 = arr[i + 3];
       if (e === "top") ctx.rect(u, v0, du, v1 - v0);
       else if (e === "bottom") ctx.rect(u, H - v1, du, v1 - v0);

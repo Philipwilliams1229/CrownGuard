@@ -3,18 +3,18 @@
 // animation loop (update + draw each frame), mirrors a small snapshot into
 // React state for the panels, handles mouse input, and renders the UI.
 
-import { useRef, useEffect, useState, useCallback, cloneElement } from "react";
+import { useRef, useEffect, useLayoutEffect, useState, useCallback, cloneElement } from "react";
 // The hero tray concept round (2026-12-11, art/briefs/hero-tray.md): herotray-lab.html sets window.__cgFoot to an
 // option's { Foot, Board, hideMenu } before the game loads; dev builds only, the real build never reads it.
 const FOOT_LAB = import.meta.env.DEV && typeof window !== "undefined" ? window.__cgFoot || null : null;
-import { W, H, MY, RES, CASTLE_HP, RALLY_RANGE, ASSASSIN_RALLY_RANGE } from "./data/constants.js";
+import { W, H, RES, CASTLE_HP, RALLY_RANGE, ASSASSIN_RALLY_RANGE, BASE_SPEED } from "./data/constants.js";
 import { REALMS, REALM, selectRealm } from "./data/maps.js";
 import { noteCrash, heartbeat, quietBeat } from "./native/crashlog.js";
 import { bakeStats } from "./render/pix/bake.js";
 import { perfFrame, PERF } from "./render/perfmark.js";
 import { TIDY } from "./audio/tidy.js";
 import { canvasStats } from "./dev/canvaswatch.js";
-import { RELEASED } from "./render/release.js";
+import { RELEASED, release } from "./render/release.js";
 import { prefs } from "./data/prefs.js";
 import { sfx } from "./audio/sfx.js";
 import SettingsPanel from "./ui/SettingsPanel.jsx";
@@ -24,7 +24,7 @@ import { onAway } from "./native/app.js";
 import { FACTIONS, FACTION, selectFaction } from "./data/factions.js";
 import { TOWERS } from "./data/towers.js";
 import { ENEMIES } from "./data/enemies.js";
-import { scriptedWaves, victoryWave, waveSpec, setWaveWindow } from "./data/waves.js";
+import { scriptedWaves, victoryWave, waveHpMult, waveSpec, setWaveWindow } from "./data/waves.js";
 import { setLevelWeather } from "./engine/weather.js";
 import { weatherFor } from "./data/weather-plan.js";
 import { setDay, sunFor, DAY } from "./data/sun.js";
@@ -37,9 +37,8 @@ import HeroRail from "./ui/HeroRail.jsx";
 import { CASTLE_WORKS, emptyWorks, worksBonusHp, worksValue, workTier } from "./data/castle.js";
 import { MILITIA, militiaStats, militiaBlurb, HEROES, heroXpFor, HERO_MAX_LEVEL, heroAbilities } from "./data/bands.js";
 import { PTS, onRoad, onRoadNear } from "./engine/path.js";
-import { coastOutline } from "./data/terrain.js";
 import { loadCheckpoint, saveCheckpoint, clearCheckpoint } from "./data/checkpoint.js";
-import { tickWeather } from "./engine/weather.js";
+import { readSlots, SLOTS } from "./data/saveSlots.js";
 import { loadProfile, bankLevel, bankFreeRun, heroRecord, bankHeroStars, bankTowerXp, bankedTowerXp, MAX_STARS } from "./data/profile.js";
 import { tierGate, TIER_XP, HARM_XP } from "./data/towerxp.js";
 import { getStats, aimModes, forcedAim, powderCrew } from "./engine/towers.js";
@@ -56,7 +55,13 @@ import {
 } from "./engine/actions.js";
 import { updateGame } from "./engine/update.js";
 import { draw } from "./render/draw.js";
+import { resetSky } from "./render/weatherfx.js";
+import { dropFigures } from "./render/rigs.js";
+import { coldBuilders } from "./render/builders.js";
+import { dropStatus } from "./render/statusfx.js";
 import { VIEW, setView } from "./render/view.js";
+import { boardReady, dropBoard, prepareBoard, stepBoard } from "./render/ahead.js";
+import { placeBoard, trayOf, viewAhead, viewOf } from "./ui/playcell.js";
 import TowerPortrait from "./ui/TowerPortrait.jsx";
 import EnemyIcon from "./ui/EnemyIcon.jsx";
 import EnemyTooltip from "./ui/EnemyTooltip.jsx";
@@ -71,42 +76,48 @@ import { hasRig } from "./render/rigs.js";
 import { useViewport, Fit } from "./ui/fit.jsx";
 import "./ui/hud/hud.css";
 import { GoldChip, LivesChip } from "./ui/hud/Chips.jsx";
+import { Live, hud } from "./ui/hud/live.jsx";
 import SandboxPanel from "./ui/SandboxPanel.jsx";
 import SandboxSetup from "./ui/SandboxSetup.jsx";
 import { levelDeltas, formDeltas, formStats } from "./ui/hud/towerText.js";
 import { useArm } from "./ui/HeroTalents.jsx";
-import { TowerBanner, TargetsBar, UpgradeTree, nodeOf } from "./ui/TowerEdit.jsx";
+import { mustered } from "./ui/Muster.jsx";
+import { TowerBanner, TargetsBar, UpgradeTree } from "./ui/TowerEdit.jsx";
 import {
   CoinIcon, CastleIcon, SkullIcon, SwordIcon, BoltIcon, SnowIcon, FlameIcon, PlayIcon, PauseIcon, SpeedIcon, HammerIcon,
   LockIcon, CloseIcon, ChevronUp, ChevronDown, FlagIcon, InfoIcon, ArrowIcon, TargetIcon,
   HeartIcon, MagicIcon, ShieldIcon, PitchforkIcon, ValorIcon,
 } from "./ui/hud/icons.jsx";
 
-// Aggregate a wave's spawn list into { type, count } entries, keeping the
-// order each enemy type first appears. Used by the next-wave preview.
+// Aggregate a wave's spawn list into { type, count, pay } entries, keeping the
+// order each enemy type first appears (`pay`: the share of its bounty a head
+// carries, averaged over the groups). Used by the next-wave preview.
 function waveComposition(waveNum) {
   if (waveNum < 1) return [];
   const spec = waveSpec(waveNum);
   if (!spec) return [];
   const out = [];
   for (const grp of spec) {
-    const [type, count] = grp;
+    const [type, count, , pay = 1] = grp;
     // a landing party (zone IV, waves.js landingsOf) is its own chip, badged with a ship
     const sea = grp.landing != null;
     const found = out.find((c) => c.type === type && !!c.sea === sea);
-    if (found) found.count += count;
-    else out.push(sea ? { type, count, sea } : { type, count });
+    if (found) { found.pay = (found.pay * found.count + pay * count) / ((found.count + count) || 1); found.count += count; }
+    else out.push(sea ? { type, count, pay, sea } : { type, count, pay });
   }
   return out;
 }
 
+// A battle on another level (or Free Play board and army) than the last: the last one's figures and the marks on them are
+// handed back before the new board is drawn, or a session piles up chapter on chapter. The same level started over, a wave
+// retried and the Endless March keep them: they would only be read again.
+let figuresOf = null;
+const freshFigures = (key) => { if (figuresOf !== key) { if (figuresOf) { dropStatus(); dropFigures(); coldBuilders(); } figuresOf = key; } };
+
 // ---- a campaign battle kept between waves (data/checkpoint.js) ----
 // g.ckLevel names the level a campaign battle is keeping; Free Play, the
 // Endless March after a win and a battle already left keep nothing.
-const checkpointOf = (g, snap) => ({ levelId: g.ckLevel, snap, run: g.run ? { ...g.run } : null,
-  weather: g.weather ? { clock: g.weather.clock || 0, wet: g.weather.wet || 0, pud: g.weather.pud ?? null,
-    // the blood moon's one rising: its wave, and once risen its schedule (engine/weather.js moonStart)
-    moon: g.weather.moonWave != null ? { wave: g.weather.moonWave, segs: g.weather.moonStarted ? g.weather.segs.slice(0, 6) : null } : null } : null });
+const checkpointOf = (g, snap) => ({ levelId: g.ckLevel, snap, run: g.run ? { ...g.run } : null });   // (the weather is in the snapshot: actions.js takeSnapshot)
 // every frame: the horn's snapshot (the wave as it began) and the build phase
 // after a cleared wave are written; a won or lost level forgets it
 const tickCheckpoint = (g) => {
@@ -134,31 +145,56 @@ const parkBattle = (g, leaving = true) => {
   if (g.snapshot) g.snapshot.towerXp = {};
   g.ckLevel = null;
 };
+// The castle of a campaign battle is the crown's, paid from the treasury, so a wave put back never rewinds it:
+// the snapshot takes the works as they stand NOW, and the lives a thicker gate has added (or taken with it)
+// since. In the snapshot itself, so every later retry of it agrees, and a second call changes nothing.
+const crownWorks = (snap, scope) => {
+  const works = { ...loadCastle(scope) };
+  snap.lives = Math.max(1, snap.lives + worksBonusHp(works) - worksBonusHp(snap.castle || works));
+  snap.castle = works;
+};
 // Put a kept battle back on a freshly started level: the retry-wave machinery
 // (actions.js restartWave) lays out the snapshot; the castle is the crown's
 // as it stands now, the hero wears the talents bought since.
 const resumeBattle = (g, ck, scope) => {
   const snap = JSON.parse(JSON.stringify(ck.snap));
   for (const h of snapHeroes(snap)) h.talents = heroRecord(loadProfile(), h.key).talents;
+  crownWorks(snap, scope);
   g.snapshot = snap;
   restartWave(g);
-  g.castle = { ...loadCastle(scope) };
   if (ck.run) g.run = { ...g.run, ...ck.run };
-  tickWeather(g, 0, 0);   // the level's weather, then its clock where it stood
-  if (g.weather && ck.weather) {
-    g.weather.clock = ck.weather.clock; g.weather.wet = ck.weather.wet; if (ck.weather.pud != null) g.weather.pud = ck.weather.pud;
-    const m = ck.weather.moon;
-    if (m) { g.weather.moonWave = m.wave; if (m.segs) { g.weather.moonStarted = true; g.weather.segs = m.segs.map((x) => ({ ...x })); g.weather.segI = 0; } }
-    tickWeather(g, 0, 0);
-  }
   g.ckSnap = g.snapshot; g.ckWave = g.wave;
+};
+
+// The numbers of the HUD that move many times a second, handed to the pieces that show them (ui/hud/live.jsx): every
+// frame, and as a new battle is laid out, so its first picture is already its own.
+const showLive = (g) => {
+  hud.gold.set(Math.floor(g.gold));
+  hud.lives.set(g.lives);
+  hud.count.set(g.phase === "build" && g.buildUntil != null ? Math.max(0, Math.ceil(g.buildUntil - g.time)) : null);
+  // every hero on the field, for the hero rail (owner, 2026-12-11: option E), and the Masons' and the militia's recharge
+  const heroes = heroBands(g).map((b) => {
+    const v = b.units[0];
+    // how far back to his feet a fallen hero is, 0..1, in 50 steps (his tile's shutter lifts with it)
+    const back = v.state === "dead" && isFinite(v.respawnMax) && v.respawnMax > 0 ? Math.round(50 * Math.min(1, Math.max(0, 1 - v.respawn / v.respawnMax))) / 50 : 0;
+    const abs = heroAbilities(b.hero).map((a) => ({ id: a.id, name: a.name, aim: a.aim, aimHint: a.aimHint, desc: a.desc, ...heroAbilityState(b, a) }));
+    return { id: b.id, key: b.hero, name: b.name, level: b.level, xp: b.xp, next: heroXpFor(b.level), maxLevel: b.level >= HERO_MAX_LEVEL, dead: v.state === "dead", hp: Math.max(0, Math.round(v.hp)), maxHp: v.maxHp,
+      respawn: v.state === "dead" ? Math.ceil(v.respawn / 1000) : 0, back, abilities: abs, canSwap: canSwapHero(g, b.id), swapping: !!g.heroSwap?.[b.id] };
+  });
+  const militiaSec = Math.ceil((g.militiaCd || 0) / 1000), masonSec = Math.ceil((g.masonCd || 0) / 1000);
+  // in the steps the rail draws: its bars in whole percents (a recharge in fifty steps, about a pixel each), health with
+  // the colour it turns at a half and a quarter (HeroRail.jsx hpCol), so the rail is drawn again when its picture changes
+  // and not for every point of health
+  const life = (h) => `${Math.round(100 * h.hp / h.maxHp)}${h.hp > h.maxHp * 0.5 ? "a" : h.hp > h.maxHp * 0.25 ? "b" : "c"}`;
+  const key = heroes.map((h) => `${h.id}:${h.key}|${h.level}|${Math.round(100 * h.xp / Math.max(1, h.next))}|${h.dead ? h.respawn + "/" + h.back : life(h)}|${h.abilities.map((a) => a.state + (a.sec ? a.sec + "/" + Math.round(50 * a.frac) : "")).join(",")}|${h.canSwap ? 1 : 0}${h.swapping ? 2 : 0}`).join(";") + `|${militiaSec}|${masonSec}`;
+  if (key !== hud.rail.v.key) hud.rail.set({ key, heroes, militiaSec, masonSec });
 };
 
 export default function Crownguard() {
   const canvasRef = useRef(null);
   const bufRef = useRef(null);
   const G = useRef(null);
-  const [ui, setUi] = useState({ gold: 0, lives: 0, wave: 0, phase: "build", selected: null, buildMode: null, rallyFor: null, speed: 1, paused: false, result: null, canRestart: false, cdSec: null, zoom: 1, rush: false });
+  const [ui, setUi] = useState({ lives: 0, wave: 0, phase: "build", selected: null, buildMode: null, rallyFor: null, speed: 1, paused: false, result: null, canRestart: false, counting: false, zoomed: false, rush: false });
   const [menuOpen, setMenuOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);   // the pause menu's Settings window
@@ -166,7 +202,6 @@ export default function Crownguard() {
   const [roomOpen, setRoomOpen] = useState(false);
   const [hoverEnemy, setHoverEnemy] = useState(null);
   const chipTap = useTap();
-  const [buildOpen, setBuildOpen] = useState(false);
   // the incoming-wave chip folds down to a small arrow when the board needs the room
   const [infoOpen, setInfoOpen] = useState(false);
   const [castleOpen, setCastleOpen] = useState(false);
@@ -261,8 +296,22 @@ export default function Crownguard() {
   // the main loop runs on every screen; only the battlefield's frames choose the music
   const screenRef = useRef(screen);
   screenRef.current = screen;
+  // Free Play's setup screen covers the battle whole: nothing is painted under it (the title's first FREE PLAY
+  // baked and ran a board nobody saw)
+  const coverRef = useRef(false);
+  coverRef.current = realmOpen || (roomOpen && ui.result === "won");   // (nor under the War Room on the victory card)
   const uiRef = useRef(ui);
   uiRef.current = ui;
+  // The purse as this render finds it (the chip follows it by itself: ui/hud/live.jsx). `canPay` answers for a price and
+  // keeps the nearest ones asked about on either side of the purse: the loop has the HUD drawn again when the purse
+  // crosses one of the two, the only moment an answer on the screen changes.
+  const asked = useRef({ lo: -Infinity, hi: Infinity });
+  asked.current.lo = -Infinity; asked.current.hi = Infinity;
+  const canPay = (price) => {
+    const can = Math.floor(G.current?.gold || 0) >= price, a = asked.current;
+    if (can) a.lo = Math.max(a.lo, price); else a.hi = Math.min(a.hi, price);
+    return can;
+  };
 
   // ---- the shape of the screen ----
   // Wide (a tablet on its side, a desktop): the board fills the left, a
@@ -273,9 +322,13 @@ export default function Crownguard() {
   // the canvas behind the map that paints the realm's landscape beyond it,
   // and the tower being dragged out of the tray
   const tileDrag = useRef(null);
+  // when a tile was last tapped with a finger that slid (startTileDrag answers that tap itself, not the click after it)
+  const slidAt = useRef(0);
+  const slidTap = () => { const was = performance.now() - slidAt.current < 400; slidAt.current = 0; return was; };
   // the tower picture that follows a finger dragging it out of the tray,
   // and whether a phone's tray shows its locked halls
   const [dragGhost, setDragGhost] = useState(null);
+  const ghostRef = useRef(null);
   // a hall a finger left where it can't stand stays there, red, waiting: the
   // kind parked (the ref, for the pointer handlers; the state, for the ribbon)
   const parkRef = useRef(null);
@@ -284,12 +337,6 @@ export default function Crownguard() {
   // the canvas's css size (w, h), and the visible box it's shown in (vw, vh)
   const [boardCss, setBoardCss] = useState({ w: 720, h: 480, vw: 720, vh: 480, x: 0, y: 0 });
   const boardCssRef = useRef(boardCss);
-  // the view (world units) a board placement shows: the board at (x, y + crop) in the cell, the cell round it
-  const viewOf = (b) => {
-    if (!b.cw) return { x0: 0, y0: 0, x1: W, y1: H };
-    const k = b.w / W, oy = b.y + Math.round((b.vh - b.h) / 2);
-    return { x0: Math.floor(-b.x / k), y0: Math.floor(-oy / k), x1: Math.ceil((b.cw - b.x) / k), y1: Math.ceil((b.ch - oy) / k) };
-  };
   boardCssRef.current = boardCss;
   // The screen, and the whole battle screen's box inside the safe area. When
   // the screen is wider than the 3:2 board (a phone on its side, a desktop),
@@ -299,18 +346,6 @@ export default function Crownguard() {
   const vp = useViewport();
   const vpRef = useRef(vp);
   vpRef.current = vp;
-  const hudRef = useRef(null);
-  const [hudBox, setHudBox] = useState({ w: 0, h: 0 });
-  useEffect(() => {
-    const el = hudRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => {
-      const w = Math.round(e.contentRect.width), h = Math.round(e.contentRect.height);
-      setHudBox((o) => (o.w === w && o.h === h ? o : { w, h }));
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [screen]);
   useEffect(() => {
     const onResize = () => {
       setWide(window.innerWidth >= 900);
@@ -320,49 +355,51 @@ export default function Crownguard() {
     window.addEventListener("orientationchange", onResize);
     return () => { window.removeEventListener("resize", onResize); window.removeEventListener("orientationchange", onResize); };
   }, []);
-  useEffect(() => {
+  // the phone held upright: the TURN YOUR DEVICE card covers everything (ui/TurnDevice.jsx)
+  const upright = vp.touch && !vp.landscape;
+  // (layout effects, both of these: the board's box and then the VIEW are set before the first frame is painted. As
+  // plain effects they came a frame late, and a launch's first battle baked its whole ground twice, 1-2 s each)
+  useLayoutEffect(() => {
     const el = boardCellRef.current;
     if (!el) return;
     const fit = () => {
+      // nobody sees the board while the phone is upright: keep it as it was, or the ground, the land round it and the
+      // light are all baked again for a tall screen and once more on the way back. (Read off the screen itself: this
+      // can run before React has heard of the turn. Turned back, `upright` runs the effect again.)
+      const vv = window.visualViewport;
+      if (boardCssRef.current.cw && vpRef.current.touch && (vv?.width || window.innerWidth) <= (vv?.height || window.innerHeight)) return;
       const r = el.getBoundingClientRect();
-      // The map comes first: as big as the screen allows at its true shape,
-      // and where the screen is too short for it, only the decorative border
-      // along the top and bottom (MY) is trimmed away — never the field.
-      // The map runs under the notch strip and the home indicator too: in
+      // The map comes first (ui/playcell.js). It runs under the notch strip and the home indicator too: in
       // landscape the camera cutout covers only a sliver mid-edge, and every
-      // button and number keeps clear of both on its own (`inset`). It stands
-      // flush against the tray; the landscape fills whatever is left.
-      const sf = { left: 0, bottom: 0, top: 0 };
-      const aw = r.width - sf.left, ah = r.height - sf.bottom - sf.top;
-      const k = Math.max(0.1, Math.min(aw / W, ah / (H - 2 * MY)));
-      const w = Math.floor(W * k), h = Math.floor(H * k);
-      const vw = Math.min(w, Math.floor(aw)), vh = Math.min(h, Math.floor(ah));
-      setBoardCss({ w, h, vw, vh, x: Math.floor(r.width - vw), y: Math.floor(sf.top + (ah - vh) / 2), cw: Math.floor(r.width), ch: Math.floor(r.height) });
+      // button and number keeps clear of both on its own (`inset`).
+      setBoardCss(placeBoard(r.width, r.height));
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, wide]);
+  }, [screen, wide, upright]);
 
   // the world rect the battle canvas shows: the board and the land past it, as far as the play cell
   // runs (render/view.js; owner 2026-12-11: "extend the drawn map, but not the playable area")
-  useEffect(() => { if (boardCss.cw) setView(viewOf(boardCss)); }, [boardCss]);
+  useLayoutEffect(() => { if (boardCss.cw) setView(viewOf(boardCss)); }, [boardCss]);
 
   // opts (the Free Play sandbox): { lives, wave, rush, hero: false, heroKey, heroLevel }
   const initGame = useCallback((startGold = 250, freeplay = true, castle = emptyWorks(), opts = {}) => {
     parkBattle(G.current);   // a campaign battle left unfinished is kept to pick up again (data/checkpoint.js)
     bankLedger(G.current);   // the battle being left behind banks what its halls learned
     music.forget();   // a new battle: its wave music starts from the top
+    resetSky();       // ... and its clock from 0: nothing the last one's night, fog or storm left behind may show in it
     // eslint-disable-next-line react-hooks/exhaustive-deps
     // dev-server playtest knob: /?gold=5000 pads the war chest. Stripped from
     // production builds, so the shipped game can't be talked into it.
     const devGold = import.meta.env.DEV ? Math.max(0, Number(new URLSearchParams(window.location.search).get("gold")) || 0) : 0;
     const START_GOLD = startGold + devGold;
     G.current = {
-      // tallies for the profile — banked when the level ends
-      run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 },
+      // tallies for the profile — banked when the level ends (`held`: how many of its waves are already banked,
+      // so a wave retried, or marched on from, counts once; a Free Play run may start further in)
+      run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0, held: opts.wave ?? 0 },
       // what each hall type learned this battle (data/towerxp.js); banked when it ends
       towerXp: {},
       gold: START_GOLD, lives: (opts.lives ?? CASTLE_HP) + worksBonusHp(castle), wave: opts.wave ?? 0, phase: "build",
@@ -373,7 +410,7 @@ export default function Crownguard() {
       towers: [], enemies: [], projectiles: [], effects: [],
       spawnQueue: [], spawnTimer: 0, speed: 1, paused: false,
       selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null,
-      cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: !!opts.rush,
+      cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, victory: false, rush: !!opts.rush,
       // Master Builds: free play and the endless march only, and only once
       // the coffers have seen real money — masterSeen keeps it from blinking
       freeplay, masterBuild: false, masterSeen: false, masterPick: null,
@@ -389,10 +426,10 @@ export default function Crownguard() {
       keys.forEach((hk, i) => fieldHero(G.current, hk, opts.heroLevel || 1, gx - 70 - 34 * i, gy + (gy > H / 2 ? -50 : 50), heroRecord(loadProfile(), hk).talents));
     }
     setHeroAward(null);
-    setBuildOpen(false);
     setCastleOpen(false);
     setTalentsOpen(false);
-    setUi({ gold: START_GOLD, lives: (opts.lives ?? CASTLE_HP) + worksBonusHp(castle), wave: opts.wave ?? 0, phase: "build", selected: null, buildMode: null, speed: 1, paused: false, result: null, canRestart: false, cdSec: null, zoom: 1, rush: !!opts.rush });
+    showLive(G.current);
+    setUi({ lives: G.current.lives, maxLives: G.current.lives, wave: opts.wave ?? 0, phase: "build", selected: null, buildMode: null, speed: 1, paused: false, result: null, canRestart: false, counting: false, zoomed: false, rush: !!opts.rush });
   }, [heroKey]);
 
   // Swap the battlefield: rebuild road + scenery for the realm, then start a
@@ -401,7 +438,9 @@ export default function Crownguard() {
   // (ui/SandboxSetup.jsx) arm the engine through sandbox.js, then the run
   // starts on its realm with its purse, walls, wave, hero and pace.
   const startSandboxRun = (settings) => {
+    if (!mustered("all", () => startSandboxRun(settings))) return;   // (its pictures are still coming in: ui/Muster.jsx)
     const sb = startSandbox(settings);
+    dropBoard(); aheadFor.current = {};   // (one the campaign map left half made)
     setDay(sb.sun || "noon");   // Free Play: midday unless the run names a sun (data/sun.js)
     const id = sb.realm in REALMS ? sb.realm : "greenwood";
     selectRealm(id);
@@ -411,6 +450,7 @@ export default function Crownguard() {
     setMode("free");
     setLevelId(null);
     castleScope.current = `free:${id}`;
+    freshFigures(`free:${id}:${sb.army}`);
     // a realm may open its gates with a heavier purse — the Proving Field does
     initGame(Math.max(sb.gold, REALMS[id]?.startGold ?? 0), true, loadCastle(castleScope.current), {
       lives: sb.lives, wave: sb.startWave - 1, rush: sb.autoWaves,
@@ -418,8 +458,27 @@ export default function Crownguard() {
       ...(sb.heroMore?.length ? { heroKeys: [sb.heroKey && HEROES[sb.heroKey] ? sb.heroKey : heroKey, ...sb.heroMore] } : {}),
     });
     setRealmOpen(false);
+    setMenuOpen(false);   // (the pause menu it was opened from, or one the game being left brought up behind it)
     setSandboxPanel(false);
     setScreen("game");
+  };
+
+  // the weather a level fights in and the sun that stands over it, [weather, sun]
+  const skyOf = (lv) => {
+    // dev-server knobs for shots (stripped from builds): ?wx=storm:1 | bloodmoon:1:whole | none, ?sun=golden
+    const devQ = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
+    const devWx = devQ?.get("wx"), devSun = devQ?.get("sun");
+    const lvWx = devWx ? (devWx === "none" ? null : (([kind, st, whole]) => ({ kind, strength: Number(st) || 1, ...(whole ? { whole: true } : {}) }))(devWx.split(":"))) : weatherFor(lv);
+    return [lvWx, devSun || (lvWx?.kind === "bloodmoon" ? "noon" : sunFor(lv))];   // the level's fixed sun (data/sun.js); the blood moon brings its own sunset
+  };
+  // The board of the level whose card lies open on the map, painted while it is read: a few ms in a frame of the map's in
+  // which nothing moves (render/ahead.js; CampaignMap calls this).
+  const aheadFor = useRef({});
+  const readyLevel = (lv) => {
+    if (upright) return false;   // (the TURN YOUR DEVICE card covers the map, and a board for this shape would be painted again once turned)
+    const a = aheadFor.current;
+    if (a.lv !== lv || a.vp !== vp) { aheadFor.current = { lv, vp }; prepareBoard(lv.realm, skyOf(lv)[1], viewAhead(vp)); }
+    return stepBoard(8);
   };
 
   // Ride out on one campaign level: its map, its army, its slice of the wave
@@ -427,14 +486,13 @@ export default function Crownguard() {
   // `ck` (data/checkpoint.js) picks a battle left unfinished back up between
   // waves: its halls, purse, walls and hero as the wave found them.
   const startLevel = (lv, ck = null) => {
-    selectRealm(lv.realm);
+    if (!mustered(lv.chapter.faction, () => startLevel(lv, ck))) return;   // (its pictures are still coming in: ui/Muster.jsx)
+    const [lvWx, sun] = skyOf(lv);
+    if (!boardReady(lv.realm, sun)) selectRealm(lv.realm);   // (chosen already if the map had its board painted: as much of it as is done stands)
+    dropBoard(); aheadFor.current = {};
     endSandbox(lv.chapter.faction);
     setWaveWindow(lv.window);
-    // dev-server knobs for shots (stripped from builds): ?wx=storm:1 | bloodmoon:1:whole | none, ?sun=golden
-    const devQ = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
-    const devWx = devQ?.get("wx"), devSun = devQ?.get("sun");
-    const lvWx = devWx ? (devWx === "none" ? null : (([kind, st, whole]) => ({ kind, strength: Number(st) || 1, ...(whole ? { whole: true } : {}) }))(devWx.split(":"))) : weatherFor(lv);
-    setDay(devSun || (lvWx?.kind === "bloodmoon" ? "noon" : sunFor(lv)));   // the level's fixed sun (data/sun.js); the blood moon brings its own sunset
+    setDay(sun);
     setLevelWeather(lvWx);   // the chapter's weather, by the level's place in it (data/weather-plan.js)
     setRealmId(lv.realm);
     setFactionId(lv.chapter.faction);
@@ -444,6 +502,7 @@ export default function Crownguard() {
     setXpAward(null);
     setArrive(null);
     castleScope.current = lv.chapter.id;
+    freshFigures(lv.id);
     // several heroes on a level: its window's `heroes` (art/briefs/two-heroes.md; none yet), or a lab's window.__cgHeroes
     const want = lv.window?.heroes;
     const heroKeys = (import.meta.env.DEV && typeof window !== "undefined" && window.__cgHeroes)
@@ -451,14 +510,25 @@ export default function Crownguard() {
     initGame(lv.gold, false, loadCastle(castleScope.current), heroKeys ? { heroKeys } : {});
     const g = G.current;
     g.ckLevel = lv.id;
-    if (ck && ck.levelId === lv.id) resumeBattle(g, ck, castleScope.current);
-    else if (loadCheckpoint()?.levelId === lv.id) clearCheckpoint();   // the level started over
+    g.noWatch = !towerUnlocked("riverwatch", loadProgress());   // no River Watch yet: its water is not made ready (render/draw.js)
+    if (ck && ck.levelId === lv.id) { resumeBattle(g, ck, castleScope.current); showLive(g); }
+    else {
+      // A battle still kept is let go here (the level started over) or by this one's first horn (another level: there
+      // is one record). An app closed mid-level left what its halls learned unbanked in it: bank that first, once.
+      const old = loadCheckpoint();
+      if (old) {
+        const xp = old.snap.towerXp || {};
+        if (Object.keys(xp).length) { bankTowerXp(xp); old.snap.towerXp = {}; }
+        if (old.levelId === lv.id) clearCheckpoint(); else saveCheckpoint(old);
+      }
+    }
     setRealmOpen(false);
     setMenuOpen(false);
     setScreen("game");
   };
   // the battle the Continue button picks back up, if one was left unfinished
-  const kept = (() => { const ck = loadCheckpoint(); const lv = ck && levelById(ck.levelId); return lv ? { ck, lv, wave: ck.snap.wave + 1 } : null; })();
+  // (only the title and the map ask: read off the disk and parsed, it has no business in a battle's renders)
+  const kept = screen === "game" ? null : (() => { const ck = loadCheckpoint(); const lv = ck && levelById(ck.levelId); return lv ? { ck, lv, wave: ck.snap.wave + 1 } : null; })();
 
   // Start the level over from its first wave: a campaign level is ridden out
   // again as written; a Free Play run takes its setup settings again.
@@ -499,12 +569,23 @@ export default function Crownguard() {
     if (castleScope.current) saveCastle(castleScope.current, g.castle);
   };
 
+  // The wave put back as the horn found it (the pause menu's and the defeat card's buttons). A Free Play castle is
+  // paid from the purse, which goes back with the wave, so the castle kept for the next runs goes back too;
+  // the crown's never does (crownWorks).
+  const retryWave = () => {
+    const g = G.current;
+    if (!g?.snapshot) return;
+    if (mode === "campaign") crownWorks(g.snapshot, castleScope.current);
+    restartWave(g);
+    if (mode !== "campaign" && castleScope.current) saveCastle(castleScope.current, g.castle);
+  };
+
   // A level won, the road on: back to the map, the camera travels to the next
   // site, and its start card is there again — hero, castle works, march.
   const marchOn = (nxt) => {
     const from = level;
     openMap();
-    if (from && nxt) setArrive({ from: from.id, to: nxt.id });
+    if (from && nxt) setArrive({ from: from.id, to: nxt.id, first: award ? !!award.first : true });   // (only a first win paints its country in)
   };
   // The experience the halls earned in a campaign battle goes into the
   // profile when the battle ends or is left (data/towerxp.js). The ledger is
@@ -567,11 +648,29 @@ export default function Crownguard() {
   const awayRef = useRef(null);
   awayRef.current = () => {
     const g = G.current;
+    dropFingers();   // a finger down as the game goes may never be heard lifting
     // the game may be closed from here: halls bought since the wave was cleared are kept
     if (screen === "game") parkBattle(g, false);
     if (screen === "game" && g && !g.paused && g.phase !== "won" && g.phase !== "lost") openMenu();
   };
   useEffect(() => onAway(() => awayRef.current()), []);
+  // ...and so does turning the phone upright: the card over the field says the war waits for it
+  useEffect(() => { if (upright) awayRef.current(); }, [upright]);
+  // Another tab may put a different save file in use (data/saveSlots.js). This one still holds the old file's profile
+  // and battle, and would write them over the new one's, so it starts afresh: as it is come back to, or at once if both
+  // windows stand side by side.
+  useEffect(() => {
+    const file = readSlots().active;
+    const back = () => {
+      if (document.hidden || readSlots().active === file) return;
+      if (G.current) G.current.ckLevel = null;   // (a reload hides the page, and that would keep the battle: parkBattle)
+      location.reload();
+    };
+    const swapped = (e) => { if (e.key === SLOTS) back(); };
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("storage", swapped);
+    return () => { document.removeEventListener("visibilitychange", back); window.removeEventListener("storage", swapped); };
+  }, []);
   const goHome = () => {
     leaveBattle();
     setMenuOpen(false);
@@ -579,20 +678,16 @@ export default function Crownguard() {
     setScreen("home");
   };
   // Open realm select, remembering whether cancelling means "back to the
-  // title screen" or "back to the battle already in progress".
+  // title screen" or "back to the battle already in progress". A battle is still
+  // held by the pause menu it was opened from, which waits under it for the way back.
   const openRealmSelect = (from) => { setRealmReturn(from); setRealmOpen(true); };
   const closeRealmSelect = () => (realmReturn === "home" ? goHome() : setRealmOpen(false));
 
-  // Mirror the build-drawer open state into the game (the tactical
-  // half-speed that read it is gone; time keeps its pace in menus).
+  // Only one panel at a time: selecting a tower folds the castle's card and the hero's menu.
+  // (by the hall, not `ui.selected`, a new object at every setUi: it would run the whole component twice each time)
   useEffect(() => {
-    if (G.current) G.current.buildMenuOpen = buildOpen;
-  }, [buildOpen]);
-
-  // Only one side panel at a time: selecting a tower closes the build drawer.
-  useEffect(() => {
-    if (ui.selected) { setBuildOpen(false); setCastleOpen(false); setTalentsOpen(false); }
-  }, [ui.selected]);
+    if (ui.selected) { setCastleOpen(false); setTalentsOpen(false); }
+  }, [ui.selected?.id]);
 
   // The moment a campaign level ends, bank it: all-time tallies either way,
   // and on a win the stars, the XP and the next stretch of road. g.run is
@@ -606,8 +701,10 @@ export default function Crownguard() {
     const g = G.current;
     // A won map pays the hero's level at the end of its scripted waves as
     // that hero's stars — once per win, never for the Endless March after.
-    // It runs AFTER bankLevel / bankFreeRun (they save the profile they were
-    // handed) and reads storage fresh, so neither overwrites the other.
+    // It runs AFTER bankLevel / bankFreeRun (they save the profile they are
+    // handed) and reads storage fresh, so neither overwrites the other. They are
+    // handed a fresh one too, never React's `profile`: that is as old as the page,
+    // and saving it took back what the battle (recordFavored) or another tab had written since.
     const payHero = () => {
       if (ui.result !== "won" || !g || g.heroPaid) return;
       // a sandbox run made easier than Classic pays no stars
@@ -620,10 +717,14 @@ export default function Crownguard() {
       setHeroAward(hbs.map((hb) => ({ key: hb.hero, name: hb.name, ...bankHeroStars(hb.hero, where, hb.level) })));
       setProfile(loadProfile());
     };
+    // of the waves held so far, the ones no earlier end of this battle has banked (a retry, the Endless March)
+    const newlyHeld = (n) => Math.max(0, n - (g?.run?.held || 0));
+    const emptyRun = (n) => { if (g) g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0, held: Math.max(n, g.run?.held || 0) }; };
     // a Free Play run has no level to rate, but its tallies still count
     if (mode !== "campaign" || !levelId) {
-      if (runHonest()) setProfile({ ...bankFreeRun(profile, { waves: Math.max(0, ui.wave - (ui.result === "won" ? 0 : 1)), run: g?.run }) });
-      if (g) g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 };
+      const n = Math.max(0, ui.wave - (ui.result === "won" ? 0 : 1));
+      if (runHonest()) setProfile({ ...bankFreeRun(loadProfile(), { waves: newlyHeld(n), run: g?.run }) });
+      emptyRun(n);
       payHero();
       return;
     }
@@ -634,18 +735,19 @@ export default function Crownguard() {
     // a fall AFTER the level was already won is the Endless March ending,
     // not the level being lost — bank the extra waves like a free run's tail
     if (!won && g?.victory) {
-      setProfile({ ...bankFreeRun(profile, { waves: Math.max(0, ui.wave - 1 - lv.window.count), run: g.run }) });
-      g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 };
+      setProfile({ ...bankFreeRun(loadProfile(), { waves: newlyHeld(ui.wave - 1), run: g.run }) });
+      emptyRun(ui.wave - 1);
       return;
     }
     // a replay of a level already held opens no new hall
     const first = won && !loadProgress().cleared[levelId];
-    setAward({ ...bankLevel(profile, lv, {
+    const waves = won ? lv.window.count : Math.max(0, ui.wave - 1);
+    setAward({ ...bankLevel(loadProfile(), lv, {
       livesLeft: ui.lives, maxLives: CASTLE_HP,
-      waves: won ? lv.window.count : Math.max(0, ui.wave - 1),
+      waves, held: newlyHeld(waves),   // (the XP is for the whole level, the tally only for what is new)
       run: g?.run, won,
     }), first });
-    if (g) g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 };
+    emptyRun(waves);
     setProfile(loadProfile());
     if (won) markCleared(levelId);
     if (first) readyWin(levelId, loadProgress());   // the map's painting of it, ahead of time
@@ -657,8 +759,10 @@ export default function Crownguard() {
       const bonus = firstWinGift(levelId, first);
       setBanked(carried); setLeftBehind(Math.max(0, Math.floor(g.gold) - carried)); setGift(bonus); setProgress(bankTreasury(carried + bonus));
     } else setGift(0);
+    // (the result alone: Free Play picked on the title changes mode and level with the last battle's result still up,
+    // and banked it a second time)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ui.result, mode, levelId]);
+  }, [ui.result]);
 
   // ============ MAIN LOOP ============
   useEffect(() => {
@@ -673,6 +777,9 @@ export default function Crownguard() {
     //   nothing moving (no foes on the field, no shots, no logs, nothing touched for 1.5 s), build phase or wave: 30 a second at most
     const SAVER = 1000 / 30, SLACK = 3, STILL = 250, CALM_MS = 1500;
     let shown = 0, sig = "", stirred = 0, due = 0;
+    const BEAT = 250;   // ms between two looks at what drifts by itself (hud.beat)
+    let beatAt = 0, wasHeld = false;
+    const rec = { form: null, st: null, n: 0, dps: 0, xp: 0 };   // the selected hall as last looked at
     // the frame counter (Settings, Display): frames painted in the last second, small and bright green
     // in the screen's upper right corner, only in a battle. Its own element, so no panel re-renders for it.
     const meter = document.createElement("div");
@@ -718,7 +825,12 @@ export default function Crownguard() {
       // an engine fault must cost one tick, never the picture: log it once
       // per message and carry on drawing
       const tUpd = performance.now();
-      try { updateGame(g, dt); }
+      // The engine tests a spike or a musket ball only where each tick leaves it, and a hall's clock drops what a tick
+      // runs over, so one long tick (4x, or 2x with Power saver) flew shots over foes: a Bladewheel dealt half. Such a
+      // frame is played in even steps of about a 2x tick, four at most so a struggling phone isn't handed more
+      // than it can run. A change of phase ends the frame, so tickCheckpoint sees each one.
+      const steps = g.paused ? 1 : Math.min(4, Math.max(1, Math.ceil((dt * g.speed * BASE_SPEED) / 0.034))), was = g.phase;
+      try { for (let i = 0; i < steps && g.phase === was; i++) updateGame(g, dt / steps); }
       catch (err) { const k = String(err?.message); if (!step.seen?.has(k)) { (step.seen ||= new Set()).add(k); console.error("updateGame failed", err); noteCrash("update", err); } }
       const updMs = performance.now() - tUpd;
       try { tickCheckpoint(g); } catch (err) { console.error("checkpoint failed", err); }
@@ -738,71 +850,83 @@ export default function Crownguard() {
       // nothing on the move (owner, 2026-11-30: "drop to 30 when non movement"): no foe on the field, no shot
       // in the air, no log rolling, in a build phase OR a wave (its first foes still in the wood, a gap between
       // groups, the last one down): the picture is only torches, crews at rest and weather, so 30 a second
-      const still = !g.enemies.length && !g.projectiles.length && !g.logs?.length;
+      // (and a lost battle: its foes still stand there, but nothing marches or fires any more)
+      const still = g.phase === "lost" || (!g.enemies.length && !g.projectiles.length && !g.logs?.length);
       const wait = !calm ? 0 : g.paused ? STILL : still ? SAVER - SLACK : 0;
-      const paint = now - shown >= wait;
+      const paint = !coverRef.current && now - shown >= wait;
       if (paint) shown = now;
-      { const on = prefs.showFps && screenRef.current === "game" && !!canvasRef.current;
+      { const on = prefs.showFps && screenRef.current === "game" && !!canvasRef.current && !coverRef.current;
         if (on !== meterOn) { meterOn = on; meter.style.display = on ? "block" : "none"; painted = 0; meterAt = now; }
         if (on) { if (paint) painted++; if (now - meterAt >= 1000) { const pf = Math.round((painted * 1000) / (now - meterAt)), pn = (perfG === g) && lastPerf;
           // the frame rate, then (once a second's numbers are in) the ms of the game's own code a frame
           meter.textContent = pn ? `${pf} · ${pn.js} ms` : String(pf); painted = 0; meterAt = now; } } }
       const tDraw = performance.now();
-      try { if (paint) draw(g, canvasRef.current, bufRef); }
-      catch (err) { const k = "draw:" + String(err?.message); if (!step.seen?.has(k)) { (step.seen ||= new Set()).add(k); console.error("draw failed", err); noteCrash("draw", err); } }
+      try {
+        if (paint) {
+          // a painter that threw left its clips and saved states on the canvas, and every later frame would paint
+          // inside them: wiped here, not in the catch, so a fault on every frame still shows what was painted before it
+          if (step.torn) { step.torn = false; const cv = canvasRef.current; if (cv) cv.width = cv.width; }
+          draw(g, canvasRef.current, bufRef);
+        }
+      }
+      catch (err) { step.torn = true; const k = "draw:" + String(err?.message); if (!step.seen?.has(k)) { (step.seen ||= new Set()).add(k); console.error("draw failed", err); noteCrash("draw", err); } }
       const drawMs = performance.now() - tDraw;
       // the crash recorder's heartbeat (native/crashlog.js): only while a battle is on screen
       if (screenRef.current === "game" && g.phase !== "lost") { const b = bakeStats(); heartbeat(now, { realm: REALM.id, faction: FACTION.id, wave: g.wave, phase: g.phase, bakeMB: Math.round(b.bytes / 1048576), clips: b.clips }); }
       else quietBeat();
-      if (screenRef.current === "game") music.play(battleScore(g, FACTION.id));
+      // (a battle already left has none: behind Free Play's setup it rang its victory or defeat again. A sandbox army's
+      // own id is "sandbox"; its music is the chosen army's)
+      if (screenRef.current === "game" && !g.left) music.play(battleScore(g, SANDBOX ? SANDBOX.army : FACTION.id));
       // the storm's rain, heard: loudness with the downpour, hushed under the pause menu
-      { const w = g.weather, rain = screenRef.current === "game" && w && w.paint === "storm" && g.phase !== "won" && g.phase !== "lost" ? w.k : 0;
+      { const w = g.weather, rain = screenRef.current === "game" && !g.left && w && w.paint === "storm" && g.phase !== "won" && g.phase !== "lost" ? w.k : 0;
         sfx.bed("rain", g.paused ? rain * 0.4 : rain); }
 
-      // mirror a snapshot of state into React so the panels update
+      // the numbers that move all the time go straight to the pieces that show them (ui/hud/live.jsx)...
+      showLive(g);
+      const beat = g.paused ? !wasHeld : now - beatAt >= BEAT;   // (once more as it pauses: what stands there while it is held is the last of it)
+      wasHeld = g.paused;
+      if (beat) { beatAt = now; hud.beat.set(hud.beat.v + 1); }
+      // ...and a snapshot of the rest goes to React, for the whole HUD to be drawn again, only when something it shows has
+      // changed. (What a render reads off `G.current` needs a word here, or a Live piece of its own, or it goes stale.)
       const u = uiRef.current;
       const sel = g.towers.find((t) => t.id === g.selectedId) || null;
+      if (sel) {
+        // its kills and its wages at once; on the beat what drifts: its damage a second (as the banner writes it), its
+        // numbers (getStats hands out a new block when the weather or a band's tune moves them) and its kind's experience
+        const form = `${sel.id}-${sel.level}${sel.branch || ""}${sel.rank4 || ""}`;   // (another hall, or this one built up: at once too)
+        if (beat || rec.form !== form) {
+          const st = getStats(sel);
+          if (rec.st !== st) { rec.st = st; rec.n++; }
+          rec.form = form; rec.dps = sel.formTime >= 1 ? (sel.formDmg || 0) / sel.formTime : 0; rec.xp = tierGate(sel.kind, 5, g).have;
+        }
+        const paid = Math.round(sel.paidTotal || 0), key = `${form}|${rec.n}|${paid}|${sel.kills || 0}|${rec.dps >= 100 ? Math.round(rec.dps) : rec.dps.toFixed(1)}`;
+        if (key !== hud.hall.v.key) hud.hall.set({ key, dps: rec.dps });
+        hud.step.set(`${form}|${rec.n}|${paid}|${rec.xp}`);
+      } else rec.form = null;   // (its menu shut: opened again later, the same hall is looked at afresh and not on the next beat)
       // a River Watch's skiffs and a Falconry's birds may each hold their own order (aim)
       const crew = sel ? crewOf(sel) : null;
       const unitAims = crew ? crew.map((u) => u.aim || null) : null;
-      const selKey = sel ? `${sel.id}-${sel.level}-${sel.branch}-${sel.rank4}-${sel.aim}-${unitAims ? unitAims.join(",") : ""}-${sel.kills || 0}-${Math.round((sel.formDmg || 0) / Math.max(1, sel.formTime || 0))}` : null;
+      const selKey = sel ? `${sel.id}-${sel.level}-${sel.branch}-${sel.rank4}-${sel.aim}-${unitAims ? unitAims.join(",") : ""}` : null;
       const canRestart = !!g.snapshot && (g.phase === "combat" || g.phase === "lost" || (g.phase === "build" && g.wave > 0));
-      const cdSec = g.phase === "build" && g.buildUntil != null ? Math.max(0, Math.ceil(g.buildUntil - g.time)) : null;
-      const camX = Math.round(g.cam.x), camY = Math.round(g.cam.y);
+      const counting = hud.count.v != null, zoomed = g.cam.zoom > 1;
       const rallyFor = g.rallyFor ?? null;
       // Master Builds surfaces once the coffers could cover a full build, and
       // stays surfaced for the rest of the run so it doesn't blink in and out
       if ((g.freeplay || g.victory) && g.gold >= MASTER_MIN) g.masterSeen = true;
-      const masterShow = (g.freeplay || g.victory) && g.masterSeen;
+      const masterShow = (g.freeplay || g.victory) && g.masterSeen && tierOpen(5);   // (every master plan is a final: none where the run caps the halls below)
       const pickKey = g.masterPick ? `${g.masterPick.kind}:${g.masterPick.branch}${g.masterPick.rank4 || ""}` : null;
-      const castleKey = g.castle ? `${g.castle.archers}${g.castle.ballista}${g.castle.guards}${g.castle.masons}${g.castle.wizards || 0}${g.castle.militia || 0}` : "";
-      const hb = heroBand(g);
-      const hu = hb?.units[0];
-      // the hero's two abilities, as the menu shows them
-      const heroAbs = hb ? heroAbilities(hb.hero).map((a) => ({ id: a.id, name: a.name, aim: a.aim, aimHint: a.aimHint, desc: a.desc, ...heroAbilityState(hb, a) })) : [];
-      // how far back to his feet a fallen hero is, 0..1, in 50 steps (his button fills with it)
-      const heroBack = hu && hu.state === "dead" && isFinite(hu.respawnMax) && hu.respawnMax > 0 ? Math.round(50 * Math.min(1, Math.max(0, 1 - hu.respawn / hu.respawnMax))) / 50 : 0;
-      const heroKeyUi = hb ? `${hb.hero}|${hb.level}|${hb.xp}|${hu.state}|${Math.round(hu.hp)}|${hu.maxHp}|${hu.state === "dead" ? Math.ceil(hu.respawn / 1000) : 0}|${heroBack}|${heroAbs.map((x) => x.state + (x.sec || "")).join(",")}|${canSwapHero(g) ? 1 : 0}${g.heroSwap ? 2 : 0}` : "";
-      // every hero on the field, for the hero rail (owner, 2026-12-11: option E); `hero` above stays the picked one
-      const heroesUi = heroBands(g).map((b) => {
-        const v = b.units[0];
-        const back = v.state === "dead" && isFinite(v.respawnMax) && v.respawnMax > 0 ? Math.round(50 * Math.min(1, Math.max(0, 1 - v.respawn / v.respawnMax))) / 50 : 0;
-        const abs = heroAbilities(b.hero).map((a) => ({ id: a.id, name: a.name, aim: a.aim, aimHint: a.aimHint, desc: a.desc, ...heroAbilityState(b, a) }));
-        return { id: b.id, key: b.hero, name: b.name, level: b.level, xp: b.xp, next: heroXpFor(b.level), maxLevel: b.level >= HERO_MAX_LEVEL, dead: v.state === "dead", hp: Math.max(0, Math.round(v.hp)), maxHp: v.maxHp,
-          respawn: v.state === "dead" ? Math.ceil(v.respawn / 1000) : 0, back, abilities: abs, canSwap: canSwapHero(g, b.id), swapping: !!g.heroSwap?.[b.id] };
-      });
-      const heroesKey = heroesUi.map((h) => `${h.id}:${h.key}|${h.level}|${Math.round(50 * h.xp / Math.max(1, h.next))}|${h.dead ? h.respawn + "/" + h.back : Math.round(20 * h.hp / h.maxHp)}|${h.abilities.map((a) => a.state + (a.sec || "")).join(",")}|${h.canSwap ? 1 : 0}${h.swapping ? 2 : 0}`).join(";") + `@${hb?.id ?? ""}`;
-      const militiaSec = Math.ceil((g.militiaCd || 0) / 1000);
-      const masonSec = Math.ceil((g.masonCd || 0) / 1000);
-      if (u.masterShow !== masterShow || u.masterOn !== !!g.masterBuild || u.masterPick !== pickKey || u.rallyFor !== rallyFor || u.gold !== Math.floor(g.gold) || u.lives !== g.lives || u.wave !== g.wave || u.phase !== g.phase || u.selKey !== selKey || u.buildMode !== g.buildMode || u.speed !== g.speed || u.paused !== g.paused || u.canRestart !== canRestart || u.cdSec !== cdSec || u.zoom !== g.cam.zoom || u.camX !== camX || u.camY !== camY || u.rush !== g.rush || u.castleKey !== castleKey || u.heroKey !== heroKeyUi || u.heroesKey !== heroesKey || u.militiaSec !== militiaSec || u.masonSec !== masonSec) {
+      const castleKey = g.castle ? `${g.castle.archers}${g.castle.ballista}${g.castle.guards}${g.castle.masons}${g.castle.wizards || 0}${g.castle.militia || 0}${g.castleRanks ? "|" + Object.entries(g.castleRanks).map(([k, n]) => k + n).join() : ""}` : "";
+      const heroPick = heroBand(g)?.id ?? null;   // the hero whose menu and orders are in hand
+      const halls = g.towers.length;              // (a hall with a limit on the field: atHallCap)
+      const crossed = hud.gold.v < asked.current.lo || hud.gold.v >= asked.current.hi;   // something on offer came in reach of the purse, or went out of it
+      // (`box`: the sandbox's settings, a new object at every change of them: the wave's numbers follow)
+      if (u.masterShow !== masterShow || u.masterOn !== !!g.masterBuild || u.masterPick !== pickKey || u.rallyFor !== rallyFor || crossed || u.halls !== halls || u.wave !== g.wave || u.phase !== g.phase || u.selKey !== selKey || u.buildMode !== g.buildMode || u.speed !== g.speed || u.paused !== g.paused || u.canRestart !== canRestart || u.counting !== counting || u.zoomed !== zoomed || u.rush !== g.rush || u.castleKey !== castleKey || u.heroPick !== heroPick || u.box !== SANDBOX) {
         setUi({
-          heroKey: heroKeyUi, heroesKey, heroes: heroesUi, heroPick: hb?.id ?? null, militiaSec, masonSec,
-          hero: hb ? { key: hb.hero, name: hb.name, level: hb.level, xp: hb.xp, next: heroXpFor(hb.level), dead: hu.state === "dead", hp: Math.max(0, Math.round(hu.hp)), maxHp: hu.maxHp, respawn: hu.state === "dead" ? Math.ceil(hu.respawn / 1000) : 0, back: heroBack, abilities: heroAbs, canSwap: canSwapHero(g), swapping: !!g.heroSwap } : null,
+          heroPick, halls, box: SANDBOX,
           castleKey, castle: { ...(g.castle || emptyWorks()) }, castleRanks: { ...(g.castleRanks || {}) }, maxLives: (SANDBOX ? SANDBOX.lives : CASTLE_HP) + worksBonusHp(g.castle, g.castleRanks),
-          gold: Math.floor(g.gold), lives: g.lives, wave: g.wave, phase: g.phase,
-          selected: sel ? { id: sel.id, kind: sel.kind, level: sel.level, branch: sel.branch, rank4: sel.rank4, invested: sel.invested, aim: sel.aim,
-            unitAims, kills: sel.kills || 0, dmgOut: sel.dmgOut || 0, formDmg: sel.formDmg || 0, formTime: sel.formTime || 0 } : null,
-          selKey, buildMode: g.buildMode, rallyFor, speed: g.speed, paused: g.paused, canRestart, cdSec, zoom: g.cam.zoom, camX, camY, rush: g.rush,
+          lives: g.lives, wave: g.wave, phase: g.phase,   // (`lives`: as the battle ended, for its stars; the chip has its own)
+          selected: sel ? { id: sel.id, kind: sel.kind, level: sel.level, branch: sel.branch, rank4: sel.rank4, invested: sel.invested, aim: sel.aim, unitAims } : null,
+          selKey, buildMode: g.buildMode, rallyFor, speed: g.speed, paused: g.paused, canRestart, counting, zoomed, rush: g.rush,
           masterShow, masterOn: !!g.masterBuild,
           masterPick: pickKey, masterPickName: g.masterPick?.name || null,
           result: g.phase === "won" ? "won" : g.phase === "lost" ? "lost" : null,
@@ -810,11 +934,11 @@ export default function Crownguard() {
       }
       // this frame's timings (render/perfmark.js) and, in a battle, the crash log's samples
       // (a battle counts once it is on screen: the idle game made at launch is not one)
-      if (g !== perfG && screenRef.current === "game") { perfG = g; battleNo++; combatS = 0; slowS = 0; perfLogged = false; slowLogged = false; stillLogged = false; lastPerf = null; }
+      if (g !== perfG && screenRef.current === "game" && !coverRef.current) { perfG = g; battleNo++; combatS = 0; slowS = 0; perfLogged = false; slowLogged = false; stillLogged = false; lastPerf = null; }
       const pn = perfFrame(now, { painted: paint, upd: updMs, draw: paint ? drawMs : 0, js: performance.now() - tStep, gap });
       if (pn) {
         lastPerf = pn;
-        const live = perfG === g && screenRef.current === "game" && !g.paused && g.phase !== "won" && g.phase !== "lost";
+        const live = perfG === g && screenRef.current === "game" && !coverRef.current && !g.paused && g.phase !== "won" && g.phase !== "lost";
         if (live && g.phase === "combat") combatS++;
         slowS = live && pn.fps < 20 ? slowS + 1 : 0;
         try {
@@ -971,7 +1095,7 @@ export default function Crownguard() {
       // for (the newest pushes out the oldest); a tap on no such hall stops choosing
       if (t && t.kind === "band") {
         const st = getStats(t), h = towerNear(g, x, y);
-        if (h && h !== t && pickSolo(t, st, h)) {
+        if (h && h !== t && pickSolo(t, st, h, g.towers)) {
           g.effects.push({ type: "levelup", x: h.x, y: h.y, ttl: 500 });
           if ((t.solo || []).length >= st.picks && st.picks === 1) g.rallyFor = null;
         } else g.rallyFor = null;
@@ -986,13 +1110,10 @@ export default function Crownguard() {
         const pick = g.masterPick && g.masterPick.kind === g.buildMode ? g.masterPick : null;
         placeMasterTower(g, g.buildMode, x, y, pick);
       } else placeTower(g, g.buildMode, x, y);
-      // placement clears buildMode on success — close the drawer with it
-      if (!g.buildMode) { g.masterPick = null; setBuildOpen(false); }
+      if (!g.buildMode) g.masterPick = null;
       return;
     }
-    // tapping the field outside a menu dismisses the build drawer, and folds
-    // the hero's menu back into his button
-    setBuildOpen(false);
+    // tapping the field outside a menu folds the hero's menu back into his button
     setTalentsOpen(false);
     const t = towerNear(g, x, y);
     if (t) { g.selectedId = t.id; return; }
@@ -1014,6 +1135,22 @@ export default function Crownguard() {
   // pinch to zoom about the point between them and drag to pan.
   const ptrs = useRef(new Map());
   const pinchRef = useRef(null);
+  // Forget every finger. A finger still down when the board goes (the battle left, the app put away) is never heard
+  // lifting, and one left in `ptrs` turned every later tap into half a pinch: a dead board until the next launch.
+  // (a hall on its way out of the tray stays in hand, as a tapped one does: its picture would hang on the screen, and no menu scroll)
+  const dropFingers = () => {
+    ptrs.current.clear(); pinchRef.current = null; dragRef.current = { down: false, panned: false, sx: 0, sy: 0, cx: 0, cy: 0 };
+    if (tileDrag.current) { tileDrag.current.off(); tileDrag.current = null; setDragGhost(null); }
+  };
+  // the board's canvas coming and going with the battle screen: as it goes it gives its pixels back (render/release.js)
+  const boardRef = useCallback((el) => {
+    if (!el) { release(canvasRef.current); dropFingers(); }
+    canvasRef.current = el;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // a finger that has lifted leaves no hover behind it: after a pan or a pinch the next hall picked showed its ghost
+  // where the finger had last been
+  const dropHover = (ev) => { const g = G.current; if (g && ev.pointerType !== "mouse" && !g.buildMode) g.hover = null; };
   const clampCamTo = (g, z) => {
     g.cam.zoom = z;
     g.cam.x = Math.min(Math.max(0, g.cam.x), W - W / z);
@@ -1035,6 +1172,8 @@ export default function Crownguard() {
       dragRef.current.down = false;
       return;
     }
+    // a hall is on its way out of the tray under another finger: this one is a stray, not a tap
+    if (tileDrag.current?.mode === "drag" && !ev.isPrimary) { dragRef.current.down = false; return; }
     dragRef.current = { down: true, panned: false, sx: px, sy: py, cx: g.cam.x, cy: g.cam.y };
     // a parked hall: the finger nudges it from where it stands
     const nudge = g.buildMode && ev.pointerType !== "mouse" && parkRef.current === g.buildMode && g.hover;
@@ -1070,6 +1209,8 @@ export default function Crownguard() {
       }
       return;
     }
+    // a finger that is no tap (it came down while another carries a hall, or is left over from a pinch) leaves the ghost be
+    if (ev.pointerType === "touch" && !d.down) return;
     g.hover = boardPos(ev);
     if (d.down && !g.buildMode && g.cam.zoom > 1) {
       const [px, py] = screenPos(ev);
@@ -1084,6 +1225,7 @@ export default function Crownguard() {
   const onCanvasUp = (ev) => {
     const g = G.current;
     ptrs.current.delete(ev.pointerId);
+    dropHover(ev);
     if (pinchRef.current) {
       // the pinch ends when the second finger lifts; neither lifting is a tap
       if (ptrs.current.size < 2) pinchRef.current = null;
@@ -1108,6 +1250,7 @@ export default function Crownguard() {
   };
   const onCanvasCancel = (ev) => {
     ptrs.current.delete(ev.pointerId);
+    dropHover(ev);
     if (ptrs.current.size < 2) pinchRef.current = null;
     dragRef.current.down = false;
     dragRef.current.nudge = null;
@@ -1118,7 +1261,7 @@ export default function Crownguard() {
 
   // enemy chips (icon in a socket + count + hover tooltip) shared by both
   // wave panels; panelKey keeps hover state independent when a type appears in both.
-  const waveChips = (comp, panelKey) => comp.map(({ type, count, sea }) => {
+  const waveChips = (comp, panelKey, wave) => comp.map(({ type, count, pay, sea }) => {
     const hk = `${panelKey}:${type}${sea ? ":sea" : ""}`;
     const boss = ENEMIES[type].boss;
     return (
@@ -1129,9 +1272,9 @@ export default function Crownguard() {
         onPointerLeave={(e) => { if (e.pointerType === "mouse") setHoverEnemy((cur) => (cur === hk ? null : cur)); }}
         {...chipTap((e) => setHoverEnemy((cur) => (e.type === "click" ? hk : cur === hk ? null : hk)))}
         style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, cursor: "pointer" }}>
-        {hoverEnemy === hk && <EnemyTooltip type={type} />}
+        {hoverEnemy === hk && <EnemyTooltip type={type} mult={waveHpMult(wave)} pay={pay} />}
         <span className="cg-well" style={{ width: boss ? 54 : 44, height: boss ? 54 : 44, display: "flex", alignItems: "center", justifyContent: "center", ...(boss ? { background: "#4a1e22" } : {}) }}>
-          <EnemyIcon type={type} box={boss ? 44 : 32} />
+          <EnemyIcon warm type={type} box={boss ? 44 : 32} />
           {sea && <svg width="16" height="13" viewBox="0 0 16 13" style={{ position: "absolute", top: -3, right: -5 }} aria-label="lands by sea">
             <rect x="0" y="0" width="16" height="13" fill="#1c3a52" stroke="#0e1620" strokeWidth="1" />
             <rect x="7" y="1" width="1" height="7" fill="#e8e0cc" /><rect x="4" y="2" width="7" height="4" fill="#e8e0cc" /><rect x="5" y="2" width="1" height="4" fill="#a8382c" /><rect x="8" y="2" width="1" height="4" fill="#a8382c" />
@@ -1142,11 +1285,6 @@ export default function Crownguard() {
       </div>
     );
   });
-
-  // The build drawer covers the board's right side, so it slides out of the way
-  // while a tower is actively being placed (buildMode set) or a tower is selected
-  // (its pop-up takes over), keeping the board clear and one panel showing at a time.
-  const drawerVisible = buildOpen && !ui.buildMode && !sel;
 
   // A castle work bought from the crown's treasury, on the map or the title screen.
   const buyTreasuryWork = (chapterId, key, next) => {
@@ -1185,6 +1323,7 @@ export default function Crownguard() {
           resume={kept && { name: kept.lv.name, wave: kept.wave }}
           onFreePlay={() => { setMode("free"); setLevelId(null); openRealmSelect("home"); setScreen("game"); }}
           onWarRoom={() => setRoomOpen(true)}
+          covered={roomOpen}
           onCampaignReset={setProgress}
         />
         {treasuryRoom}
@@ -1205,6 +1344,8 @@ export default function Crownguard() {
           arrive={arrive}
           onBack={() => setScreen("home")}
           onWarRoom={() => setRoomOpen(true)}
+          hushed={roomOpen}
+          onQuiet={readyLevel}
         />
         {treasuryRoom}
       </>
@@ -1230,8 +1371,7 @@ export default function Crownguard() {
   );
   const s = vp.scale;
   const inset = vp.safe || { top: 0, right: 0, bottom: 0, left: 0 };
-  // phones get the compact pieces; the old rails are gone
-  const railsOn = false;
+  // phones get the compact pieces
   const compact = vp.short;
   // the home bar sits in the middle of the bottom edge, so on a phone on its
   // side the corner pieces (wave bar, the tray's foot) run to the edge; only
@@ -1249,8 +1389,10 @@ export default function Crownguard() {
   // what the next tap will do, on a parchment ribbon across the top of the board
   const ribbon = (text, label, cancel) => (
     <div style={{
-      position: "absolute", top: 8, left: "50%", zIndex: 22, pointerEvents: "none", width: "max-content",
-      maxWidth: (boardCss.vw * 0.8) / s, transform: `translateX(-50%) scale(${s})`, transformOrigin: "50% 0",
+      // clear of the gold and the lives in the corner: beside them on a phone (they step in from the notch), else under their row
+      position: "absolute", top: compact ? 8 : Math.max(8, inset.top + 56 * s - boardCss.y), left: "50%", zIndex: 22, pointerEvents: "none", width: "max-content",
+      maxWidth: Math.min(boardCss.vw * 0.8, boardCss.vw - 2 * (compact ? Math.max(0, inset.left + 164 * s - boardCss.x) : 0)) / s,
+      transform: `translateX(-50%) scale(${s})`, transformOrigin: "50% 0",
     }}>
       <div className="cg-ribbon cg-pop" style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 4px 4px 12px" }}>
         <span>{text}</span>
@@ -1258,6 +1400,7 @@ export default function Crownguard() {
       </div>
     </div>
   );
+  const hero = hud.rail.v.heroes.find((h) => h.id === ui.heroPick);   // the one in hand (only his name and his abilities' words are read here)
   const cancelRally = () => { if (G.current) G.current.rallyFor = null; };
   // a small square close button that sits ON a card's upper-right corner,
   // outside the part that scrolls, so it never scrolls away
@@ -1316,14 +1459,12 @@ export default function Crownguard() {
   const cycleSpeed = () => { if (G.current) G.current.speed = { 1: 2, 2: 4, 4: 0.5 }[G.current.speed] ?? 1; };
   // one panel at a time in the tray: the tower grid is home
   const trayHome = () => { setSandboxPanel(false); setCastleOpen(false); setTalentsOpen(false); setInfoOpen(false); setArmed(null); setMasterInfo(null); if (G.current) G.current.selectedId = null; };
-  const trayOpen = (which) => {
-    const was = which === "castle" ? castleOpen : which === "talents" ? talentsOpen : infoOpen;
+  const openCastle = () => {
+    const was = castleOpen;
     trayHome();
     if (was) return;
     if (G.current) G.current.buildMode = null;
-    if (which === "castle") setCastleOpen(true);
-    else if (which === "talents") setTalentsOpen(true);
-    else setInfoOpen(true);
+    setCastleOpen(true);
   };
   // The hero's menu and his move go together (owner, 2026-11-08): opening
   // it (his button, or a tap on him) arms the move, so the next tap on the
@@ -1336,7 +1477,6 @@ export default function Crownguard() {
     if (id != null) g.heroPick = id;
     trayHome();
     g.buildMode = null;
-    setBuildOpen(false);
     setTalentsOpen(true);
     g.rallyFor = heroBand(g)?.units[0].state === "dead" ? null : "hero";
   };
@@ -1345,9 +1485,9 @@ export default function Crownguard() {
   // -- the purse, the castle, the level --
   const purse = (
     <>
-      <GoldChip gold={mode === "free" && SANDBOX?.infiniteGold ? "∞" : ui.gold} />
-      <LivesChip lives={ui.lives} max={ui.maxLives || CASTLE_HP} base={CASTLE_HP} />
-      {level && !railsOn && boardCss.vw > 760 && (
+      <Live of={hud.gold}>{(n) => <GoldChip gold={mode === "free" && SANDBOX?.infiniteGold ? "∞" : n} />}</Live>
+      <Live of={hud.lives}>{(n) => <LivesChip lives={n} max={ui.maxLives || CASTLE_HP} base={CASTLE_HP} />}</Live>
+      {level && boardCss.vw > 760 && (
         <div className="cg-panel cg-chip" style={{ gap: 6 }}>
           <span className="cg-label">Ch. {level.chapter.numeral}</span>
           <span className="cg-display" style={{ fontSize: 12, color: "var(--cream)" }}>{level.name}</span>
@@ -1367,35 +1507,31 @@ export default function Crownguard() {
   // row of spiked frames goes up there; the masons rest `cooldown` before the next (engine/actions.js
   // placeBarricade). Only while the Masons' Guild is built.
   const masonSt = ui.castle ? workTier(ui.castle, "masons", ui.castleRanks) : null;
-  // -- the hero's menu: his two abilities (opening it arms his move, see
-  // openHeroMenu: the next tap on the field sends him there). It opens
-  // in the tray right above his button, never over the field, so the slam
-  // can be watched landing: on a phone it takes the tower grid's place, on a
-  // tall screen it docks under the grid. Talents are bought on the Home
-  // Screen only, with the stars a won map pays --
-  const talentBtn = null;
+  // -- the hero's menu fans out of his tile on the hero rail (opening it arms his move, see openHeroMenu: the next
+  // tap on the field sends him there). Talents are bought in the War Room only, with the valor a won map pays --
   const ABIL_ICON = { slam: <HammerIcon size={13} />, charge: <SwordIcon size={13} />, volley: <ArrowIcon size={13} />, heart: <TargetIcon size={13} />,
     sanctuary: <HeartIcon size={13} />, consecrate: <MagicIcon size={13} />, brace: <ShieldIcon size={13} />, levy: <PitchforkIcon size={13} />,
     storm: <SnowIcon size={13} />, thunder: <FlameIcon size={13} /> };
-  // (the hero's menu fans out of his tile on the hero rail now; the tray keeps the towers)
-  const talentPanel = null;
 
   // -- the hero rail (owner, 2026-12-11, option E: src/ui/HeroRail.jsx): a tile per hero, then the Masons and the
   // militia, down the board's right edge; a hero's menu fans out of his tile --
   const heroRail = ui.result == null && (() => {
-    const crews = [];
-    if (masonSt) crews.push(["masons", { sec: ui.masonSec, frac: (ui.masonSec * 1000) / masonSt.cooldown, on: ui.rallyFor === "barricade",
-      title: "The masons set a row of spiked barricades where you tap on the road" }]);
-    if (!(mode === "free" && SANDBOX?.militia === false)) crews.push(["militia", { sec: ui.militiaSec, frac: (ui.militiaSec * 1000) / militiaSt.cooldown,
-      on: ui.rallyFor === "militia", rig: militiaSt.rig || "farmer", icon: MILITIA.icon, title: militiaBlurb(militiaSt) }]);
+    const crewsOf = ({ masonSec, militiaSec }) => {
+      const crews = [];
+      if (masonSt) crews.push(["masons", { sec: masonSec, frac: (masonSec * 1000) / masonSt.cooldown, on: ui.rallyFor === "barricade",
+        title: "The masons set a row of spiked barricades where you tap on the road" }]);
+      if (!(mode === "free" && SANDBOX?.militia === false)) crews.push(["militia", { sec: militiaSec, frac: (militiaSec * 1000) / militiaSt.cooldown,
+        on: ui.rallyFor === "militia", rig: militiaSt.rig || "farmer", icon: MILITIA.icon, title: militiaBlurb(militiaSt) }]);
+      return crews;
+    };
     const openId = talentsOpen ? ui.heroPick : null;
     const crewAim = (kind) => {
       const g = G.current; if (!g) return;
       const want = kind === "masons" ? "barricade" : "militia";
-      g.rallyFor = g.rallyFor === want ? null : want; g.selectedId = null; g.buildMode = null; setBuildOpen(false); setCastleOpen(false); setTalentsOpen(false);
+      g.rallyFor = g.rallyFor === want ? null : want; g.selectedId = null; g.buildMode = null; setCastleOpen(false); setTalentsOpen(false);
     };
     return (
-      <HeroRail heroes={ui.heroes || []} open={openId} moving={ui.rallyFor === "hero" ? ui.heroPick : null} crews={crews} board={boardCss} s={s}
+      <Live of={hud.rail}>{(rail) => <HeroRail heroes={rail.heroes} open={openId} moving={ui.rallyFor === "hero" ? ui.heroPick : null} crews={crewsOf(rail)} board={boardCss} s={s}
         icons={(id, size) => ABIL_ICON[id] ? cloneElement(ABIL_ICON[id], { size }) : <BoltIcon size={size} />}
         onHero={(id) => {
           const g = G.current; if (!g) return;
@@ -1409,17 +1545,17 @@ export default function Crownguard() {
           g.heroPick = id;
           trayHome();
           if (a.aim === "none") { fireHeroAbility(g, a.id, undefined, undefined, id); return; }
-          g.rallyFor = `ab:${a.id}`; g.selectedId = null; g.buildMode = null; setBuildOpen(false);
+          g.rallyFor = `ab:${a.id}`; g.selectedId = null; g.buildMode = null;
         }}
         onSwap={(id, key) => {
           const g = G.current; if (!g) return;
           if (!swapHero(g, key, heroRecord(loadProfile(), key).talents, id)) return;
-          const out = (ui.heroes || []).map((h) => (h.id === id ? key : h.key));
+          const out = hud.rail.v.heroes.map((h) => (h.id === id ? key : h.key));
           if (out.length <= 1) pickHero(key);          // one hero: he rides out at the next map too
           else { pickHero(out[0]); saveHeroes(out); }   // several: the band rides out together at the next such map
           trayHome();
         }}
-        onCrew={crewAim} />
+        onCrew={crewAim} />}</Live>
     );
   })();
 
@@ -1479,8 +1615,7 @@ export default function Crownguard() {
     // the price sits under the picture, the tale (100 characters at most,
     // data/towers.js) on the face, and CONFIRM takes the tale's place when
     // armed. The stat changes live behind the ⓘ, laid over the card on a tap.
-    // A `ghost` is laid out but never shown or pressed (see the stage stack).
-    const formChoices = (opts, ghost = false) => {
+    const formChoices = (opts) => {
       // it fills its stage: when the card is taller than the choices need
       // (a long left column), the cards share the height instead of leaving
       // a gap above Sell
@@ -1488,12 +1623,12 @@ export default function Crownguard() {
         <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
           <div style={{ flex: 1, display: "grid", gridAutoRows: "1fr", gap: 7 }}>
             {opts.map((o) => {
-              const id = armId(o.k), can = ghost || ui.gold >= o.f.cost, armed = !ghost && upArm.is(id), open = !ghost && cardInfo === id;
+              const id = armId(o.k), can = canPay(o.f.cost), armed = upArm.is(id), open = cardInfo === id;
               return (
                 <div key={o.k} style={{ position: "relative" }}>
-                  <button data-arm={ghost ? undefined : id} tabIndex={ghost ? -1 : undefined} className={cls("cg-btn", "cg-btn--parch", armed && "is-armed", !can && "is-poor")} disabled={!can}
+                  <button data-arm={id} className={cls("cg-btn", "cg-btn--parch", armed && "is-armed", !can && "is-poor")} disabled={!can}
                     style={{ width: "100%", height: "100%", padding: "6px 8px", gap: 8, alignItems: "stretch", justifyContent: "flex-start" }}
-                    onClick={ghost ? undefined : buy2(o.k, o.form, o.buy)}>
+                    onClick={buy2(o.k, o.form, o.buy)}>
                     {/* the picture, with its price right under it */}
                     <span style={{ flexShrink: 0, alignSelf: "flex-start", display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                       <span className="cg-dim" style={{ display: "flex", lineHeight: 0 }}><TowerPortrait kind={sel.kind} {...o.look} size={40} /></span>
@@ -1515,7 +1650,7 @@ export default function Crownguard() {
                       {o.deltas.length ? deltaGrid(o.deltas) : <span>No change to its numbers — see the tale.</span>}
                     </div>
                   )}
-                  {!ghost && infoCorner(`${o.f.name}: what changes`, open, () => setCardInfo(open ? null : id))}
+                  {infoCorner(`${o.f.name}: what changes`, open, () => setCardInfo(open ? null : id))}
                 </div>
               );
             })}
@@ -1528,27 +1663,26 @@ export default function Crownguard() {
     // upgrades used to be
     const maxed = !!sel.rank4 || (!!sel.branch && !branchDef?.rank4);
     // the next level: its name, its price, and exactly what it changes
-    const levelCard = (L, ghost = false) => {
+    const levelCard = (L) => {
       const nxt = selDef.levels[L];
-      const can = ghost || ui.gold >= nxt.cost, armed = !ghost && upArm.is(armId("level"));
-      const deltas = ghost ? formDeltas({ ...t, level: L, branch: null, rank4: null }, { level: L + 1 }) : levelDeltas(t);
+      const can = canPay(nxt.cost), armed = upArm.is(armId("level"));
       return (
-        <button data-arm={ghost ? undefined : armId("level")} tabIndex={ghost ? -1 : undefined} className={cls("cg-btn", "cg-btn--parch", armed && "is-armed", !can && "is-poor")} disabled={!can}
+        <button data-arm={armId("level")} className={cls("cg-btn", "cg-btn--parch", armed && "is-armed", !can && "is-poor")} disabled={!can}
           style={{ width: "100%", flex: 1, padding: "7px 10px 8px", flexDirection: "column", alignItems: "stretch", justifyContent: "space-between", gap: 10 }}
-          onClick={ghost ? undefined : buy2("level", { level: L + 1 }, (tt) => upgradeTower(G.current, tt))}>
+          onClick={buy2("level", { level: L + 1 }, (tt) => upgradeTower(G.current, tt))}>
           <span className="cg-dim" style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
             <span style={slot}>{armed ? confirmTag() : <span className="cg-label">Upgrade · Level {L + 1}</span>}</span>
             <span className="cg-display" style={{ fontSize: 13, fontWeight: 700 }}>{nxt.label}</span>
             {/* on a short screen the banner previews the numbers once the card is armed */}
-            {!compact && deltaGrid(deltas)}
+            {!compact && deltaGrid(levelDeltas(t))}
           </span>
           <span style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", fontSize: 18 }}>{price(nxt.cost, can, 16)}</span>
         </button>
       );
     };
     // the finished card: its tale, then every stat the form has
-    const doneBox = (f, form) => {
-      const { rows, traits } = formStats({ ...t, ...form });
+    const doneBox = (f) => {
+      const { rows, traits } = formStats(t);
       return (
         <div className="cg-parch" style={{ flex: 1, padding: "7px 9px", fontSize: 10.5, lineHeight: 1.45, color: "#5a4630" }}>
           <div className="cg-label" style={{ marginBottom: 3, color: "#7a6446" }}>Fully upgraded</div>
@@ -1566,61 +1700,44 @@ export default function Crownguard() {
         </div>
       );
     };
-    // The stage stack: every stage this hall's road can reach (each level,
-    // the paths, every final ascension, every finished form) is laid out in
-    // one grid cell, and only the live one is shown. The cell is as tall as
-    // the tallest stage, so the card is one size from level 1 to the end and
-    // Sell never moves.
-    const stages = [];
-    const stage = (key, live, node) => stages.push({ key, live, node });
-    const lvlLive = !sel.branch && sel.level < 3;
-    for (const L of [1, 2]) {
-      const live = lvlLive && sel.level === L;
-      stage(`lv${L}`, live, live && !tierOpen(L + 1) ? capNote : levelCard(L, !live));
-    }
-    const base = { ...t, level: 3, branch: null, rank4: null };
-    const pathsLive = !sel.branch && sel.level === 3;
-    stage("paths", pathsLive, (pathsLive && holdFor(4)) || formChoices(
-      Object.entries(selDef.branches).map(([bk, br]) => ({
+    // what the next step may cost, asked of the purse here and not only as the step is drawn: that is a Live piece's
+    // business, and it may sit out a render of this component (which starts the asking afresh)
+    (maxed ? [] : sel.branch ? Object.values(branchDef.rank4) : sel.level >= 3 ? Object.values(selDef.branches) : [selDef.levels[sel.level]]).forEach((f) => canPay(f.cost));
+    // the live step of this hall's road: its next level, the two paths, a path's two finals, or the finished form's tale
+    const upgrade = () => {
+      if (maxed) return doneBox(sel.rank4 ? branchDef.rank4[sel.rank4] : branchDef);
+      if (sel.branch) return holdFor(5) || formChoices(Object.entries(branchDef.rank4).map(([rk, r4]) => ({
+        k: `ascend:${rk}`, f: r4, form: { rank4: rk }, look: { branch: sel.branch, rank4: rk },
+        deltas: formDeltas(t, { rank4: rk }), buy: (tt) => ascendTower(G.current, tt, rk),
+      })));
+      if (sel.level >= 3) return holdFor(4) || formChoices(Object.entries(selDef.branches).map(([bk, br]) => ({
         k: `branch:${bk}`, f: br, form: { branch: bk }, look: { branch: bk },
-        deltas: formDeltas(pathsLive ? t : base, { branch: bk }), buy: (tt) => branchTower(G.current, tt, bk),
-      })), !pathsLive));
-    for (const [bk, br] of Object.entries(selDef.branches)) {
-      if (br.rank4) {
-        const live = sel.branch === bk && !sel.rank4;
-        stage(`fin:${bk}`, live, (live && holdFor(5)) || formChoices(
-          Object.entries(br.rank4).map(([rk, r4]) => ({
-            k: `ascend:${rk}`, f: r4, form: { rank4: rk }, look: { branch: bk, rank4: rk },
-            deltas: formDeltas(live ? t : { ...base, branch: bk }, { rank4: rk }), buy: (tt) => ascendTower(G.current, tt, rk),
-          })), !live));
-      }
-      for (const [fk, f] of br.rank4 ? Object.entries(br.rank4) : [["", br]]) {
-        stage(`done:${bk}${fk}`, maxed && sel.branch === bk && (sel.rank4 || "") === fk, doneBox(f, { level: 3, branch: bk, rank4: fk || null }));
-      }
-    }
+        deltas: formDeltas(t, { branch: bk }), buy: (tt) => branchTower(G.current, tt, bk),
+      })));
+      return tierOpen(sel.level + 1) ? levelCard(sel.level) : capNote;
+    };
     // Everything the edit menu shows (ui/TowerEdit.jsx draws the pictures;
     // every action lives here): the banner, the targets bar, the live step of
-    // the upgrade road, Sell, and the ⓘ's tree.
-    const upgrade = stages.find((x) => x.live)?.node ?? null;
+    // the upgrade road, Sell, and the ⓘ's tree. The banner and the step are functions: the numbers in them move with the
+    // fight, the weather, a band's tune and the hall's own XP, so each is drawn by a Live piece of its own (the tray, below).
     const stt = getStats(t);
     const modes = aimModes(t, stt);
     const forced = forcedAim(stt);
     // arming an upgrade previews the numbers it would change in the banner
     const armedForm = upArm.armed && upArm.armed.startsWith(`up:${sel.id}:`) ? armForms.current[upArm.armed] : null;
-    const preview = armedForm ? Object.fromEntries(formDeltas(t, armedForm).map((d) => [d.label, String(d.to)])) : null;
-    const dps = sel.formTime >= 1 ? sel.formDmg / sel.formTime : 0;
     const ftier = sel.rank4 ? 5 : sel.branch ? 4 : sel.level;
     const rallies = sel.kind === "knight" || (sel.kind === "catapult" && stt.roller);   // (the Covert has no flag: its reach is round the tent)
     const aimingFlag = ui.rallyFor === sel.id;
     const choosing = sel.kind === "band" && stt.picks > 0;   // the Heralds' halls, picked by tapping
     const layer = (which) => () => setTowerLayer((l) => (l === which ? null : which));
-    const banner = (
-      <TowerBanner kind={sel.kind} name={(sel.rank4 ? branchDef.rank4[sel.rank4].name : sel.branch ? branchDef.name : selDef.levels[sel.level - 1]?.label || selDef.name) + (t.tune ? " ♪" : "")}
+    const banner = ({ dps }) => {
+      const stt = getStats(t), preview = armedForm ? Object.fromEntries(formDeltas(t, armedForm).map((d) => [d.label, String(d.to)])) : null;
+      return <TowerBanner kind={sel.kind} name={(sel.rank4 ? branchDef.rank4[sel.rank4].name : sel.branch ? branchDef.name : selDef.levels[sel.level - 1]?.label || selDef.name) + (t.tune ? " ♪" : "")}
         branch={sel.branch} rank4={sel.rank4} pips={ftier} rows={formStats(t).rows} preview={preview}
-        kills={sel.kills} dps={dps} paid={sel.kind === "goldworks" ? Math.round(t.paidTotal || 0) : null} compact={compact}
+        kills={t.kills || 0} dps={dps} paid={sel.kind === "goldworks" ? Math.round(t.paidTotal || 0) : null} compact={compact}
         dtype={[stt.dmg, stt.dps, stt.trapDmg, stt.colddps].some((v) => v > 0) ? (stt.dtype === "magic" ? "magic" : "phys") : null}
-        infoNode={infoCorner(towerLayer === "info" ? "Close the upgrade tree" : "About this tower: its upgrade tree", towerLayer === "info", layer("info"), 40, 56)} />
-    );
+        infoNode={infoCorner(towerLayer === "info" ? "Close the upgrade tree" : "About this tower: its upgrade tree", towerLayer === "info", layer("info"), 40, 56)} />;
+    };
     // a River Watch gives each skiff her own order, a Falconry each bird: the list gains a row of "All, 1, 2…"
     const fleet = CREW_NAME[sel.kind] && sel.unitAims && sel.unitAims.length > 1 ? sel.unitAims.map((a) => a || sel.aim || "first") : null;
     const who = fleet && targetWho !== "all" && targetWho < fleet.length ? targetWho : "all";
@@ -1663,16 +1780,16 @@ export default function Crownguard() {
       <button data-arm={armId("sell")} className={cls("cg-btn cg-btn--red", upArm.is(armId("sell")) && "is-on")}
         style={{ flexShrink: 0, ...(slim ? { width: 72, flexDirection: "column", gap: 2, padding: "0 4px" } : { width: "100%", justifyContent: "space-between" }), ...(upArm.is(armId("sell")) ? { boxShadow: "inset 0 0 0 2px var(--gold)" } : {}) }}
         onClick={() => upArm.tap(armId("sell"), withT((tt) => sellTower(G.current, tt)))}>
-        <span>{upArm.is(armId("sell")) ? (slim ? "Confirm" : "Confirm sale") : "Sell"}</span>{price(`+${Math.floor(sel.invested * 0.7)}`, true, slim ? 11 : 13)}
+        <span>{upArm.is(armId("sell")) ? (slim ? "Confirm" : "Confirm sale") : "Sell"}</span>{price(`+${Math.floor(sel.invested * (SANDBOX ? SANDBOX.sellRefund : 0.7))}`, true, slim ? 11 : 13)}
       </button>
     );
     const info = (
       <div className={cls("cg-layer cg-scroll", towerLayer === "info" && "is-open")} aria-hidden={towerLayer !== "info"}>
-        <UpgradeTree kind={sel.kind} def={selDef} cur={sel} picked={treePick} onPick={setTreePick}
+        <UpgradeTree id={sel.id} open={towerLayer === "info"} kind={sel.kind} def={selDef} cur={sel} picked={treePick} onPick={setTreePick}
           onGuide={() => openGuide({ tab: "towers", pick: sel.kind })} />
       </div>
     );
-    return { banner, targets, upgrade, sell: sellBtn(false), sellSlim: sellBtn(true), info };
+    return { banner, targets, upgrade, sell: sellBtn(compact), info };
   })();
 
   // -- a master-build final, read about before buying --
@@ -1683,7 +1800,7 @@ export default function Crownguard() {
                     <span className="cg-well" style={{ padding: 2, display: "flex" }}><TowerPortrait kind={masterInfo.kind} branch={masterInfo.branch} rank4={masterInfo.rank4} size={40} /></span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div className="cg-display" style={{ fontWeight: 700, color: "var(--gold-lt)", fontSize: 13, textShadow: "1px 1px 0 var(--ink)" }}>{masterInfo.name}</div>
-                      <div style={{ fontSize: 10, color: "var(--muted)", display: "flex", alignItems: "center", gap: 4, marginTop: 2 }}>{price(masterInfo.cost, ui.gold >= masterInfo.cost, 10)} · {TOWERS[masterInfo.kind].name}</div>
+                      <div style={{ fontSize: 10, color: "var(--muted)", display: "flex", alignItems: "center", gap: 4, marginTop: 2 }}>{price(masterInfo.cost, canPay(masterInfo.cost), 10)} · {TOWERS[masterInfo.kind].name}</div>
                     </div>
                   </div>
                   <div style={{ fontSize: 10.5, marginTop: 8, lineHeight: 1.55 }}>{masterInfo.desc}</div>
@@ -1701,7 +1818,7 @@ export default function Crownguard() {
     <>
       <div className="cg-label" style={{ marginBottom: 8 }}>Wave {nextWave} — {fighting ? "on the field" : ui.wave >= victoryWave() ? "next · endless" : "next"}</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 10 }}>
-        {comp.length ? waveChips(comp, fighting ? "cur" : "next") : <span style={{ fontSize: 11, color: "var(--muted)" }}>Nothing yet.</span>}
+        {comp.length ? waveChips(comp, fighting ? "cur" : "next", nextWave) : <span style={{ fontSize: 11, color: "var(--muted)" }}>Nothing yet.</span>}
       </div>
       <WeatherForecast g={G.current} wave={nextWave} />
       <button
@@ -1726,8 +1843,17 @@ export default function Crownguard() {
   // up-or-down drag and sends pointercancel, while a sideways one stays ours.
   // Only a mouse (no native drag-scroll) scrolls the list by hand. --
   const startTileDrag = (ev, kind, pick = null) => {
-    const list = ev.currentTarget.closest(".cg-scroll");
-    tileDrag.current = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, kind, pick, mode: null, list, top0: list ? list.scrollTop : 0 };
+    const id = ev.pointerId, tile = ev.currentTarget, list = tile.closest(".cg-scroll");
+    slidAt.current = 0;   // (a click that comes after this press is this press's own)
+    // this very tile already in hand as the finger comes down (a tap on it puts it back)
+    const g0 = G.current, held = g0?.buildMode === kind && (!pick || (g0.masterPick?.branch === pick.branch && g0.masterPick?.rank4 === pick.rank4));
+    const off = () => {
+      window.removeEventListener("touchmove", hold);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+    tileDrag.current = { id, sx: ev.clientX, sy: ev.clientY, kind, pick, mode: null, list, top0: list ? list.scrollTop : 0, off };
     const toWorld = (e) => {
       const cv = canvasRef.current, g = G.current;
       if (!cv || !g) return null;
@@ -1745,27 +1871,38 @@ export default function Crownguard() {
         if (Math.abs(dy) > Math.abs(dx) * 1.3 && d.list) d.mode = "scroll";
         else {
           d.mode = "drag";
-          g.buildMode = d.kind; g.masterPick = d.pick; g.selectedId = null;
+          g.buildMode = d.kind; g.masterPick = d.pick; g.selectedId = null; g.rallyFor = null;   // (an armed horn, barricade, flag or ability is called off, or it took the drop: handleTap)
           setTalentsOpen(false);   // a tower picked up folds the hero's menu away
+          dragRef.current.down = false;   // a finger already resting on the board is no tap: lifting, it would buy the hall there
         }
       }
       if (d.mode === "scroll" && e.pointerType !== "touch") d.list.scrollTop = d.top0 - dy;
       if (d.mode === "drag") {
         g.hover = toWorld(e);
-        setDragGhost({ kind: d.kind, pick: d.pick, x: e.clientX, y: e.clientY });
+        // the picture is moved by hand once it is there: drawing the whole HUD again at every step of the finger is slow
+        // just when it shows (until it is there, the state carries the finger's place)
+        const pic = ghostRef.current;
+        if (pic) { pic.style.left = `${e.clientX}px`; pic.style.top = `${e.clientY}px`; }
+        else setDragGhost({ kind: d.kind, pick: d.pick, x: e.clientX, y: e.clientY });
       }
     };
     // once a tower is picked up, no late scroll may take the finger over
     const hold = (e) => { if (tileDrag.current?.mode === "drag" && e.cancelable) e.preventDefault(); };
     const up = (e) => {
+      if (e.pointerId !== id) return;   // another finger lifting (the horn, the speed) builds nothing under itself
       const d = tileDrag.current;
-      window.removeEventListener("touchmove", hold);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
+      off();
+      if (d && d.id !== id) return;   // a second tile was pressed meanwhile: the drag is that finger's now
       tileDrag.current = null;
       setDragGhost(null);
       if (!d || d.mode !== "drag" || e.type === "pointercancel") return;
+      // a thumb that slid a little and lifted on the tile it pressed was only a tap: in hand, or put back. The browser
+      // may still send its click, which would turn it round again (slidTap)
+      if (tile.contains(document.elementFromPoint(e.clientX, e.clientY))) {
+        if (held && G.current) { G.current.buildMode = null; G.current.masterPick = null; }
+        slidAt.current = performance.now();
+        return;
+      }
       const at = toWorld(e);
       if (at) handleTap(at[0], at[1]);
       // dropped where it can't stand, it stays there (red) to be nudged;
@@ -1781,29 +1918,19 @@ export default function Crownguard() {
     window.addEventListener("pointercancel", up);
   };
 
-  // what the tray is showing: on a phone the hero's menu takes the grid's place
-  const heroTray = compact && !!talentPanel;
-  const trayMode = heroTray ? "hero" : masterInfoPanel ? "info" : "build";
-  // iOS pads both long edges in landscape, though the camera cutout is on
-  // only one. The map already runs under the left pad; when the cutout is
-  // on the left too (turn 90), the right pad guards nothing but the rounded
-  // corners, so the tray takes that strip for roomier tower cards and only
-  // its top and bottom rows step in from the corners.
-  const freeRight = compact && inset.right > 0 && inset.left === inset.right && vp.turn === 90;
-  const edge = freeRight ? 6 : inset.right;   // the bare strip left at the screen's right edge, css px
-  const TRAY_D = compact ? Math.min(280, 204 + Math.round((inset.right - edge) / s)) : 252;   // the tray's width, design px
+  const { freeRight, edge, TRAY_D } = trayOf(vp);   // (the bare strip at the screen's right edge, css px, and the tray's width, design px: ui/playcell.js)
   const roomy = TRAY_D >= 240;                // wide enough for full-size cards and one-line names
   const cornerR = freeRight ? 28 / s : 0;     // the head row's step in from the rounded top corner, design px
   const trayW = Math.round(TRAY_D * s) + edge;   // the scaled panel, plus the notch side
-  const trayTitle = { tower: null, castle: "Castle Works", talents: ui.hero?.name || "Hero", info: "Master build", wave: "The next wave", build: masterOn ? "Master builds" : "Towers" }[trayMode];
+  const trayThree = mode === "free" && SANDBOX && ui.masterShow;   // Castle, Sandbox and Master share one row
 
   return (
-    <div ref={hudRef} className="cg-hud" style={{
+    <div className="cg-hud" style={{
       // the whole screen: the map and its landscape fill it, the tray stands
       // at the right; everything keeps clear of the notch and home indicator
       position: "relative", height: "100%", background: REALMS[realmId].GRASS_DK || "#17111b", boxSizing: "border-box", overflow: "hidden",
     }}>
-        {menuOpen && (() => {
+        {menuOpen && !realmOpen && (() => {
           // on a phone on its side the menu lies in two columns, so it fits at full size
           const two = vp.short && vp.landscape;
           const head = (
@@ -1850,7 +1977,7 @@ export default function Crownguard() {
             <>
               {/* two taps, as the level's (owner, 2026-11-09): it throws the wave's fighting away */}
               <button data-arm="restart-wave" className={cls("cg-btn", upArm.is("restart-wave") && "is-on")} disabled={!ui.canRestart}
-                onClick={() => upArm.tap("restart-wave", () => { restartWave(G.current); closeMenu(); })}>
+                onClick={() => upArm.tap("restart-wave", () => { retryWave(); closeMenu(); })}>
                 {upArm.is("restart-wave") ? "Tap again to restart" : "Restart Wave"}
               </button>
               {/* the whole level from the first horn: two taps, since it throws the run away */}
@@ -1863,7 +1990,7 @@ export default function Crownguard() {
               {mode === "campaign" ? (
                 <button className="cg-btn" onClick={openMap}>Campaign Map</button>
               ) : (
-                <button className="cg-btn" onClick={() => { openRealmSelect("game"); closeMenu(); }}>Choose Realm...</button>
+                <button className="cg-btn" onClick={() => openRealmSelect("game")}>Choose Realm...</button>
               )}
               <button className="cg-btn cg-btn--slate" onClick={goHome}>Main Menu</button>
             </>
@@ -1893,7 +2020,7 @@ export default function Crownguard() {
           );
         })()}
 
-        {guideOpen && <FieldGuide start={guideStart} onClose={closeGuide} />}
+        {guideOpen && <FieldGuide start={guideStart} run={SANDBOX} onClose={closeGuide} />}
         {/* the victory card's War Room: castle works bought through the battle's own castle
             (buyWork) so an Endless March after it fights with what was raised */}
         {roomOpen && ui.result === "won" && mode === "campaign" && (
@@ -1903,11 +2030,14 @@ export default function Crownguard() {
         {/* over the pause menu, outside its <Fit> (a fixed box inside a transform pins to it) */}
         {menuOpen && settingsOpen && (
           <SettingsPanel inBattle onClose={() => setSettingsOpen(false)}
+            // the save is wiped, replaced or started over: this battle must not be kept into the new one (parkBattle,
+            // which leaving for the map runs, and so does the reload after a Restore or an Erase)
+            onForget={() => { if (G.current) G.current.ckLevel = null; }}
             // a campaign started over leaves its battle for the map; Free Play plays on
             onCampaignReset={(p) => { setProgress(p); if (mode === "campaign") openMap(); }} />
         )}
       {dragGhost && (
-        <div aria-hidden="true" style={{ position: "fixed", left: dragGhost.x, top: dragGhost.y, zIndex: 200, pointerEvents: "none", transform: `translate(-50%, -115%) scale(${s})`, transformOrigin: "50% 100%", opacity: 0.92 }}>
+        <div ref={ghostRef} aria-hidden="true" style={{ position: "fixed", left: dragGhost.x, top: dragGhost.y, zIndex: 200, pointerEvents: "none", transform: `translate(-50%, -115%) scale(${s})`, transformOrigin: "50% 100%", opacity: 0.92 }}>
           {/* the hall alone, no socket behind it, so the board shows round it */}
           <span style={{ display: "flex", filter: "drop-shadow(0 3px 2px rgba(0,0,0,0.45))" }}><TowerPortrait kind={dragGhost.kind} branch={dragGhost.pick?.branch} rank4={dragGhost.pick?.rank4} size={56} /></span>
         </div>
@@ -1918,15 +2048,17 @@ export default function Crownguard() {
         onPointerDown={(e) => { if (e.target === e.currentTarget) trayHome(); }}>
         {/* the battle: the board and the land past it, one canvas over the whole play cell (render/view.js) */}
         <canvas
-          ref={canvasRef}
+          ref={boardRef}
           onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasCancel}
           onPointerLeave={(ev) => { if (ev.pointerType === "mouse" && G.current) G.current.hover = null; }}
           onContextMenu={(ev) => ev.preventDefault()}
-          style={{ position: "absolute", left: viewCss.left, top: viewCss.top, width: viewCss.width, height: viewCss.height, display: "block", cursor: ui.buildMode ? "copy" : ui.zoom > 1 ? "grab" : "pointer", touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
+          style={{ position: "absolute", left: viewCss.left, top: viewCss.top, width: viewCss.width, height: viewCss.height, display: "block", cursor: ui.buildMode ? "copy" : ui.zoomed ? "grab" : "pointer", touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
         />
         {FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}><FOOT_LAB.Board ui={ui} compact={compact} vp={vp} s={s} board={boardCss} /></div>}
         {/* the hero rail: every hero, the Masons and the militia, down the board's right edge on the screen's foot */}
         {!FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}>{heroRail}</div>}
+        {/* the dark behind an end card: over the whole land, not only the board's box the card itself stands in */}
+        {(ui.result === "won" || ui.result === "lost") && <div style={{ position: "absolute", inset: 0, background: "rgba(22,14,26,0.74)", zIndex: 45, pointerEvents: "none" }} />}
         <div className="cg-boardbox" style={{ position: "absolute", left: boardCss.x, top: boardCss.y, width: boardCss.vw, height: boardCss.vh, overflow: "hidden", pointerEvents: "none" }}>
 
           {/* top centre: what the next tap will do */}
@@ -1936,13 +2068,13 @@ export default function Crownguard() {
               : <>Placing <b>{(ui.masterOn && ui.masterPickName) || TOWERS[ui.buildMode].name}</b> — tap the {TOWERS[ui.buildMode].water ? "water" : "grass"}{ui.buildMode === "knight" ? "; knights muster south of the hall" : ""}.</>,
             "Cancel placement", () => { if (G.current) G.current.buildMode = null; })}
           {ui.rallyFor === "hero" && ribbon(
-            <><b>{ui.hero?.name}</b> awaits your word — tap where on the road the hero should stand.</>, "Cancel hero move", cancelRally)}
+            <><b>{hero?.name}</b> awaits your word — tap where on the road the hero should stand.</>, "Cancel hero move", cancelRally)}
           {ui.rallyFor === "barricade" && ribbon(
             <>The <b>masons</b> wait — tap the road where the barricade should stand (not on a bridge).</>, "Cancel barricade", cancelRally)}
           {ui.rallyFor === "militia" && ribbon(
             <>Sounding for the <b>militia</b> — tap where the farmers should stand.</>, "Cancel militia call", cancelRally)}
           {typeof ui.rallyFor === "string" && ui.rallyFor.startsWith("ab:") && (() => {
-            const a = ui.hero?.abilities?.find((x) => `ab:${x.id}` === ui.rallyFor);
+            const a = hero?.abilities.find((x) => `ab:${x.id}` === ui.rallyFor);
             return ribbon(a?.aim === "foe"
               ? <><b>{a.name}</b> — tap near a foe: {a.aimHint || "the biggest one there takes the arrow."}</>
               : <><b>{a?.name}</b> — tap the map where it should land.</>, "Cancel ability", cancelRally);
@@ -1966,16 +2098,16 @@ export default function Crownguard() {
                 children: (
                   <>
                     <div className="cg-label" style={{ marginBottom: 6, paddingRight: 16, display: "flex", alignItems: "center", gap: 6 }}><CastleIcon size={16} /> Castle works</div>
-                    <CastleWorksList
+                    <Live of={hud.gold}>{(purse) => <CastleWorksList
             works={ui.castle}
             ranks={mode === "campaign" ? null : ui.castleRanks}
             endless={mode !== "campaign"}
-            purse={mode === "campaign" ? progress.treasury || 0 : ui.gold}
+            purse={mode === "campaign" ? progress.treasury || 0 : purse}
             purseLabel={mode === "campaign" ? "THE CROWN'S TREASURY" : "THIS RUN'S PURSE"}
             note={mode === "campaign"
               ? `Built on the wall itself, paid from the treasury: the gold you carry home from every level you hold. What you raise here stands at every level, in every realm.`
               : "Built on the wall itself, paid from the purse. What you raise here stands for every Free Play run, in every realm — but the veteran ranks past a finished work are this run's alone."}
-            onBuy={buyWork} onRefundAll={refundAllWorks} />
+            onBuy={buyWork} onRefundAll={refundAllWorks} />}</Live>
                   </>
                 ),
               });
@@ -1987,10 +2119,12 @@ export default function Crownguard() {
               const lastOfChapter = campaign && level.index === level.chapter.levels.length - 1;
               const won = ui.result === "won";
               const big = { minHeight: 48, fontSize: 13, padding: "0 16px" };
+              // several heroes on a phone: a wider card with its rows side by side, or it shrinks past reading (0.4 of its size)
+              const wide = compact && won && heroAward?.length > 1;
               return (
-              <div style={{ position: "absolute", inset: 0, background: "rgba(22,14,26,0.74)", zIndex: 45, padding: "12px 12px 10px", boxSizing: "border-box" }}>
+              <div style={{ position: "absolute", inset: 0, zIndex: 45, padding: "12px 12px 10px", boxSizing: "border-box" }}>
                 <Fit max={1}>
-                <div className="cg-frame cg-rise" style={{ width: 460, margin: "22px auto 0", padding: "0 20px 18px", display: "flex", flexDirection: "column", alignItems: "center", gap: 11, textAlign: "center" }}>
+                <div className="cg-frame cg-rise" style={{ width: wide ? 720 : 460, margin: "22px auto 0", padding: "0 20px 18px", display: "flex", flexDirection: "column", alignItems: "center", gap: 11, textAlign: "center" }}>
                   <div className={cls("cg-banner", won ? "won" : "lost")} style={{ marginTop: -16, maxWidth: "100%" }}>
                     {!won ? "THE CASTLE HAS FALLEN"
                       : campaign ? (lastOfChapter ? `${level.chapter.name.toUpperCase()} IS FREE` : `${level.name.toUpperCase()} HELD`)
@@ -2022,6 +2156,7 @@ export default function Crownguard() {
                   )}
                   {!won && <SkullIcon size={40} />}
 
+                  <div style={wide ? { display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 9 } : { display: "contents" }}>
                   {/* the hero's level at the end of the waves, paid in their own valor */}
                   {won && heroAward && heroAward.map((heroAward) => (
                     <div key={heroAward.key} className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
@@ -2067,6 +2202,7 @@ export default function Crownguard() {
                       })}
                     </div>
                   )}
+                  </div>
                   {campaign && won && award?.first && unlocksFor(level.id).length > 0 && (
                     <div className="cg-parch" style={{ display: "flex", alignItems: "center", gap: 14, padding: "8px 14px" }}>
                       {unlocksFor(level.id).map((k) => (
@@ -2105,7 +2241,7 @@ export default function Crownguard() {
                     )}
                     {!won && ui.canRestart && (
                       <button data-arm="retry-wave" className={cls("cg-btn cg-btn--gold", upArm.is("retry-wave") && "is-on")} style={big}
-                        onClick={() => upArm.tap("retry-wave", () => restartWave(G.current))}>
+                        onClick={() => upArm.tap("retry-wave", retryWave)}>
                         {upArm.is("retry-wave") ? "Tap again to retry" : `Retry Wave ${ui.wave}`}
                       </button>
                     )}
@@ -2138,7 +2274,7 @@ export default function Crownguard() {
         {/* ---- on the map: the purse top left; the hero, his talents and the militia bottom left ---- */}
         <div style={{ position: "absolute", top: 8 + inset.top, left: 8 + inset.left, display: "flex", flexDirection: compact ? "column" : "row", alignItems: "flex-start", gap: 6, zIndex: 20, pointerEvents: "none", ...scaleAt("top left") }}>
           {purse}
-          {ui.zoom > 1 && <button title="Reset view" className="cg-btn cg-btn--slate" style={{ fontSize: 12, pointerEvents: "auto" }} onClick={() => setZoom(1)}>Reset view</button>}
+          {ui.zoomed && <button title="Reset view" className="cg-btn cg-btn--slate" style={{ fontSize: 12, pointerEvents: "auto" }} onClick={() => setZoom(1)}>Reset view</button>}
         </div>
         {/* ---- bottom left: the horn, its arrow to the next wave's makeup and the rush switch, and the speed ---- */}
         {ui.result == null && (
@@ -2150,7 +2286,7 @@ export default function Crownguard() {
             )}
             <div style={{ display: "flex", alignItems: "stretch", gap: 6 }}>
               <div style={{ display: "flex", alignItems: "stretch" }}>
-                <button className={cls("cg-btn", fighting ? "cg-btn--slate" : "cg-btn--gold", !fighting && ui.cdSec != null && "cg-horn")} disabled={fighting}
+                <button className={cls("cg-btn", fighting ? "cg-btn--slate" : "cg-btn--gold", !fighting && ui.counting && "cg-horn")} disabled={fighting}
                   style={{ minHeight: 54, padding: "0 10px 0 9px", gap: 8, ...(fighting ? { filter: "none", cursor: "default" } : {}) }}
                   aria-label={fighting ? `Wave ${ui.wave} on the field` : `Sound the horn: start wave ${ui.wave + 1}`}
                   onClick={() => startWave(G.current)}>
@@ -2164,7 +2300,7 @@ export default function Crownguard() {
                       {lead.map(({ type, count, sea }) => (
                         <span key={type + (sea ? ":sea" : "")} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                           <span className="cg-well" style={{ width: 30, height: 28, display: "flex", alignItems: "center", justifyContent: "center", background: ENEMIES[type].boss ? "#e8b0a0" : "var(--parch)", boxShadow: "inset 2px 2px 0 var(--parch-dk)" }}>
-                            <EnemyIcon type={type} box={23} />
+                            <EnemyIcon warm type={type} box={23} />
                           </span>
                           <span style={{ fontSize: 10, lineHeight: 1, marginTop: 1 }}>×{count}</span>
                         </span>
@@ -2172,12 +2308,12 @@ export default function Crownguard() {
                     </span>
                   )}
                   <WeatherForecast g={G.current} wave={nextWave} compact />
-                  {!fighting && ui.cdSec != null && (
+                  {!fighting && ui.counting && <Live of={hud.count}>{(sec) => sec != null && (
                     <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", lineHeight: 1.1, paddingLeft: 2 }}>
-                      <span className="cg-num" style={{ display: "flex", alignItems: "center", gap: 2, fontSize: 11, textShadow: "none" }}>+{Math.min(45, Math.ceil(ui.cdSec * 1.5))}<CoinIcon size={11} /></span>
-                      <span className="cg-num" style={{ fontSize: 9, opacity: 0.8, textShadow: "none" }}>{ui.cdSec}s</span>
+                      <span className="cg-num" style={{ display: "flex", alignItems: "center", gap: 2, fontSize: 11, textShadow: "none" }}>+{Math.min(25, sec) /* what startWave pays (engine/actions.js) */}<CoinIcon size={11} /></span>
+                      <span className="cg-num" style={{ fontSize: 9, opacity: 0.8, textShadow: "none" }}>{sec}s</span>
                     </span>
-                  )}
+                  )}</Live>}
                 </button>
                 <button aria-label={infoOpen ? "Hide wave info" : "Show wave info and the rush switch"}
                   className={cls("cg-btn", fighting ? "cg-btn--slate" : "", infoOpen && "is-on")}
@@ -2216,49 +2352,45 @@ export default function Crownguard() {
               </button>
             </div>
             {/* the castle works, and Master Builds when the purse can afford them */}
+            {/* (all three at once: the words alone, or CASTLE was cut and the pictures lay over the next button) */}
             {ui.result == null && !towerPanel && (
               <div style={{ display: "flex", gap: 6 }}>
                 {/* (in the campaign the works are raised on the map, before a level — not in the battle) */}
                 {mode !== "campaign" && (
                   <button aria-label="Open the castle works" title="Castle works: defences built on the wall itself, kept in every realm"
-                    className={cls("cg-btn", castleOpen && "is-on")} style={{ flex: 1, minHeight: 40, fontSize: 12, gap: 6 }} onClick={() => trayOpen("castle")}>
-                    <CastleIcon size={18} /> Castle
+                    className={cls("cg-btn", castleOpen && "is-on")} style={{ flex: 1, minHeight: 40, fontSize: 12, gap: 6, ...(trayThree && { padding: 0 }) }} onClick={openCastle}>
+                    {!trayThree && <CastleIcon size={18} />} Castle
                   </button>
                 )}
                 {mode === "free" && SANDBOX && (
                   <button aria-label="Open the sandbox controls" title="Sandbox: gold, walls, summon any foe, reshape the war ahead"
-                    className={cls("cg-btn cg-btn--slate", sandboxPanel && "is-on")} style={{ minHeight: 40, padding: "0 8px", fontSize: 12, gap: 4 }}
+                    className={cls("cg-btn cg-btn--slate", sandboxPanel && "is-on")} style={{ minHeight: 40, padding: trayThree && !roomy ? "0 3px" : "0 8px", fontSize: 12, gap: 4 }}
                     onClick={() => { const was = sandboxPanel; trayHome(); if (!was) { if (G.current) G.current.buildMode = null; setSandboxPanel(true); } }}>
-                    <HammerIcon size={12} /> Sandbox
+                    {!trayThree && <HammerIcon size={12} />} Sandbox
                   </button>
                 )}
                 {ui.masterShow && (
-                  <button title="Master Builds: place any final form whole" className={cls("cg-btn cg-btn--slate", masterOn && "is-on")} style={{ minHeight: 40, padding: "0 8px", fontSize: 12, gap: 4 }}
+                  <button title="Master Builds: place any final form whole" className={cls("cg-btn cg-btn--slate", masterOn && "is-on")} style={{ minHeight: 40, padding: trayThree && !roomy ? "0 3px" : "0 8px", fontSize: 12, gap: 4 }}
                     onClick={() => { const gg = G.current; if (!gg) return; gg.masterBuild = !gg.masterBuild; gg.buildMode = null; gg.masterPick = null; setMasterInfo(null); trayHome(); }}>
-                    <BoltIcon size={12} /> Master
+                    {!trayThree && <BoltIcon size={12} />} Master
                   </button>
                 )}
               </div>
             )}
 
-            {/* the panel: towers by default, else whatever is selected. The
-                hero's menu stands on his button: on a phone it takes the
-                whole panel (the grid folds away, keeping its place in the
-                list); on a tall screen it docks at the panel's foot and the
-                grid scrolls on above it */}
             {/* a selected tower turns the tray into its edit menu: the banner,
                 then one panel (targets bar, the upgrade on offer, Sell at the
                 foot) with the ⓘ's tree and the targets list sliding over it */}
             {towerPanel && (
               <>
-                {towerPanel.banner}
+                <Live of={hud.hall}>{towerPanel.banner}</Live>
                 <div className="cg-panel" style={{ flex: 1, minHeight: 0, position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", gap: 8, padding: 8, background: "var(--slate-in)" }}>
                   {compact ? (
                     <div style={{ display: "flex", gap: 6, alignItems: "flex-start", flexShrink: 0 }}>
-                      <div style={{ flex: 1, minWidth: 0 }}>{towerPanel.targets}</div>{towerPanel.sellSlim}
+                      <div style={{ flex: 1, minWidth: 0 }}>{towerPanel.targets}</div>{towerPanel.sell}
                     </div>
                   ) : towerPanel.targets}
-                  <div className="cg-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}>{towerPanel.upgrade}</div>
+                  <div className="cg-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}><Live of={hud.step}>{towerPanel.upgrade}</Live></div>
                   {!compact && towerPanel.sell}
                   <div className={cls("cg-scrim", towerLayer === "targets" && "is-open")} onClick={() => setTowerLayer(null)} />
                   {towerPanel.info}
@@ -2267,16 +2399,15 @@ export default function Crownguard() {
             )}
             {!towerPanel && (
             <div className="cg-panel" style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", background: "var(--slate-in)" }}>
-              {trayMode !== "build" && trayMode !== "hero" && (
+              {masterInfoPanel && (
                 <div className="cg-drawer-head" style={{ margin: 0, padding: "4px 4px 4px 10px" }}>
-                  <span className="cg-label" style={{ flex: 1, whiteSpace: "normal" }}>{trayTitle || (selDef ? selDef.name : "")}</span>
+                  <span className="cg-label" style={{ flex: 1, whiteSpace: "normal" }}>Master build</span>
                   <button aria-label="Back to the towers" className="cg-btn cg-btn--slate cg-x" onClick={trayHome}><CloseIcon size={11} /></button>
                 </div>
               )}
-              <div className="cg-scroll" aria-hidden={heroTray || undefined} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: trayMode === "build" ? 6 : "8px 8px 10px", ...(heroTray ? { flex: "0 0 0px", padding: 0, visibility: "hidden" } : {}) }}>
-                {trayMode === "info" && masterInfoPanel}
-                {trayMode === "wave" && wavePanel}
-                {(trayMode === "build" || heroTray) && (
+              <div className="cg-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: masterInfoPanel ? "8px 8px 10px" : 6 }}>
+                {masterInfoPanel}
+                {!masterInfoPanel && (
                   <>
           {masterOn ? (
                 /* the master menu: each tower's every ascension, bought outright */
@@ -2286,7 +2417,7 @@ export default function Crownguard() {
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7 }}>
                       {masterPlans(key).filter((pl) => tierGate(key, pl.rank4 ? 5 : 4, G.current).open).map((plan) => {
                         const pk = `${key}:${plan.branch}${plan.rank4 || ""}`;
-                        const can = ui.gold >= plan.cost && !atHallCap(G.current, key);
+                        const can = canPay(plan.cost) && !atHallCap(G.current, key);
                         const active = ui.buildMode === key && ui.masterPick === pk;
                         return (
                           <div key={pk} style={{ position: "relative" }}>
@@ -2296,11 +2427,10 @@ export default function Crownguard() {
                             onPointerDown={(e) => { if (can) startTileDrag(e, key, { kind: key, branch: plan.branch, rank4: plan.rank4, name: plan.name }); }}
                             onClick={() => {
                               const gg = G.current;
-                              if (!gg) return;
+                              if (!gg || slidTap()) return;
                               gg.buildMode = active ? null : key;
                               gg.masterPick = active ? null : { kind: key, branch: plan.branch, rank4: plan.rank4, name: plan.name };
-                              gg.selectedId = null;
-                              if (!active) setBuildOpen(false);
+                              gg.selectedId = null; gg.rallyFor = null;
                               setTalentsOpen(false);
                             }}
                             disabled={!can}>
@@ -2328,7 +2458,7 @@ export default function Crownguard() {
                 .filter(([key]) => !compact || showLocked || hallAvail(key)).map(([key, def]) => {
                 const open = hallAvail(key);
                 const capped = open && atHallCap(G.current, key);
-                const can = open && !capped && ui.gold >= def.cost;
+                const can = open && !capped && canPay(def.cost);
                 const active = ui.buildMode === key;
                 const need = open ? null : unlockLevel(key);
                 // a hall the sandbox left out, rather than one still to be won
@@ -2338,7 +2468,7 @@ export default function Crownguard() {
                     className={cls("cg-btn cg-btn--slate", active && "is-on", open && !can && "is-poor", !open && "is-off")}
                     style={{ width: "100%", flexDirection: "column", gap: 3, padding: "6px 3px 6px", minHeight: compact && !roomy ? 88 : 100, touchAction: "pan-y" }}
                     onPointerDown={(e) => { if (can) startTileDrag(e, key); }}
-                    onClick={() => { const gg = G.current; if (!gg) return; gg.buildMode = active ? null : key; gg.masterPick = null; gg.selectedId = null; setBuildOpen(false); setTalentsOpen(false); }}
+                    onClick={() => { const gg = G.current; if (!gg || slidTap()) return; gg.buildMode = active ? null : key; gg.masterPick = null; gg.selectedId = null; gg.rallyFor = null; setTalentsOpen(false); }}
                     disabled={!can}>
                     <span className="cg-well cg-dim" style={{ width: roomy && compact ? 74 : compact ? 56 : 60, height: roomy && compact ? 64 : compact ? 50 : 54, display: "flex", alignItems: "center", justifyContent: "center" }}>
                       <TowerPortrait kind={key} size={roomy && compact ? 60 : compact ? 48 : 50} />
@@ -2362,7 +2492,6 @@ export default function Crownguard() {
                   </>
                 )}
               </div>
-              {talentPanel}
             </div>
             )}
 

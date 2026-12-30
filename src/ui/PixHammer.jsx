@@ -3,7 +3,7 @@
 // sculpted with the pixel sculptor (render/pix/pix.js), so it shades and lines like the game's
 // figures: one-pixel tinted line, light from the upper left. Baked once.
 
-import { useRef, useEffect } from "react";
+import { memo, useRef, useEffect } from "react";
 import { Pix, mat, toCanvas } from "../render/pix/pix.js";
 
 const SUN = [-0.6, -0.62, 0.5];   // a fixed upper-left light: the tray is not on the board
@@ -27,7 +27,7 @@ const bake = () => {
   return BAKED;
 };
 
-export default function PixHammer({ box = 26 }) {
+export default memo(function PixHammer({ box = 26 }) {
   const ref = useRef(null);
   const cv = typeof document === "undefined" ? null : bake();
   useEffect(() => {
@@ -38,4 +38,4 @@ export default function PixHammer({ box = 26 }) {
     x.drawImage(cv, 0, 0);
   }, [cv]);
   return <canvas ref={ref} width={18} height={18} style={{ width: box, height: box, imageRendering: "pixelated", flexShrink: 0 }} />;
-}
+});
