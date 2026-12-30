@@ -1,0 +1,65 @@
+{
+ "base": "art/hordes/greenwood/warlord/frames",
+ "note": "The Troll Warlord (art/briefs/troll-warlord-r1.md). Every view has a fixed ground line under his feet: the iron ball hangs lower. The slam's recovery is played quicker (`order`) so he is walking again while the men he flattened still lie there.",
+ "clips": {
+  "walk": {
+   "dir": "walk/south-east",
+   "ms": 1200,
+   "ox": 73,
+   "oy": 135
+  },
+  "front": {
+   "dir": "walk/south",
+   "ms": 1200,
+   "ox": 73,
+   "oy": 144
+  },
+  "back": {
+   "dir": "walk/north",
+   "ms": 1200,
+   "ox": 86,
+   "oy": 147
+  },
+  "attack": {
+   "dir": "attack",
+   "ms": 1250,
+   "ox": 113,
+   "oy": 201
+  },
+  "slam": {
+   "dir": "slam",
+   "ms": 1200,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    14,
+    16,
+    18
+   ],
+   "ox": 113,
+   "oy": 201
+  },
+  "throw": {
+   "dir": "throw",
+   "ms": 1730,
+   "ox": 113,
+   "oy": 201
+  },
+  "cry": {
+   "dir": "warcry",
+   "ms": 1500,
+   "ox": 113,
+   "oy": 201
+  }
+ }
+}

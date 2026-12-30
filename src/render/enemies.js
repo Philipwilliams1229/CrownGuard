@@ -86,7 +86,7 @@ const headroom = (skin) => {
 const FOOT_RATE = {
   troll: 3, hollowking: 3, orc: 5, hobgoblin: 5, chaplain: 5, ram: 5, ghast: 5, skiff: 5,
   shaman: 6, levy: 6, crossbow: 6, sergeant: 6, rafter: 6, skeleton: 7, bonearcher: 7, dragon: 8, gryphon: 8,
-  widow: 5, bonesetter: 5, goblin: 9, goblinBare: 9, slinger: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12, harpooner: 6, bombardier: 6, tusker: 3,
+  widow: 5, bonesetter: 5, goblin: 9, goblinBare: 9, slinger: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12, harpooner: 6, bombardier: 6, tusker: 3, trollwarlord: 3,
 };
 
 // how long and from how high an unseated rider falls (engine: splitDrop)
@@ -107,10 +107,12 @@ export const edgeFade = (x, y) => {
 // (his long shadow in sunset.js, his eyes under the Blood Moon).
 //   gryphon: the 1.2x Gryphon Knight's lance beside a war-eagle (update.js gangOnEagle: 30 off her), not while she holds him
 //   crypt: the Crypt Warden rams his hammer 36 ahead of him, his man stands about 14 off (update.js runMelee: within 17)
+//   trollwarlord: the Troll Warlord's iron ball comes down ~48 ahead of him
 //   amalgam: the Grave Amalgam's great fist comes down ~33 ahead of him
 const ROOM = {
   gryphon: { back: 12, down: 4, ease: 90, when: (e) => e.airFight && e.blockedBy !== e.airFight },
   crypt: { back: 24, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
+  trollwarlord: { back: 24, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
   amalgam: { back: 22, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
 };
 const fightRoom = (e, tms) => {
@@ -148,6 +150,7 @@ const castPose = (skin, e, tms, heading, moving) => {
   const c = (P.casts || []).find((k) => k.clip === cn), out = c?.walkOut?.[ps.startsWith("clipFront:") ? "front" : ps.startsWith("clipBack:") ? "back" : "side"] || 0;
   return { ps, pf, walking: ps.endsWith("Walk"), out: out / 2 };
 };
+const FLASH_REST = 420;
 const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // Caught in the ice he is a statue: the very frame, facing and height he was last drawn in, until he thaws (owner, 2026-12-30:
   // "some enemies are still attacking even when frozen"; his swing, chant or wingbeat used to play on under the ice).
@@ -195,7 +198,10 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   const rise = e.riseAt !== undefined && tms - e.riseAt < e.riseMs ? (tms - e.riseAt) / e.riseMs : 1;
   if (rise < 1) ctx.globalAlpha = (0.12 + 0.88 * rise * rise) * fade;
   // a solid hit knocks them back a pixel or two before they lean in again
-  const knock = e.hitFlash > tms ? -e.face * CELL : 0;
+  // (a boss under a dozen halls is struck without a pause: he blinks white, then shows himself FLASH_REST ms before the next blink)
+  let flash = e.hitFlash > tms;
+  if (flash && e.boss) { if (!(tms - e._fl < FLASH_REST && tms >= e._fl)) e._fl = tms; flash = tms - e._fl < 110; }
+  const knock = flash ? -e.face * CELL : 0;
   const lunge = (e.atkAnim > 0 && !ice ? CELL * e.face : 0) + knock;
   // fliers hover; small quick critters get a lively hop on their off-frames
   let hover = airborne ? S(Math.sin(time * 3 + e.id) * 3) - (e.boss ? 10 : 7) : 0;
@@ -273,7 +279,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   LOD.small = thin > 0;
   drawTurned(ctx, e.x + lunge, feet, tn.sx, () => {
     drawRig(ctx, skin, e.x + lunge, feet, tn.face, ps, pf, variant, 1, aim);
-    if (e.hitFlash > tms || ringFlash(e.x, e.y)) drawRig(ctx, skin, e.x + lunge, feet, tn.face, ps, pf, "white", 0.7, aim);
+    if (flash || ringFlash(e.x, e.y)) drawRig(ctx, skin, e.x + lunge, feet, tn.face, ps, pf, "white", 0.7, aim);
     // a flier the Masons' net has dragged down: the net hugs its silhouette (rigs.js netify)
     if (e.net) drawRig(ctx, skin, e.x + lunge, feet, tn.face, ps, pf, "net", 1, aim);
   });
@@ -306,7 +312,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // it has been hurt — a fresh crowd of two hundred shows two hundred goblins,
   // not two hundred bars. Bosses always wear theirs.
   const pct = Math.max(0, e.hp / e.maxHp);
-  const barY = Math.round(e.y + e.size * 0.55 + hover - headroom(skin) - 5);
+  const barY = Math.round(e.y + e.size * 0.55 + hover - headroom(skin) - 5 - (ps === "clip:cry" && pf > 0.27 && pf < 0.9 ? 16 : 0));   // (the Troll Warlord rears up to roar: the bar clears his face)
   if (pct < 0.999 || e.boss) {
     const w = e.boss ? 40 : Math.max(14, Math.min(22, Math.round(e.size * 1.1)));
     const x0 = Math.round(e.x - w / 2);

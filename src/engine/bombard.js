@@ -7,7 +7,7 @@
 // field (they would not notice), and never at soldiers. A stun, a silence, a net, a soldier's hold or his death before the thump
 // stops the lob; a bomb once in the air lands.
 //
-// g.bombs: { x, y, id, at, fly, tx, ty } (drawn by render/bombs.js). Run once a tick from updateGame, before the foes move.
+// g.bombs: { x, y, id, at, fly, tx, ty } (drawn by render/bombs.js; `rock`: the Troll Warlord's boulder, engine/lieutenants.js). Run once a tick from updateGame, before the foes move.
 import { ENEMIES } from "../data/enemies.js";
 import { fights, takesShock } from "./build.js";
 import { TOTAL_LEN } from "./path.js";
@@ -67,7 +67,13 @@ export const bombardTick = (g, sdt, tms) => {
     if (t) {
       if (!(t.shockLeft > 0)) t.shockAt = g.time;
       t.shockLeft = t.shockMax = Math.max(t.shockLeft || 0, b.shock);
-      g.lobHits = (g.lobHits || 0) + 1;
+      if (b.rock) g.lieutHurls = (g.lieutHurls || 0) + 1; else g.lobHits = (g.lobHits || 0) + 1;
+    }
+    if (b.rock) {
+      g.effects.push({ type: "dust", x: b.tx, y: b.ty - 2, ttl: 500, r: 30 }, { type: "stomp", x: b.tx, y: b.ty + 2, ttl: 520, life: 520, r: 30 });
+      g.shake = Math.max(g.shake || 0, 4);
+      sfx.play("rock");
+      continue;
     }
     g.effects.push({ type: "keg", x: b.tx, y: b.ty, ttl: 320, r: 22 });
     g.shake = Math.max(g.shake || 0, 2);

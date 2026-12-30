@@ -56,9 +56,18 @@ Artifact "Crownguard: the Troll Warlord, moving", slug 54411a3a-3e80-4a09-93c6-4
 - Front and back views: `rotate_image` from the side still, then `inpaint_image_pro_flash` for lost eyes and for the helmets. Two round helmets side by side read as a steel backside and one had a
   cross-like seam: ask for two DIFFERENT helms and look for crosses.
 - PixelLab paints dust, streaks, ground cracks and a dug hole into a big blow whatever the prompt says. Wipe them with parts of a clean frame of the SAME roll (`patch`, `put`), never by painting.
-- **To put him in the game** (not done, waits for the owner): the slam, throw and war-cry have no clips on the board today (he plays the attack), so each needs a picture-only stamp in
-  `src/engine/lieutenants.js` and an entry under `casts`; the rock in the throw leaves his hand at the clip's `hit` frame, where the game's own boulder should start; the attack reaches ~75 art px
-  ahead of him, so he will want a `ROOM` entry (render/enemies.js). Weak: attacks side-on only.
 - **The rock** (the owner on the throw: "Animation is great just make it look more rocky"): PixelLab drew 25 craggy boulders (`rock/candidates.png`, job 94b2af8d, 10 generations, `create_image_pro` 48 x 48 with
   its own stone palette), number 22 is `rock/rock.png`, and `clips.py` `rock()` sets it behind his fingers in place of the smooth ball in all seven frames. The game's boulder in flight should be this same drawing.
 - **Approved on the page** (2026-12-30): the rock throw with the new boulder ("Looks good") and the war-cry's animation ("this animation is great"). The walks, attack and slam have no note yet.
+
+## In the game (2026-12-30, owner: "That's awesome yeah put him in")
+
+- **The road:** `art/hordes/greenwood/game/trollwarlord.json` -> `scripts/build-greenwood-horde.sh` -> `src/render/pix/newfoes/trollwarlord.js`, and `rock.py` -> `newfoes/gw_rock.js` (both GENERATED). `sheetFoe` entry in
+  pixrigs.js on the "New heroes" switch, the old placeholder the fallback. Stride `per` 3, measured off his planted foot, so he does not slide. Feet line set by hand: the iron ball hangs lower.
+- **He winds up now** (`engine/lieutenants.js`, `wind` / `hold` / `fly` on his `slam` and `hurl`, `summonHalt` for the cry): he stands for each move and makes one at a time, his ordinary blows wait, a stun breaks a
+  move off. The blows still fall as often. The boulder leaves his hand and flies 0.65 s to the hall (`g.bombs` with `rock`, `render/bombs.js`). The Gryphon Marshal has no `wind`, so nothing changed for him.
+- **Drawing:** `ROOM` 24 (his ball lands ~48 ahead); the health bar lifts clear of his face for the roar. For EVERY boss: the white hit flash shows at most once in `FLASH_REST` 420 ms (render/enemies.js), or a boss
+  under a dozen halls was white all the time. The horn / war-cry ring has no bell over it (`horn: true`; the Hobgoblin Warchief and the Gryphon Marshal had one too).
+- **Measured** (`sim.mjs --level gw4 --endure`, seeds 1 / 2, castle damage swarm, burst): 1776, 950 -> 1773, 944; 2106, 1307 -> 2109, 1302. 16 ordinary players: all win, same hearts. `rules-test.mjs` has three checks of him.
+- `warlord-lab.html`, `scripts/warlord-shot.mjs` (sheets), `scripts/warlord-film.mjs` (a film). Weak: every special is side-on whatever the road; soldiers he "flattens" stand dazed (the game has no lying-down figure,
+  the ram's victims the same). Not seen on a phone.

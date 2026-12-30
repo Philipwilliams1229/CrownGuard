@@ -163,4 +163,13 @@ board();
   ok("   half again the blow, no armor, and all as before when it is over", Math.abs(h.on.atk - 1.5) < 1e-6 && h.armor === 0 && h.back, `x${h.on.atk}, armor ${h.armor}, back ${h.back}`);
   ok("   and it ends the moment he falls or is silenced", k.secs > 1 && k.secs < 2.8 && k.back && q.secs > 1 && q.secs < 2.8 && q.back, `${k.secs.toFixed(1)} s, ${q.secs.toFixed(1)} s`);
 }
+board();
+{ // ---- the Troll Warlord winds up (engine/lieutenants.js: `wind`, `hold`, `fly`) ----
+  const g = game(), t = hall(g, "archer", D(), 60), e = foe(g, "trollwarlord", D(), { hurlCd: 1300, summonCd: 19000, hp: 1e7, maxHp: 1e7 }); let threw = null, hit = null, moved = 0, x0 = null;
+  run(g, 4, (q, at) => { if (e.hurling) { x0 ??= e.dist; moved = Math.max(moved, e.dist - x0); } if (g.bombs?.length && threw == null) threw = at; if (t.shockLeft > 0 && hit == null) hit = at; });
+  ok("the Troll Warlord stands to throw, and his boulder stuns the hall as it lands", threw != null && hit - threw > 0.55 && hit - threw < 0.8 && moved < 1, `in the air ${(hit - threw).toFixed(2)} s; walked ${moved.toFixed(1)} while he threw`);
+  const g2 = game(), e2 = foe(g2, "trollwarlord", D(), { slamCd: 1e7, hurlCd: 1e7, summonCd: 600, hp: 1e7, maxHp: 1e7 }); run(g2, 0.4); const h2 = hall(g2, "archer", D(), 60); e2.hurlCd = 0; let both = false; run(g2, 6, () => { const c = e2.summonCd <= 500 || e2.summonEvery - e2.summonCd < 1000; if (c && e2.hurling) both = true; });
+  const trolls = g2.enemies.filter((o) => o.type === "troll").length + g2.spawnQueue.filter((o) => o.type === "troll").length; ok("   he never throws in the middle of his war-cry, and it brings five trolls", !both && trolls === 5 && e2.hurlCd > 1000, `both at once: ${both}; trolls ${trolls}`);
+  const g3 = game(), t3 = hall(g3, "archer", D(), 60), e3 = foe(g3, "trollwarlord", D(), { hurlCd: 1300, summonCd: 19000, hp: 1e7, maxHp: 1e7 }); run(g3, 0.5); const was = e3.hurling; e3.stunUntil = g3.time * 1000 + 3000; run(g3, 2.5); ok("   and a stun breaks the throw off", was && !e3.hurling && !(t3.shockLeft > 0), `throwing before it: ${was}; hall struck: ${t3.shockLeft > 0}`);
+}
 console.log(fails ? `${fails} BROKEN` : "every rule holds"); process.exit(fails ? 1 : 0);
