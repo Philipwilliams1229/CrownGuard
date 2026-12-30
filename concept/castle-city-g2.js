@@ -12,12 +12,11 @@ import { watchOak } from "/concept/castle-g2-oak.js";
 import { crisp } from "/concept/castle-crisp.js";
 import { DAY } from "/src/data/sun.js";
 import { inSea, inRiver, DECOR } from "/src/data/terrain.js";
+import { REALM } from "/src/data/maps.js";
 import { sunRim } from "/src/render/sceneryday.js";
 
 // the Watch Oak: a great tree with nothing in it, or (house: true) the clean tree house. The owner picks; a build may flip it before it paints
 export const OAK = { house: true };
-// the town in two takes: 1 the old wandering fence with a wider walk, 2 bolder (a deeper zigzag, shaggier logs, more crooked houses). ?take=2 in a lab
-export const TOWN = { take: +(new URLSearchParams(globalThis.location?.search || "").get("take") || 1) };
 const PITCH = 42, SN = Math.sin((PITCH * Math.PI) / 180), CS = Math.cos((PITCH * Math.PI) / 180), cl = Math.floor;
 const hx = (l) => l.split(" ").map((s) => [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)));
 Object.assign(PAL, {
@@ -164,7 +163,7 @@ const hut = (S, g, s, R) => {
   // by the door: a step, a bench, a barrel, a window box
   g.box(dx, d / 2 + 1.6, -0.4, 6, 3, 1.5, { ...CAP, moss: 0.1 }); const e = r(15); if (e < 0.4) { g.cyl(-dx * 1.7, d / 2 + 2, 0, 1.6, 3.4, { mat: "g2board", top: "water" }); } else if (e < 0.75) { g.box(-dx, d / 2 + 2, 1.6, 7, 1.6, 0.7, THIN); for (const a of [-2.6, 2.6]) g.box(-dx + a, d / 2 + 2, 0, 0.8, 1.2, 1.7, THIN); }
   g.box(-dx, d / 2 + 0.7, 3.2, 4, 1.2, 1, { mat: "g2flat", pal: "g2ivy", top: "g2flat", noline: true }); for (let k = 0; k < 3; k++) g.box(-dx - 1.3 + k * 1.3, d / 2 + 0.9, 4.2, 0.8, 0.8, 0.6, { mat: "g2flat", pal: ["red", "snow", "gold"][(k + s) % 3], t0: 1, noline: true });
-  lean(S, i0, (r(16) - 0.5) * (TOWN.take === 2 ? 0.16 : 0.1), (r(17) - 0.5) * 0.04, g.z);
+  lean(S, i0, (r(16) - 0.5) * 0.16, (r(17) - 0.5) * 0.04, g.z);
 };
 
 // ============ THE GATE THAT SPANS THE ROAD ============ (Castle 4's block, dressed as the wood would have it) local x along the foot line, y toward the field, z up
@@ -208,46 +207,46 @@ const gate = (S, gy, tier, I) => {
 
 // ============ THE PLAN ============ the fence WANDERS (owner: "more like uneven and stuff"): [x, y - gy, tower] from north to south. Down and right = its face of logs is seen; down and left = its walk is seen
 // Logs and walk stop at a tower's face; where the fence turns without a tower stands a stout post. Then every place, by hand: [x, y - gy, ...]
-const BANK = 7, WALK = { w: 11.6 };   // WALK.w: how wide the planks are (it was 8.4)
-const fence = (gy) => {
-  const bold = TOWN.take === 2, J = bold ? 5 : 0, rw = []; for (let y = 70; y < 150; y++) if (inRiver(738, gy + y, 0)) rw.push(y); const yr = rw.length ? (rw[0] + rw[rw.length - 1]) / 2 : 0;
+const BANK = 7, WALK = { w: 13.8 };   // WALK.w: how wide the planks are (the first town's: 8.4; owner: "a bit wider", then picked this, take 2)
+const fence = () => {
+  const J = 5;   // J: how much deeper the zigzag cuts than the first town's
   const N = [[752, -800], [751, -716, "watch"], [770 + J, -672], [752, -628, "deck"], [768 + J, -588], [751, -546, "yard"], [772 + J, -500], [751, -456, "watch"], [769 + J, -414], [752, -376, "deck"], [770 + J, -338], [751, -296, "yard"], [766 + J / 2, -256], [751, -214, "watch"], [771 + J / 2, -168], [757, -118], [757, -57]];
-  const S = yr > 0 ? [[817, 42], [757, Math.min(76, yr - 26), "deck"], [751, yr - 4, 0, 1], [783, yr + 16], [752, Math.max(164, yr + 52), "yard"], [769, 206], [751, 250, "watch"]] : [[817, 42], [756, 106, "deck"], [769 + J, 148], [751, 190, "watch"], [764 + J, 226], [751, 262, "yard"]];
+  const S = [[817, 42], [756, 106, "deck"], [769 + J, 148], [751, 190, "watch"], [764 + J, 226], [751, 262, "yard"]];
   return [N, [...S, [773 + J, 306], [751, 350, "watch"], [769 + J, 388], [752, 426, "deck"], [772 + J, 470], [751, 512, "yard"], [768 + J, 552], [751, 594, "watch"], [772 + J, 640], [752, 760]]];
 };
-const OLDLANE = [[790, -800], [790, -60], [842, 60], [796, 116], [790, 160], [790, 800]];   // (the other boards' places are still round 2's: to be set by hand once this board is approved)
 // a cottage: [x, y, kind, roof, more]; more.rot turns it, more.w and more.d size it
-const vale = (gy) => {   // The Vale Road (Greenwood 1): the hall above the gate, the oak below it. A phone shows y -220 .. 262
-  const bold = TOWN.take === 2, D = bold ? 4 : 0, gold = { chim: 1, dorm: 1 };
-  return { path: fence(gy).flat(), hall: [835, -161], oak: [834, 208], pond: [838, 378], ladder: [12, 17, 21],
-    lane: [[806, -800], [806, -330], [810, -290], [809, -250], [801, -218], [789 + D, -180], [790 + D, -146], [798, -122], [810, -100], [818, -60], [852, 60], [848, 92], [822, 108], [798, 116], [791 + D, 134], [793 + D, 172], [804 + D, 204], [811, 236], [808, 262], [821, 294], [803, 340], [808, 376], [814, 440], [800, 760]],
-    homes: [[789 + D / 2, -231, "straw", "gold", { ...gold, rot: 17, w: 24, d: 16, loft: bold, out: 11 }], [830, -240, "cabin", "silver", { chim: 1, rot: -13, w: 24, d: 14, dx: -1 }], [824, -88, "cabin", "bark", { chim: 1, rot: 24, w: 25, d: 15, nopath: 1 }], [819, 87, "round", "gold", { chim: 1, w: 25, rot: 10, out: 9 }],
-      [789 + D, 224, "round", "straw", { w: 21, rot: 20, out: 5 }], [831, 257, "straw", "gold", { ...gold, rot: 20, w: 26, d: 16, loft: bold }], [799 + D, 297, "cabin", "silver", { chim: 1, stack: 1, rot: -14, w: 22, d: 15, dx: 1, nopath: 1 }],
-      [828, 340, "straw", "straw", { chim: 1, pl: "g2ochre", door: "red", rot: 30, w: 27, d: 16 }], [831, -296, "round", "gold", { chim: 1, rot: 22, w: 24 }], [786, -290, "cabin", "bark", { chim: 1, w: 24, d: 15, rot: 14 }], [792 + D, 398, "round", "gold", { chim: 1, rot: 16, w: 23 }], [792 + D, 448, "straw", "gold", { ...gold, rot: 14, w: 24, d: 15 }], [829, -352, "straw", "straw", { chim: 1, rot: 18, w: 25, d: 15 }], [787, -372, "round", "gold", { chim: 1, w: 22, rot: 12 }], [834, 442, "cabin", "bark", { chim: 1, rot: 20, w: 25, d: 15 }]],
-    garden: [[783 + D, 193, 11, 12, 8], [783 + D / 2, -126, 10, 9, 12], [835, -121, 10, 8, 14], [788 + D, 352, 12, 11, 8], [835, -318, 11, 9, 10]], wash: [[813, -209, 10], [811, -123, 22], [790, -330, 12]], apples: [[794, 268]], run: [[834, 299]], hay: [[784 + D, -204], [787 + D, 334]],
-    small: [[13, 784 + D, 158], [12, 801, 86], [9, 821, 226], [0, 800, -102], [4, 838, -214], [4, 778 + D, 268], [0, 836, 416], [12, 780, -300]], trees: [],
-    folk: [["child", 803 + D, 193, 809, 190, 6, 2], ["hood", 791 + D, 136, 792 + D, 170, 4.4, 5], ["basket", 810, 234, 809, 256, 5, 4], ["rake", 794 + D, 188], ["hood", 789 + D, -184, 787 + D, -148, 4.4, 5], ["child", 803, -236, 800, -216, 6, 2]], hens: [[808, 173], [813, 179], [800, 240], [799, -200], [806, -106], [782, 262]] };
-};
+// A board shows y -gy .. 560 - gy (a phone ~40 less at each end, an iPad 160 more). Three kinds of board, by where the road ends:
+//   the middle (The Vale Road, Thornbrook Ford)    the hall above the gate, the oak below it
+//   low (Foxmere, Oakmere Hollow)                  hall and oak above the gate
+//   high (Gullwick Sands, Millrace, Bramblewick)   hall and oak below the gate
+// The fence is the same on all: its towers make pockets (y -546 -456 -376 -296 -214 | 106 190 262 350 426 512, room from x 768), its corners come close to the lane (y -500 -414 -338 -256 -168 | 148 226 306 388 470, room from x 790).
+const gold = { chim: 1, dorm: 1 }, OTHER = { straw: "cabin", cabin: "straw", gold: "bark", silver: "gold", bark: "straw", straw2: "silver" };
 const layout = (gy) => {
-  if (gy >= 236 && gy <= 350) return vale(gy);
-  const north = gy >= 236, far = gy > 350, top = gy > 400, L = { run: [], hay: [], path: fence(gy).flat() };
-  const gold = { chim: 1, dorm: 1 }, grey = { chim: 1, pl: "g2ochre", door: "red" }, log = { chim: 1, stack: 1 }, round = { chim: 1 };
-  if (!north) Object.assign(L, {   // Gullwick Sands, Millrace, Bramblewick: the road ends high on the board, the hall and the oak are below the gate
-    hall: [827, 160], oak: [829, 344], pond: [818, 452], lane: OLDLANE,
-    homes: [[804, -208, "straw", "gold", gold], [824, -262, "cabin", "silver", log], [826, 223, "straw", "silver", grey], [803, 397, "straw", "gold", gold], [824, 510, "cabin", "silver", log], [803, 562, "round", "gold", round]],
-    garden: [[792.5, 226, 15, 12, 4]], wash: [[822, 414]], apples: [[793, 500], [831, -126], [811, -114]], run: [[797, 434]], hay: [[797, -152]], small: [[13, 832, 474], [9, 832, 386], [1, 800, -262], [0, 830, -204], [1, 799, 212], [2, 808, 116], [6, 834, 362], [0, 829, 403], [0, 800, 520], [1, 830, 566]], trees: [["pine", 2, 838, -168]],
-    folk: [["rake", 803, 237], ["child", 786, 350, 792, 348, 6, 2], ["hood", 788, 372, 789, 387, 4.4, 5], ["basket", 787, 86, 795, 94, 5, 3], ["hood", 778, 176, 778, 262, 5, 4]], hens: [[814, 357], [820, 364], [791.5, 431], [812, 436]] });
-  else {
-    Object.assign(L, { hall: [827, -175], lane: OLDLANE, homes: [[804, -276, "straw", "gold", gold]], garden: [], wash: [], apples: [[831, -118]], run: [[798, -224]], hay: [[813, -130]], small: [], trees: [], folk: [["basket", 790, -129, 800, -127, 5, 3], ["hood", 779, -214, 779, -134, 5, 4]], hens: [[792.5, -227], [808, -248]] });
-    const add = (o) => { for (const k in o) L[k] = [...(L[k] || []), ...o[k]]; };
-    if (!far) { L.oak = [829, 200]; L.pond = [818, 344]; add({   // The Vale Road: the hall above the gate, the oak below it
-      homes: [[824, -331, "cabin", "silver", log], [803, 256, "straw", "gold", gold], [826, 306, "straw", "silver", grey], [805, 402, "round", "gold", round], [824, 450, "cabin", "silver", log]], garden: [[792.5, 300, 15, 12, 4]], wash: [[795, -326]], small: [[0, 830, -272], [9, 832, 264], [13, 832, 366], [12, 797, 348], [1, 800, -346], [6, 834, 218], [5, 801, 283], [2, 835, 330], [0, 830, 406], [1, 800, 452]],
-      folk: [["child", 786, 204, 792, 202, 6, 2], ["rake", 803, 311], ["hood", 786, 424, 793, 433, 4.4, 5]], hens: [[814, 215], [820, 222], [809, 277]] }); }
-    else { L.pond = [818, 238]; add({   // Thornbrook Ford, Foxmere, Oakmere Hollow: the road ends low, the town is above it
-      homes: [[826, 128, "straw", "silver", grey], [803, 180, "straw", "gold", gold], [824, 300, "cabin", "silver", log]], apples: [[793, 150]], wash: [[828, 190]], small: [[13, 832, 260], [1, 802, 110], [5, 827, 214], [1, 800, 304]], folk: [["rake", 818, 147]], hens: [[806, 206], [813, 211]] });
-      if (top) { L.oak = [829, -318]; add({ homes: [[804, -452, "straw", "silver", grey], [824, -505, "straw", "gold", gold]], garden: [[828, -441, 15, 11, 4]], small: [[9, 832, -274], [6, 834, -300], [0, 800, -500]], hay: [[832, -467]], apples: [[794, -520]], folk: [["child", 785, -314, 791, -316, 6, 2], ["hood", 788, -336, 790, -326, 4.4, 5]], hens: [[814, -304], [820, -297]] }); }
-      else add({ homes: [[826, -328, "straw", "silver", grey], [803, -380, "round", "gold", round], [824, -430, "cabin", "silver", log]], garden: [[792.5, -326, 15, 12, 4]], small: [[9, 832, -272], [12, 830, -374], [2, 835, -306], [0, 829, -392], [1, 800, -446]], apples: [[794, -432]], folk: [["child", 792, -350, 800, -348, 6, 2], ["hood", 789, -306, 798, -304, 4.4, 5]], hens: [[827, -290], [820, -296]] }); }
-  }
+  const low = gy > 400, high = gy < 200, all = (...a) => { const o = {}; for (const q of a) for (const k in q) o[k] = Array.isArray(q[k]) && o[k] ? [...o[k], ...q[k]] : q[k]; return o; };
+  const base = { path: fence().flat(), homes: [], garden: [], wash: [], apples: [], run: [], hay: [], small: [], trees: [], folk: [], hens: [], ladder: [12, 17, 21] };
+  // ---- the pieces, north to south ----
+  const top = { homes: [[790, -290, "cabin", "bark", { chim: 1, w: 23, d: 15, rot: 14 }], [831, -296, "round", "gold", { chim: 1, rot: 22, w: 24 }], [829, -352, "straw", "straw", { chim: 1, rot: 18, w: 25, d: 15 }], [789, -372, "round", "gold", { chim: 1, w: 22, rot: 12 }], [830, -410, "cabin", "silver", { chim: 1, stack: 1, rot: 20, w: 24, d: 15 }], [791, -450, "straw", "gold", { ...gold, rot: 15, w: 24, d: 16 }], [831, -468, "round", "straw", { rot: 10, w: 23 }]],
+    garden: [[835, -318, 11, 9, 10], [835, -436, 11, 9, 12]], wash: [[793, -330, 12]], small: [[12, 782, -396]], hens: [[800, -350]] };
+  const oakN = { oak: [834, -291], homes: [[830, -412, "cabin", "silver", { chim: 1, stack: 1, rot: 20, w: 24, d: 15 }], [791, -450, "straw", "gold", { ...gold, rot: 15, w: 24, d: 16, loft: true }], [830, -464, "round", "gold", { chim: 1, rot: 10, w: 24 }], [791, -546, "round", "straw", { chim: 1, rot: 14, w: 23 }], [829, -566, "straw", "gold", { chim: 1, rot: 20, w: 25, d: 15 }]], pond: [836, -512],
+    garden: [[784, -300, 11, 11, 8], [835, -434, 10, 8, 12]], hay: [[785, -380]], wash: [[789, -420, 8]], small: [[13, 789, -348], [9, 821, -274], [2, 836, -276]], folk: [["child", 801, -302, 808, -306, 6, 2], ["rake", 795, -305], ["hood", 795, -372, 796, -340, 4.4, 5]], hens: [[808, -326], [813, -320], [806, -436]] };
+  const hallN = { hall: [835, -161], homes: [[791, -231, "straw", "gold", { ...gold, rot: 17, w: 24, d: 16, loft: true, out: 11 }], [830, -240, "cabin", "silver", { chim: 1, rot: -13, w: 24, d: 14, dx: -1 }]], wash: [[813, -209, 10], [811, -123, 22]], garden: [[785, -126, 10, 9, 12], [835, -121, 10, 8, 14]], hay: [[787, -203]],
+    small: [[4, 784, -146], [4, 838, -214]], folk: [["hood", 793, -184, 791, -148, 4.4, 5], ["child", 804, -236, 801, -216, 6, 2]], hens: [[800, -200]] };
+  const plainN = { homes: [[791, -231, "straw", "gold", { ...gold, rot: 17, w: 24, d: 16, out: 11 }], [830, -240, "cabin", "silver", { chim: 1, rot: -13, w: 24, d: 14, dx: -1 }], [829, -158, "straw", "straw", { chim: 1, pl: "g2ochre", door: "red", rot: 20, w: 26, d: 16 }]], wash: [[815, -206, 10]], apples: [[789, -130], [834, -194]], garden: [[835, -124, 10, 8, 14]], hay: [[787, -203]], small: [[4, 784, -146]], folk: [["hood", 797, -170, 796, -146, 4.4, 5]], hens: [[804, -140], [800, -200]] };
+  const gateN = { homes: [[824, -88, "cabin", "bark", { chim: 1, rot: 24, w: 25, d: 15, nopath: 1 }]], small: [[0, 800, -102]], hens: [[806, -106]] };
+  const gateS = { homes: [[819, 87, "round", "gold", { chim: 1, w: 25, rot: 10, out: 9 }]], small: [[12, 801, 86]] };
+  const oakS = { oak: [834, 208], garden: [[787, 193, 11, 12, 8]], small: [[13, 788, 158], [9, 821, 226]], folk: [["child", 807, 193, 813, 190, 6, 2], ["hood", 795, 136, 796, 170, 4.4, 5], ["rake", 798, 188]], hens: [[808, 173], [813, 179]] };
+  const greenS = { pond: [834, 196], homes: [[830, 142, "straw", "gold", { ...gold, rot: 18, w: 25, d: 16 }]], wash: [[806, 160, 10]], garden: [[787, 193, 11, 12, 8]], small: [[13, 796, 132]], folk: [["rake", 798, 188], ["child", 806, 214, 814, 218, 6, 2]], hens: [[808, 176]] };
+  const lowS = { homes: [[793, 224, "round", "straw", { w: 21, rot: 20, out: 5 }], [831, 257, "straw", "gold", { ...gold, rot: 20, w: 26, d: 16, loft: true }], [803, 297, "cabin", "silver", { chim: 1, stack: 1, rot: -14, w: 22, d: 15, dx: 1, nopath: 1 }], [828, 340, "straw", "straw", { chim: 1, pl: "g2ochre", door: "red", rot: 30, w: 27, d: 16 }], [796, 398, "round", "gold", { chim: 1, rot: 16, w: 23 }], [796, 448, "straw", "gold", { ...gold, rot: 14, w: 24, d: 15 }], [834, 442, "cabin", "bark", { chim: 1, rot: 20, w: 25, d: 15 }]],
+    garden: [[792, 352, 12, 11, 8]], apples: [[794, 268], [832, 402]], run: [[834, 299]], hay: [[791, 334]], small: [[4, 782, 268], [0, 836, 416]], folk: [["basket", 810, 234, 809, 256, 5, 4]], hens: [[800, 240], [782, 262]] };
+  const hallS = { hall: [835, 196], oak: [834, 398], garden: [[785, 360, 10, 10, 8], [835, 238, 10, 8, 14]], wash: [[810, 128, 10], [811, 236, 22]], small: [[13, 789, 338], [9, 821, 416], [0, 836, 128]], hay: [[787, 284]],
+    homes: [[791, 262, "cabin", "silver", { chim: 1, rot: 15, w: 23, d: 15 }], [830, 272, "straw", "gold", { ...gold, rot: 20, w: 26, d: 16, loft: true }], [792, 428, "round", "straw", { chim: 1, w: 22, rot: 16 }], [831, 448, "straw", "gold", { ...gold, rot: 18, w: 26, d: 16 }], [792, 512, "straw", "straw", { chim: 1, rot: 15, w: 24, d: 15 }], [830, 508, "cabin", "bark", { chim: 1, stack: 1, rot: 22, w: 24, d: 15 }], [830, 590, "round", "gold", { chim: 1, rot: 12, w: 24 }]], pond: [836, 546],
+    apples: [[803, 474]], folk: [["child", 807, 383, 813, 380, 6, 2], ["hood", 789, 168, 785, 192, 4.4, 5], ["rake", 798, 349], ["basket", 810, 424, 809, 446, 5, 4]], hens: [[806, 362], [812, 368], [802, 290], [806, 452]] };
+  const LN = [[806, -800], [811, -500], [811, -440], [808, -400], [810, -372], [806, -330], [812, -290], [813, -250], [802, -218], [793, -180], [794, -146], [798, -122], [810, -100], [818, -60]], LS = [[852, 60], [848, 92], [822, 108], [798, 116], [795, 134]];
+  const L = high ? all(base, top, plainN, gateN, gateS, hallS, { lane: [...LN.slice(0, 9), [799, -180], [802, -146], [806, -122], ...LN.slice(12), ...LS, [787, 180], [790, 226], [806, 252], [811, 284], [800, 310], [796, 334], [797, 362], [808, 394], [811, 426], [809, 452], [812, 484], [812, 520], [808, 570], [806, 760]] })
+    : low ? all(base, oakN, hallN, gateN, gateS, greenS, lowS, { pond: [834, 196], pond2: oakN.pond, lane: [[806, -800], [811, -560], [811, -500], [811, -440], [803, -404], [797, -380], [795, -340], [797, -310], [806, -278], ...LN.slice(7), ...LS, [797, 172], [808, 204], [811, 236], [808, 262], [821, 294], [803, 340], [808, 376], [814, 440], [800, 760]] })
+    : all(base, top, hallN, gateN, gateS, oakS, lowS, { pond: [838, 378], lane: [...LN, ...LS, [797, 172], [808, 204], [811, 236], [808, 262], [821, 294], [803, 340], [808, 376], [814, 440], [800, 760]] });
+  // two boards of one kind: the second has its houses built another way
+  if (["thornbrook", "oakmere", "bramblewick"].includes(REALM.id)) L.homes = L.homes.map(([x, y, kind, roof, o]) => (kind === "round" ? [x, y, kind, roof === "gold" ? "straw" : "gold", { ...o, pl: "g2ochre" }] : kind === "straw" ? (o.loft ? [x, y, kind, "straw", { ...o, pl: "g2sage", door: "red" }] : [x, y, "cabin", OTHER[roof], { ...o, dorm: 0, stack: 0 }]) : [x, y, "straw", roof === "bark" ? "straw" : "gold", { ...o, stack: 0, dorm: 1 }]));
   return L;
 };
 const wallX = (y) => { for (let i = 0; i < PATH.length - 1; i++) { const [ax, ay] = PATH[i], [bx, by] = PATH[i + 1]; if (y >= ay && y < by) return ax + ((bx - ax) * (y - ay)) / (by - ay); } return 1e9; };
@@ -292,7 +291,7 @@ const live = (L, tier) => (ctx, time) => {
 
 const plan = (S, { gy, tier, ya, yb }) => {
   GY = gy; HOLES.length = 0; SMOKE = []; const P = pics(), LAY = layout(gy), Y = (y) => gy + y, seen = (y, a = 110) => Y(y) > ya - 50 && Y(y) < yb + a, I = { flags: [], torches: [], burn: [], bow: [], bal: [], wiz: [], walkers: [], life: [], walk: [], bees: [], pass: [] }; PATH = LAY.path; WAY = LAY.lane; const END = PATH[PATH.length - 1][1];
-  const [hX, hY] = LAY.hall,  [oX, oY] = LAY.oak || [0, 1e6], [pX, pY] = LAY.pond, top = BANK;
+  const [hX, hY] = LAY.hall,  [oX, oY] = LAY.oak || [0, 1e6], top = BANK;
   // where each door's path runs to the lane: down the slope of the lawn before it
   PATHS = LAY.homes.flatMap(([x, y, kind, , o]) => { if (o.nopath) return []; const u = kind === "round" ? -3 : (o.dx || -1) * 6 - 2, X = x + u, V = y + 7, e = o.out ?? 7; return [[X, V, X + (street(V + e) - X) * 0.35, V + e * 0.7], [X + (street(V + e) - X) * 0.35, V + e * 0.7, street(V + e), V + e]]; }).concat([[hX - 40, hY + 28, street(hY + 31), hY + 31]]);
   // ---- the ground ----
@@ -306,7 +305,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
 
   // ---- the palisade ---- field stones and logs with their heads cut sharp, from one tower's face to the next (never inside a tower); behind it ONE walk, unbroken, past the backs of the towers
   const lost = (k, i) => tier && rnd(k, i, 83) < tier * 0.13 + (lump(k * 1.0 + i * 40, 1, 5, 84) > 0.7 ? tier * 0.16 : 0);
-  const bold = TOWN.take === 2, WW = bold ? 13.8 : WALK.w, WC = -0.4 - WW / 2, FL = 21.9;   // the walk: its width, its middle line (behind the logs), its floor
+  const WW = WALK.w, WC = -0.4 - WW / 2, FL = 21.9;   // the walk: its width, its middle line (behind the logs), its floor
   const line = (a, b) => { const dx = b[0] - a[0], dy = (b[1] - a[1]) / SN; return { L: Math.hypot(dx, dy), g: S.at((a[0] + b[0]) / 2, Y((a[1] + b[1]) / 2), (Math.atan2(dy, dx) * 180) / Math.PI) }; };
   const FACE = { deck: 14.6, watch: 11, yard: 13.4 };                                        // how far from a tower's middle its face stands
   // is this spot (world) on the walk of a run that leaves node i? (there the towers' rings stand open)
@@ -319,14 +318,14 @@ const plan = (S, { gy, tier, ya, yb }) => {
       const n = Math.max(2, Math.round(L / (steep ? 4.3 : 3.5))), pick = (k) => rnd(k, i, 82), patch = face && L > 38 ? cl(n * (0.3 + rnd(i, 2, 85) * 0.35)) : -9;
       for (let k = 0; k < n; k++) { const r = rnd(k, i, 81), q = pick(k), u = -L / 2 + ((k + 0.5) * L) / n + (rnd(k, i, 86) - 0.5) * 0.7, y = 0.6 + (rnd(k, i, 87) - 0.5) * (steep ? 1.8 : 0.9), R = 1.8 + rnd(k, i, 88) * 0.35;
         if (lost(k, i)) { const h = 4 + r * 9; g.cyl(u, y, 9, R, h, { mat: "g2logv", t0: -0.6, top: "g2tip", seed: k }); for (const [d, e] of [[-0.7, 2.6], [0.6, 3.8], [0, 1.8]]) g.box(u + d, y + 0.5, 9 + h - 0.4, 0.7, 0.7, e * (0.6 + q * 0.6), { mat: "g2tip", top: "g2tip", noline: true }); continue; }
-        const tall = rnd(k, i, 89) < (bold ? 0.2 : 0.12) ? 3 : 0, h = 16 + r * (bold ? 6.5 : 5) + tall, pal = k === patch || k === patch + 1 ? "g2straw0" : q < 0.2 ? "g2bark0" : "g2log"; const i0 = S.objs.length, tilt = rnd(k, i, 90) < (bold ? 0.34 : 0.12) ? (rnd(k, i, 91) < 0.5 ? -1 : 1) * (bold ? 0.13 : 0.08) : 0; if (tilt) { const o = { noshadow: 1, seed: k + i * 40, turn: 10 }; g.ngon(u, y, 9, R, h, 9, { ...o, mat: "g2flat", pal, t0: q > 0.6 ? 0.6 : 0, top: "g2tip" }); g.ngon(u, y, 9 + h, R, 4.4, 9, { ...o, mat: "g2tip", r2: 0.12 }); lean(S, i0, tilt * Math.cos(g.r), tilt * Math.sin(g.r), 9); continue; }
+        const tall = rnd(k, i, 89) < 0.2 ? 3 : 0, h = 16 + r * 6.5 + tall, pal = k === patch || k === patch + 1 ? "g2straw0" : q < 0.2 ? "g2bark0" : "g2log"; const i0 = S.objs.length, tilt = rnd(k, i, 90) < 0.34 ? (rnd(k, i, 91) < 0.5 ? -1 : 1) * 0.13 : 0; if (tilt) { const o = { noshadow: 1, seed: k + i * 40, turn: 10 }; g.ngon(u, y, 9, R, h, 9, { ...o, mat: "g2flat", pal, t0: q > 0.6 ? 0.6 : 0, top: "g2tip" }); g.ngon(u, y, 9 + h, R, 4.4, 9, { ...o, mat: "g2tip", r2: 0.12 }); lean(S, i0, tilt * Math.cos(g.r), tilt * Math.sin(g.r), 9); continue; }
           g.cyl(u, y, 9, R, h, { noshadow: 1, mat: "g2logv", pal, t0: q > 0.82 ? 0.7 : q > 0.62 ? -0.5 : 0, seed: k + i * 40, top: "g2tip" }); g.cyl(u, y, 9 + h, R, 4.4, { noshadow: 1, mat: "g2tip", r2: 0.1, slope: true, seed: k }); }
       const lash = (c) => { const k = cl(((c.x - g.ox) * Math.cos(g.r) + (c.y - g.oy) * Math.sin(g.r) + L / 2) / (L / n)); return lost(k, i) ? null : ["g2straw0", mod(c.u, 2) < 1 ? -1 : 0]; }; for (const z of face ? [14, 22.5] : [23.5]) g.box(0, 2.7, z, L, 0.6, 1.1, { mat: lash, top: lash, noline: true, noshadow: 1 });
       if (face && L > 30) { const u = L * (rnd(i, 4, 85) < 0.5 ? 0.18 : -0.16); g.box(u, 3.6, 12, 8.4, 0.6, 12.6, { mat: "g2pen" }); } if (tier && face) for (let k = 0; k < tier; k++) hole(g, (rnd(i, k, 31) - 0.5) * L * 0.8, 4, 6, 4 + tier); }
     { // the walk: short planks laid across, a post every 13 and a rail; it runs right up to a tower's wall
       const d0 = ramp ? 4 : cut(A, A[2] === 'yard' ? 0.4 : 1.6), d1 = cut(B, B[2] === 'yard' ? 0.4 : 1.6), { L, g } = line(mid(d0 / L0), mid(1 - d1 / L0)), z = FL - 1.4 + (i % 2) * 0.03, rail = -WW, face0 = g.r < 1.45; S.tag(`wall walk ${i}`); S.walk(g, [[-L / 2, WC, FL], [L / 2, WC, FL]]);
       g.box(0, WC, z, L, WW, 1.4, { ...DECK_, along: 0, seed: i, noshadow: 1 }); const e0 = A[2] || ramp ? 1 : 0, e1 = B[2] ? 1 : 0, n = Math.max(1, Math.round((L - e0 - e1) / 13)); for (let k = 0; k <= n; k++) g.box(-L / 2 + e0 + (k * (L - e0 - e1)) / n, rail, 4, 1.5, 1.5, FL + 0.8, { ...BEAM, noshadow: 1 }); g.box(0, rail, FL + 3.2, L, 1.3, 1.2, { mat: "g2flat", pal: "g2log", top: "g2flat", t0: 1, noshadow: 1 });
-      if (bold && !face0 && L > 24) for (let k = 0, m = cl((L - 4) / 3.4); k <= m; k++) g.box(-L / 2 + 2 + k * 3.4, rail - 1, FL + 0.2 - 1.8 * Math.abs(Math.sin((k * 3.4 * Math.PI) / 13.6)), 2.3, 0.4, 3.3, { mat: "g2flat", pal: ["blue", "gold", "snow", "red"][k % 4], t0: 0.6, top: "g2flat", noshadow: 1, noline: true });
+      if (!face0 && L > 24) for (let k = 0, m = cl((L - 4) / 3.4); k <= m; k++) g.box(-L / 2 + 2 + k * 3.4, rail - 1, FL + 0.2 - 1.8 * Math.abs(Math.sin((k * 3.4 * Math.PI) / 13.6)), 2.3, 0.4, 3.3, { mat: "g2flat", pal: ["blue", "gold", "snow", "red"][k % 4], t0: 0.6, top: "g2flat", noshadow: 1, noline: true });
       if (LAY.ladder?.includes(i)) { const u = L * 0.06; for (const q of [-2, 2]) g.at(u + q, rail - 1.4, 5).box(0, 0, 0, 0.9, 0.9, 21, { ...THIN, noshadow: 1 }); for (let k = 1; k < 8; k++) g.box(u, rail - 1.4, 5 + k * 2.4, 4, 0.8, 0.8, THIN); }
       if (L > 20 && b[1] !== -57) {   // (the last stretch lies behind the gate's tower: nobody stands there)
         I.bow.push([g, L * 0.04, WC + 0.6, FL]); if (L > 34) I.walkers.push([g, -L * 0.24, WC + 0.4, FL]); } } };
@@ -375,7 +374,7 @@ const plan = (S, { gy, tier, ya, yb }) => {
 
   // ---- the green's pond ----
   const reeds = (x, y, v, fl) => pic(reedPic(v), x, y, { flip: fl, tag: "pond" });
-  if (seen(pY)) { S.tag("pond"); const r = 17, h = BANK, e = (x, y) => { const a = (x - pX) / r, b = (y - Y(pY)) / (r * 0.6), t = Math.atan2(b, a); return Math.hypot(a, b) / (0.98 + 0.09 * Math.sin(2 * t + 1) + 0.06 * Math.sin(3 * t + 2)); }; S.field(pX - r - 7, Y(pY - r), pX + r + 7, Y(pY + r), (x, y) => (e(x, y) < 1.06 ? h + 0.3 : null), { max: 14, noshadow: true, noline: true, mat: (c) => { const k = e(c.x, c.y * SN); return k > 0.98 ? ["g2soil", 0.4] : k > 0.9 ? ["water", 2] : MATS.water(c); } });
+  for (const [pX, pY] of [LAY.pond, LAY.pond2].filter(Boolean)) if (seen(pY)) { S.tag("pond"); const r = 17, h = BANK, e = (x, y) => { const a = (x - pX) / r, b = (y - Y(pY)) / (r * 0.6), t = Math.atan2(b, a); return Math.hypot(a, b) / (0.98 + 0.09 * Math.sin(2 * t + 1) + 0.06 * Math.sin(3 * t + 2)); }; S.field(pX - r - 7, Y(pY - r), pX + r + 7, Y(pY + r), (x, y) => (e(x, y) < 1.06 ? h + 0.3 : null), { max: 14, noshadow: true, noline: true, mat: (c) => { const k = e(c.x, c.y * SN); return k > 0.98 ? ["g2soil", 0.4] : k > 0.9 ? ["water", 2] : MATS.water(c); } });
     reeds(pX - 14, pY - 5, 1); reeds(pX - 8, pY - 8, 2); reeds(pX + 12, pY - 7, 3, 1); for (const [x, y] of [[-6, 4], [-3, 5.4], [7, -4]]) S.at(pX + x, Y(pY + y), 0, h).cyl(0, 0, 0.2, 1.8, 0.4, { mat: "g2flat", pal: "g2moss", top: "g2flat", t0: 0.6 }); I.life.push(["duck", pX, pY - 1 - h * CS + 1, 2600, 0.1, 0, 13], ["duck", pX + 1, pY + 5 - h * CS, 2600, 0.7, 0, 17]); }
   // ---- the cottages ----
   LAY.homes.forEach(([x, y, kind, roof, o], i) => { if (!seen(y, 70)) return; const s = 4242 + i * 7; hut(S, at(x, y, o.rot ?? 14), s, { w: 28.5, d: 17, rot: o.rot ?? 14, kind, roof, lv: 0, ...o, hurt: rnd(i, tier, 20) < [0, 0.3, 0.55, 0.8][tier] ? (tier > 1 && rnd(i, 21) < 0.5 ? 2 : 1) : 0 }); });

@@ -4,7 +4,7 @@
 // level is fought in, and packs them. 0 generations. Needs the dev server and the approved map pictures the town is dressed
 // with (git-ignored: python3 art/maps/tools/tone.py 7).
 //
-//   node scripts/build-city.mjs forest [only=greenwood,millrace]      ~1 min for seven boards; CITY_TAKE=2 paints the town's second take
+//   node scripts/build-city.mjs forest [only=greenwood,millrace]      ~1 min for seven boards
 //
 // Writes (GENERATED, never by hand): src/render/city/<name>/<realm>.webp (tier 0's layers whole, then only the 16 px tiles
 // that each step of damage changes) and bits.webp (flags, townsfolk, hens, smoke, fire), src/render/city/<name>/data.js (where
@@ -32,7 +32,7 @@ const jobs = boards.filter(([r]) => !only || only.includes(r)).flatMap(([r, s]) 
 let bits = null;
 await Promise.all([0, 1, 2].map(async (n) => {
   const p = await b.newPage(); p.on("pageerror", (e) => console.log("ERR", e.message));
-  await p.goto(`${base}/city-bake.html?mod=${C.mod}${process.env.CITY_TAKE ? `&take=${process.env.CITY_TAKE}` : ""}`); await p.waitForFunction(() => document.title === "READY", null, { timeout: 60000 });
+  await p.goto(`${base}/city-bake.html?mod=${C.mod}`); await p.waitForFunction(() => document.title === "READY", null, { timeout: 60000 });
   if (!n) { bits = {}; for (const [k, [u, ax, ay]] of Object.entries(await p.evaluate(() => window.bits()))) { png(`bit_${k}.png`, u); bits[k] = [ax, ay]; } }
   for (let j; (j = jobs.shift());) { const [r, s, t] = j, o = await p.evaluate((a) => window.bake(...a), j); for (const k in o.pics) if (o.pics[k]) png(`${r}_${t}_${k}.png`, o.pics[k]); delete o.pics; ((out[r] ||= { sun: s, tiers: [] }).tiers[t] = o); }
 }));
