@@ -1,7 +1,7 @@
 // ============ NEW-STYLE UNITS: the castle's men on the road (Gate Guard, militia) ============
 // PixelLab's frames (art/castle-people/; scripts/build-castle-people.sh writes the cp_ files), laid over the old figures' PIX
 // entries while "New towers" is on (pixrigs.js), as garrison.js here does for the Knight Garrison's.
-//   halberdier  the gate guard, tiers 1-2, and the watchmen Captain Hale's levy calls out (his own FOLLOWER is retWatchman)
+//   halberdier  the gate guard, tiers 1-2, and Captain Hale's men: the watchmen his levy calls out and, as retWatchman (pixrigs.js), his follower
 //   gatePlate   the gate guard in plate, tiers 3-4 (enemies.js drawBandUnit; the old figure is the halberdier for every tier)
 //   farmer / yeoman / squire / bowman   the militia horn's men, as data/castle.js's Levy names them (Aldric's squires and
 //               Wren's archers wear retSquire / retArcher). The farmer walks and forks hay on the title screen too

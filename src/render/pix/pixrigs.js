@@ -36,7 +36,6 @@ import ysolde2 from "./newheroes/ysolde.js";
 import squire2 from "./newheroes/squire.js";
 import archer2 from "./newheroes/archer.js";
 import templar2 from "./newheroes/templar.js";
-import watchman2 from "./newheroes/watchman.js";
 import apprentice2 from "./newheroes/apprentice.js";
 import * as knight from "./fig-knight.js";
 import * as archer from "./fig-archer.js";
@@ -338,7 +337,6 @@ Object.assign(NEW_HEROES, {
   retSquire: sheetHero("squire2", squire2, { hit: 0.5, legacy: [0, 4, 6, 7] }),
   retArcher: sheetHero("archer2", archer2, { atk: "shoot", hit: 0.62, legacy: [7, 9, 10, 12], nofx: ["shoot"] }),
   retTemplar: sheetHero("templar2", templar2, { hit: 0.5, legacy: [0, 4, 6, 7] }),
-  retWatchman: sheetHero("watchman2", watchman2, { atk: "thrust", hit: 0.5, legacy: [0, 3, 6, 9] }),
   retApprentice: sheetHero("apprentice2", apprentice2, { atk: "cast", hit: 7 / 13, legacy: [6, 7, 9, 12] }),
 });
 // The Greenwood horde redone with PixelLab (owner, 2026-12-21: "put the horde in the game"; art/hordes/greenwood/PICKS.md,
@@ -482,6 +480,10 @@ import castleUnits from "./newunits/castle.js";   // (the Gate Guard and the mil
 import { newUnits } from "./newhalls/on.js";
 const HELP = { sheetFoe, sheetStill, blow, sheetHero };
 const NEW_UNITS = { ...garrisonUnits(HELP), ...covertUnits(HELP), ...waterUnits(HELP), ...castleUnits(HELP) };
+// Captain Hale's follower is one of his own gate guards (owner, 2026-12-30: "in the style of the gate guards (base level)"; he had a figure
+// of his own before, concept/hero-rig-watchman.js). On "New heroes", as every follower
+NEW_HEROES.retWatchman = NEW_UNITS.halberdier;
+OLD_HEROES.retWatchman = { ...PIX.retWatchman };
 PIX.gatePlate = { ...PIX.halberdier };   // (the plate guard has no old figure of his own)
 const OLD_UNITS = Object.fromEntries(Object.keys(NEW_UNITS).map((k) => [k, { ...PIX[k] }]));
 // the packs (sheetpacks.js) that carry a foe with no old figure to stand in for him: no battle opens without one (ui/Muster.jsx)
