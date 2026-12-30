@@ -614,10 +614,46 @@ export const statusDust = (ctx, e, time, feet, hr, lv = 2) => {
   const s = pick(DUSTS, e, time, Math.max(1, Math.min(3, lv)));
   if (s) wear(ctx, s, e, feet);                                 // (a figure with no frame to read: no dust)
 };
+// ---- ROUSED by the Warchief's horn (owner, 2026-12-30: "a little red glow on their backsides like they're leaving a very faint
+// trail") ----------------------------------------------------------------------------------------------------------------------------
+// A red line down whatever part of him trails, and thin red streaks let go behind it, gone within a few pixels. Behind is where he
+// has been: his back on a side view, above him walking down the screen, below him (and a blush on his back) walking up it. Kept
+// faint: a hundred goblins wear it at once. Baked like the dust, off the frame drawn; `lv` 2 on the move, 1 standing to a fight.
+const RN = 4, RAGE = ["#ff6a4c", "#e8382c", "#b81e24"];
+const rouseBake = (m, f, view, lv, rf) => {
+  const { T, xl, xr, has } = m, top = rf.skin === "slinger" ? Math.max(m.top, -38) : m.top;   // (from his head down: the sling he whirls is not his back)
+  const away = view && /back/i.test(rf.ps), len = (lv > 1 ? 9 : 4) * cl1(T / 40, 0.8, 1.4);
+  // the trailing edge as a list of [along, x, y], `along` running over it, and the way the trail goes from it
+  const edge = [], dx = view ? 0 : -1, dy = !view ? 0 : away ? 1 : -1;
+  if (!view) { for (let y = top; y <= 0; y++) for (let x = xl; x <= xr; x++) if (has(x, y)) { edge.push([y, x, y]); break; } }
+  else for (let x = xl; x <= xr; x++) { if (away) { for (let y = 4; y >= top * 0.6; y--) if (has(x, y)) { edge.push([x, x, y]); break; } } else for (let y = top; y <= 0; y++) if (has(x, y)) { edge.push([x, x, y]); break; } }
+  const a0 = edge.length ? edge[0][0] : 0, span = Math.max(1, edge.length ? edge[edge.length - 1][0] - a0 : 1);
+  for (const [s, x, y] of edge) {
+    const q = (s - a0) / span, mid = view ? 1 - Math.abs(q * 2 - 1) * 0.5 : 0.45 + 0.55 * Math.sin(Math.PI * cl1(q * 1.05));   // fullest at the middle of the back
+    const band = H(Math.floor(s / 2), 61), L = len * mid * (0.35 + 0.65 * H(Math.floor(s / 2) * 7 + (f + Math.floor(band * RN)) % RN, 67));
+    note(x, y, RAGE[0], 0.55 * mid);
+    if (has(x - dx, y - dy)) note(x - dx, y - dy, RAGE[1], 0.3 * mid);
+    for (let d = 1; d <= L; d++) {
+      const a = 0.5 * mid * (1 - d / (L + 1)); if (band < 0.3 && d > 2) break;                                    // (a gap between streaks)
+      note(x + dx * d, y + dy * d, d < 3 ? RAGE[1] : RAGE[2], Math.round(a * 20) / 20);
+    }
+  }
+  if (away) m.each((x, y) => { const k = (y - top) / T; if (k > 0.35 && k < 0.8 && bay(x + 64, y + 64) < 0.5) note(x, y, RAGE[1], 0.2); });
+  return laid(xl - 16, top - 16, xr + 2, 16);
+};
+const ROUSES = shelf(RN, 9, 2, 8 * 1024 * 1024, rouseBake);
+export const rouseStats = () => statsOf(ROUSES);
+// `on`: is the horn still ringing for him; it comes up and dies away over a third of a second (`_hot`, a render-only field)
+export const statusRouse = (ctx, e, time, on) => {
+  const dt = e._hotT === undefined ? 0 : Math.max(0, Math.min(0.1, time - e._hotT)); e._hotT = time;
+  e._hot = cl1((e._hot || 0) + (on ? dt : -dt) * 3); if (!(e._hot > 0)) return null;
+  return pick(ROUSES, e, time, /walk/i.test(e._rf?.ps || "") ? 2 : 1);
+};
+export const wearRouse = (ctx, s, e, feet) => { const a = ctx.globalAlpha; ctx.globalAlpha = a * e._hot; wear(ctx, s, e, feet); ctx.globalAlpha = a; };
 // Every body mark handed back, for a new level: they hang on the last level's foes. (Not for a retried wave or level: the same foes
 // would only have to be read and baked again.)
 export const dropStatus = () => {
-  for (const sh of [BURNS, MISTS, DUSTS]) {
+  for (const sh of [BURNS, MISTS, DUSTS, ROUSES]) {
     const last = [...sh.last.values()]; sh.last.clear();
     for (const key of [...sh.sets.keys()]) dropSet(sh, key);
     for (const s of last) release(s.cv);
