@@ -438,7 +438,7 @@ export default function Crownguard() {
   // (ui/SandboxSetup.jsx) arm the engine through sandbox.js, then the run
   // starts on its realm with its purse, walls, wave, hero and pace.
   const startSandboxRun = (settings) => {
-    if (!mustered("all", () => startSandboxRun(settings))) return;   // (its pictures are still coming in: ui/Muster.jsx)
+    if (!mustered("all", () => startSandboxRun(settings), settings.realm)) return;   // (its pictures are still coming in: ui/Muster.jsx)
     const sb = startSandbox(settings);
     dropBoard(); aheadFor.current = {};   // (one the campaign map left half made)
     setDay(sb.sun || "noon");   // Free Play: midday unless the run names a sun (data/sun.js)
@@ -486,7 +486,7 @@ export default function Crownguard() {
   // `ck` (data/checkpoint.js) picks a battle left unfinished back up between
   // waves: its halls, purse, walls and hero as the wave found them.
   const startLevel = (lv, ck = null) => {
-    if (!mustered(lv.chapter.faction, () => startLevel(lv, ck))) return;   // (its pictures are still coming in: ui/Muster.jsx)
+    if (!mustered(lv.chapter.faction, () => startLevel(lv, ck), lv.realm)) return;   // (its pictures are still coming in: ui/Muster.jsx)
     const [lvWx, sun] = skyOf(lv);
     if (!boardReady(lv.realm, sun)) selectRealm(lv.realm);   // (chosen already if the map had its board painted: as much of it as is done stands)
     dropBoard(); aheadFor.current = {};

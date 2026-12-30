@@ -14,6 +14,7 @@ import { REALM } from "../data/maps.js";
 import { riverMouths } from "../render/water.js";
 import { TOWERS } from "../data/towers.js";
 import { cragBlocks } from "../data/gatecrag.js";
+import { cityOf, onGateTower } from "../data/city.js";
 import { barrowBlocks } from "../data/barrowgate.js";
 import { waveSpec, waveHpMult, victoryWave, CROWD_WEIGHT } from "../data/waves.js";
 import { ENEMIES, RISE_ONLY_IN_MOON } from "../data/enemies.js";
@@ -54,6 +55,8 @@ export const buildableAt = (g, x, y, kind = null) => {
   const f = footOf(kind);
   // on the board, and short of the wall's drums
   if (x - f.rx < 2 || x + f.rx > W - WALL_W + 4 || y < 22 || y + f.down > H - 2) return false;
+  // nor on the foot of a city's north gate tower, which stands a step out from the wall (data/city.js)
+  if (cityOf() && onGateTower(x, y - PTS[PTS.length - 1][1], f.rx, f.up, f.down)) return false;
   // the whole footing off the road (its edge is PATH_HALF from the centre line)
   const d0 = nearestOnPath(x, y).d;
   if (d0 < PATH_HALF) return false;

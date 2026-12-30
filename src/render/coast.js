@@ -51,6 +51,7 @@
 import { W, H, PATH_HALF, WALL_W } from "../data/constants.js";
 import { REALM } from "../data/maps.js";
 import { nearestOnPath, PTS } from "../engine/path.js";
+import { cityFoot } from "./city/index.js";   // (a walled town's palisade zigzags: its own foot line)
 import { wallDrums, TOWER, GATE_TOWER_N, GATE_TOWER_S } from "../data/castle.js";
 import { COAST, DECOR, coastLine, forestDepthAt } from "../data/terrain.js";
 import { lighten, darken, mix, rgb, rgba, hash, PX } from "./paint.js";
@@ -139,8 +140,10 @@ const faces = () => {
   // off each end of a tower's foot the face swings back to the curtain in a
   // rounded corner (a quarter ellipse RF long), so the collar, its lace and
   // the aerated water curve round the foot instead of stepping in a box
+  const town = cityFoot();
+  if (town) for (let k = 0; k < f.length; k++) { const u = Math.min(H, k / 2), a = Math.floor(u), b = Math.min(H, a + 1); f[k] = town[a] + (town[b] - town[a]) * (u - a); }
   const RF = 6, xt = TOWER.x0 - 4;
-  for (const foot of [...wallDrums(gy), gy + GATE_TOWER_N, gy + GATE_TOWER_S]) {
+  if (!town) for (const foot of [...wallDrums(gy), gy + GATE_TOWER_N, gy + GATE_TOWER_S]) {
     const a = foot - TOWER.n, b = foot + TOWER.s + 2;
     for (let k = Math.max(0, Math.floor((a - RF) * 2)); k <= Math.min(H * 2 + 1, Math.ceil((b + RF) * 2)); k++) {
       const y = k / 2, d = y < a ? a - y : y > b ? y - b : 0;

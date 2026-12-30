@@ -160,7 +160,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // dust first, so the shadow sits on top of it and the foot stays grounded
   // (on a packed road the rank and file's dust, far rim light and doubled shadow ease away: render/lod.js)
   const thin = smallFoe(e) ? LOD.k : 0;
-  if (!fighting && !airborne && !e.swimming) {
+  if (!fighting && !airborne && !e.swimming && !e.goingIn) {   // (goingIn: under a city's gate already, where dust would show on the dark)
     if (thin < 1) footfall(ctx, e.x, e.y + e.size * 0.55, e.face, walkRate, e.id, (e.size >= 15 || e.boss ? 0.55 : 0.28) * (1 - thin), time);
     if (skin === "loosehorse") gallopDust(ctx, e.x, e.y + e.size * 0.55, e.face, time, e.id, e._mv || 0);
   }

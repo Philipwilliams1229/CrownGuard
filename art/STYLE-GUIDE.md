@@ -1009,6 +1009,8 @@ actions.js `buildableAt`).
 
 ## The castle (`src/render/castle.js`)
 
+**On some boards a walled town stands here instead** (`src/render/city/`, pictures painted ahead; CLAUDE.md, "The Forest Town stands in the castle's place"). New castle work below must also hold there: the crews' feet come from `src/data/citySpots.js`.
+
 - **One camera for every face:** a point `z` high is drawn z up the board
   and `LEAN` (0.5) × z to the east — towers, curtains, gate and keep alike,
   so a tower's proud flank and the curtain's slant run parallel. Every

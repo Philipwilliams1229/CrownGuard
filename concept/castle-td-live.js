@@ -31,7 +31,7 @@ const tierOf = (hpPct) => (hpPct < 0.25 ? 3 : hpPct < 0.5 ? 2 : hpPct < 0.75 ? 1
 const FLAGK = { "#": "#0e1230", d: "#1d3180", b: "#2747a6", B: "#3562c6", l: "#4d82de", g: "#b87e22", G: "#f2c84e", p: "#553318", P: "#936334" };
 const CROWN = ["G.G.G", "GGGGG", "gGgGg", "ggggg"];
 const FLAGS = {};
-const flagFrames = (kind) => FLAGS[kind] || (FLAGS[kind] = [...Array(8)].map((_, f) => {
+export const flagFrames = (kind) => FLAGS[kind] || (FLAGS[kind] = [...Array(8)].map((_, f) => {
   const big = kind === "standard", L = big ? 34 : 20, F = big ? 21 : 10, PO = big ? 58 : 32, w = L + 8, h = PO + 8, px = w - 4, g = Array.from({ length: h }, () => Array(w).fill(null));
   const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < w && y < h) g[y][x] = c; };
   for (let y = 5; y < h; y++) { set(px, y, "P"); set(px + 1, y, "p"); }
@@ -281,7 +281,7 @@ const bakeTufts = (R, gy, half) => {
 
 // A GATE FOES WALK THROUGH: info.pass = [polygon, ...] in board units: the opening (its floor, its dark, the inner walls) and whatever stands just NORTH of the road where a walker's head shows against it.
 // Those castle pixels are lifted out of the castle (drawn after everyone) into the ground pass (drawn before everyone), so walkers show over them and pass UNDER the rest: the arch, the near tower.
-const cutPass = (R, polys) => {
+export const cutPass = (R, polys) => {
   const cv = document.createElement("canvas"); cv.width = R.cv.width; cv.height = R.cv.height; const c = cv.getContext("2d"), inside = (x, y, P) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) k = !k; } return k; };
   const sx = R.cv.width / R.w, sy = R.cv.height / R.h, m = R.cv.getContext("2d");
   for (const P of polys) { const X = P.map((q) => q[0]), Y = P.map((q) => q[1]), px0 = Math.max(0, Math.floor((Math.min(...X) - R.x0) * sx)), px1 = Math.min(cv.width, Math.ceil((Math.max(...X) - R.x0) * sx)), py0 = Math.max(0, Math.floor((Math.min(...Y) - R.y0) * sy)), py1 = Math.min(cv.height, Math.ceil((Math.max(...Y) - R.y0) * sy)); if (px1 <= px0 || py1 <= py0) continue;
@@ -289,7 +289,7 @@ const cutPass = (R, polys) => {
     m.putImageData(a, px0, py0); c.putImageData(b, px0, py0); }
   return cv; };
 // the masonry of the lifted part only (R.bare = the same castle drawn without its road strip; a castle gives it under a low sun): the ground's own dusk is laid over the ground pass and must not darken stone, so this goes on again just after it
-const masonry = (pass, R) => { const cv = document.createElement("canvas"); cv.width = pass.width; cv.height = pass.height; const c = cv.getContext("2d"); c.drawImage(pass, 0, 0); c.globalCompositeOperation = "destination-in"; c.drawImage(R.bare, 0, 0); return cv; };
+export const masonry = (pass, R) => { const cv = document.createElement("canvas"); cv.width = pass.width; cv.height = pass.height; const c = cv.getContext("2d"); c.drawImage(pass, 0, 0); c.globalCompositeOperation = "destination-in"; c.drawImage(R.bare, 0, 0); return cv; };
 export const makeCastle = ({ build: own = null, plan, spots, nose = 737, half = 27, reach = 22, tufts = true }) => {
   let B = null; const keyOf = (gy, tier) => `${gy}|${tier}|${REALM.id}|${DAY.id}`;
   const build = (gy, tier, ya, yb) => { if (own) { const { R, info } = own(gy, tier, ya, yb); if (info.stamps) { const c = R.cv.getContext("2d"); c.save(); c.scale(2, 2); c.translate(-R.x0, -R.y0); info.stamps(c); c.restore(); } return { R, info }; } const S = scene(X0, ya, X1, yb), info = plan(S, { gy, tier, ya, yb }) || {}, R = S.render(); if (info.stamps) { const c = R.cv.getContext("2d"); c.save(); c.scale(2, 2); c.translate(-X0, -ya); info.stamps(c); c.restore(); } return { R, info }; };

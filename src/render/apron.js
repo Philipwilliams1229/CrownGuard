@@ -46,6 +46,7 @@ import { IRON_ART } from "./scenery-iron.js";
 import { HOLLOW_ART } from "./scenery-hollow.js";
 import { RIME_ART, snowField } from "./scenery-rime.js";
 import { castleRunSteps } from "./castle.js";
+import { cityNow } from "./city/index.js";
 import { lightingOn } from "../data/prefs.js";
 import { mix, darken, lighten, rgba, hash, tuft, stone, shadow, soft, strokePts, blobBall, bakeSprite, part, PX } from "./paint.js";
 import { turfTones, setEdgeCasters, reliefOf, hillTone, HILL_CELL, HILL_AMP, bushSprite as boardBush } from "./world.js";
@@ -1125,7 +1126,7 @@ onBoard(() => { dropRuns(); releaseDeep(LOWS); LOWS.clear(); dropGoing(); });   
 function* wallOutSteps(vy0, vy1) {
   if (!PTS.length || typeof document === "undefined") return;
   const [gx, gy] = PTS[PTS.length - 1];
-  const key = `${REALM.id}|${gx}|${gy}|${DAY.on && lightingOn()}`;   // (the runs carry the sun's shadow only while the board's castle does)
+  const key = `${REALM.id}|${gx}|${gy}|${DAY.on && lightingOn()}|${!cityNow()}`;   // (the runs carry the sun's shadow only while the board's castle does; and a walled town, city/index.js, has none)
   if (RUNS.key !== key) dropRuns(key);
   const ya = Math.floor((vy0 - 16) / 64) * 64, yb = H + Math.ceil((vy1 - H + 16) / 64) * 64;
   if (vy0 < 0 && !(RUNS.top?.y0 <= ya)) { const R = yield* castleRunSteps(ya, 12); release(RUNS.top?.cv); RUNS.top = R; yield; }
@@ -1183,8 +1184,9 @@ export function drawApronFront(ctx) {
   FT.ms += performance.now() - t;
 }
 
+// (and a walled town, which wants no castle runs, may turn out not to come: city/index.js)
 // (the lighting switch counts only where a run of the castle shows, above or below the board)
-const apronKey = () => `${REALM.id}|${viewKey()}|${PTS.length}|${PTS[0]}|${DAY.on ? DAY.id + (V.y0 < 0 || V.y1 > H ? lightingOn() : "") : ""}|${DAY.v}|${ovhOn() ? 1 : 0}`;
+const apronKey = () => `${REALM.id}|${viewKey()}|${PTS.length}|${PTS[0]}|${DAY.on ? DAY.id + (V.y0 < 0 || V.y1 > H ? lightingOn() : "") : ""}|${DAY.v}|${ovhOn() ? 1 : 0}|${cityNow() ? 1 : 0}`;
 
 // the bake for the VIEW as it stands, in steps (steps.js): begun, or gone on with from where it was left
 export function* apronSteps() {

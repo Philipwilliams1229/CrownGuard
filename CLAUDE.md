@@ -796,6 +796,18 @@ whenever scenery is swapped, keep the game's small life with it. **The sea is Se
 parts of every decoration's shadows** ("for all decorations ... especially these entrances", "don't overdo it"): the look is now `tone.py 7`. **Ruins, trees and the rest carry PixelLab light
 maps** (approved; `round1/normals/`, 0.1 generation each) so the level's sun turns their shading as it does the heroes'.
 
+## The Forest Town stands in the castle's place, Greenwood 1-7 (2026-12-30, owner: "put the forest city in the game for the first 7 levels of greenwood vale")
+
+On `claude/eager-johnson-b6qmkh`, NOT on main until the owner says; not seen on a phone. The Vale Road (1), Thornbrook Ford (2), Gullwick Sands (3), Millrace (4), Foxmere (5), Oakmere Hollow (6), Bramblewick (7);
+levels 8-15 and every other chapter keep the old castle. The castle's own people (`WALLMEN`) man its walls; no mason, no pacing halberdier (owner); the Gate Guard on the road stays.
+- **Painted ahead, never in the game** (4-6 s a picture): `node scripts/build-city.mjs forest [only=<realm>]` (dev server up; `python3 art/maps/tools/tone.py 7` once) opens `city-bake.html`, which runs `concept/castle-city-g2.js` for each board x its
+  level's sun x 4 steps of damage, and packs `src/render/city/forest/<realm>.webp` + `data.js` and `src/data/citySpots.js` (all GENERATED). **Rerun it after moving a level's road end, sun or order, or editing the city's file.** The road under the arch is the board's own road, carried on.
+- **Draws:** `src/render/city/index.js` (its header has the order of the layers); castle.js hands over to it through `cityNow()`. A battle waits for the picture (Muster.jsx); three failed tries = the old castle (`?oldcastle=1` in labs). Free Play under another hour wears the level's own sun's picture.
+- **Rules:** `src/data/city.js`: only the crews' feet (so where shots start), no tree under the gate, no hall on the gate's north tower. Reach and the leak are unchanged; a foe that gets through is seen walking in under the arch (effect `goin`, picture only).
+  `--endure`: five of the seven levels exact, Gullwick 252 / 278 -> 260 / 319, Foxmere 472 / 190 -> 481 / 190. ~+0.12 ms a frame; ~400 KB a board.
+- **Another city on other boards:** a painter with the same exports as castle-city-g2.js, a line in build-city.mjs; index.js reads only `./forest/` so far. Weak: its big flag can hide a townsman on Gullwick and Millrace; on a phone the hero's tiles cover part of the gate on boards whose road ends low (Foxmere, Oakmere).
+- Lab trap met again: `ahead-identity.mjs` on a dev server that ran through your edits reports false DIFFs (two copies of a module): use a fresh server.
+
 ## The new towers are in the game (2026-12-24, owner: "get everything into the game")
 
 All 14 halls (every form), their crews, the Garrison's soldiers, the Covert's blades, the River Watch's boats and the

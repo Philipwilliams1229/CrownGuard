@@ -64,7 +64,7 @@ import { ovhOn, ovhFlags, OVH, setDefaults as ovhDefaults } from "./overhaul/ind
 import "./overhaul/all.js";   // the overhaul builders' modules register their slots (overhaul/index.js)
 let GATED = null;   // the ground (world.js) whose gate has been asked for
 ovhDefaults({ waterLive: drawWaterLive, bridgesBack: drawBridges, bridgesReady: bridgeSteps, bridgeFronts: pushBridgeFronts });
-import { drawCastleGround } from "./castle.js";
+import { drawCastleGround, drawCastleStone } from "./castle.js";
 import { drawCloudShadows, drawAmbient, drawGrade } from "./atmosphere.js";
 // zone IV placeholders: longships, ice shells, landing telegraphs, the blizzard
 import { drawShip, drawFrostShells, drawFrostGround, drawSea, ZONE_FX } from "./rimefx.js";
@@ -224,6 +224,7 @@ export function draw(g, canvas, bufRef) {
   // the battle weather's ground half: puddles, splashes, scorches, rock shadows (weatherfx.js)
   // the level's fixed sun (data/sun.js): the hour's colour on the land and the cast shadows (daylight.js)
   dayGround(ctx, g);
+  drawCastleStone(ctx, Math.min(1, Math.max(0, g.lives) / CASTLE_HP));
   drawWeatherGround(ctx, g);
 
   // Scorch marks and the ground half of every blast (its shockwave and
@@ -496,6 +497,12 @@ export function draw(g, canvas, bufRef) {
     if (e.sea) { if (!e.dead) drawables.push({ y: e.y + 4, fn: () => drawSea(ctx, e, g) }); continue; }
     const low = e.flying ? flierDrop(g) : 0;
     if (!e.dead) drawables.push({ y: e.y + 10 + (e.flying ? 1000 : 0), fn: () => (e.flying ? (low ? (ctx.save(), ctx.translate(0, low), drawEnemy(ctx, e, g.time, tms), ctx.restore()) : drawEnemy(ctx, e, g.time, tms)) : onDeck(e.x, e.y, () => drawEnemy(ctx, e, g.time, tms), e.size * 0.55)) });
+  }
+  // whoever got in at a city's gate, seen walking on under the arch until the wall hides him (engine/update.js: he is gone from the field)
+  for (const fx of g.effects) if (fx.type === "goin") {
+    const e = fx.e, on = (2600 - fx.ttl) / 1000 * Math.max(40, Math.min(110, e.speed || 60)), x = fx.x + on;
+    if (x > 832 || (e.flying && on > 34)) continue;   // (a flier is over the wall and away)
+    drawables.push({ y: fx.y + 10 + (e.flying ? 1000 : 0), fn: () => { e.gait = (fx.g0 ??= e.gait || 0) + on / 14; e.x = x; e.y = fx.y; if (e.flying) { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - on / 34); } drawEnemy(ctx, e, g.time, tms); if (e.flying) ctx.restore(); } });
   }
   if (ovhOn()) OVH.bridgeFronts(drawables, ctx); else pushBridgeFronts(drawables, ctx);   // a span's near rail, in front of the walkers on its deck (bridge.js)
   drawables.sort((a, b) => a.y - b.y);

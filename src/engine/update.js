@@ -8,6 +8,7 @@ import { RESPAWN_MS, W, H, MX, MXR, BUILD_TIME, CASTLE_HP, BASE_SPEED, PATH_HALF
 import { SANDBOX, INFINITE_GOLD } from "../data/sandbox.js";
 import { addTowerXp, DUTY_XP, WAGE_SHARE } from "../data/towerxp.js";
 import { workTier, worksBonusHp, bowmenSpots, ballistaSpots, ballistaMuzzle, BOW_X, guardSpots, GUARD_X, wizardSpots } from "../data/castle.js";
+import { cityOf } from "../data/city.js";
 import { MILITIA, heroStats, heroXpFor, HERO_MAX_LEVEL, heroAbilities, HERO_RETINUE, retinueAt, KNIGHT_REGEN, KNIGHT_REST_REGEN, HURT_REST_MS } from "../data/bands.js";
 import { RIVER_ROUTE, riverRouteAt, seaRoute, seaDepthAt, underBridge, routeSpans, clearOfSpans, stationQ, patrolOf } from "../data/terrain.js";
 import { ENEMIES, RAISE_MOST } from "../data/enemies.js";
@@ -2450,6 +2451,8 @@ const moveFoes = (g, sdt, tms) => {
         g.shake = 5 + dmgC * 2.5;
         g.effects.push({ type: "leak", x: e.x - 10, y: e.y, ttl: 700, text: `-${dmgC}` });
         sfx.play("leak");
+        // (a city's gate is an arch the foes walk in under: seen going on through it, a picture only; draw.js)
+        if (cityOf()) g.effects.push({ type: "goin", x: e.x, y: e.y, ttl: 2600, e: { ...e, dead: false, blockedBy: null, engaged: false, goingIn: true } });
         // something got through the gate: stone dust and a hit on the wall
         g.effects.push({ type: "dust", x: e.x, y: e.y, ttl: 400, r: 18 + dmgC * 5 });
         g.effects.push({ type: "flash", x: e.x, y: e.y - 8, ttl: 320 });

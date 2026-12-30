@@ -21,7 +21,7 @@ const open = async (base, lv, way, light) => {
     Object.assign(window, { __vite_plugin_react_preamble_installed__: true, $RefreshReg$: () => {}, $RefreshSig$: () => (t) => t }); await import("/src/CrownguardGame.jsx");
     const at = (n) => import(/* @vite-ignore */ `/src/${n}.js`), { prefs } = await at("data/prefs"); prefs.spellLight = prefs.weatherFx = light;
     const M = await at("data/maps"), F = await at("data/factions"), W = await at("data/waves"), P = await at("engine/path"), V = await at("render/view"), U = await at("engine/update"), E = await at("engine/actions"), D = await at("render/draw"), X = await at("engine/weather"), S = await at("data/sun");
-    await (await at("render/pix/newhalls/index")).loadHalls(); await document.fonts.ready;
+    await (await at("render/pix/newhalls/index")).loadHalls(); await (await at("render/city/index")).askCity(realm); await document.fonts.ready;
     const { emptyWorks } = await at("data/castle"), view = { x0: -90, y0: -12, x1: 840, y1: 572 }, t0 = real();
     if (way) { const R = await at("render/ahead"), go = (n) => { for (let i = 0; i < n && R.stepBoard(0); i++); };
       if (way === "swap") { R.prepareBoard(realm === "ironford" ? "millrace" : "ironford", "golden", view); go(2600); }
