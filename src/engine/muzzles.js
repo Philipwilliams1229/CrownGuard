@@ -26,7 +26,8 @@ import * as musketeerFig from "../render/pix/fig-musketeer.js";
 import * as engineerFig from "../render/pix/fig-engineer.js";
 import { formOf, HALL_DATA, newUnits, newHalls } from "../render/pix/newhalls/on.js";   // the new towers: where THEIR people stand (null in the sims and with "New towers" off)
 import { notedSkiff } from "../render/pix/newunits/skiff-muzzle.js";
-import { WALL_SHOT, LEVY_BOW, STAFF, aimPose } from "../render/pix/newunits/castlemarks.js";   // the castle's own people (the same switch)
+import { WALL_SHOT, LEVY_BOW, STAFF, aimPose, BAL_AT, BAL_NOSE, balPose } from "../render/pix/newunits/castlemarks.js";   // the castle's own people (the same switch)
+import { ballistaMuzzle } from "../data/castle.js";
 export { MUSKET_LIFE } from "../render/musketfx.js";
 
 export const facing = (t) => (Math.cos(t.lastAim || 0) >= 0 ? 1 : -1);
@@ -283,6 +284,8 @@ export const bowFeet = (t, [dx, dy]) => { const N = newBowman(t, [dx, dy]); if (
 // the wall's mage is the Wizard Spire's figure, drawn at his feet (render/castle.js).
 export const courtWizardTip = ([x, y], dir = -1, who = "court") => { if (newUnits()) { const S = STAFF[who], m = S.attack[S.hit]; return [x + dir * m[0] / 2, y + m[1] / 2]; } const [tx, ty] = mageTip(2, "strike"); return [x + dir * tx, y + ty]; };
 // which AIM table a wall archer uses
+// the Gate Ballista's nose, in the aim it is drawn in (`rad`: its bolt's world angle); the sims keep data/castle.js ballistaMuzzle
+export const ballistaNose = ([x, y], rad) => { if (!newUnits()) return ballistaMuzzle([x, y]); const m = BAL_NOSE[balPose(rad)]; return [x + BAL_AT[0] + m[0] / 2, y + BAL_AT[1] + m[1] / 2]; };
 export const wallKey = (big) => (newUnits() ? (big ? "wallcross" : "wallbow") : big ? "long" : "bow");
 // (`slotY` is a slot down the old wall, or a city wall's own standing place, [x, y]: data/castle.js bowmenSpots)
 export const wallFeet = (bowX, slotY) => Array.isArray(slotY) ? slotY : [bowX + 2 + (Math.round(slotY / 24) % 2 ? 4 : -1), slotY + 8];

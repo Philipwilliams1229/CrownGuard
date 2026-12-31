@@ -1,0 +1,1 @@
+SAME="The picture shows three versions of the same castle ballista side by side, each pointing to the left, each in its own place. Keep all three exactly where they are, the same size, the same view, the same colours, the same crisp pixels and one pixel dark outline, the round stone and iron foot unchanged. Nothing is added: no person, no ground, no text, no glow."

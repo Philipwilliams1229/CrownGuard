@@ -27,6 +27,7 @@ export const CASTLE_WORKS = {
   // the Masons were left as above.
   // THEN (owner, 2026-12-03): the ballistae reload twice as slowly (rate x2), the archers' and the
   // wizards' blows x0.75 again (archers 17/17/18/38 -> 13/13/14/29, wizards 45/44/45/54 -> 34/33/34/41).
+  // THEN (owner, 2026-12-31): the ballistae half as often again (rate x2: 9600 / 9000 / 8700 / 8400 -> 19200 / 18000 / 17400 / 16800).
   archers: {
     name: "Wall Archers", icon: "",
     blurb: "Bowmen on the walk above the gate. They shoot the foe nearest the gate, along the road.",
@@ -43,15 +44,15 @@ export const CASTLE_WORKS = {
   ballista: {
     name: "Gate Ballista", icon: "",
     blurb: "A siege bow on the bridge over the gate: slow, screaming bolts at the mightiest foe on the road before the gate.",
-    // `rate` is each ballista's reload (x1.5 since 2026-11-18, owner: "fire less frequently"); twin
+    // `rate` is each ballista's reload (x1.5 since 2026-11-18, owner: "fire less frequently"; x2 on 2026-12-03 and x2 again on 2026-12-31: "drop its rate of fire by like 50%"); twin
     // ballistae take turns, so the wall looses every rate / 2. Four tiers (owner, 2026-11-18; the fire bolts went; shield-breakers at 3, harpoons at 4): `pin` ms the chain harpoon holds its foe
     // where it stands (every THIRD bolt only, and never a boss or a ram: update.js harpoon); `breaker` knocks every blue
     // pip off and marks the foe (every blow `amp` harder for `ms`) before the bolt strikes (update.js)
     tiers: [
-      { cost: 5000, label: "One ballista", dmg: 195, rate: 9600, range: 420 },
-      { cost: 10000, label: "Twin ballistae", dmg: 200, rate: 9000, range: 450, twin: true },
-      { cost: 15000, label: "Shield-breakers: strip every shield, foe takes +25% for 5 s", dmg: 225, rate: 8700, range: 475, twin: true, breaker: { amp: 0.25, ms: 5000 } },
-      { cost: 25000, label: "Chain harpoons: every third bolt pins its foe 2 s (never a ram or a boss)", dmg: 255, rate: 8400, range: 500, twin: true, breaker: { amp: 0.25, ms: 5000 }, pin: 2000 },
+      { cost: 5000, label: "One ballista", dmg: 195, rate: 19200, range: 420 },
+      { cost: 10000, label: "Twin ballistae", dmg: 200, rate: 18000, range: 450, twin: true },
+      { cost: 15000, label: "Shield-breakers: strip every shield, foe takes +25% for 5 s", dmg: 225, rate: 17400, range: 475, twin: true, breaker: { amp: 0.25, ms: 5000 } },
+      { cost: 25000, label: "Chain harpoons: every third bolt pins its foe 2 s (never a ram or a boss)", dmg: 255, rate: 16800, range: 500, twin: true, breaker: { amp: 0.25, ms: 5000 }, pin: 2000 },
     ],
   },
   guards: {

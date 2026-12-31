@@ -1,0 +1,42 @@
+{
+ "base": "art/castle-ballista/frames/1",
+ "note": "The Gate Ballista, PixelLab (art/castle-ballista/README.md), facing LEFT as drawn: 1 = tiers 1-2, 2 = shield-breaker, 3 = chain harpoon.",
+ "clips": {
+  "wind_level": {
+   "dir": "wind_level",
+   "ms": 560,
+   "ox": 40,
+   "oy": 63
+  },
+  "load_level": {
+   "dir": "load_level",
+   "ms": 700,
+   "ox": 40,
+   "oy": 63
+  },
+  "wind_up": {
+   "dir": "wind_up",
+   "ms": 560,
+   "ox": 40,
+   "oy": 63
+  },
+  "load_up": {
+   "dir": "load_up",
+   "ms": 700,
+   "ox": 40,
+   "oy": 63
+  },
+  "wind_down": {
+   "dir": "wind_down",
+   "ms": 560,
+   "ox": 40,
+   "oy": 63
+  },
+  "load_down": {
+   "dir": "load_down",
+   "ms": 700,
+   "ox": 40,
+   "oy": 63
+  }
+ }
+}

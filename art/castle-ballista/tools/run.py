@@ -27,6 +27,8 @@ while (todo or run) and time.time()-t0<float(sys.argv[2] if len(sys.argv)>2 else
         if 'style_image_url' in a and not a['style_image_url']: a.pop('style_image_url')
         if a.get('image_url'): a['image_url']=up(a['image_url'])
         if a.get('style_image_url'): a['style_image_url']=up(a['style_image_url'])
+        for q in ('first_frame_url','last_frame_url'):
+            if a.get(q): a[q]=up(a[q])
         if a.get('reference_images'): a['reference_images']=[{'url':up(r['url']),'usage':r['usage']} for r in a['reference_images']]
         r=px.call(j.get('tool','create_image_pro'),**a); m=re.search(r'job[_ ]?id\W+([0-9a-f-]{36})',r,re.I) or re.search(r'([0-9a-f]{8}-[0-9a-f-]{27})',r)
         c=re.search(r'cost:?\s*(\d+)',r); 
