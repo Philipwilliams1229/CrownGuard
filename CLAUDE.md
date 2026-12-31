@@ -2185,6 +2185,10 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   back of his belt (the owner's idea), and ANIMATED the same day: walk in three views, attack, ground slam, rock throw, war-cry (`pick/`, `frames/`, `clips.py`, `build.py`), private Artifact "Crownguard: the Troll
   Warlord, moving" (slug 54411a3a-3e80-4a09-93c6-4727fd22bad0). **IN THE GAME** the same day (owner: "That's awesome yeah put him in"), ON MAIN since 2026-12-30 ("Perfect yes he's ready"; not seen on a phone):
   he stands and winds up for each special, one at a time (`wind` / `hold` / `fly`, engine/lieutenants.js), his boulder flies to the hall (render/bombs.js `rock`); his slam stuns the whole knot of soldiers until he is out of their reach (`near`, `downMax`), under the stunned foe's thin gold stars; every boss's white hit flash is rationed (`FLASH_REST`, render/enemies.js). `warlord-lab.html`; the brief's last section has the rest.
+- **A new boss for The Goblin Warrens (Greenwood 15)** (2026-12-31, owner: "No dragons", "more in the line of the hobgoblin warchief", "No PL generations until we have a baseline"): the goblin king who
+  united the wild things (`art/STORY.md`), an iron-plated hobgoblin whose armor breaks off in stages, an ordinary troll's height (92 px). Three hand-made mock-ups (A the Walking Fortress, B the Bolted Brute,
+  C the Iron General; `art/hordes/greenwood/ironhob/`, brief `art/briefs/iron-hobgoblin-r1.md`), private Artifact "Crownguard: the Iron Hobgoblin, three looks" (slug 0a76c169-1ae9-44ba-93b8-e20fe4de5456).
+  Awaiting the pick. Nothing in `src/`; the dragon is still the boss in the game.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
