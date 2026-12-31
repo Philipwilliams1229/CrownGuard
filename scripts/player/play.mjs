@@ -328,6 +328,6 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     gold: Math.floor(g.gold), earned: Math.round(g.run.goldEarned), spent: g.towers.reduce((n, t) => n + t.invested, 0), secs: Math.round(g.time),
     towers: g.towers.map((t) => `${t.kind}${formKey(t)}@${t.x},${t.y}`), dmg, heroes: A.heroBands(g).map((b) => ({ key: b.hero, level: b.level, kills: b.kills || 0 })), towerXp: g.towerXp, run: g.run, waves, log, scare,
     kept: opts.keep ? g.snapshot : undefined,   // (the last horn's own record, as the game keeps a battle: scripts/player/keep.mjs)
-    king: king.at ? { ...king, horns: g.kingHorns || 0, spears: g.kingSpears || 0, kicks: g.kingKicks || 0, axes: g.kingAxes || 0 } : null,   // (the Goblin King: how far he got, how long he lived, what he did)
+    king: king.at ? { ...king, horns: g.kingHorns || 0, spears: g.kingSpears || 0, kicks: g.kingKicks || 0, booted: g.kingBooted || 0, mobbed: g.kingMobbed || 0, dazed: g.kingDazed || 0, axes: g.kingAxes || 0 } : null,   // (the Goblin King: how far he got, how long he lived, what he did)
   };
 }

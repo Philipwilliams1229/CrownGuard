@@ -131,16 +131,17 @@ export const ENEMIES = {
   dragon: { faction: "greenwood", hp: 3800, speed: 34, bounty: 120, armor: 0.3, size: 27, name: "DRAGON", boss: true, flying: true, atk: 0, atkRate: 0, castleDmg: 5, note: "Boss. Flies over the road — knights cannot block it." },
   // The Goblin King (owner, 2026-12-31; engine/goblinking.js; art/briefs/iron-hobgoblin-r1.md): the Goblin Warrens' boss in the dragon's place
   goblinking: {
-    faction: "greenwood", written: true, king: true, hp: 9000, speed: 35, bounty: 150, armor: 0.3, size: 25,
-    name: "THE GOBLIN KING", boss: true, atk: 110, atkRate: 2400, castleDmg: 5, immSlow: true,
+    faction: "greenwood", written: true, king: true, hp: 6500, speed: 35, bounty: 150, armor: 0.3, size: 25,
+    name: "THE GOBLIN KING", boss: true, atk: 160, atkRate: 2400, castleDmg: 5, immSlow: true,
     // his horn: [type, heads] of every tribe a call; oftener under two thirds and one third of his health
     horn: { party: [["goblin", 25], ["wolf", 10], ["bat", 10], ["boarrider", 10], ["orc", 5], ["armored", 5], ["troll", 3]],
-      every: [20000, 15000, 10000], below: [2 / 3, 1 / 3], hurry: { ms: 10000, speed: 0.5 }, gap: 100, pay: 0.25 },
+      every: [20000, 15000, 10000], below: [2 / 3, 1 / 3], hurry: { ms: 10000, speed: 0.5 }, daze: { r: 130, ms: 5000 }, gap: 100, pay: 0.25 },
+    dazeRest: { ms: 12000, max: 2000 },
     summonEvery: 20000, summonFirst: 9000, summonAtStart: true, summonHalt: [580, 1620],
-    spear: { after: 842, dmg: 80, reach: 62, wide: 18 },
-    kick: { every: 9000, first: 4000, wind: 400, hold: 600, dmg: 40, bowl: 20, back: 85, fly: 460, daze: 2200, wide: 15 },
-    axe: { every: 11000, first: 6000, range: 190, near: 48, wind: 346, hold: 1154, dmg: 140, speed: 330 },
-    note: "The one who made the tribes march together. His horn calls some of every one of them out of the wood, running to catch him up, and he blows it oftener as he weakens. His axe falls on the man in front and his spear finds the man behind; he kicks a soldier off his feet and down the road, and he throws his axe at a hero or a bowman who stands off. Fell him and his crown goes with him: the whole horde breaks and runs.",
+    spear: { after: 842, dmg: 120, reach: 62, wide: 18 },
+    kick: { every: 9000, first: 3000, wind: 400, hold: 600, dmg: 70, reach: 46, back: 115, fly: 620, daze: 2500, mob: 4000 },
+    axe: { every: 11000, first: 6000, range: 190, near: 48, wind: 346, hold: 1154, dmg: 200, speed: 330 },
+    note: "The one who made the tribes march together. His horn calls some of every one of them out of the wood, running to catch him up, and every soldier near him reels at the sound while he walks away; he blows it oftener as he weakens. His axe falls on the man in front and his spear finds the man behind; he boots every man around him back up the road into the horde behind, and he throws his axe at a hero or a bowman who stands off. Fell him and his crown goes with him: the whole horde breaks and runs.",
   },
   // ---- the chiefs' seconds in command (art/briefs/mini-bosses.md; 2026-12-12, placeholders) ----
   // `lieutenant`: leads the last wave of his chapter's level 8; `slam` / `hurl` are engine/lieutenants.js

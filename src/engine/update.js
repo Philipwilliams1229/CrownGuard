@@ -24,7 +24,7 @@ import { layBands, bandSoldiers } from "./bandplay.js";
 // zone IV: landings, the frost shroud (fights = built and not frozen), weather
 import { rimeTick, seaborne } from "./rime.js";
 import { lieutTick } from "./lieutenants.js";
-import { kingTick, hornCall, kingFalling } from "./goblinking.js";
+import { kingTick, hornCall, hornDaze, kingFalling } from "./goblinking.js";
 import { courtTick, cowed } from "./court.js";
 import { bombardTick } from "./bombard.js";
 import { registerSeaTools, seaHold } from "./serpent.js";
@@ -2193,10 +2193,10 @@ const moveFoes = (g, sdt, tms) => {
             // a horn: the party streams out of the wood at the head of the road,
             // each a tenth of a second behind the last, paying half
             const at0 = g.spawnTimer;
-            if (e.horn) { for (const c of hornCall(e)) g.spawnQueue.push({ ...c, at: at0 + 200 + c.at, mult: e.mult }); g.kingHorns = (g.kingHorns || 0) + 1; }   // (the Goblin King: some of every tribe)
+            if (e.horn) { for (const c of hornCall(e)) g.spawnQueue.push({ ...c, at: at0 + 200 + c.at, mult: e.mult }); g.kingHorns = (g.kingHorns || 0) + 1; hornDaze(g, e, tms); }   // (the Goblin King: some of every tribe)
             else for (let i = 0; i < e.summonCount; i++) g.spawnQueue.push({ type: e.summonType, at: at0 + 200 + i * 110, mult: e.mult, pay: 0.5 });
             g.spawnQueue.sort((p, q) => p.at - q.at);
-            g.effects.push({ type: "toll", x: e.x, y: e.y - 12, ttl: 550, r: 52, horn: true });   // (a horn or a war-cry: the rings, no bell)
+            g.effects.push({ type: "toll", x: e.x, y: e.y - 12, ttl: e.horn ? 900 : 550, r: e.horn ? ENEMIES[e.type].horn.daze.r : 52, horn: true });   // (a horn or a war-cry: the rings, no bell)
             sfx.play("horn");
           } else {
           // (a toll ahead packs its dead into ~80 of road, so a caller standing

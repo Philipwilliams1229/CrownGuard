@@ -290,9 +290,10 @@ function EnemyDetail({ type }) {
         {e.wardHits ? <Row label="Wards allies">{e.wardStep ? `+${e.wardStep} shield every ${(e.wardEvery / 1000).toFixed(1)}s, up to ${e.wardHits}, within ${e.wardRange}` : <>{e.wardHits} blow{e.wardHits > 1 ? "s" : ""} each, within {e.wardRange} / {(e.wardEvery / 1000).toFixed(1)}s</>}</Row> : null}
         {e.bannerRange ? <Row label="Banner">+{Math.round(e.bannerSpeed * 100)}% speed{e.bannerArmor ? `, +${Math.round(e.bannerArmor * 100)}% armor` : ""}</Row> : null}
         {e.rouse ? <Row label="Horn">every goblin on the field: +{Math.round(e.rouse.speed * 100)}% speed, +{Math.round(e.rouse.dmg * 100)}% damage for {e.rouse.ms / 1000}s</Row> : null}
-        {e.horn ? <Row label="Horn">calls {e.horn.party.map(([t, n]) => `${n} ${ENEMIES[t].name}${n > 1 ? "s" : ""}`).join(", ").replace(/Wolfs/, "Wolves")}, running fast to catch him up / {e.horn.every.map((v) => v / 1000).join(", then ")}s as he weakens</Row> : null}
+        {e.horn ? <Row label="Horn">calls {e.horn.party.map(([t, n]) => `${n} ${ENEMIES[t].name}${n > 1 ? "s" : ""}`).join(", ").replace(/Wolfs/, "Wolves")}, running fast to catch him up / {e.horn.every.map((v) => v / 1000).join(", then ")}s as he weakens. Soldiers near him are dazed {e.horn.daze.ms / 1000}s</Row> : null}
+        {e.dazeRest ? <Row label="Dazed">at most once every {e.dazeRest.ms / 1000}s</Row> : null}
         {e.spear ? <Row label="Spear">after the axe, {e.spear.dmg} to the man in front and the man behind him</Row> : null}
-        {e.kick ? <Row label="Kick">{e.kick.dmg}, boots a soldier down the road and bowls over whoever he hits / {e.kick.every / 1000}s</Row> : null}
+        {e.kick ? <Row label="Kick">{e.kick.dmg} to every man close to him, and throws them back up the road into his horde / {e.kick.every / 1000}s</Row> : null}
         {e.axe ? <Row label="Throws his axe">{e.axe.dmg} to a hero or bowman within {e.axe.range} / {e.axe.every / 1000}s</Row> : null}
         {e.king ? <Row label="On death">every foe on the field runs away</Row> : null}
         {e.summonEvery && e.summonType ? <Row label="Summons">{e.summonCount} {ENEMIES[e.summonType]?.name || e.summonType}{e.summonCount > 1 && e.summonType !== "skeleton" ? "s" : ""} / {(e.summonEvery / 1000).toFixed(1)}s</Row> : null}
