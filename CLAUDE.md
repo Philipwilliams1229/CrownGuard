@@ -2188,7 +2188,8 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
 - **A new boss for The Goblin Warrens (Greenwood 15)** (2026-12-31, owner: "No dragons", "more in the line of the hobgoblin warchief", "No PL generations until we have a baseline"): the goblin king who
   united the wild things (`art/STORY.md`), an iron-plated hobgoblin whose armor breaks off in stages, an ordinary troll's height (92 px). Three hand-made mock-ups (A the Walking Fortress, B the Bolted Brute,
   C the Iron General; `art/hordes/greenwood/ironhob/`, brief `art/briefs/iron-hobgoblin-r1.md`), private Artifact "Crownguard: the Iron Hobgoblin, three looks" (slug 0a76c169-1ae9-44ba-93b8-e20fe4de5456).
-  Awaiting the pick. Nothing in `src/`; the dragon is still the boss in the game.
+  ALL THREE TURNED DOWN ("too ugly and too wide. The hobgoblin warchief is almost respectable in appearance"): don't offer them again. Round 2 (lean, calm, mouth shut, built from the Warchief's own pixels: D the
+  Iron King, E the High Commander, F the Uniter) is being drawn. Nothing in `src/`; the dragon is still the boss in the game.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in

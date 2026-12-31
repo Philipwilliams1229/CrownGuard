@@ -62,3 +62,29 @@ B was sent back once (his shoulder slab read as an animal's head, his boots as s
 All three heads are larger than asked (nearer a quarter than a sixth). B's cleaver needs ~120 px of canvas height and width.
 Offered with it: each of the united tribes gave him a piece of armor (troll hide, boar tusk, wolf pelt, bat wing, goblin iron), and when a piece breaks that tribe loses heart. Not decided.
 **Awaiting the pick.** Then the baseline, and only on the owner's word the PixelLab still.
+
+# Round 2: lean and respectable (2026-12-31)
+The owner on A, B and C: "None of those. He's too ugly and too wide. The hobgoblin warchief is almost respectable in appearance. Try again."
+**All three are TURNED DOWN; don't offer them again.** What went wrong: two times as wide as the Warchief, heads a quarter of the height, bared teeth and roars, tree-trunk arms, cartoon boots.
+
+**What makes the Warchief respectable** (`art/hordes/greenwood/frames/hobgoblin-big/stills/W_se.png`, look at it at 9x first): he stands straight and still; he is lean (body 41 px wide for 83 tall); his mouth is SHUT,
+only two small tusk tips, and the helm's brow shades his eyes; his kit is fitted, matched and cared for (stitched leather, a tied sash that hangs clean, gold on the helm and at the chest); warm browns, steel, crimson, a
+little gold. The new boss is that man's KING: older, taller, better dressed, calmer.
+
+**Hard limits (measure them, print them in the report):** crown to sole 90-94 px (the ordinary troll's height; horns / crest to 106). Body with shoulder plates, weapon and cloak left out: at most **48 px wide**; waist at
+most 28; head with helm (horns left out) at most 16 wide and 17 tall; one bare or sleeved arm at most 10 thick; each thigh at most 13. Legs from the hip are at least 42% of the height. Everything, weapon and cloak in: at most 84 wide.
+**Face:** a strong, handsome-for-a-hobgoblin older warrior: straight nose, firm jaw, heavy calm brow, mouth closed, tusk tips 1-2 px, one steady amber eye. No grin, no roar, no teeth, no warts, no scars bigger than one thin line. A trimmed
+beard or grey hair is welcome.
+**Start from the Warchief's own pixels.** Lift his head, torso, sash, arms and legs as the base; lengthen by redrawing (never by scaling), then redress him. It must be a new man at a glance, but have his finish: rich clusters, 5-6 tones a
+surface with warm darks, near-black outline (his own colours, not round 1's palette; his skin b8a020-ish olive gold). Iron stays the idea: this one wears fine IRON where the Warchief wears leather.
+View, light, canvas (168 x 168, feet y 160), hard alpha, no PixelLab: as round 1. **One picture each, armor on** (`<x>-full.png`, painter `<x>.py`); the armor-off picture waits for a pick.
+
+- **D, the Iron King.** The Warchief's direct better. Fitted dark-steel breastplate and small neat pauldrons edged in gold over a mail shirt; a horned half-helm whose brow band is worked as a gold crown; a long crimson cloak hanging
+  straight behind him, a tied crimson sash, skull tokens at the belt. A long straight-bladed sword held low and easy in the near hand, point down and forward; the far hand resting on the belt or holding the cloak.
+- **E, the High Commander.** A soldier's soldier: slim armor of small overlapping iron plates laced with crimson cord, skirted at the hip, forearm and shin guards, a high open helm with two tall slender upswept horns and a crimson horsetail,
+  a crimson cape on one shoulder. A long-bladed pole weapon upright in the far hand where the Warchief carries his banner pole (one hand on it, the butt on the ground), the near hand at rest on a sheathed sword.
+- **F, the Uniter.** The old chief every tribe follows. Bareheaded: swept-back iron-grey hair, a trimmed braided beard, a plain iron circlet with two short horns, a face you would trust. Half-armor of worked iron over a long dark coat;
+  a wolf-fur collar; one token from each tribe worn neatly (a boar tusk clasp, troll hair braided on the pole, a bat-wing trim on the cape). He holds the tall war banner: the Warchief's horned skull standard, grander, two long crimson tails, clear of his body.
+
+**Before you report:** the owner's two words are the test: is he UGLY? is he WIDE? Put him beside the Warchief at 1x and 4x, same ground line, and answer both honestly. Then beside Sir Aldric: they should look like two leaders who could
+meet and talk. If either answer is yes, fix it before reporting. About 40 tool calls.
