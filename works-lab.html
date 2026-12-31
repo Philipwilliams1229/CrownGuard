@@ -29,6 +29,7 @@
       const N = Number(q.get("frames")) || 12, EVERY = Number(q.get("every")) || 6, WARM = Number(q.get("warm") ?? 1);
       const [CW, CH] = (q.get("crop") || "230,220").split(",").map(Number);
       selectRealm(q.get("realm") || "greenwood");
+      await (await import("/src/render/city/index.js")).askCity(q.get("realm") || "greenwood");   // (a walled town's pictures, on a board that has one)
       selectFaction(q.get("faction") || "greenwood");
       const castle = emptyWorks();
       for (const kv of (q.get("works") || "wizards:3").split(",").filter(Boolean)) { const [k, v] = kv.split(":"); castle[k] = Number(v); }

@@ -14,6 +14,8 @@ import { crew, drawCrewPix, loopFrame, shotFrame, fracFrame, markOf } from "./pi
 import { warmOnce } from "./pix/pixrigs.js";
 import { AIM_STEP, AIM_MAX } from "../engine/aim.js";
 import { ballistaPix, PITCHES } from "./pix/castle-ballista.js";
+import { newBallista, ballistaLook, drawGateBallista } from "./pix/newunits/castleballista.js";
+import { balPose } from "./pix/newunits/castlemarks.js";
 import { pixSprite, stampPix } from "./pix/halls.js";
 import { SUN, SUN_DIR, SUN_SHEAR } from "./sunset.js";
 import { DAY, onBoard } from "../data/sun.js";
@@ -2740,7 +2742,7 @@ const drawIdleLife = (ctx, g, gy) => {
 const WORKS = new Map();
 // Where each gate ballista points: the foe the engine would pick (most health within reach of the gate),
 // eased so the bow swings rather than snaps; at rest it keeps its last aim. Returns an index into PITCHES.
-const AIM = [{ p: 0, t: -1 }, { p: 0, t: -1 }];
+const AIM = [{ p: 0, t: -1 }, { p: 0, t: -1 }], POSE = ["level", "level"];
 const ballistaAim = (g, k, spot, gate, range, time, wa) => {
   const A = AIM[k], dt = time < A.t || A.t < 0 ? 0 : Math.min(0.2, time - A.t);
   A.t = time;
@@ -2761,7 +2763,7 @@ const warmCrews = (works) => {
   const bows = workTier(works, "archers"), bal = workTier(works, "ballista"), wiz = workTier(works, "wizards");
   if (bows && !fresh) { const big = !!bows.pierce, clip = big ? "shootLong" : "shoot", base = big ? "wall|long" : "wall";
     warmOnce("wall " + base, () => { const L = [[BOWMAN, clip, true, base], [BOWMAN, "stow", true, base]]; for (let a = AIM_STEP; a <= AIM_MAX; a += AIM_STEP) L.push([BOWMAN, clip, true, `${base}@${a}`], [BOWMAN, clip, true, `${base}@${-a}`]); return L; }); }
-  if (bal) warmOnce("ballista", () => { const L = []; for (let p = 0; p < PITCHES.length; p++) for (let s = 0; s < 5; s++) L.push(() => ballistaSprite(s, p, !!bal.burn)); return L; });
+  if (bal && !newBallista()) warmOnce("ballista", () => { const L = []; for (let p = 0; p < PITCHES.length; p++) for (let s = 0; s < 5; s++) L.push(() => ballistaSprite(s, p, !!bal.burn)); return L; });
   if (wiz && !fresh) { const v = `${wiz.chain ? 3 : 2}|base`; warmOnce("court " + v, () => [[MAGE, "cast", true, v], [MAGE, "hold", true, v]]); }
 };
 const lag = (spot) => (Array.isArray(spot) ? spot[1] : spot);
@@ -2857,6 +2859,12 @@ const paintWorks = (ctx, g, town) => {
       const left = cd.ballista ?? 0;
       // the new ballista (pix/castle-ballista.js), turned to the target the engine will pick (the
       // most health in reach), its string drawn back by the winch between this tower's shots
+      if (newBallista()) {
+        const period = bal.rate / (bal.twin ? 2 : 1), mine = bal.twin ? (cd.bow ?? 0) === k : true;
+        POSE[k] = balPose(cd.balAim?.[bal.twin ? k : 0], POSE[k]);
+        drawGateBallista(ctx, spots[k], ballistaLook(bal), POSE[k], left <= 0 ? 1e9 : mine ? period - left : 2 * period - left, bal.rate, time);
+        continue;
+      }
       const pitch = ballistaAim(g, k, spots[k], [gx, gy], bal.range, time, cd.balAim?.[bal.twin ? k : 0]);
       const period = bal.rate / (bal.twin ? 2 : 1), mine = bal.twin ? (cd.bow ?? 0) === k : true;
       const since = left <= 0 ? 1e9 : mine ? period - left : 2 * period - left;
