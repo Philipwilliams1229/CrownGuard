@@ -23,7 +23,7 @@ Add a row here (same commit) for every new preview.
 ```bash
 P=<your scratchpad>/preview && rm -rf "$P" && VITE_PREVIEW_SEED=1 npx vite build --outDir "$P"
 ```
-`VITE_PREVIEW_SEED=1` loads `src/native/previewSeed.js`: whenever the save file in use is empty it asks which chapter to
+`VITE_PREVIEW_SEED=1` loads `src/native/previewSeed.js`: at every launch it asks "Keep playing" or which chapter to
 begin at and writes a simulated player's save on arriving there (`preview-saves.json`, taken from
 `scripts/player/saves/after-<chapter>.json`). The real build never carries it. Run the build from the branch the owner
 wants to see (a worktree's own folder), never after switching someone else's checkout.

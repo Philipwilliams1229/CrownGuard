@@ -1715,7 +1715,7 @@ owner wants it reversible and played in a preview before it reaches main.
   publish_files from `npx vite build --outDir <scratchpad>/preview` (all files but the webmanifests,
   vp.html, privacy.html). Its saves are its own. Republish with slug + base_version after each change.
   Build it with `VITE_PREVIEW_SEED=1` (owner: "put some progress on the campaign map"): main.jsx then
-  loads `src/native/previewSeed.js`, which (since 2026-12-23) asks which chapter to begin at on an empty save file. The real build never loads it (no chunk is emitted without the flag).
+  loads `src/native/previewSeed.js`, which (since 2026-12-23) asks which chapter to begin at (since 2026-12-31 at EVERY launch, "Keep playing" first; any other choice starts that save file over). The real build never loads it (no chunk is emitted without the flag).
 
 ## The time of day: a fixed sun for every level (2026-11-22, owner request)
 
