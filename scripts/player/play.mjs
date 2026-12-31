@@ -98,7 +98,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
   reprice();
   // ---- the heroes the level fields (CrownguardGame.jsx heroesFor / heroesWith) ----
   const want = lv.window.heroes, all = Object.keys(HEROES), uniq = (a, n) => a.filter((k, i) => a.indexOf(k) === i).slice(0, n);
-  const heroes = !want ? [G.hero] : want.with ? uniq([G.hero, want.with, ...all], want.n || 2) : uniq([G.hero, ...(G.band || []), ...all], want);
+  const heroes = !want ? [G.hero] : Array.isArray(want) ? want : want.with ? uniq([G.hero, want.with, ...all], want.n || 2) : uniq([G.hero, ...(G.band || []), ...all], want);
   const [gx, gy] = Path.PTS.at(-1);
   heroes.forEach((k, i) => {
     const b = HEROES[k] && A.fieldHero(g, k, 1, gx - 70 - 34 * i, gy + (gy > 280 ? -50 : 50), heroRecord(prof, k).talents);

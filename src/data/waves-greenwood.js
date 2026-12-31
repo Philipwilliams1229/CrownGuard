@@ -25,28 +25,20 @@ import { readWaves } from "./wave-lines.js";
 
 const W = {};
 
-// 1. The Vale Road: goblins, badly led. Wolves, then the first orcs.
+// 1. The Vale Road: THE INTRO (owner, 2026-12-31: ten waves, "keep big hordes down to a minimum"; the lessons played over
+// them are data/lessons.js, which counts on wolves first in wave 5 and orcs first in wave 8: change them together).
+// Goblins, then wolves, then one small company of orcs, then a little of each.
 W.gw1 = `
+6 goblin
 9 goblin
-12 goblin
-10 goblin | 10 goblin
-14 goblin > 6 wolf
-20 wolf
-34 goblin
-28 goblin > 16 wolf
-12 orc
-7 orc > 46 goblin
-56 goblin | 46 goblin
-46 wolf | 52 wolf
-29 orc
-18 orc > 38 wolf
-24 orc, 48 goblin
-124 goblin
-24 orc > 76 goblin
-72 goblin > 56 wolf
-55 orc
-29 orc > 74 goblin
-23 orc > 88 goblin | 48 wolf`;
+7 goblin | 7 goblin
+16 goblin
+9 wolf
+12 goblin > 4 wolf
+20 goblin
+4 orc
+3 orc > 12 goblin
+4 orc > 12 goblin | 6 wolf`;
 
 // 2. Thornbrook Ford: the sky. Bats a few at a time, wolves ahead of the foot.
 W.gw2 = `

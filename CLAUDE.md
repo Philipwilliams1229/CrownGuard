@@ -1212,17 +1212,29 @@ flag at the stars' 2.42 art px a unit, the shield at 2.1 to stand as wide as the
 at its own point in the ripple. Styles 1 (still) and 3 (spear point, fringe, cord and
 tassel) of the flag, 1 of the shield, are drawn and unused. Seen animating in Chromium only, not yet on an iPhone.
 
+## The intro level and its lessons (2026-12-31, owner request)
+
+The Vale Road (Greenwood 1) is TEN gentle waves now (20 waves of up to 159 foes before; now 131 foes in all, 22 at most in a wave) that teach the game while it is played. Pending the owner's play; not seen on a phone.
+The owner's picks, card by card: "Play along" (a small card, the thing glows, it goes once DONE; the horn waits), Sir Aldric talks, "Just wren for the first mission" on the road (`heroes: ["wren"]`, `fixedHero`: no
+Change hero), goblins / wolves from wave 5 / orcs from wave 8, it can be lost but gently, two-tap "Skip lessons" + "Replay lessons" (Settings > Display), nothing said of blue shields. "Keep big hordes down" = level 1 ONLY.
+- **`src/data/lessons.js`** is the script (its header has every field); **`src/ui/Lessons.jsx`** draws the card and the glow. A lesson points at `data-teach="<name>"`, never at a place: **the HUD may be rearranged freely (the owner
+  plans to), only keep the name on its button** (lives, horn, hero, ability-volley, militia, upgrade, rally, tile-<kind>, stars, hallxp, warroom, march, ribbon). `lessons-test.mjs` says at once if one is lost.
+- Order: hearts, Archer Tower, Garrison, horn | after wave 1 upgrade, 2 move Wren | wave 4 Arrow Volley, before 5 the wave preview, wave 5 militia, after 6 the rally flag, after 7 spend gold (orcs), before 10 | victory: stars, hall
+  experience, the 5,000 gold -> War Room -> a castle work, the map | Thornbrook Ford (Greenwood 2): the clock between waves (the lead's addition: level 1 has none while lessons run) | Wolfrun Ford (Greenwood 9): plate and the wizard.
+- A lesson in mid-wave stops the battle (`g.teachHold`, main loop); a hall dropped within 40 of its lit spot lands on it (`g.teachSpot`, handleTap). What was taught is kept per save file (`crownguard.lessons.v1`).
+- Playing exactly what the cards say wins with 18-20 hearts, spending the gold too with 20; two archers and nothing else 12-19. 8 ordinary players over the Greenwood, first tries won before -> after (wizard at 9, intro ten waves):
+  119 -> 116 of 120; gold home from level 1 ~1540 -> ~340.
+- Test: `node scripts/lessons-test.mjs [view=1180x820]` (~1 min; a robot does only what the cards say; pictures in `.shots/lessons/`).
+
 ## Tower XP and the hall unlocks (2026-10-05, owner request)
 
 Provisional, pending the owner's playtest.
-- **Three halls at the start** (archer, knight, wizard). The rest are learned
-  by clearing a level (`TOWER_UNLOCKS`, campaign.js), in this order and with
-  these gaps over the continent's 60 levels: Bladewheel gw1 (1), Catapult
-  gullwick (3), Warden Mage gw3 (6), River Watch gw4 (8), Trapsmith
-  ravenscar (12), Gold Works gw5 (15) (swapped 2026-11-07, owner: the
-  Gold Works waits until the first region is won), Falconry whalebone (19), Assassin's
-  Covert glacierfoot (23), Powder Works bergwater (27), Sunforge hl1 (31), King's Band stillmere (35). The
-  Warden Mage is locked on the first levels now. The tray's grid lists the halls in that order (the three
+- **Two halls at the start** (archer, knight; owner, 2026-12-31: "archers and soldiers. No wizards"). The rest are learned
+  by winning a level (`TOWER_UNLOCKS`, campaign.js), the Greenwood's in the owner's order: Bladewheel (1), Catapult (3), Trapsmith (5),
+  Wizard Spire (8, "hold off on adding mage towers until level 9 where the ironclad first show"), Warden Mage (10), River Watch (11: Ravenscar's
+  shore is next), Gold Works (15); then as before Falconry whalebone (19), Assassin's Covert glacierfoot (23), Powder Works bergwater (27),
+  Sunforge hl1 (31), King's Band stillmere (35). The lead chose the levels, the owner the order. An older save keeps the wizard, Warden and River Watch it
+  had (`upgradeOrder`, order 3). The tray's grid lists the halls in that order (the
   starting halls, then by unlock level: `hallRank`, campaign.js; owner, 2026-11-25), so a newly
   learned hall joins the end and none moves; the master menu uses the same order. `towerUnlocked` also opens a
   hall once ANY later level is cleared, so an old save keeps what it had.

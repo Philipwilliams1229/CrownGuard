@@ -181,4 +181,12 @@ board();
     ok(`   his slam stuns the whole of a level-${lv} garrison, and none takes hold of him again before he is out of its reach`, slams === 1 && down === men && men > 0 && !grabbed && reached != null, `${down} of ${men} stunned; held again for ${grabbed} ticks; past them ${reached == null ? "never" : "at " + reached.toFixed(1) + " s"}`); }
   const g3 = game(), t3 = hall(g3, "archer", D(), 60), e3 = foe(g3, "trollwarlord", D(), { hurlCd: 1300, summonCd: 19000, hp: 1e7, maxHp: 1e7 }); run(g3, 0.5); const was = e3.hurling; e3.stunUntil = g3.time * 1000 + 3000; run(g3, 2.5); ok("   and a stun breaks the throw off", was && !e3.hurling && !(t3.shockLeft > 0), `throwing before it: ${was}; hall struck: ${t3.shockLeft > 0}`);
 }
+{ // the halls learned on the road (owner, 2026-12-31), and a save from before that order: what it had it keeps
+  const C = await I("data/campaign.js"), G15 = C.LEVELS.slice(0, 15).map((l) => l.id);
+  const at = (raw) => { const p = { ...C.upgradeOrder(raw), cleared: raw.cleared || {} }; return ["archer", "knight", ...Object.keys(C.TOWER_UNLOCKS)].filter((k) => C.towerUnlocked(k, p)); };
+  const won = (n) => Object.fromEntries(G15.slice(0, n).map((id) => [id, true])), got = G15.map((id, i) => at({ order: 3, cleared: won(i + 1) }).filter((k) => !at({ order: 3, cleared: won(i) }).includes(k)).map((k) => `${i + 1} ${k}`)).flat().join(", ");
+  ok("a new game starts with archers and soldiers, and learns the rest in the owner's order", at({}).join() === "archer,knight" && got === "1 spiker, 3 catapult, 5 trapsmith, 8 wizard, 10 support, 11 riverwatch, 15 goldworks", `${at({}).join(" and ")}; ${got}`);
+  const old = at({ order: 2, cleared: won(8) }); ok("   a save from before keeps the wizard, the Warden Mage and the River Watch it had", ["wizard", "support", "riverwatch"].every((k) => old.includes(k)) && at({ order: 2, cleared: won(1) }).includes("wizard") && !at({ order: 2, cleared: won(1) }).includes("support"), old.join(" "));
+  const lv = C.levelById("gw1"); board(lv.realm, "greenwood"); WV.setWaveWindow(lv.window); const heads = Array.from({ length: 10 }, (_, i) => WV.waveSpec(i + 1).reduce((n, q) => n + q[1], 0)); ok("   the intro is ten waves with no big horde in them, Wren alone on the road", WV.victoryWave() === 10 && Math.max(...heads) <= 30 && lv.window.heroes.join() === "wren", heads.join(" ")); WV.setWaveWindow(null);
+}
 console.log(fails ? `${fails} BROKEN` : "every rule holds"); process.exit(fails ? 1 : 0);

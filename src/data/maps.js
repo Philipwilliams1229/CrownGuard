@@ -77,7 +77,7 @@ export const REALMS = {
     // (overhaul/decor-layout.js); `layout` goes up whenever `blocks` change (data/checkpoint.js).
     // greenwoodVariant drops all four, so no other board inherits them.
     look: "overhaul", season: "summer",
-    blocks: [{ x: 676, y: 58, rx: 48, ry: 28 }], layout: 1,
+    blocks: [{ x: 676, y: 58, rx: 48, ry: 28 }], layout: 2,   // (2: the level went from twenty waves to ten)
   },
 
   frostfang: {

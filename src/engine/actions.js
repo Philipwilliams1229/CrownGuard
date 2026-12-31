@@ -843,7 +843,7 @@ export const snapHeroes = (s) => (s?.heroes ? s.heroes : s?.hero ? [s.hero] : []
 // engine finishes the job: update.js, the `leaving` hero).
 // With several heroes each swaps on his own (g.heroSwap is keyed by the leaving band's id); never into a hero
 // already on the field (owner: never the same hero twice).
-export const canSwapHero = (g, id = null) => { const b = heroBand(g, id); return !!g && g.wave === 0 && g.phase === "build" && !!b && !b.leaving && !g.heroSwap?.[b.id]; };
+export const canSwapHero = (g, id = null) => { const b = heroBand(g, id); return !!g && !g.fixedHero && g.wave === 0 && g.phase === "build" && !!b && !b.leaving && !g.heroSwap?.[b.id]; };
 export const swapHero = (g, key, talents = {}, id = null) => {
   const b = heroBand(g, id);
   if (!canSwapHero(g, id) || !HEROES[key] || (heroBands(g).some((o) => o.hero === key && !o.leaving) || Object.values(g.heroSwap || {}).some((w) => w.key === key))) return false;

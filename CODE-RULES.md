@@ -14,6 +14,7 @@ speed and bug pass learned, each rule from a fault shown failing first. Art rule
 | `node scripts/rules-test.mjs` | engine rules that once broke unseen. A new rule fault gets a block here, shown failing on the code before | ~15 s |
 | `node scripts/fuzz.mjs <seed> <seed>` | random legal battles, every tick checked: numbers finite, gold adds up, no hold by a dead man, a retry gives all back. ~20 seeds after an engine change | ~10 s a seed |
 | `node scripts/play-test.mjs [view=1180x820] [view=874x402 notch=62]` | a robot plays the real game by its real buttons, the dev server or a built copy. Before a push | 3-7 min |
+| `node scripts/lessons-test.mjs [view=1180x820]` | a new player who does only what Sir Aldric's cards say gets through the intro, the War Room and the map. After moving or renaming a HUD button | ~1 min |
 | `node scripts/ahead-identity.mjs [from= to=] [ways=full,part,swap,back,flick]` | a board made ready while its card is read is the board its first frame paints | ~15 s a board |
 | `node scripts/packs-test.mjs` | the figure files a build cuts out come back whole, and every foe is in the file its battle waits for | seconds |
 | `node scripts/keep-test.mjs` | the iOS copy of the save | seconds |
