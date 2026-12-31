@@ -2193,6 +2193,7 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
 - **Hidden mechanics** (2026-11-20): secrets the game never shows or explains. First idea: two
   Powder Keg Runs facing each other whose kegs MEET mid-roll go up together in one much bigger
   blast. The owner would like more like it over time; put ideas to the owner before building any.
+- **The dragon is being replaced** (2026-12-31, owner: "Gonna replace the dragon so don't worry about it"): the boss of The Goblin Warrens (Greenwood 15). Don't tune, redraw or build on him (the second life below included) until the owner says what takes his place.
 - **The dragon's second life** (2026-11-29): a second health bar. When the first runs out the dragon is
   knocked out of the sky, folds its wings in and keeps coming ON FOOT: walking the road, spraying fire,
   biting the soldiers on the ground (so knights can block it then, unlike in the air). Needs a grounded
