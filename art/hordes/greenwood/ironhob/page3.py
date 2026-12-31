@@ -25,7 +25,7 @@ def road():     # the empty road with Aldric and the Warchief; the boss is laid 
     c = b.crop((590, 866, 910, 1056)); return uri(c.resize((c.width * 3, c.height * 3), 0).convert("RGB"))
 full = {k: uri(i.resize((504, 504), 0)) for k, i in pic.items()}
 W = 320; left, top = (820 - 590 - 84) / W * 100, (1026 - 866 - 161) / 190 * 100
-rows = "".join(f'''<section class="opt"><h2>{n}</h2><p>{d}</p><div class="four">{"".join(f'<figure><img src="{uri(pic[b + c].crop(box).resize(((box[2]-box[0])*3, (box[3]-box[1])*3), 0))}" alt="{n}, {cn}"><figcaption>{b.upper()}{c}. {cn}</figcaption></figure>' for c, cn, _ in CROWN)}</div></section>''' for b, n, d in BODY)
+rows = "".join(f'''<section class="opt"><h2>{b.upper()}. {n}</h2><p>{d}</p><div class="four">{"".join(f'<figure><img src="{uri(pic[b + c].crop(box).resize(((box[2]-box[0])*3, (box[3]-box[1])*3), 0))}" alt="{n}, {cn}"><figcaption>{b.upper()}{c}. {cn}</figcaption></figure>' for c, cn, _ in CROWN)}</div></section>''' for b, n, d in BODY)
 btn = lambda items, g: "".join(f'<button data-{g}="{k}" aria-pressed="{str(i == 0).lower()}">{(k.upper() + ". ") if g == "b" else k + ". "}{n}</button>' for i, (k, n, _) in enumerate(items))
 html = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crownguard: the Iron Hobgoblin, crowns</title>

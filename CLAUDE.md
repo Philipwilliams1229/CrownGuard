@@ -2189,7 +2189,8 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   united the wild things (`art/STORY.md`), an iron-plated hobgoblin whose armor breaks off in stages, an ordinary troll's height (92 px). Three hand-made mock-ups (A the Walking Fortress, B the Bolted Brute,
   C the Iron General; `art/hordes/greenwood/ironhob/`, brief `art/briefs/iron-hobgoblin-r1.md`), private Artifact "Crownguard: the Iron Hobgoblin, three looks" (slug 0a76c169-1ae9-44ba-93b8-e20fe4de5456).
   ALL THREE TURNED DOWN ("too ugly and too wide. The hobgoblin warchief is almost respectable in appearance"): don't offer them again. Round 2 (lean, calm, mouth shut, built from the Warchief's own pixels: D the
-  Iron King, E the High Commander, F the Uniter): private Artifact "Crownguard: the Iron Hobgoblin, round 2" (slug 465aba76-ee16-47f8-a99b-ea3a27ccd4b5). Awaiting the pick. Nothing in `src/`; the dragon is still the boss in the game.
+  Iron King, E the High Commander, F the Uniter): private Artifact "Crownguard: the Iron Hobgoblin, round 2" (slug 465aba76-ee16-47f8-a99b-ea3a27ccd4b5). Round 3 ("Crown variations instead of the horned helm"):
+  four crowns on all three bodies (`crowns.py`), private Artifact "Crownguard: the Iron Hobgoblin, crowns" (slug cc25f31d-7b2a-4683-ae34-5cc961da5705). Awaiting the pick. Nothing in `src/`; the dragon is still the boss in the game.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in

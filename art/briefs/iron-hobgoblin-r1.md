@@ -104,3 +104,7 @@ ON the hair as a ring seen a little from above (the far rim visible behind), and
 - **3, the crown of the tribes:** boar tusks and wolf fangs standing up from an iron band wound with crimson cord, bone-pale against grey hair in two neat braids. The tusks stand UP like points: they must not read as horns.
 - **4, the war crown:** a mail hood round his face with a tall spiked gold-and-iron crown forged over it, the ears through slits: the most armored, and the piece that gets knocked off in the fight.
 One artist draws the four heads once (one neck anchor) and fits them to each body: `ironhob/crowns.py` (imports d.py, e.py, f.py, changing nothing in them) writes `d1..d4.png`, `e1..e4.png`, `f1..f4.png`, 168 x 168, feet y 160.
+
+**What came out (round 3, 2026-12-31):** private Artifact "Crownguard: the Iron Hobgoblin, crowns" (slug cc25f31d-7b2a-4683-ae34-5cc961da5705; https://claude.ai/artifact/SD8Py3dSEofQF35VXx14Qt): a mixer (body x crown on the
+road) and all twelve; page `ironhob/page3.py`. 0 PixelLab generations. The heads went back once: the first ones looked bald and ape-like; now a full head of grey hair and a trimmed beard. Weak: he leans toward an old human
+king (little olive skin, quiet ears); crown 4 is plain at game size; on F hair, beard and fur run together. The owner had not looked at round 2's page when they asked for crowns. **Awaiting the pick** (letter + number).
