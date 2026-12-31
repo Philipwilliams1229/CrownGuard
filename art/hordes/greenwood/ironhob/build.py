@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-# The Goblin King's clips from the PixelLab rolls (raw/<roll>/NN.png): one palette, PixelLab's swoosh, dust and sparkle wiped (the game draws
-# its own effects), frames chosen. Nothing is redrawn.   python3 art/hordes/greenwood/ironhob/build.py
+# The Goblin King's clips from the PixelLab rolls (raw/<roll>/NN.png): one palette, PixelLab's swooshes, dust and sparks wiped (the game draws its own
+# effects), frames chosen. Nothing is redrawn. He is drawn facing RIGHT and facing LEFT (`-w`): never mirrored, so the axe stays in his right hand and the
+# spear in his left (owner, 2026-12-31). A pair has the same frame count and the same blow frames.      python3 art/hordes/greenwood/ironhob/build.py
 import os, sys, json, shutil
 import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); RAW, OUT = H + "/raw/", H + "/frames/"
 sys.path.insert(0, H + "/../warlord"); from build import comps, lab
 load = lambda r, i: np.asarray(Image.open(f"{RAW}{r}/{i:02d}.png").convert("RGBA")).copy()
-S = np.asarray(Image.open(H + "/pick/side.png").convert("RGBA")); q, n = np.unique(S[S[..., 3] > 127][:, :3], axis=0, return_counts=True)
-P = q[n >= 2]; LP = lab(P)                                 # every colour of the side still
+P = []
+for f in ("side", "front", "back", "left"):
+    S = np.asarray(Image.open(f"{H}/pick/{f}.png").convert("RGBA")); q, n = np.unique(S[S[..., 3] > 127][:, :3], axis=0, return_counts=True); P.append(q[n >= 3])
+P = np.unique(np.concatenate(P), axis=0); LP = lab(P)      # every colour of the stills
 def snap(a):
     a = a.copy(); on = a[..., 3] > 127; L = lab(a[on][:, :3]); a[on, :3] = P[((L[:, None] - LP[None]) ** 2).sum(-1).argmin(1)]; a[on, 3] = 255; a[~on] = 0; return a
 def wipe(*boxes):
@@ -16,38 +19,56 @@ def wipe(*boxes):
         for x0, y0, x1, y1 in boxes: a[y0:y1, x0:x1] = 0
         return a
     return f
-def patch(src, x0, y0, x1, y1):                            # a still part from a clean frame of the same roll
-    def f(a): a[y0:y1, x0:x1] = load("atk1", src)[y0:y1, x0:x1]; return a
+def patch(roll, src, *boxes):                              # a still part from a clean frame of the same roll
+    def f(a):
+        for x0, y0, x1, y1 in boxes: a[y0:y1, x0:x1] = load(roll, src)[y0:y1, x0:x1]
+        return a
     return f
+def haft(box, dx, dy, *butts):                             # a handle PixelLab stretched: the axe head slides back along it to the still's length, the butt is trimmed
+    def f(a):
+        x0, y0, x1, y1 = box; p = a[y0:y1, x0:x1].copy(); a[y0:y1, x0:x1] = 0; t = a[y0 + dy:y1 + dy, x0 + dx:x1 + dx]; t[p[..., 3] > 0] = p[p[..., 3] > 0]
+        for b in butts: a = wipe(b)(a)
+        return a
+    return f
+def body(a, big=60):                                       # only what is joined to him: a thrown axe, dust and sparks go
+    for p in comps(a[..., 3] > 0)[1:]:
+        for y, x in p: a[y, x] = 0
+    return a
 def then(*fs):
     def f(a):
         for g in fs: a = g(a)
         return a
     return f
-def edge(a):                                               # the axe's back edge, where the swoosh was cut from it
-    c = a[0:60, 88]; c[c[:, 3] > 127] = [0, 0, 0, 255]; return a
-def sliver(a):                                             # a thread of the swoosh caught between the two ribbons
-    b = a[84:114, 139:160]; r, g, u = (b[..., k].astype(int) for k in range(3)); b[(abs(r - g) < 28) & (g > 60) & (u > 60)] = 0; return a
+W7 = patch("atk", 7, (137, 118, 240, 184), (122, 134, 137, 184))
+ATK = {("atk", 4): W7, ("atk", 5): W7, ("atk", 6): W7, ("chopw", 1): haft((50, 110, 80, 140), 12, 3), ("chopw", 2): haft((86, 28, 114, 56), 2, 16, (104, 103, 118, 114)),
+       ("chopw", 3): haft((133, 18, 163, 46), -9, 9, (104, 84, 115, 98)), ("chopw", 8): haft((55, 150, 82, 178), 12, -3), ("chopw", 9): haft((60, 150, 87, 178), 12, -4),
+       ("chopw", 10): haft((72, 150, 99, 179), 9, -4)}
+R = lambda r, *i: [(r, k) for k in i]
 CLIPS = {
-    "walk/south-east": ("walk1", range(12), 1100, {}),
-    "walk/south": ("walks1", range(12), 1100, {}),
-    "walk/north": ("walkn1", range(12), 1100, {}),
-    # the chop lands on frame 4, the spear on frame 10 (roll frame 12)
-    "attack": ("atk1", (0, 1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 15, 17, 19, 20, 21, 22, 23), 1900, {"hit": 4, "hit2": 10, "cut": {
-3: then(wipe((0, 0, 88, 60)), edge), **{k: then(sliver, patch(7, 124, 155, 240, 184), wipe((188, 100, 240, 184))) for k in (5, 6)}, 7: wipe((188, 100, 240, 184))}}),
+    "walk/south-east": (R("walk", *range(12)), 1100, {}), "walk/south-west": (R("walkw", *range(12)), 1100, {}),
+    "walk/south": (R("walks", *range(12)), 1100, {}), "walk/north": (R("walkn", *range(12)), 1100, {}),
+    # the axe lands on frame 3, the spear on frame 11
+    "attack": (R("atk", 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 16, 18, 19, 20, 21, 22, 23), 2000, {"hit": 3, "hit2": 11}),
+    "attack-w": (R("chopw", 0, 2, 3, 8, 8, 9, 9, 10, 11) + R("atkw", 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23), 2000, {"hit": 3, "hit2": 11}),
+    "kick": (R("kick", 0, 1, 3, 5, 6, 7, 8, 9, 10, 11, 15), 1000, {"hit": 4}), "kick-w": (R("kickw", 0, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13), 1000, {"hit": 4}),
+    # the axe leaves his hand on frame 3 (the game flies it: axe.png); he draws a spare from under the cloak
+    "throw": (R("atk", 0, 1, 2) + R("throw", 9, 10, 11, 12, 13, 14, 15, 16, 17, 22, 23), 1500, {"hit": 3}),
+    "throw-w": (R("throww", 0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), 1500, {"hit": 3}),
+    "horn": (R("hornr", *range(20)), 2200, {"hit": 5}), "horn-w": (R("hornw", *range(20)), 2200, {"hit": 5}),
+    "death": (R("death", *range(19)), 2400, {"once": 1}), "death-w": (R("deathw", *range(21)), 2600, {"once": 1}),
 }
 if __name__ == "__main__":
     meta = {}
-    for name, (roll, idx, ms, ex) in CLIPS.items():
-        if not os.path.isdir(RAW + roll): print("no roll", roll); continue
+    for name, (idx, ms, ex) in CLIPS.items():
+        if not os.path.isdir(RAW + idx[0][0]): print("no roll", name); continue
         d = OUT + name; shutil.rmtree(d, ignore_errors=True); os.makedirs(d); info = []
-        for k, i in enumerate(idx):
-            a = load(roll, i)
-            if i in ex.get("cut", {}): a = ex["cut"][i](a)
-            a = snap(a); c = 0
-            for p in comps(a[..., 3] > 0)[1:]:
-                if len(p) < 60:
-                    for y, x in p: a[y, x] = 0; c += 1
-            info.append(c); Image.fromarray(a).save(f"{d}/frame_{k:03d}.png")
-        meta[name] = {"roll": roll, "from": list(idx), "ms": ms, **{k: v for k, v in ex.items() if k != "cut"}}; print(name, len(idx), "specks", info)
-    json.dump(meta, open(H + "/clips.json", "w"))
+        for k, (r, i) in enumerate(idx):
+            a = load(r, i)
+            if (r, i) in ATK: a = ATK[r, i](a)
+            c = (a[..., 3] > 0).sum()
+            if name[:4] in ("walk", "atta", "kick", "thro"): a = body(a)
+            info.append(int(c - (a[..., 3] > 0).sum())); Image.fromarray(snap(a)).save(f"{d}/frame_{k:03d}.png")
+        meta[name] = {"from": [f"{r}:{i}" for r, i in idx], "ms": ms, **ex}; print(name, len(idx), "wiped", info)
+    s = np.asarray(Image.open(H + "/pick/side.png").convert("RGBA")).copy(); Y, X = np.mgrid[0:144, 0:144]; s[~((X <= 40) & (Y >= 109))] = 0      # the axe that flies
+    Image.fromarray(s).crop(Image.fromarray(s).getbbox()).save(H + "/axe.png")
+    json.dump(meta, open(H + "/clips.json", "w"), indent=0)

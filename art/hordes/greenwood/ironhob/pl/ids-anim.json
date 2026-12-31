@@ -1,7 +1,38 @@
-{ "note": "PixelLab jobs behind pick/ and raw/ (2026-12-31). Generations: 49 in all (116.8 -> 67.8 left until 2027-01-23).",
-  "hands and axe low at his side (pick/side.png)": "inpaint_image_pro_flash 43d5782c-b6e0-4e2e-9536-be1d1ad2e449", "turned down: axe on the shoulder": "9fa181c6-736d-4340-a282-bd6600cfc8b2",
-  "raw/rot1 (eight views from the side still; 7 = front, 3 = back)": "rotate_image b554e1f2-2d86-4170-884a-1b4bf4f23178, 3 generations",
-  "front face": "1397b44d-4dba-4c86-a212-21c75425b754", "back crown (pick/back.png)": "81e7c085-e45c-408d-ad76-d9a5cbc150bb",
-  "walk1": "c6ced85d-ce76-4d1f-b918-aa650ff1b1fa", "walks1": "b3387262-7c79-43cc-b57c-27c33c22dda2", "walkn1": "f6869687-c444-4999-adf7-273748f36fb9",
-  "atk1 (24 frames, 240 x 184, 4 generations)": "5657948e-e05d-4403-8d8b-0cf7acff878e", "chop alone, unused": "bdeacf9e-2f35-498a-abd0-5319972ae252",
-  "how": "animate_image_pixminimax, the still pinned as first AND last frame, one paragraph of motion; every clip came right on the first roll. At 144 x 144 a 12-frame walk costs 1 generation." }
+{
+ "note": "PixelLab jobs behind pick/ and raw/ (2026-12-31). Generations: 49 in all (116.8 -> 67.8 left until 2027-01-23).",
+ "hands and axe low at his side (pick/side.png)": "inpaint_image_pro_flash 43d5782c-b6e0-4e2e-9536-be1d1ad2e449",
+ "turned down: axe on the shoulder": "9fa181c6-736d-4340-a282-bd6600cfc8b2",
+ "raw/rot1 (eight views from the side still; 7 = front, 3 = back)": "rotate_image b554e1f2-2d86-4170-884a-1b4bf4f23178, 3 generations",
+ "front face": "1397b44d-4dba-4c86-a212-21c75425b754",
+ "back crown (pick/back.png)": "81e7c085-e45c-408d-ad76-d9a5cbc150bb",
+ "walk1": "c6ced85d-ce76-4d1f-b918-aa650ff1b1fa",
+ "walks1": "b3387262-7c79-43cc-b57c-27c33c22dda2",
+ "walkn1": "f6869687-c444-4999-adf7-273748f36fb9",
+ "atk1 (24 frames, 240 x 184, 4 generations)": "5657948e-e05d-4403-8d8b-0cf7acff878e",
+ "chop alone, unused": "bdeacf9e-2f35-498a-abd0-5319972ae252",
+ "how": "animate_image_pixminimax, the still pinned as first AND last frame, one paragraph of motion; every clip came right on the first roll. At 144 x 144 a 12-frame walk costs 1 generation.",
+ "2026-12-31, second pass (67.8 -> 12.8 left until 2027-01-23)": {
+  "raw/side-axe.png (the new axe, inpaint over a rough guide)": "62393b2a-5935-4a40-8571-8bca3c144249",
+  "walk": "fd7550fa-6f09-4f1f-a2f7-9c084b976fe4",
+  "walkw": "7fb620c2-1d17-4c21-bb35-027020b7f8be",
+  "walks": "f9b65ea8-69f6-4c7d-9981-cb9799f344c9",
+  "walkn": "e2f76d49-a2eb-42ff-8931-dc10bb0a7959",
+  "atk": "e9b4eae9-ce74-48ae-b162-b2a51b50b281",
+  "atkw (only its spear stab is used)": "6ab592f1-cfbc-4531-9ec6-3ed647fae8d9",
+  "chopw": "c39fb202-53db-4182-b264-e7edd7fe4523",
+  "hornr": "7ed5e2cd-8ad3-4a44-9077-2054c42e8bc5",
+  "hornw": "5d4a7596-5da3-4c12-96a1-f9da31c111bf",
+  "kick": "0de515fc-b399-4ec1-9669-dfdd3126a3d2",
+  "kickw": "51b39979-eb53-4763-81e8-83c22ebc0cba",
+  "throw": "2a07aa55-cc96-4ef5-a8dd-0cba6350ec9c",
+  "throww": "f46be2f2-d990-48f9-b1ec-e86cbf3a8b6d",
+  "death": "bc860a34-4e06-4dc3-a804-f7cb3cd93250",
+  "deathw": "8f355c86-b9ef-4594-9896-204421eb7175",
+  "not used": {
+   "walkn, fist off the wrist": "aede5868-6474-416f-91dc-6e5a8e56b211",
+   "horn as a giant trumpet": "5ec46b58-0e2e-4e60-b788-98d559155716",
+   "horn, cheeks a ball": "3ebfc46c-a8cb-4d01-a3ac-a7b561365ce0",
+   "death, drifts up, banner on the crown": "0edd177f-1c4a-421a-8eb6-c9ae2b4050fb"
+  }
+ }
+}
