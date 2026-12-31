@@ -236,6 +236,7 @@ export default function Crownguard() {
   const [leftBehind, setLeftBehind] = useState(0);   // ...and what its last wave's hall sales left on the field
   const [gift, setGift] = useState(0);       // the crown's gift for a first win of the first level (FIRST_WIN_GIFT)
   const [held, setHeld] = useState(false);   // a lesson holds the horn back until it is done (ui/Lessons.jsx)
+  const [hush, setHush] = useState(false);   // a lesson with the hero in it: the top ribbon keeps quiet
   // which hero rides with the crown; chosen in the pause menu, kept in the browser
   const [heroKey, setHeroKey] = useState(() => { try { return HEROES[localStorage.getItem("crownguard.hero")] ? localStorage.getItem("crownguard.hero") : "aldric"; } catch { return "aldric"; } });
   const pickHero = (key) => { setHeroKey(key); try { localStorage.setItem("crownguard.hero", key); } catch { /* private mode */ } };
@@ -1321,7 +1322,7 @@ export default function Crownguard() {
   const newHalls = (id) => unlocksFor(id).filter((k) => !progress.halls?.includes(k));
   // The intro's lessons and the few further down the road (data/lessons.js), over the battle, the map and the War Room.
   const lessons = (
-    <Lessons onLesson={({ block }) => setHeld(block)}
+    <Lessons onLesson={({ block, hush }) => { setHeld(block); setHush(hush); }}
       look={() => {
         const g = G.current;
         if (!g || upright || menuOpen || guideOpen || settingsOpen || realmOpen || (screen === "game" && (mode !== "campaign" || (g.paused && ui.result == null) || ui.result === "lost"))) return null;
@@ -2093,7 +2094,7 @@ export default function Crownguard() {
               ? <>It can't stand there — drag on the board to slide <b>{(ui.masterOn && ui.masterPickName) || TOWERS[ui.buildMode].name}</b> to a clear spot, then lift.</>
               : <>Placing <b>{(ui.masterOn && ui.masterPickName) || TOWERS[ui.buildMode].name}</b> — tap the {TOWERS[ui.buildMode].water ? "water" : "grass"}{ui.buildMode === "knight" ? "; knights muster south of the hall" : ""}.</>,
             "Cancel placement", () => { if (G.current) G.current.buildMode = null; })}
-          {ui.rallyFor === "hero" && ribbon(
+          {ui.rallyFor === "hero" && !hush && ribbon(
             <><b>{hero?.name}</b> awaits your word — tap where on the road the hero should stand.</>, "Cancel hero move", cancelRally)}
           {ui.rallyFor === "barricade" && ribbon(
             <>The <b>masons</b> wait — tap the road where the barricade should stand (not on a bridge).</>, "Cancel barricade", cancelRally)}

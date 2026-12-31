@@ -98,7 +98,7 @@ function Fan({ h, up, icons, others, onFire, onSwap }) {
   const row = { width: 150, minHeight: 40, height: 40, padding: "0 6px 0 4px", gap: 6, justifyContent: "flex-start", position: "relative", overflow: "hidden", pointerEvents: "auto" };
   const list = up ? [...h.abilities].reverse() : h.abilities;
   const swapRow = (h.canSwap || h.swapping) && (
-    <div key="swap" style={{ display: "flex", alignItems: "center", gap: 4, pointerEvents: "auto" }}>
+    <div key="swap" data-teach="swap" style={{ display: "flex", alignItems: "center", gap: 4, pointerEvents: "auto" }}>
       {swapOpen && !h.swapping && others.map((key) => (
         <button key={key} className="cg-btn cg-btn--slate" title={`${HEROES[key].name} ${HEROES[key].title || ""}`} aria-label={`Change hero to ${HEROES[key].name}`}
           style={{ width: 36, height: 36, minWidth: 36, minHeight: 36, padding: 0, ...FLOAT }} onClick={() => { setSwapOpen(false); onSwap(key); }}>

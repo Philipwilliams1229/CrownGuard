@@ -6,7 +6,7 @@
 //
 //   look()     what data/lessons.js wants to know (its `c`), or null while the lessons must keep quiet
 //   toScreen   a spot on the board, in css px of the page: [x, y, css px a board unit]
-//   onLesson   told { block } as the lesson changes (the horn is held back while `block`)
+//   onLesson   told { block, hush } as the lesson changes (the horn is held back while `block`, the top ribbon quiet while `hush`)
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { lessonNow, endLesson, skipLessons, teaching } from "../data/lessons.js";
@@ -34,7 +34,7 @@ export default function Lessons({ look, toScreen, onLesson }) {
   const api = useRef(null); api.current = { look, toScreen, onLesson };
 
   useEffect(() => {
-    let key = "", block = false, wonAt = 0;
+    let key = "", block = false, hush = false, wonAt = 0;
     const tick = () => {
       const { look, toScreen, onLesson } = api.current, c = look();
       // (on the victory card he lets the stars land first)
@@ -47,7 +47,7 @@ export default function Lessons({ look, toScreen, onLesson }) {
         // and while the intro is taught no wave comes by itself
         if (c.screen === "game" && c.g.phase === "build" && c.g.buildUntil != null && teaching(c)) c.g.buildUntil = null;
       }
-      if (block !== !!l?.block) { block = !!l?.block; onLesson({ block }); }
+      if (block !== !!l?.block || hush !== !!l?.hush) { block = !!l?.block; hush = !!l?.hush; onLesson({ block, hush }); }
       const marks = !l ? [] : l.at.flatMap((a) => {
         if (typeof a === "string") { const els = named(a); els.forEach((e) => shown(e, seen.current)); return els.map(boxOf).filter(Boolean); }
         const p = toScreen?.(a.x, a.y); if (!p) return [];
@@ -59,7 +59,7 @@ export default function Lessons({ look, toScreen, onLesson }) {
     };
     tick();
     const t = setInterval(tick, LOOK_MS);
-    return () => { clearInterval(t); if (block) api.current.onLesson({ block: false }); };
+    return () => { clearInterval(t); if (block || hush) api.current.onLesson({ block: false, hush: false }); };
   }, []);
   useEffect(() => { setSure(false); }, [now?.id]);
   useLayoutEffect(() => {

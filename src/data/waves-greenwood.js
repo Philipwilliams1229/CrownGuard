@@ -40,28 +40,30 @@ W.gw1 = `
 3 orc > 12 goblin
 4 orc > 12 goblin | 6 wolf`;
 
+// (Owner, 2026-12-31: "1 and 5 yes": the step from the intro's 22 foes to 148 here and 223 on Gullwick was too big. The biggest wave
+// climbs 22, 68, 148, 236 over the first four levels now. Bats come first in wave 3: a lesson before it says so, data/lessons.js.)
 // 2. Thornbrook Ford: the sky. Bats a few at a time, wolves ahead of the foot.
 W.gw2 = `
-9 goblin
-8 goblin > 3 wolf
-11 bat
-12 goblin > 4 bat
-6 orc
-18 wolf
-22 bat
-5 orc > 16 goblin
-26 wolf | 16 bat
-50 goblin
-11 orc > 12 bat
-32 wolf | 36 wolf
-38 goblin > 38 bat
-25 orc
-58 goblin > 30 wolf
-76 bat | 62 bat
-17 orc > 42 wolf
-84 goblin > 20 bat
-21 orc > 30 bat
-16 orc > 60 goblin | 38 wolf, 34 bat`;
+8 goblin
+10 goblin
+8 bat
+12 goblin > 3 wolf
+5 orc
+12 wolf
+14 bat
+4 orc > 12 goblin
+14 wolf | 10 bat
+28 goblin
+8 orc > 8 bat
+16 wolf | 18 wolf
+20 goblin > 16 bat
+14 orc
+32 goblin > 14 wolf
+26 bat | 24 bat
+12 orc > 22 wolf
+46 goblin > 10 bat
+14 orc > 18 bat
+10 orc > 28 goblin | 16 wolf, 14 bat`;
 
 // 3. Gullwick Sands: things that run. Wolf packs, and the first boar riders.
 W.gullwick = `
@@ -70,21 +72,21 @@ W.gullwick = `
 2 orc > 7 goblin
 14 wolf
 3 boarrider
-20 goblin > 6 wolf
-9 orc
-8 boarrider, 28 goblin
-28 wolf | 28 wolf
-42 goblin > 28 bat
-16 orc > 18 wolf
-18 boarrider
-66 wolf
-15 orc > 42 goblin
-20 boarrider, 58 wolf
-50 bat > 66 wolf
-102 goblin > 11 boarrider
-32 orc > 54 wolf
-46 boarrider, 94 goblin
-21 orc > 68 goblin > 24 boarrider | 110 wolf`;
+18 goblin > 6 wolf
+8 orc
+6 boarrider, 20 goblin
+18 wolf | 20 wolf
+30 goblin > 16 bat
+12 orc > 14 wolf
+13 boarrider
+44 wolf
+12 orc > 30 goblin
+14 boarrider, 36 wolf
+34 bat > 44 wolf
+66 goblin > 8 boarrider
+24 orc > 36 wolf
+30 boarrider, 60 goblin
+16 orc > 46 goblin > 16 boarrider | 70 wolf`;
 
 // 4. Millrace: weight. Orcs in companies, goblins and riders breaking round them. (Its ironclads went to Wolfrun: owner, 2026-12-30.)
 W.millrace = `

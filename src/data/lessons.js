@@ -18,6 +18,8 @@
 //   ok     the button of a card that is only read
 //   block  the horn is held back until it is over (time stands still between waves anyway)
 //   hold   the battle itself stands still meanwhile (a card in the middle of a wave)
+//   hush   the ribbon across the top ("tap where the hero should stand") keeps quiet: tapping the hero arms his move too, and
+//          then the card and the ribbon would ask for two things at once
 //
 // c (ui/Lessons.jsx): { g, lv: level id, won, room: the War Room is open, screen, cleared, works: castle works built,
 //   treasury, learned: the halls this win has just taught, hallOpen(kind), menu: the hero's menu is open, taught(id), eng: { heroBand, heroAbilityState, buildableAt } of
@@ -46,6 +48,9 @@ const column = (g) => g.enemies.filter((e) => e.hp > 0 && !e.flying).sort((a, b)
 const volley = (c) => { const b = c.eng.heroBand(c.g), a = b && heroAbilities(b.hero).find((x) => x.id === "volley"); return a ? c.eng.heroAbilityState(b, a).state : "none"; };
 const steps = (c) => c.g.towers.reduce((n, t) => n + t.level, 0);
 const rallyKey = (r) => (r ? `${Math.round(r.x)},${Math.round(r.y)}` : "");
+// Thornbrook Ford (Greenwood 2), the second lessons: the Bladewheel's light, where two stretches of road run close on either side of it
+const second = (c) => c.lv === "gw2" && c.screen === "game" && !c.won && !c.g.freeplay && c.taught("goal") && (!c.cleared.gw2 || STORE.again);
+const BLADE = { x: 540, y: 205, snap: true };
 const near = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y) <= d;
 
 const LESSONS = [
@@ -69,7 +74,7 @@ const LESSONS = [
     start: (c) => rallyKey(c.eng.heroBand(c.g)?.rally), done: (c, was) => rallyKey(c.eng.heroBand(c.g)?.rally) !== was,
     at: (c) => (c.g.rallyFor === "hero" ? [STAND] : ["hero"]),
     say: (c) => (c.g.rallyFor === "hero" ? "Now tap the road where she should stand. Beside your soldiers is a good place." : "That's Wren, the best bow in the Greenwood. Tap her.") },
-  { id: "volley", hold: true, on: (c) => fight(c) && c.g.wave >= 4 && volley(c) === "ready" && column(c.g).filter((e) => e.dist > 420).length >= 5,
+  { id: "volley", hold: true, hush: true, on: (c) => fight(c) && c.g.wave >= 4 && volley(c) === "ready" && column(c.g).filter((e) => e.dist > 420).length >= 5,
     gone: (c) => c.g.wave > 7, done: (c) => volley(c) === "cooling",
     at: (c) => { const q = column(c.g), m = q[Math.min(q.length - 1, 2)]; return c.g.rallyFor === "ab:volley" ? [{ x: m.x, y: m.y, big: true }] : c.menu ? ["ability-volley"] : ["hero"]; },
     say: (c) => (c.g.rallyFor === "ab:volley" ? "There they are. Tap the thick of them." : c.menu ? "Take her Arrow Volley." : "They're bunched up. Wren has just the thing. Tap her.") },
@@ -103,10 +108,20 @@ const LESSONS = [
   { id: "march", ok: "Got it", on: (c) => c.screen === "map" && !c.room && c.taught("goal") && !!c.cleared[INTRO], gone: later, at: () => ["march"],
     say: "That land is ours again. Every win opens more of the road. March on when you're ready." },
 
-  // ---- further down the road ----
+  // ---- Thornbrook Ford (Greenwood 2) ----
+  // (owner, 2026-12-31: "have aldric say something about the new tower and a suggested placement spot", then "that now all the heroes have
+  // joined the fight, so you can pick between any of them". Who each hero is, the story's scenes will tell: not here)
+  { id: "blade", block: true, on: (c) => second(c) && c.g.phase === "build" && c.g.wave === 0 && c.hallOpen("spiker"), gone: (c) => c.g.wave > 0 || (!hall(c, "spiker") && c.g.gold < TOWERS.spiker.cost), done: (c) => !!hall(c, "spiker"),
+    at: (c) => ["tile-spiker", ...free(c, BLADE, "spiker")],
+    say: "The Bladewheel you earned is ready. It throws spikes all around it, so it wants road on every side. Drag it onto the light." },
+  { id: "heroes", ok: "Got it", block: true, hush: true, on: (c) => second(c) && c.g.phase === "build" && c.g.wave === 0 && !!c.eng.heroBand(c.g), gone: (c) => c.g.wave > 0,
+    start: (c) => c.eng.heroBand(c.g).hero, done: (c, was) => c.eng.heroBand(c.g)?.hero !== was, at: (c) => (c.menu ? ["swap"] : ["hero"]),
+    say: (c) => (c.menu ? "Tap Change hero and take your pick. You can do it on any level, until the first horn." : "All the heroes have joined the fight now, so any one of us can take the road. Tap here to choose.") },
   // (the first level has no clock between its waves; every other one has)
-  { id: "clock", ok: "Got it", on: (c) => c.lv === "gw2" && c.screen === "game" && !c.won && c.taught("goal") && c.g.phase === "build" && c.g.wave === 1 && c.g.buildUntil != null, gone: later, at: () => ["horn"],
+  { id: "clock", ok: "Got it", on: (c) => second(c) && c.g.phase === "build" && c.g.wave === 1 && c.g.buildUntil != null, gone: (c) => c.g.wave > 1, at: () => ["horn"],
     say: "From here on the next wave comes by itself when the count runs out. Sound the horn early and it pays you a little extra." },
+  { id: "bats", ok: "Got it", on: (c) => second(c) && c.g.phase === "build" && c.g.wave === 2, gone: (c) => c.g.wave > 2, at: () => ["horn"],
+    say: "Bats next. They fly right over our soldiers, and the Bladewheel can't reach them. Archers can, so build more if you're short." },
   // The Barrowfields (Greenwood 8) won: its boss, the Troll Warlord, is the first foe in armor worth the name, and that is WHY the
   // mages come (owner, 2026-12-31). Only when the wizard is new to this save; Wolfrun Ford (9) then takes it up, with the first Ironclads
   { id: "mages", ok: "Got it", on: (c) => c.lv === "gw4" && c.screen === "game" && c.won && !c.room && c.learned.includes("wizard"), gone: (c) => !!c.cleared.wolfrun, at: () => ["new-wizard"],
@@ -143,11 +158,12 @@ export function lessonNow(c) {
     if (up === l && l.done?.(c, was)) { endLesson(l.id); up = null; continue; }
     if (!l.on(c)) continue;
     if (up !== l) { up = l; was = l.start ? l.start(c) : null; if (!l.start && l.done?.(c, null)) { endLesson(l.id); up = null; continue; } }
-    return { id: l.id, say: typeof l.say === "function" ? l.say(c) : l.say, at: l.at(c).filter(Boolean), ok: l.ok || null, block: !!l.block, hold: !!l.hold };
+    return { id: l.id, say: typeof l.say === "function" ? l.say(c) : l.say, at: l.at(c).filter(Boolean), ok: l.ok || null, block: !!l.block, hold: !!l.hold, hush: !!l.hush };
   }
   up = null;
   return null;
 }
 // a lesson of the battle is only judged gone in that battle (another level's sixth wave says nothing about it)
 const BATTLE = new Set(["goal", "archer", "knight", "horn", "upgrade", "hero", "volley", "wolves", "militia", "rally", "orcs", "last"]);
-const relevant = (l, c) => (BATTLE.has(l.id) ? intro(c) : true);
+const SECOND = new Set(["blade", "heroes", "clock", "bats"]);
+const relevant = (l, c) => (BATTLE.has(l.id) ? intro(c) : SECOND.has(l.id) ? second(c) : true);
