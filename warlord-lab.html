@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  The Troll Warlord on his own road, on the real engine and draw(): held by a Knight Garrison beside an Archer Tower, he slams, throws and
+  The Troll Warlord (or `king=1`: the Goblin King, `kick=` `axe=` `horn=` ms to his first of each, `die=` the tick he falls, `crowd=1` a horde round him) on his own road, on the real engine and draw(): held by a Knight Garrison beside an Archer Tower, he slams, throws and
   cries on his own clocks (engine/lieutenants.js). /warlord-lab.html?at=0.4&every=6&n=40&skip=0&old=1&crop=230,170&scale=2&tag=
   Snaps every `every` ticks of 1/60 s -> .shots/warlord_<tag>.png, each labelled with what he is doing. `film=1`: window.film(ticks) gives a PNG a call.
   `walk=1`: nobody holds him.  `tough=1`: the knights cannot die.  `slam=` `hurl=` `cry=`: ms to his first of each.  `troll=1`: a troll beside him, for size.  `head=up|across|down`: starts him on a stretch heading that way.
@@ -13,16 +13,16 @@
   import { selectFaction } from "/src/data/factions.js";
   import { TOTAL_LEN, posAt, angleAt } from "/src/engine/path.js";
   import { updateGame, spawnAt } from "/src/engine/update.js";
-  import { placeTower, buildableAt, upgradeTower } from "/src/engine/actions.js";
+  import { dealDamage, placeTower, buildableAt, upgradeTower } from "/src/engine/actions.js";
   import { draw } from "/src/render/draw.js";
   import { loadHalls } from "/src/render/pix/newhalls/index.js";
   const q = new URLSearchParams(location.search), num = (k, d) => Number(q.get(k)) || d, TAG = q.get("tag") || "x", SC = num("scale", 2);
   const [CW, CH] = (q.get("crop") || "230,170").split(",").map(Number);
   await loadHalls();
-  selectRealm(q.get("realm") || "barrowfields"); selectFaction("greenwood");
+  const KING = !!q.get("king"); selectRealm(q.get("realm") || (KING ? "warrens" : "barrowfields")); selectFaction("greenwood");
   const g = { run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: CASTLE_HP, wave: 1, freeplay: true, phase: "combat", towers: [], enemies: [], projectiles: [], effects: [], corpses: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false, selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null, cam: { zoom: 1, x: 0, y: 0 }, bands: [], militiaCd: 0 };
-  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const run = (n) => { for (let i = 0; i < n; i++) { updateGame(g, 1 / 60); if (q.get("tough")) for (const t of g.towers) for (const u of t.units || []) if (u.state !== "dead") u.hp = u.maxHp; if (i % 2 === 0) draw(g, cv, { current: null }); } draw(g, cv, { current: null }); };
+  let TICK = 0; const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const run = (n) => { for (let i = 0; i < n; i++) { updateGame(g, 1 / 60); if (q.get("die") && window.__e && ++TICK === +q.get("die")) dealDamage(g, window.__e, 1e12, "phys", true); if (q.get("tough")) for (const t of g.towers) for (const u of t.units || []) if (u.state !== "dead") u.hp = u.maxHp; if (i % 2 === 0) draw(g, cv, { current: null }); } draw(g, cv, { current: null }); };
   let d0 = TOTAL_LEN * num("at", 0.4); const want = q.get("head");
   if (want) for (let k = 80; k < TOTAL_LEN - 200; k += 4) if ([0, 20, 40, 60, 80].every((j) => { const s = Math.sin(angleAt(k + j)); return want === "up" ? s < -0.9 : want === "down" ? s > 0.9 : Math.cos(angleAt(k + j)) > 0.9; })) { d0 = k; break; }
   const [hx, hy] = posAt(d0 + 45);
@@ -30,9 +30,9 @@
   if (!q.get("walk")) put("knight"); for (const k of (q.get("halls") || "archer,wizard").split(",")) put(k);
   for (let i = 0; i < 2; i++) for (const t of g.towers) upgradeTower(g, t);
   run(300); g.phase = "combat";
-  const e = spawnAt(g, "trollwarlord", 400, d0, 0); e.mult = 1; if (q.get("troll")) spawnAt(g, "troll", 400, d0 - 40, 0); window.__g = g; window.__e = e;
+  const e = spawnAt(g, KING ? "goblinking" : "trollwarlord", 400, d0, 0); if (KING) { e.kickCd = num("kick", 1e7); e.throwCd = num("axe", 1e7); e.summonCd = num("horn", 20000); } if (q.get("crowd")) for (const [t, n] of [["goblin", 14], ["wolf", 4], ["orc", 3], ["troll", 2], ["boarrider", 3], ["bat", 4], ["armored", 2]]) for (let i = 0; i < n; i++) spawnAt(g, t, 400, d0 - 90 + Math.random() * 150, 0); e.mult = 1; if (q.get("troll")) spawnAt(g, "troll", 400, d0 - 40, 0); window.__g = g; window.__e = e;
   if (q.get("slam")) e.slamCd = +q.get("slam"); if (q.get("hurl")) e.hurlCd = +q.get("hurl"); if (q.get("cry")) e.summonCd = +q.get("cry");
-  const say = () => (e.slamming ? "slam " + Math.round(e.slamLeft) : e.hurling ? "throw " + Math.round(e.hurlLeft) : e.summonCd <= 500 || e.summonEvery - e.summonCd < 1000 ? "cry " + Math.round(e.summonCd) : e.blockedBy ? "fights" : "walks") + (g.bombs?.length ? " ROCK" : "") + (g.towers.some((t) => t.shockLeft > 0) ? " hall struck" : "");
+  const say = () => (KING ? (e.dead ? "falls" : e.comboing ? "combo " + Math.round(e.comboLeft) : e.kicking ? "kick " + Math.round(e.kickLeft) : e.throwing ? "throw " + Math.round(e.throwLeft) : e.summonCd <= 580 || e.summonEvery - e.summonCd < 1620 ? "horn " + Math.round(e.summonCd) : e.blockedBy ? "fights" : "walks") : e.slamming ? "slam " + Math.round(e.slamLeft) : e.hurling ? "throw " + Math.round(e.hurlLeft) : e.summonCd <= 500 || e.summonEvery - e.summonCd < 1000 ? "cry " + Math.round(e.summonCd) : e.blockedBy ? "fights" : "walks") + (g.bombs?.length ? " ROCK" : "") + (g.towers.some((t) => t.shockLeft > 0) ? " hall struck" : "");
   let fx = null, fy;
   const shot = () => { const c = document.createElement("canvas"); c.width = CW * SC; c.height = CH * SC; const k = cv.width / W, o = c.getContext("2d"); o.imageSmoothingEnabled = false;
     if (fx == null) { fx = Math.max(0, Math.min(W - CW, e.x + num("ahead", 20) - CW / 2)); fy = Math.max(0, Math.min(H - CH, e.y - CH * 0.6)); }

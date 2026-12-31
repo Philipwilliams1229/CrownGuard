@@ -1,0 +1,48 @@
+{
+ "base": "art/hordes/greenwood/ironhob/frames",
+ "note": "The Goblin King's own left-facing drawings: he is never mirrored (axe in his right hand, spear in his left; owner, 2026-12-31).",
+ "clips": {
+  "walk": {
+   "dir": "walk/south-west",
+   "ms": 1100,
+   "ox": 66,
+   "oy": 136,
+   "flip": true
+  },
+  "attack": {
+   "dir": "attack-w",
+   "ms": 2000,
+   "ox": 146,
+   "oy": 172,
+   "flip": true
+  },
+  "horn": {
+   "dir": "horn-w",
+   "ms": 2200,
+   "ox": 66,
+   "oy": 136,
+   "flip": true
+  },
+  "kick": {
+   "dir": "kick-w",
+   "ms": 1000,
+   "ox": 146,
+   "oy": 172,
+   "flip": true
+  },
+  "throw": {
+   "dir": "throw-w",
+   "ms": 1500,
+   "ox": 146,
+   "oy": 172,
+   "flip": true
+  },
+  "death": {
+   "dir": "death-w",
+   "ms": 2600,
+   "ox": 146,
+   "oy": 172,
+   "flip": true
+  }
+ }
+}

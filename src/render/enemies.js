@@ -87,7 +87,7 @@ const headroom = (skin) => {
 const FOOT_RATE = {
   troll: 3, hollowking: 3, orc: 5, hobgoblin: 5, chaplain: 5, ram: 5, ghast: 5, skiff: 5,
   shaman: 6, levy: 6, crossbow: 6, sergeant: 6, rafter: 6, skeleton: 7, bonearcher: 7, dragon: 8, gryphon: 8,
-  widow: 5, bonesetter: 5, goblin: 9, goblinBare: 9, slinger: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12, harpooner: 6, bombardier: 6, tusker: 3, trollwarlord: 3,
+  widow: 5, bonesetter: 5, goblin: 9, goblinBare: 9, slinger: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12, harpooner: 6, bombardier: 6, tusker: 3, trollwarlord: 3, goblinking: 4, goblinkingLeft: 4,
 };
 
 // how long and from how high an unseated rider falls (engine: splitDrop)
@@ -110,12 +110,14 @@ export const edgeFade = (x, y) => {
 //   crypt: the Crypt Warden rams his hammer 36 ahead of him, his man stands about 14 off (update.js runMelee: within 17)
 //   armored: the scrap Ironclad's shield stands 20 ahead of him and his chop lands 29 ahead
 //   trollwarlord: the Troll Warlord's iron ball comes down ~48 ahead of him
+//   goblinking: his axe and spear come down 34 to 50 ahead of him
 //   amalgam: the Grave Amalgam's great fist comes down ~33 ahead of him
 const ROOM = {
   gryphon: { back: 12, down: 4, ease: 90, when: (e) => e.airFight && e.blockedBy !== e.airFight },
   crypt: { back: 24, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
   armored: { back: 14, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
   trollwarlord: { back: 24, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
+  goblinking: { back: 16, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
   amalgam: { back: 22, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
 };
 const fightRoom = (e, tms) => {
@@ -154,6 +156,8 @@ const castPose = (skin, e, tms, heading, moving) => {
   return { ps, pf, walking: ps.endsWith("Walk"), out: out / 2 };
 };
 const FLASH_REST = 420;
+// a foe with left-facing drawings of his own: the figure he wears facing left (pixrigs.js; the Goblin King is never mirrored)
+const TWIN = { goblinking: "goblinkingLeft" };
 const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // Caught in the ice he is a statue: the very frame, facing and height he was last drawn in, until he thaws (owner, 2026-12-30:
   // "some enemies are still attacking even when frozen"; his swing, chant or wingbeat used to play on under the ice).
@@ -162,7 +166,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // mixed-party foes carry their drawn look on e.sprite; everyone else
   // wears their type's sheet; a berserker past half health wears his
   // frenzied sheet (his rage grows as he is wounded: engine/rime.js)
-  const skin = e.sprite || (e.type === "berserker" && e.hp < e.maxHp * 0.5 && hasRig("berserkerRage") ? "berserkerRage" : e.type);
+  const skin = e.sprite || (e.type === "berserker" && e.hp < e.maxHp * 0.5 && hasRig("berserkerRage") ? "berserkerRage" : TWIN[e.type] && e.face < 0 ? TWIN[e.type] : e.type);
   const fighting = e.blockedBy && e.engaged;
   // anything flying rides the air the way the dragon always has: no footfall,
   // no fight cycle, a slow bob, and a shadow that stays down on the road
@@ -299,7 +303,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   {
     const feetY = e.y + e.size * 0.55 + hover;
     // (a shielded foe shrugs every status off, so none is shown on it)
-    if (e.calmAtk != null || e._hot > 0 || e.burnUntil > tms || e.chillUntil > tms || (!e.immSlow && (e.slowUntil > tms || e.auraSlow > 0)) || (e.stunUntil > tms && ovhOn())) e._rf = { skin, ps, pf };   // the frame drawn: the burn and the slow's mist read its silhouette (statusfx.js)
+    if (e.calmAtk != null || e.hurryUntil > tms || e._hot > 0 || e.burnUntil > tms || e.chillUntil > tms || (!e.immSlow && (e.slowUntil > tms || e.auraSlow > 0)) || (e.stunUntil > tms && ovhOn())) e._rf = { skin, ps, pf };   // the frame drawn: the burn and the slow's mist read its silhouette (statusfx.js)
     if (!(e.guard > 0)) drawStatus(ctx, e, time, tms, feetY, feetY - headroom(skin));
   }
   // the falconer's mark: four gold corners closing on the prey

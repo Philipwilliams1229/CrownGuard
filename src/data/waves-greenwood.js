@@ -376,7 +376,8 @@ W.cinderholt = `
 16 troll > 78 boarrider | 312 wolf
 5 troll + 2 shaman > 20 armored | 20 boarrider, 226 goblin + 1 hobgoblin | 18 orc > 28 bat > 104 wolf`;
 
-// 15. The Goblin Warrens: thirty waves at the mouth of the burrow. The dead rise, and the dragon is home.
+// 15. The Goblin Warrens: thirty waves at the mouth of the burrow. The Goblin King walks in his own goblins on the last,
+// his warchiefs round him (his horn calls none: owner, 2026-12-31). His fall ends the wave (engine/goblinking.js).
 W.gw5 = `
 48 goblin
 12 orc > 20 goblin
@@ -407,7 +408,7 @@ W.gw5 = `
 24 troll + 4 shaman + 28 slinger > 70 armored
 42 bat > 80 wolf | 14 boarrider
 304 goblin + 2 hobgoblin | 42 armored > 47 orc
-6 troll + 3 shaman > 30 armored | 270 goblin + 1 hobgoblin | 28 orc > 24 bat > 110 wolf`;
+6 troll + 3 shaman > 30 armored | 270 goblin + 3 hobgoblin + 1 goblinking | 28 orc > 24 bat > 110 wolf`;
 
 export { partsOf, lineOf, readWave, readWaves, gapOf } from "./wave-lines.js";
 export const GREENWOOD_TEXT = W;

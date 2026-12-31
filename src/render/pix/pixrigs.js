@@ -106,6 +106,8 @@ import gw_troll from "./newfoes/troll.js";
 import gw_shaman from "./newfoes/shaman.js";
 import gw_hobgoblin from "./newfoes/hobgoblin.js";
 import gw_trollwarlord from "./newfoes/trollwarlord.js";
+import gw_goblinking from "./newfoes/goblinking.js";
+import gw_goblinkingLeft from "./newfoes/goblinkingLeft.js";
 import gw_necro from "./newfoes/necro.js";
 import gw_wolf from "./newfoes/wolf.js";
 import gw_boarrider from "./newfoes/boarrider.js";
@@ -464,7 +466,18 @@ Object.assign(NEW_HEROES, {
   tusker: sheetFoe("rm-tusker", rm_tusker, { ...blow(5, 11), per: 3.4 }),
   frostowl: sheetFoe("rm-frostowl", rm_frostowl, { ...blow(4, 8), fx: false }),
 });
-for (const k of ["harpooner", "tusker", "frostowl", "bombardier"]) PIX[k] = { ...NEW_HEROES[k] };
+// The Goblin King (owner, 2026-12-31; art/briefs/iron-hobgoblin-r1.md; engine/goblinking.js). He is NEVER mirrored (axe right hand, spear left): facing
+// left he wears `goblinkingLeft`, his own left-facing drawings, stored turned round so the game's mirror turns them back (enemies.js `TWIN`).
+// The axe lands on frame 3 of 20 and the spear on 11 (`comboing` carries the clip on past the axe, whether or not a man still holds him);
+// horn: blown on 5 of 20; kick: the boot on 4 of 11; throw: the axe away on 3 of 14; death plays in render/kingfall.js. No old figure.
+const KING = { ...blow(3, 20), per: 4.2, casts: [
+  { clip: "attack", clock: "comboLeft", every: "comboEvery", when: "comboing", lead: 316, hold: 1684, once: true },
+  { clip: "kick", clock: "kickLeft", every: "kickEvery", when: "kicking", lead: 400, hold: 600, once: true },
+  { clip: "throw", clock: "throwLeft", every: "throwEvery", when: "throwing", lead: 346, hold: 1154, once: true },
+  { clip: "horn", clock: "summonCd", every: "summonEvery", lead: 580, hold: 1620, once: true }] };
+NEW_HEROES.goblinking = sheetFoe("gw-goblinking", gw_goblinking, KING);
+NEW_HEROES.goblinkingLeft = { ...sheetFoe("gw-goblinkingLeft", gw_goblinkingLeft, KING), views: NEW_HEROES.goblinking.views };
+for (const k of ["harpooner", "tusker", "frostowl", "bombardier", "goblinking", "goblinkingLeft"]) PIX[k] = { ...NEW_HEROES[k] };
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
 // (foes with no old figure keep their own drawing with "New heroes" off: the gravecaller's would say the wrong thing)
 for (const k of ["bonesetter", "widow"]) OLD_HEROES[k] = { ...NEW_HEROES[k] };

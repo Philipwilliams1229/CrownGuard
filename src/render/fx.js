@@ -1372,7 +1372,8 @@ export const drawStatus = (ctx, e, time, tms, feet, top) => {
   const lvOf = (v) => v <= 0 ? 0 : v < 0.3 ? 1 : v < 0.6 ? 2 : 3;
   const coldLv = lvOf(Math.max(e.chillUntil > tms ? e.chillPct || 0 : 0, e.immSlow ? 0 : e.auraCold || 0));   // (chillUntil: Ysolde's Freeze Blast on a foe it can only slow)
   const dragLv = e.immSlow ? 0 : lvOf(Math.max(e.slowUntil > tms ? e.slowPct || 0.3 : 0, e.auraDrag || 0));
-  if (!frozen && (e.calmAtk != null || e._hot > 0)) { const s = statusRouse(ctx, e, time, e.calmAtk != null); if (s) wearRouse(ctx, s, e, feet); }   // the Warchief's horn (never on a foe turned to ice)
+  const hot = e.calmAtk != null || e.hurryUntil > tms;   // (hurryUntil: called by the Goblin King, running to catch him up)
+  if (!frozen && (hot || e._hot > 0)) { const s = statusRouse(ctx, e, time, hot); if (s) wearRouse(ctx, s, e, feet); }   // the Warchief's horn (never on a foe turned to ice)
   if (e.brittleUntil > tms) statusCrack(ctx, e, time, feet, hr);
   if (e.burnUntil > tms) statusBurn(ctx, e, time, feet, hr);
   if (e.poisonUntil > tms) statusPoison(ctx, e, time, feet, hr);

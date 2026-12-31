@@ -12,6 +12,8 @@
 //   anchor "mass": as "cycle" for the ground line, but x = the middle of the figure's weight over every frame (a figure
 //          seen from the front or behind, whose lowest pixel may be a dragged club or a tail rather than the feet)
 //   (a folder eyes.json beside the clips, { "<dir>": [[[x, y], ...] per frame] }, marks the eye pixels for the Blood Moon)
+//   flip   true: the frames are drawn facing LEFT (a foe with his own left-facing drawings, the Goblin King); they are turned round here, and the
+//          game's mirror turns them back as drawn. `ox` is read off the frames as they lie in the folder
 //   order  [i, ...]: play the folder's frames in this order (repeats and skips allowed); left out, file order
 // A foe (the hordes redone with PixelLab, art/briefs/pixellab-hordes.md) uses the same road with two flags:
 //   node scripts/build-pixellab-hero.mjs <name> --manifest <file.json> --out <src module>
@@ -39,6 +41,7 @@ for (const [name, c] of Object.entries(M.clips)) {
   const dir = `${BASE}/${c.dir}`, all = fs.readdirSync(dir).filter((f) => /^frame_\d+\.png$/.test(f)).sort();
   const files = c.order ? c.order.map((i) => { if (!all[i]) throw new Error(`${name}: no frame ${i}`); return all[i]; }) : all;
   const fr = files.map((f) => png(`${dir}/${f}`)), W = fr[0].w, H = fr[0].h;
+  if (c.flip) for (const f of fr) { const o = Buffer.from(f.d); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o.copy(f.d, (y * W + W - 1 - x) * 4, (y * W + x) * 4, (y * W + x) * 4 + 4); if (c.ox != null && f === fr[0]) c.ox = W - c.ox; }
   if (fr.some((f) => f.w !== W || f.h !== H)) throw new Error(`${name}: frames differ in size`);
   const on = (f, x, y) => f.d[(y * W + x) * 4 + 3] >= 128;
   let x0 = W, x1 = -1, y0 = H, y1 = -1;

@@ -2252,7 +2252,7 @@ export default function Crownguard() {
                                 ? `The chapter is closed — but word of it travels. ${nxt.chapter.name} is stirring, and ${nxt.name} lies ahead. Or dig in here and see how long this ground can hold.`
                                 : null)   // an ordinary win says nothing here: the buttons say it (owner, 2026-11-25)
                             : "The Iron throne is taken and the whole continent is yours. The war is won — unless you'd rather see how long you can hold it.")
-                        : "The dragon is slain and the road is quiet... for now. Beyond the pass, the horde has no end — march on if you dare."}
+                        : "The champion is down and the road is quiet... for now. Beyond the pass, the horde has no end — march on if you dare."}
                   </div>}
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
                     {won && campaign && nxt && (

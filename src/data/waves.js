@@ -102,7 +102,7 @@ export function genWave(w) {
   return spec;
 }
 
-const BOSSES = new Set(["dragon", "marshal", "hollowking", "rimejarl"]);
+const BOSSES = new Set(["dragon", "goblinking", "marshal", "hollowking", "rimejarl"]);
 const ENEMY_BOSS = (t) => !!ENEMIES[t]?.boss;
 
 // ---- THE CROWD ----
@@ -243,7 +243,8 @@ const shapeCompany = (spec, a) => {
 // window: { type, guard: [[type, count, gap], ...] }; art/briefs/mini-bosses.md). A written last wave may place the boss itself.
 const lastWave = (spec, w) => {
   if (w !== WINDOW.count) return spec;
-  if (WINDOW.boss && !spec.some(([t]) => t === FACTION.endlessBoss)) spec = [...spec, [FACTION.endlessBoss, 1, 0, 1]];
+  const boss = typeof WINDOW.boss === "string" ? WINDOW.boss : FACTION.endlessBoss;   // (a level may name its own: the Goblin Warrens' king)
+  if (WINDOW.boss && !spec.some(([t]) => t === boss)) spec = [...spec, [boss, 1, 0, 1]];
   if (WINDOW.lieut) spec = [...spec, ...WINDOW.lieut.guard.map(([t, n, gap]) => [t, n, gap, 1]), [WINDOW.lieut.type, 1, 0, 1]];
   return spec;
 };

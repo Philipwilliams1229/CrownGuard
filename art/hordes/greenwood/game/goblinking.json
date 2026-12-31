@@ -1,0 +1,54 @@
+{
+ "base": "art/hordes/greenwood/ironhob/frames",
+ "note": "The Goblin King (art/briefs/iron-hobgoblin-r1.md), facing right; his left-facing drawings are goblinking-left.json.",
+ "clips": {
+  "walk": {
+   "dir": "walk/south-east",
+   "ms": 1100,
+   "ox": 66,
+   "oy": 138
+  },
+  "front": {
+   "dir": "walk/south",
+   "ms": 1100,
+   "ox": 66,
+   "oy": 137
+  },
+  "back": {
+   "dir": "walk/north",
+   "ms": 1100,
+   "ox": 76,
+   "oy": 137
+  },
+  "attack": {
+   "dir": "attack",
+   "ms": 2000,
+   "ox": 94,
+   "oy": 172
+  },
+  "horn": {
+   "dir": "horn",
+   "ms": 2200,
+   "ox": 66,
+   "oy": 138
+  },
+  "kick": {
+   "dir": "kick",
+   "ms": 1000,
+   "ox": 94,
+   "oy": 172
+  },
+  "throw": {
+   "dir": "throw",
+   "ms": 1500,
+   "ox": 94,
+   "oy": 172
+  },
+  "death": {
+   "dir": "death",
+   "ms": 2400,
+   "ox": 94,
+   "oy": 172
+  }
+ }
+}

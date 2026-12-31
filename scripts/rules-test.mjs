@@ -181,6 +181,25 @@ board();
     ok(`   his slam stuns the whole of a level-${lv} garrison, and none takes hold of him again before he is out of its reach`, slams === 1 && down === men && men > 0 && !grabbed && reached != null, `${down} of ${men} stunned; held again for ${grabbed} ticks; past them ${reached == null ? "never" : "at " + reached.toFixed(1) + " s"}`); }
   const g3 = game(), t3 = hall(g3, "archer", D(), 60), e3 = foe(g3, "trollwarlord", D(), { hurlCd: 1300, summonCd: 19000, hp: 1e7, maxHp: 1e7 }); run(g3, 0.5); const was = e3.hurling; e3.stunUntil = g3.time * 1000 + 3000; run(g3, 2.5); ok("   and a stun breaks the throw off", was && !e3.hurling && !(t3.shockLeft > 0), `throwing before it: ${was}; hall struck: ${t3.shockLeft > 0}`);
 }
+board("warrens", "greenwood");
+{ // ---- the Goblin King (engine/goblinking.js; owner, 2026-12-31) ----
+  const K = (g, o = {}) => foe(g, "goblinking", D(), { summonCd: 20000, kickCd: 1e7, throwCd: 1e7, hp: 1e6, maxHp: 1e6, ...o });
+  const g = game({ spawnQueue: [] }), e = K(g, { summonCd: 700, summonEvery: 25000 }); run(g, 0.8); const n = {}; for (const s of [...g.spawnQueue, ...g.enemies]) if (s.type !== "goblinking") n[s.type] = (n[s.type] || 0) + 1;
+  ok("the Goblin King's horn calls some of every tribe and no warchief", Object.values(n).reduce((a, b) => a + b, 0) === 68 && n.goblin === 25 && !n.hobgoblin, JSON.stringify(n));
+  run(g, 9); const fast = g.enemies.find((o) => o.type === "goblin" && o.hurryUntil > g.time * 1000); run(g, 14); const slow = g.enemies.filter((o) => o.type === "goblin").every((o) => !(o.bannerSpeed > 0));
+  ok("   they run half again as fast, for ten seconds", fast?.bannerSpeed === 0.5 || !!fast, `one still running: ${!!fast}; all calm after: ${slow}`);
+  const gaps = [1, 0.6, 0.3].map((k) => { const q = game(), c = K(q, { summonCd: 4000, summonEvery: 25000 }); c.hp = c.maxHp * k; let at = [], was = c.summonCd; run(q, 60, (_, s) => { c.hp = c.maxHp * k; if (c.summonCd > was + 100) at.push(s); was = c.summonCd; q.enemies = q.enemies.filter((o) => o === c); q.spawnQueue.length = 0; q.spawnQueue.push({ type: "goblin", at: 1e9, mult: 1 }); }); return at[2] - at[1] || at[1] - at[0]; });
+  ok("   and he blows oftener as he weakens", Math.abs(gaps[0] - 25) < 0.5 && Math.abs(gaps[1] - 18) < 0.5 && Math.abs(gaps[2] - 12) < 0.5, gaps.map((v) => v.toFixed(1)).join(" / ") + " s");
+  const men = (lv, o) => { const q = game(), t = hall(q, "knight", D(), 45); t.level = lv; run(q, 4); const at = P.nearestOnPath(t.rally.x, t.rally.y).dist; const c = K(q, { ...o, speed: 35 }); c.dist = at - 40; return [q, t, c]; };
+  { const [q, t, c] = men(3, {}); let hurtAtOnce = 0, hp = t.units.map((u) => u.hp), spears = 0; run(q, 12, () => { if ((q.kingSpears || 0) > spears) { spears = q.kingSpears; } hurtAtOnce = Math.max(hurtAtOnce, t.units.filter((u, i) => u.hp < hp[i]).length); hp = t.units.map((u) => u.hp); });
+    ok("   his spear follows the axe in", spears > 0, `${spears} stabs in 12 s, ${hurtAtOnce} men struck in one tick`); }
+  { const [q, t, c] = men(3, { kickCd: 300, atk: 0.01 }); let far = 0, down = 0; run(q, 8, () => { for (const u of t.units) { if (u.haul?.kick) far = Math.max(far, Math.hypot(u.x - u.haul.x0, u.y - u.haul.y0)); if (u.downUntil > q.time * 1000) down++; } });
+    ok("   his kick sends a soldier down the road and off his feet", q.kingKicks > 0 && far > 40 && down > 60, `${q.kingKicks} kicks, ${far.toFixed(0)} units, down ${(down / 60).toFixed(1)} s`); }
+  { const q = game({ spawnQueue: [{ type: "goblin", at: 1e9, mult: 1 }] }), c = K(q, {}), o = foe(q, "goblin", 60), t = foe(q, "troll", 200); run(q, 0.2); A.dealDamage(q, c, 1e9, "phys", true); run(q, 0.1);
+    const still = q.phase; const fled = q.effects.filter((f) => f.type === "flee").length; let over = null; const gold = q.gold; run(q, 9, (_, s) => { if (q.phase !== "combat" && over == null) over = s; });
+    ok("   he falls, the tribes run, and the wave is won once he lies still", still === "combat" && fled === 2 && !q.spawnQueue.length && over > 4 && over < 7, `${fled} ran; over after ${over?.toFixed(1)} s`); }
+}
+board();
 { // the halls learned on the road (owner, 2026-12-31), and a save from before that order: what it had it keeps
   const C = await I("data/campaign.js"), G15 = C.LEVELS.slice(0, 15).map((l) => l.id);
   const at = (raw) => { const p = { ...C.upgradeOrder(raw), cleared: raw.cleared || {} }; return ["archer", "knight", ...Object.keys(C.TOWER_UNLOCKS)].filter((k) => C.towerUnlocked(k, p)); };

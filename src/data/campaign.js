@@ -129,8 +129,8 @@ export const CHAPTERS = [
       // ...and the boss, thirty waves deep
       {
         id: "gw5", name: "The Goblin Warrens", realm: "warrens", short: "The Warrens",
-        window: { from: 11, to: 34, count: 30, waves: GW.gw5, tough: 1.55, boss: true, heroes: 3 }, gold: 1350,   // 1000 -> 1500 (owner, 2026-11-07), 1350 with three heroes (2026-12-11)
-        blurb: "The mouth of the burrow, and every goblin, orc and troll that is left pouring out of it — and the dragon is home.",
+        window: { from: 11, to: 34, count: 30, waves: GW.gw5, tough: 1.55, boss: "goblinking", heroes: 3 }, gold: 1350,   // 1000 -> 1500 (owner, 2026-11-07), 1350 with three heroes (2026-12-11)
+        blurb: "The mouth of the burrow, and every goblin, orc and troll that is left pouring out of it — and behind them, crowned in iron, the goblin who made them one army.",
       },
     ],
   },

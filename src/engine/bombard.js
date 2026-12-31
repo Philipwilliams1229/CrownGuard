@@ -7,10 +7,11 @@
 // field (they would not notice), and never at soldiers. A stun, a silence, a net, a soldier's hold or his death before the thump
 // stops the lob; a bomb once in the air lands.
 //
-// g.bombs: { x, y, id, at, fly, tx, ty } (drawn by render/bombs.js; `rock`: the Troll Warlord's boulder, engine/lieutenants.js). Run once a tick from updateGame, before the foes move.
+// g.bombs: { x, y, id, at, fly, tx, ty } (drawn by render/bombs.js; `rock`: the Troll Warlord's boulder, engine/lieutenants.js; `axe`: the Goblin King's, goblinking.js). Run once a tick from updateGame, before the foes move.
 import { ENEMIES } from "../data/enemies.js";
 import { fights, isBuilt, takesShock } from "./build.js";
 import { TOTAL_LEN } from "./path.js";
+import { axeLands } from "./goblinking.js";
 import { sfx } from "../audio/sfx.js";
 
 const HOLD = 500;        // he stands this long after the thump, the smoke clearing
@@ -62,7 +63,9 @@ export const bombardTick = (g, sdt, tms) => {
   if (!g.bombs?.length) return;
   const keep = [];
   for (const b of g.bombs) {
+    if (b.axe && b.man.state !== "dead" && Math.hypot(b.man.x - b.tx, b.man.y - b.ty) < 40) { b.tx = b.man.x; b.ty = b.man.y; }   // (the Goblin King's axe leads a man on the walk)
     if (tms - b.at < b.fly) { keep.push(b); continue; }
+    if (b.axe) { axeLands(g, b); continue; }
     const t = g.towers.find((o) => o.id === b.id);           // (sold while it flew: it falls on bare ground)
     // (`splash`: the Warlord's boulder quiets every hall that close to where it lands, sold mark or not; owner, 2026-12-30)
     const hit = b.splash ? g.towers.filter((o) => isBuilt(o, g) && takesShock(o) && Math.hypot(o.x - b.tx, o.y - b.ty) <= b.splash) : t ? [t] : [];

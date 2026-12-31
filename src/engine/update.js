@@ -24,6 +24,7 @@ import { layBands, bandSoldiers } from "./bandplay.js";
 // zone IV: landings, the frost shroud (fights = built and not frozen), weather
 import { rimeTick, seaborne } from "./rime.js";
 import { lieutTick } from "./lieutenants.js";
+import { kingTick, hornCall, kingFalling } from "./goblinking.js";
 import { courtTick, cowed } from "./court.js";
 import { bombardTick } from "./bombard.js";
 import { registerSeaTools, seaHold } from "./serpent.js";
@@ -665,7 +666,7 @@ const makeEnemy = (type, mult) => {
     rangedAtk: d.rangedAtk || 0, rangedRange: d.rangedRange || 0, rangedRate: d.rangedRate || 0, rangedCd: 0,
     wardEvery: d.wardEvery || 0, wardHits: d.wardHits || 0, wardStep: d.wardStep || 0, wardRange: d.wardRange || 0, wardCd: null, wardFx: d.wardFx || null, wardSelf: d.wardSelf !== false,
     bannerRange: d.bannerRange || 0, bannerSpeedAmt: d.bannerSpeed || 0, bannerArmorAmt: d.bannerArmor || 0,
-    bannerSpeed: 0, bannerArmor: 0, rouse: d.rouse || null, rousedUntil: 0, calmAtk: null,
+    bannerSpeed: 0, bannerArmor: 0, rouse: d.rouse || null, rousedUntil: 0, calmAtk: null, horn: !!d.horn, hurryUntil: 0, faceSet: false,
     // Hollow Court traits: bells that summon, bodies that split or burst
     summonEvery: d.summonEvery || 0, summonType: d.summonType || null, summonCount: d.summonCount || 0, summonAhead: !!d.summonAhead, summonAtStart: !!d.summonAtStart, summonHalt: d.summonHalt || null, summonCd: d.summonFirst ?? null,
     setRange: d.setRange || 0, wailEvery: d.wailEvery || 0, wailRange: d.wailRange || 0,   // (the Bonesetter, the Keening Widow: court.js)
@@ -1273,12 +1274,12 @@ const runHauls = (g, tms) => {
     if (u.state === "dead" || r.by.dead) { u.haul = null; continue; }
     if (tms < r.at) continue;
     if (!r.on) {
-      r.on = true; g.hauls = (g.hauls || 0) + 1;
+      r.on = true; if (!r.kick) g.hauls = (g.hauls || 0) + 1;
       for (const o of g.enemies) if (o.blockedBy === u.id) releaseEnemy(g, o);
       u.targetId = null; u.state = "rally"; u.downUntil = Math.max(u.downUntil || 0, r.at + r.ms + r.daze);
-      sfx.play("whistle");
+      if (!r.kick) sfx.play("whistle");
     }
-    const k = Math.min(1, (tms - r.at) / r.ms), s = k * k * (3 - 2 * k);
+    const k = Math.min(1, (tms - r.at) / r.ms), s = r.kick ? 1 - (1 - k) ** 1.6 : k * k * (3 - 2 * k);   // (booted by the Goblin King: off like a shot, and he lands on his back)
     u.x = r.x0 + (r.x1 - r.x0) * s; u.y = r.y0 + (r.y1 - r.y0) * s;
     if (k >= 1) { u.haul = null; g.effects.push({ type: "dust", x: u.x, y: u.y + 6, ttl: 380, r: 13 }); }
   }
@@ -1448,7 +1449,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
             }
             u.state = "fighting";
             u.face = target.x - u.x >= 0 ? 1 : -1;
-            if (holds) target.face = -u.face;
+            if (holds && !target.faceSet) target.face = -u.face;   // (faceSet: the Goblin King in the middle of a move)
             if (u.atkCd <= 0) {
               // frenzy: each hit stacks attack speed (no hall has it now; the engine keeps it)
               const frenzyMul = st.frenzy ? 1 - Math.min(0.45, (u.frenzy || 0) * 0.06) : 1;
@@ -1787,6 +1788,7 @@ const bandsAndBarricades = (g, sdt, tms) => {
   }
 };
 
+const HURRY = ENEMIES.goblinking.horn.hurry.speed;
 const spawnFoes = (g, sdt, tms, justSpawned) => {
     while (g.spawnQueue.length && g.spawnQueue[0].at <= g.spawnTimer) {
       const s = g.spawnQueue.shift();
@@ -1803,6 +1805,7 @@ const spawnFoes = (g, sdt, tms, justSpawned) => {
       // a crowd pays less a head; a thinned opening (waves.js openRamp) more
       if (s.pay != null && s.pay !== 1) e.bounty = Math.max(1, Math.round(e.bounty * s.pay));
       e.born = tms;                       // the renderer fades them out of the wood
+      if (s.hurry) e.hurryUntil = tms + s.hurry;   // (called by the Goblin King: he runs to catch him up)
       // a swimmer puts in at the bank nearest the gate and takes the river
       if (e.swims && RIVER_ROUTE) {
         e.swimming = true;
@@ -2190,7 +2193,8 @@ const moveFoes = (g, sdt, tms) => {
             // a horn: the party streams out of the wood at the head of the road,
             // each a tenth of a second behind the last, paying half
             const at0 = g.spawnTimer;
-            for (let i = 0; i < e.summonCount; i++) g.spawnQueue.push({ type: e.summonType, at: at0 + 200 + i * 110, mult: e.mult, pay: 0.5 });
+            if (e.horn) { for (const c of hornCall(e)) g.spawnQueue.push({ ...c, at: at0 + 200 + c.at, mult: e.mult }); g.kingHorns = (g.kingHorns || 0) + 1; }   // (the Goblin King: some of every tribe)
+            else for (let i = 0; i < e.summonCount; i++) g.spawnQueue.push({ type: e.summonType, at: at0 + 200 + i * 110, mult: e.mult, pay: 0.5 });
             g.spawnQueue.sort((p, q) => p.at - q.at);
             g.effects.push({ type: "toll", x: e.x, y: e.y - 12, ttl: 550, r: 52, horn: true });   // (a horn or a war-cry: the rings, no bell)
             sfx.play("horn");
@@ -3722,7 +3726,7 @@ const settle = (g, sdt, tms) => {
 };
 
 const clearWave = (g, sdt, tms) => {
-    if (!g.spawnQueue.length && g.enemies.length === 0 && g.phase === "combat") {
+    if (!g.spawnQueue.length && g.enemies.length === 0 && g.phase === "combat" && !kingFalling(g)) {
       g.gold += waveBonus(g.wave);
       // the hero learns from every wave the realm lives through, alive or not
       sfx.play("waveClear");
@@ -3798,6 +3802,7 @@ export function updateGame(g, dt) {
   // own. The first and third stop their men themselves, so a struck hall still comes round and a bomb in the air still lands)
   const live = !g.paused && g.phase !== "lost";
   if (!g.paused) lieutTick(g, sdt, tms);
+  if (!g.paused) kingTick(g, sdt, tms);   // (the Goblin King, goblinking.js)
   if (live) runHauls(g, tms);
   if (!g.paused) bombardTick(g, sdt, tms);   // (the Siege Bombardier, bombard.js)
   if (live) courtTick(g, sdt, tms);   // (the Bonesetter and the Keening Widow, court.js)
@@ -3853,7 +3858,7 @@ export function updateGame(g, dt) {
     if (!g.corpses) g.corpses = []; // fresh kills a necromancer may raise
     // auraCold / auraDrag only say WHICH kind of slow it is, for the picture (fx.js drawStatus: the cold mist or the
     // dust and drag); the rules read auraSlow alone
-    for (const e of g.enemies) { e.auraSlow = 0; e.auraCold = 0; e.auraDrag = 0; e.bannerSpeed = 0; e.bannerArmor = 0; e.shredAura = 0; if (e.calmAtk != null) { e.atk = e.calmAtk; e.calmAtk = null; } }
+    for (const e of g.enemies) { e.auraSlow = 0; e.auraCold = 0; e.auraDrag = 0; e.bannerSpeed = 0; e.bannerArmor = 0; e.shredAura = 0; if (e.calmAtk != null) { e.atk = e.calmAtk; e.calmAtk = null; } if (e.hurryUntil > tms) e.bannerSpeed = HURRY; }
     // A Lord Marshal's banner drives everything marching near it: quicker feet
     // and harder plate for as long as he is on his.
     for (const b of g.enemies) {

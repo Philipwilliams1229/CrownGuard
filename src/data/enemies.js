@@ -129,6 +129,19 @@ export const ENEMIES = {
     note: "Where there is a river, they take it — paddling past your whole line to climb out at the bridge. No sword reaches them on the water; only shot does. Where there is no river, they simply run.",
   },
   dragon: { faction: "greenwood", hp: 3800, speed: 34, bounty: 120, armor: 0.3, size: 27, name: "DRAGON", boss: true, flying: true, atk: 0, atkRate: 0, castleDmg: 5, note: "Boss. Flies over the road — knights cannot block it." },
+  // The Goblin King (owner, 2026-12-31; engine/goblinking.js; art/briefs/iron-hobgoblin-r1.md): the Goblin Warrens' boss in the dragon's place
+  goblinking: {
+    faction: "greenwood", written: true, king: true, hp: 6500, speed: 35, bounty: 150, armor: 0.3, size: 25,
+    name: "THE GOBLIN KING", boss: true, atk: 110, atkRate: 2400, castleDmg: 5, immSlow: true,
+    // his horn: [type, heads] of every tribe a call; oftener under two thirds and one third of his health
+    horn: { party: [["goblin", 25], ["wolf", 10], ["bat", 10], ["boarrider", 10], ["orc", 5], ["armored", 5], ["troll", 3]],
+      every: [25000, 18000, 12000], below: [2 / 3, 1 / 3], hurry: { ms: 10000, speed: 0.5 }, gap: 100, pay: 0.25 },
+    summonEvery: 25000, summonFirst: 9000, summonAtStart: true, summonHalt: [580, 1620],
+    spear: { after: 842, dmg: 80, reach: 62, wide: 18 },
+    kick: { every: 9000, first: 4000, wind: 400, hold: 600, dmg: 40, bowl: 20, back: 85, fly: 460, daze: 2200, wide: 15 },
+    axe: { every: 11000, first: 6000, range: 190, near: 48, wind: 346, hold: 1154, dmg: 140, speed: 330 },
+    note: "The one who made the tribes march together. His horn calls some of every one of them out of the wood, running to catch him up, and he blows it oftener as he weakens. His axe falls on the man in front and his spear finds the man behind; he kicks a soldier off his feet and down the road, and he throws his axe at a hero or a bowman who stands off. Fell him and his crown goes with him: the whole horde breaks and runs.",
+  },
   // ---- the chiefs' seconds in command (art/briefs/mini-bosses.md; 2026-12-12, placeholders) ----
   // `lieutenant`: leads the last wave of his chapter's level 8; `slam` / `hurl` are engine/lieutenants.js
   trollwarlord: {
@@ -137,7 +150,7 @@ export const ENEMIES = {
     slam: { every: 7000, r: 72, near: 26, dmg: 30, down: 3000, downMax: 7000, wind: 600, hold: 600 },
     hurl: { every: 12000, first: 6000, range: 160, shock: 5000, splash: 55, fx: "boulder", wind: 1250, hold: 480, fly: 650 },
     summonEvery: 22000, summonFirst: 10000, summonAtStart: true, summonType: "troll", summonCount: 5, summonHalt: [500, 1000],
-    note: "The dragon's war-leader: a troll hung with chains and stolen helmets, swinging a great iron ball. He slams it down among your soldiers and walks on past them while they reel, stunned until he is out of their reach; he rips a boulder out of the road and hurls it at a hall, which stuns it; and his war-cry brings more trolls out of the wood. Nothing slows him, and unlike his trolls he mends as he walks.",
+    note: "The Goblin King's war-leader: a troll hung with chains and stolen helmets, swinging a great iron ball. He slams it down among your soldiers and walks on past them while they reel, stunned until he is out of their reach; he rips a boulder out of the road and hurls it at a hall, which stuns it; and his war-cry brings more trolls out of the wood. Nothing slows him, and unlike his trolls he mends as he walks.",
   },
 
   // ---- THE IRON KINGDOM ----

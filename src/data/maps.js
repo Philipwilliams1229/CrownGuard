@@ -405,7 +405,7 @@ Object.assign(REALMS, {
   ),
   warrens: greenwoodVariant(
     "warrens", "The Goblin Warrens", "THE LAIR",
-    "The mouth of the horde's home burrow. The road coils like a gut — and the dragon that guards it is awake.",
+    "The mouth of the horde's home burrow. The road coils like a gut — and the king who rules it is awake.",
     20260717,
     [[0.9, 1], [4, 1], [4, 4], [1, 4], [1, 7], [5, 7], [5, 9], [9, 9], [9, 5], [7, 5], [7, 2], [11, 2], [11, 5], [13, 5], [13, 8], [13.7, 8]],
     { decorRecipe: { count: 26, types: ["pine", "pine", "tree", "rock"] }, look: "overhaul", season: "summer" },
