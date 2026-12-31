@@ -1,0 +1,7 @@
+{ "note": "PixelLab jobs behind pick/ and raw/ (2026-12-31). Generations: 49 in all (116.8 -> 67.8 left until 2027-01-23).",
+  "hands and axe low at his side (pick/side.png)": "inpaint_image_pro_flash 43d5782c-b6e0-4e2e-9536-be1d1ad2e449", "turned down: axe on the shoulder": "9fa181c6-736d-4340-a282-bd6600cfc8b2",
+  "raw/rot1 (eight views from the side still; 7 = front, 3 = back)": "rotate_image b554e1f2-2d86-4170-884a-1b4bf4f23178, 3 generations",
+  "front face": "1397b44d-4dba-4c86-a212-21c75425b754", "back crown (pick/back.png)": "81e7c085-e45c-408d-ad76-d9a5cbc150bb",
+  "walk1": "c6ced85d-ce76-4d1f-b918-aa650ff1b1fa", "walks1": "b3387262-7c79-43cc-b57c-27c33c22dda2", "walkn1": "f6869687-c444-4999-adf7-273748f36fb9",
+  "atk1 (24 frames, 240 x 184, 4 generations)": "5657948e-e05d-4403-8d8b-0cf7acff878e", "chop alone, unused": "bdeacf9e-2f35-498a-abd0-5319972ae252",
+  "how": "animate_image_pixminimax, the still pinned as first AND last frame, one paragraph of motion; every clip came right on the first roll. At 144 x 144 a 12-frame walk costs 1 generation." }

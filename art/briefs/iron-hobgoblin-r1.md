@@ -126,11 +126,15 @@ Weak: 1 is the widest, and his hip axe shows only its haft; 2 got no more plate 
 - **The horn:** "A horn that summons some of all of them, 25 goblins, orcs, trolls, bats wolves and boar riders. Gets more frequent as he loses health. It also gives them that speed boost for a bit of time so they can catch up with him if he's further down the track."
 - **His death:** the crown rolls off; the tribes scatter (every monster still on the road runs for the woods).
 - **What one blast calls** (owner, same day: "He's the boss so let's make it harder on the call ins ... it should feel like hordes of goblins. We'll have to see if that's too much lol"): 25 goblins, 10 wolves, 10 bats, 5 orcs, 5 Ironclads,
-  10 boar riders, 3 trolls, 2 warchiefs ("and yes they can call more goblins too"): 70 heads. The lead's starting numbers for the rest: every 25 s, 18 s under two thirds of his health, 12 s under one third; called foes run 50% faster for 10 s. To measure
-  when it is built: 70 heads every 12 s, and warchiefs piling up (each calls 25 goblins every 20 s).
+  10 boar riders, 3 trolls: 68 heads. **NO warchiefs in the horn** (owner, 2026-12-31, on hearing they would pile up: "how about just script some warchiefs into the wave with the boss instead of him summoning more"): they are written into his wave's line. The lead's starting numbers for the rest: every 25 s, 18 s under two thirds of his health, 12 s under one third; called foes run 50% faster for 10 s. To measure
+  when it is built: 68 heads every 12 s.
 - **His blows** (owner: "yeah 1 23 are good for me too"): 1 axe, then spear (a chop, then a stab with the banner's spearpoint that reaches past the first soldier to the one behind); 2 the kick (a soldier booted back down the road, bowling over whoever is
   behind him); 3 the axe throw (at a hero or an archer standing back; he pulls a spare from his belt).
 - **Weapons:** axe in one hand, the skull banner as a spear in the other, a small horn on his belt: `pl/king-armed.png` (edit_image_pro_flash on the pick with the old axe painted out first, 36 generations over six tries; head, crown, banner and spear arm are
   the pick's own pixels). The axe is held upright and out to the side: in front of the dark coat it was a tangle every time.
 - **The Warchief lost his skull banner** for a plain spear (`redo/warchief-spear/README.md`), in the game's frames on this branch.
-**Next:** the owner's word on the armed King, then animations. Generations left: 116.8 (until 2027-01-23).
+**The armed King** (owner, 2026-12-31): "King looks great, get pixellab to handle the axe and the spear hands though so they look like the rest of him", then "Have it redraw how he holds the axe too. I don't like it splayed out."
+**Animations** (owner, same day): "Basic attack and walk animations would be good for now. We can rig the rest of it come January 23rd" (when the generations refill): horn, kick, axe throw and death wait until then.
+**Drawn** (same day, 49 generations, 67.8 left; art only, nothing in `src/`): stills `pick/{side,front,back}.png` (the axe hangs low at his side; the front wears the side's own crown, `front.py`), walk in three views (12 frames, 1100 ms) and the attack
+(19 frames, 1900 ms: the axe lands on frame 4, the spear on frame 10) in `frames/`, built from `raw/` by `build.py`; jobs in `pl/ids-anim.json`. Page: private Artifact "Crownguard: the Goblin King, moving" (slug 64ccb021-a292-4cef-aa42-0e78ae332a35;
+`anim-page.py`, then `scripts/page-comments.py sel=.opt`). A 24-frame move costs 4 generations, so the horn, kick, axe throw and death would fit in what is left (put to the owner). Not wired in: two hits in one attack clip need the engine's spear stab (reach past the first man).
