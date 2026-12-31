@@ -15,3 +15,5 @@ for f in sorted(glob.glob(f"{HERE}/frames/hobgoblin-big/**/*.png", recursive=Tru
             if d and c[3]: p[x, y] = (*d, c[3]); k += 1
     if k: im.save(f); n += 1
 print(n, "frames darkened")
+
+# NOTE: hob-spear.py runs last (it reads redo/warchief-spear/banner/).

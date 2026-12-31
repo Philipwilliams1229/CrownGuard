@@ -125,4 +125,12 @@ Weak: 1 is the widest, and his hip axe shows only its haft; 2 got no more plate 
 - **No armor breaking off.** He keeps the picked look (`pl/1.png`) all fight. Also OUT as too complicated: the planted banner, one tribe a call, the hero duel, bodyguards, the shield breaker.
 - **The horn:** "A horn that summons some of all of them, 25 goblins, orcs, trolls, bats wolves and boar riders. Gets more frequent as he loses health. It also gives them that speed boost for a bit of time so they can catch up with him if he's further down the track."
 - **His death:** the crown rolls off; the tribes scatter (every monster still on the road runs for the woods).
-**Open:** the horn's counts and clock; "For his physical fighting I'd still like to think of some new things."
+- **What one blast calls** (owner, same day: "He's the boss so let's make it harder on the call ins ... it should feel like hordes of goblins. We'll have to see if that's too much lol"): 25 goblins, 10 wolves, 10 bats, 5 orcs, 5 Ironclads,
+  10 boar riders, 3 trolls, 2 warchiefs ("and yes they can call more goblins too"): 70 heads. The lead's starting numbers for the rest: every 25 s, 18 s under two thirds of his health, 12 s under one third; called foes run 50% faster for 10 s. To measure
+  when it is built: 70 heads every 12 s, and warchiefs piling up (each calls 25 goblins every 20 s).
+- **His blows** (owner: "yeah 1 23 are good for me too"): 1 axe, then spear (a chop, then a stab with the banner's spearpoint that reaches past the first soldier to the one behind); 2 the kick (a soldier booted back down the road, bowling over whoever is
+  behind him); 3 the axe throw (at a hero or an archer standing back; he pulls a spare from his belt).
+- **Weapons:** axe in one hand, the skull banner as a spear in the other, a small horn on his belt: `pl/king-armed.png` (edit_image_pro_flash on the pick with the old axe painted out first, 36 generations over six tries; head, crown, banner and spear arm are
+  the pick's own pixels). The axe is held upright and out to the side: in front of the dark coat it was a tangle every time.
+- **The Warchief lost his skull banner** for a plain spear (`redo/warchief-spear/README.md`), in the game's frames on this branch.
+**Next:** the owner's word on the armed King, then animations. Generations left: 116.8 (until 2027-01-23).
