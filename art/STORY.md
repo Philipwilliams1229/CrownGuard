@@ -104,9 +104,13 @@ keep both in step when the owner decides something.
 - **The Greenwood chapter:** both a campaign and a hunt. Town by town the guard retake the
   Greenwood's villages and old forts from the goblin bands, and the Marshal names the goblin king
   the first suspect ("his raid came the night my brother died"); it ends at the Goblin Warrens.
-- **CHANGED (owner, 2026-12-31): the Greenwood's boss is no dragon and no young upstart**, but someone "more in the line of
-  the hobgoblin warchief" (design open, inspiration stage; no PixelLab generations until a baseline is agreed). He takes the goblin
-  king's place as the first suspect. The next line, and the dragon-riding boss above, are the old idea.
+- **The goblin king UNITED the wild things** (owner, 2026-12-31; replaces the dragon and the young upstart): "the goblins have a leader
+  that has united all the monsters and semi smart animals from the first areas and is leading raids into the now weakened kingdom. The first
+  raid we find out later was staged by marshal, but then the rest is of the goblin kings own doing as he sees an opportunity with the king
+  dead. Works out well for marshal." So: the Vale Road's raid is the Marshal's staging (found out later); every raid after it is the goblin
+  king's own. It is why goblins, orcs, trolls, wolves, boars and bats march together. His look is in the line of the Hobgoblin Warchief, an
+  iron-plated hobgoblin (`art/briefs/iron-hobgoblin-r1.md`; no PixelLab until a baseline is agreed).
+  OPEN: how the first raid was staged (paid goblins, a false tip, the Marshal's own men), and whether the goblin king ever knew.
 - *(old)* **The goblin king is young and reckless:** an upstart who tamed the dragon and thinks himself
   unstoppable now the old king is dead.
 - **The Rime Jarl is an old foe:** beaten by the young king in the heyday panels, now old himself,
@@ -156,7 +160,7 @@ keep both in step when the owner decides something.
   Marshal had pulled its men, so the raid would draw the guard away. Who gave the order is
   revealed by the Marshal himself, at the feast (below). AFTER that level, the murder happens: the guard return to find the king dead. The
   first victory is hollow. Then the next morning's coronation.
-- **The goblins are not in on it.** They are an old enemy the old king fought for years; they hear
+- **The goblins are not in on the MURDER** (the first raid was staged by the Marshal: see "The goblin king UNITED the wild things"). They are an old enemy the old king fought for years; they hear
   he is dead and come to take advantage. The Marshal only used them (opened the way that night).
   Their dragon is their own: no link to the Marshal's dragons.
 - **Why the dead king is raised: the Marshal paid the necromancers.** He had the body taken to
