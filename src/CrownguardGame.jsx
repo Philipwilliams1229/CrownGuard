@@ -1317,6 +1317,8 @@ export default function Crownguard() {
       onClose={() => setRoomOpen(false)} />
   );
 
+  // the halls a first win teaches (not one an older save already had: data/campaign.js, order 3)
+  const newHalls = (id) => unlocksFor(id).filter((k) => !progress.halls?.includes(k));
   // The intro's lessons and the few further down the road (data/lessons.js), over the battle, the map and the War Room.
   const lessons = (
     <Lessons onLesson={({ block }) => setHeld(block)}
@@ -1325,7 +1327,7 @@ export default function Crownguard() {
         if (!g || upright || menuOpen || guideOpen || settingsOpen || realmOpen || (screen === "game" && (mode !== "campaign" || (g.paused && ui.result == null) || ui.result === "lost"))) return null;
         const won = ui.result === "won" && !!award, works = won || screen === "map" ? loadCastle("crown") : {};   // (read off the disk: not ten times a second in a battle)
         return { g, eng: { heroBand, heroAbilityState, buildableAt }, lv: mode === "campaign" ? levelId : null, screen, won, drag: !!dragGhost, room: roomOpen, cleared: progress.cleared, treasury: progress.treasury || 0,
-          works: Object.keys(emptyWorks()).reduce((n, k) => n + (works[k] || 0), 0), hallOpen: (k) => towerUnlocked(k, progress), menu: talentsOpen };
+          works: Object.keys(emptyWorks()).reduce((n, k) => n + (works[k] || 0), 0), learned: won && award.first ? newHalls(levelId) : [], hallOpen: (k) => towerUnlocked(k, progress), menu: talentsOpen };
       }}
       toScreen={(x, y) => {
         const cv = canvasRef.current, g = G.current; if (!cv || !g) return null;
@@ -2227,10 +2229,10 @@ export default function Crownguard() {
                     </div>
                   )}
                   </div>
-                  {campaign && won && award?.first && unlocksFor(level.id).length > 0 && (
+                  {campaign && won && award?.first && newHalls(level.id).length > 0 && (
                     <div className="cg-parch" style={{ display: "flex", alignItems: "center", gap: 14, padding: "8px 14px" }}>
-                      {unlocksFor(level.id).map((k) => (
-                        <div key={k} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      {newHalls(level.id).map((k) => (
+                        <div key={k} data-teach={`new-${k}`} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <TowerPortrait kind={k} size={44} />
                           <div style={{ textAlign: "left" }}>
                             <div className="cg-display" style={{ fontSize: 10, letterSpacing: 1, color: "#8a5a2a" }}>NEW HALL</div>

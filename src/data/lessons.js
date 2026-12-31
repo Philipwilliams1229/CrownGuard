@@ -20,7 +20,7 @@
 //   hold   the battle itself stands still meanwhile (a card in the middle of a wave)
 //
 // c (ui/Lessons.jsx): { g, lv: level id, won, room: the War Room is open, screen, cleared, works: castle works built,
-//   treasury, hallOpen(kind), menu: the hero's menu is open, taught(id), eng: { heroBand, heroAbilityState, buildableAt } of
+//   treasury, learned: the halls this win has just taught, hallOpen(kind), menu: the hero's menu is open, taught(id), eng: { heroBand, heroAbilityState, buildableAt } of
 //   engine/actions.js (handed over, not imported: Settings reads this file before the engine has loaded, an old import cycle) }
 import { posAt, TOTAL_LEN } from "../engine/path.js";
 import { heroAbilities } from "./bands.js";
@@ -107,10 +107,13 @@ const LESSONS = [
   // (the first level has no clock between its waves; every other one has)
   { id: "clock", ok: "Got it", on: (c) => c.lv === "gw2" && c.screen === "game" && !c.won && c.taught("goal") && c.g.phase === "build" && c.g.wave === 1 && c.g.buildUntil != null, gone: later, at: () => ["horn"],
     say: "From here on the next wave comes by itself when the count runs out. Sound the horn early and it pays you a little extra." },
-  // Wolfrun Ford (Greenwood 9): the first foes in plate, and the wizard just learned
+  // The Barrowfields (Greenwood 8) won: its boss, the Troll Warlord, is the first foe in armor worth the name, and that is WHY the
+  // mages come (owner, 2026-12-31). Only when the wizard is new to this save; Wolfrun Ford (9) then takes it up, with the first Ironclads
+  { id: "mages", ok: "Got it", on: (c) => c.lv === "gw4" && c.screen === "game" && c.won && !c.room && c.learned.includes("wizard"), gone: (c) => !!c.cleared.wolfrun, at: () => ["new-wizard"],
+    say: "Did you see that? The brute wore armor, and our arrows glanced right off him. If that's how they fight now, we need mages. I've sent for some." },
   { id: "plate", ok: "Got it", on: (c) => c.lv === "wolfrun" && c.screen === "game" && !c.won && !c.cleared.wolfrun && c.g.phase === "build" && c.g.wave === 0 && c.hallOpen("wizard"),
     gone: (c) => !!c.cleared.wolfrun, done: (c) => c.lv === "wolfrun" && c.screen === "game" && !!hall(c, "wizard"), at: () => ["tile-wizard"],
-    say: "Ironclads march here, in heavy plate. Arrows glance off it. Magic goes straight through. Build a Wizard Spire." },
+    say: "The mages are here, and just in time. That troll was only the first: Ironclads march this road in heavy plate. Magic goes straight through it. Build a Wizard Spire." },
 ];
 function won(c) { return c.lv === INTRO && c.screen === "game" && c.won && c.taught("goal"); }
 function after(c) { return (c.screen === "map" && !!c.cleared[INTRO]) || later(c); }   // (the victory card left behind)

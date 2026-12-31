@@ -14,7 +14,7 @@ import { HEROES } from "../data/bands.js";
 import { useViewport } from "./fit.jsx";
 import EnemyIcon from "./EnemyIcon.jsx";
 
-const LOOK_MS = 100, WIDTH = 292, GAP = 14;
+const LOOK_MS = 100, STARS_MS = 1700, WIDTH = 292, GAP = 14;
 const boxOf = (el) => { const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
 const named = (n) => [...document.querySelectorAll(`[data-teach="${n}"]`)];
 // a thing in a list that scrolls is brought into view once
@@ -34,10 +34,12 @@ export default function Lessons({ look, toScreen, onLesson }) {
   const api = useRef(null); api.current = { look, toScreen, onLesson };
 
   useEffect(() => {
-    let key = "", block = false;
+    let key = "", block = false, wonAt = 0;
     const tick = () => {
       const { look, toScreen, onLesson } = api.current, c = look();
-      const l = c && lessonNow(c);
+      // (on the victory card he lets the stars land first)
+      wonAt = c?.won ? wonAt || performance.now() : 0;
+      const l = !c || (wonAt && performance.now() - wonAt < STARS_MS) ? null : lessonNow(c);
       if (c?.g) {
         // the battle stands still for a card in the middle of a wave (the main loop reads this; it runs out by itself)
         c.g.teachHold = l?.hold ? performance.now() + 400 : 0;
