@@ -1,0 +1,5 @@
+{ "round": 4, "date": "2026-12-31", "tool": "create_image_pro 144 x 144, 4 candidates for 15 generations a job, locked 36-colour palette, style = the approved crisp Warchief still alone, F1 as the labelled design reference",
+  "jobs": { "a (1 The King)": "ae871230-b456-49f9-89ac-d17393d7c10d", "b (2 The Warrior)": "cfe598f9-96d7-4140-a909-0e647dd4f80b", "c (3 The Uniter)": "fa4f7c3b-59f4-481a-a1e0-85fdc847f57b" },
+  "face tries, not shown": { "c1-face1 / c1-face2 (inpaint_image_pro_flash, 6 each)": "2aa6c7f0-91a9-406f-8ca3-e6f220c30237, 83d26c3c-3a41-4252-b807-993df6db3dae" },
+  "shown": { "1": "tries/a3", "2": "tries/b0", "3": "tries/c1 wearing a3's head (head.py)", "1B 1C 1D": "a2 a1 a0", "2B 2C 2D": "b1 b2 b3", "3B 3C 3D": "c1 c2 c3" },
+  "generations": 57, "left on the account": 152.8, "refills": "2027-01-23" }

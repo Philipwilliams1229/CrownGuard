@@ -108,3 +108,13 @@ One artist draws the four heads once (one neck anchor) and fits them to each bod
 **What came out (round 3, 2026-12-31):** private Artifact "Crownguard: the Iron Hobgoblin, crowns" (slug cc25f31d-7b2a-4683-ae34-5cc961da5705; https://claude.ai/artifact/SD8Py3dSEofQF35VXx14Qt): a mixer (body x crown on the
 road) and all twelve; page `ironhob/page3.py`. 0 PixelLab generations. The heads went back once: the first ones looked bald and ape-like; now a full head of grey hair and a trimmed beard. Weak: he leans toward an old human
 king (little olive skin, quiet ears); crown 4 is plain at game size; on F hair, beard and fur run together. The owner had not looked at round 2's page when they asked for crowns. **Awaiting the pick** (letter + number).
+
+# Round 4: PixelLab stills of F1 (2026-12-31)
+The owner: "I think f1 actually. Let me see some pixellab generations now. 3 different takes. No animations yet." So **F1 is the pick** (the Uniter's body, the forged iron crown) and PixelLab may draw him. Stills only.
+- **1, The King:** straight from F1. **2, The Warrior:** younger, no beard, a big axe in the near fist. **3, The Uniter:** wolf's head on the shoulder, ragged bat-wing cape.
+- Each prompt asks for what F1 had lost: long goblin ears, green skin, two tusks. Files `ironhob/pl/` (`1|2|3.png`, `tries/`, `ids.json`, `head.py`), page `ironhob/page4.py`.
+
+**What came out:** private Artifact "Crownguard: the Goblin King, first PixelLab takes" (slug 4bd55e14-1b3e-4975-b3bb-7bd902feb73f; https://claude.ai/artifact/AN8JYw2AsvJGqSB7HdPwVY). Soft share 5-9 (crisp).
+57 generations, about 153 left until 23 January 2027. The 144 x 144 canvas gave the right size. Heights, crown points in: 97 px (1), 91 (2), 91 (3): even them out after the pick.
+Take 3's own faces came out human and two inpainted ones cartoonish, so he wears take 1's head: PixelLab's pixels, joined at the collar by `pl/head.py`.
+Weak: 1 is the widest, and his hip axe shows only its haft; 2 got no more plate than the others, though the prompt asked for it, and his axe hides a foot. **Awaiting the pick.**
