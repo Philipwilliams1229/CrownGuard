@@ -26,8 +26,8 @@ export const bombMarks = (ctx, g) => {
     ctx.fillStyle = `rgba(10,12,20,${(0.42 - 0.2 * h).toFixed(3)})`;
     const w = Math.round((b.rock ? 9 : 5) - 1.5 * h);
     ctx.fillRect(Math.round(sx) - w, Math.round(sy) - 1, w * 2, 2); ctx.fillRect(Math.round(sx) - w + 1, Math.round(sy) - 2, w * 2 - 2, 4);
-    // the ring: broken, one pixel, closing from 34 to 22 round the hall's foot
-    const r = 34 - 12 * k, n = 40;
+    // the ring: broken, one pixel, closing from 34 to 22 round the hall's foot (a boulder's: to the edge of its splash)
+    const r = (b.splash || 22) + 12 * (1 - k), n = b.splash ? 90 : 40;
     for (let i = 0; i < n; i++) {
       if (i % 5 > 2) continue;
       const a = (i / n) * Math.PI * 2 + now / 900, x = Math.round((b.tx + Math.cos(a) * r) * 2) / 2, y = Math.round((b.ty + 4 + Math.sin(a) * r * 0.6) * 2) / 2;

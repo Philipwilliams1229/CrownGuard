@@ -9,7 +9,7 @@
 //
 // g.bombs: { x, y, id, at, fly, tx, ty } (drawn by render/bombs.js; `rock`: the Troll Warlord's boulder, engine/lieutenants.js). Run once a tick from updateGame, before the foes move.
 import { ENEMIES } from "../data/enemies.js";
-import { fights, takesShock } from "./build.js";
+import { fights, isBuilt, takesShock } from "./build.js";
 import { TOTAL_LEN } from "./path.js";
 import { sfx } from "../audio/sfx.js";
 
@@ -64,13 +64,18 @@ export const bombardTick = (g, sdt, tms) => {
   for (const b of g.bombs) {
     if (tms - b.at < b.fly) { keep.push(b); continue; }
     const t = g.towers.find((o) => o.id === b.id);           // (sold while it flew: it falls on bare ground)
-    if (t) {
-      if (!(t.shockLeft > 0)) t.shockAt = g.time;
-      t.shockLeft = t.shockMax = Math.max(t.shockLeft || 0, b.shock);
+    // (`splash`: the Warlord's boulder quiets every hall that close to where it lands, sold mark or not; owner, 2026-12-30)
+    const hit = b.splash ? g.towers.filter((o) => isBuilt(o, g) && takesShock(o) && Math.hypot(o.x - b.tx, o.y - b.ty) <= b.splash) : t ? [t] : [];
+    for (const o of hit) {
+      if (!(o.shockLeft > 0)) o.shockAt = g.time;
+      o.shockLeft = o.shockMax = Math.max(o.shockLeft || 0, b.shock);
+    }
+    if (hit.length) {
+      if (b.rock) g.lieutHallsHit = (g.lieutHallsHit || 0) + hit.length;
       if (b.rock) g.lieutHurls = (g.lieutHurls || 0) + 1; else g.lobHits = (g.lobHits || 0) + 1;
     }
     if (b.rock) {
-      g.effects.push({ type: "dust", x: b.tx, y: b.ty - 2, ttl: 500, r: 30 }, { type: "stomp", x: b.tx, y: b.ty + 2, ttl: 520, life: 520, r: 30 });
+      g.effects.push({ type: "dust", x: b.tx, y: b.ty - 2, ttl: 500, r: b.splash || 30 }, { type: "stomp", x: b.tx, y: b.ty + 2, ttl: 520, life: 520, r: b.splash || 30 });
       g.shake = Math.max(g.shake || 0, 4);
       sfx.play("rock");
       continue;
