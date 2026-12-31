@@ -117,4 +117,5 @@ The owner: "I think f1 actually. Let me see some pixellab generations now. 3 dif
 **What came out:** private Artifact "Crownguard: the Goblin King, first PixelLab takes" (slug 4bd55e14-1b3e-4975-b3bb-7bd902feb73f; https://claude.ai/artifact/AN8JYw2AsvJGqSB7HdPwVY). Soft share 5-9 (crisp).
 57 generations, about 153 left until 23 January 2027. The 144 x 144 canvas gave the right size. Heights, crown points in: 97 px (1), 91 (2), 91 (3): even them out after the pick.
 Take 3's own faces came out human and two inpainted ones cartoonish, so he wears take 1's head: PixelLab's pixels, joined at the collar by `pl/head.py`.
-Weak: 1 is the widest, and his hip axe shows only its haft; 2 got no more plate than the others, though the prompt asked for it, and his axe hides a foot. **Awaiting the pick.**
+Weak: 1 is the widest, and his hip axe shows only its haft; 2 got no more plate than the others, though the prompt asked for it, and his axe hides a foot.
+**PICKED: 1, The King** (`pl/1.png`; owner, 2026-12-31: "Yeah 1 for sure"). Next, in the owner's order: abilities, then weapons, then his attack set. No animations until those are agreed.
