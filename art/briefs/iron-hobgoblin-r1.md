@@ -119,3 +119,10 @@ The owner: "I think f1 actually. Let me see some pixellab generations now. 3 dif
 Take 3's own faces came out human and two inpainted ones cartoonish, so he wears take 1's head: PixelLab's pixels, joined at the collar by `pl/head.py`.
 Weak: 1 is the widest, and his hip axe shows only its haft; 2 got no more plate than the others, though the prompt asked for it, and his axe hides a foot.
 **PICKED: 1, The King** (`pl/1.png`; owner, 2026-12-31: "Yeah 1 for sure"). Next, in the owner's order: abilities, then weapons, then his attack set. No animations until those are agreed.
+
+# His abilities (2026-12-31, being decided with the owner; nothing built)
+**Decided, the owner's words:** "The scatter part is cool. Idk about the armor breaking actually. He looks cool as is. Once he dies though let's have the crown roll off for dramatic effect. And no those seem really complicated abilities. Let's keep it a bit simpler."
+- **No armor breaking off.** He keeps the picked look (`pl/1.png`) all fight. Also OUT as too complicated: the planted banner, one tribe a call, the hero duel, bodyguards, the shield breaker.
+- **The horn:** "A horn that summons some of all of them, 25 goblins, orcs, trolls, bats wolves and boar riders. Gets more frequent as he loses health. It also gives them that speed boost for a bit of time so they can catch up with him if he's further down the track."
+- **His death:** the crown rolls off; the tribes scatter (every monster still on the road runs for the woods).
+**Open:** the horn's counts and clock; "For his physical fighting I'd still like to think of some new things."
