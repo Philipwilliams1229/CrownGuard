@@ -88,3 +88,7 @@ View, light, canvas (168 x 168, feet y 160), hard alpha, no PixelLab: as round 1
 
 **Before you report:** the owner's two words are the test: is he UGLY? is he WIDE? Put him beside the Warchief at 1x and 4x, same ground line, and answer both honestly. Then beside Sir Aldric: they should look like two leaders who could
 meet and talk. If either answer is yes, fix it before reporting. About 40 tool calls.
+
+**What came out (round 2, 2026-12-31):** private Artifact "Crownguard: the Iron Hobgoblin, round 2" (slug 465aba76-ee16-47f8-a99b-ea3a27ccd4b5; https://claude.ai/artifact/9gtJ9ZoajTfyNtj7NXnS8L);
+page `ironhob/page2.py` + `notes2.json`. 0 PixelLab generations. All three 92-94 px to the crown, body 47-48 wide, mouths shut. Weak: D shows little green, big horns; E reads as a samurai, dark middle; F is more wise than
+dangerous, less armor to shed, bat-wing hem barely shows. Mostly drawn new in the Warchief's colours (only his skulls were lifted). **Awaiting the pick**, then the armor-off picture.
