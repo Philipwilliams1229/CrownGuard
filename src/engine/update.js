@@ -1420,7 +1420,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
             // lives takes its flank (above) and is not trampled again by it
             // for RAM_RETRAMPLE_MS.
             if (target.crush) { trample(g, t, u, target, tms); return; }
-            target.engaged = true;
+            if (holds || !ENEMIES[target.type]?.king) target.engaged = true;   // (the Goblin King stops for the man who holds him, not for one who has come to help: he stood there with no one to strike)
             // Cavalier: the charge rides its first blocker down and gallops on.
             // Whoever steps up second is the one who actually holds him.
             // (a storm's mud bogs the charge down — more often as the rain builds, weather.js. One throw of the dice as he meets

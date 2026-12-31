@@ -235,6 +235,11 @@ export const kingTick = (g, sdt, tms) => {
     const move = e.comboing || e.kicking || e.throwing;
     e.faceSet = !!move || (!!e.blockedBy && e.meleeCd < 320);                                         // (he never turns round in the middle of a blow)
     if (move && e.summonCd <= e.summonHalt[0] + ms) e.summonCd = e.summonHalt[0] + ms;              // the horn waits its turn
-    if (e.kicking || e.throwing || calling(e)) { e.meleeCd = Math.max(e.meleeCd + ms, 340); e.meleeWas = e.meleeCd; }   // and so does the axe
+    // and so does the axe: its clock stands where it was. (It used to be put back by a tick each tick, on top of a clock that only
+    // runs while a man holds him: a horn, a kick and a throw on the open road left him owing ten seconds, and the next man to take
+    // hold of him met a king who stood there and did nothing; owner, 2026-12-31.) On the march it runs down, so he comes to a fight ready
+    if (e.kicking || e.throwing || calling(e)) e.meleeCd = Math.max(Math.min(e.meleeCd + ms, e.axeCd ?? 340), 340);
+    else if (!e.comboing && !(e.blockedBy && e.engaged) && !(tms - e.barred < 200) && !busy(e, tms)) e.meleeCd = Math.max(340, Math.min(e.meleeCd, (e.axeCd ?? 340) - ms));
+    e.meleeWas = e.axeCd = e.meleeCd;
   }
 };

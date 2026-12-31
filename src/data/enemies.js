@@ -131,7 +131,7 @@ export const ENEMIES = {
   dragon: { faction: "greenwood", hp: 3800, speed: 34, bounty: 120, armor: 0.3, size: 27, name: "DRAGON", boss: true, flying: true, atk: 0, atkRate: 0, castleDmg: 5, note: "Boss. Flies over the road — knights cannot block it." },
   // The Goblin King (owner, 2026-12-31; engine/goblinking.js; art/briefs/iron-hobgoblin-r1.md): the Goblin Warrens' boss in the dragon's place
   goblinking: {
-    faction: "greenwood", written: true, king: true, hp: 6500, speed: 35, bounty: 150, armor: 0.3, size: 25,
+    faction: "greenwood", written: true, king: true, hp: 9286, speed: 35, bounty: 150, armor: 0.3, size: 25,
     name: "THE GOBLIN KING", boss: true, atk: 160, atkRate: 2400, castleDmg: 5, immSlow: true,
     // his horn: [type, heads] of every tribe a call; oftener under two thirds and one third of his health
     horn: { party: [["goblin", 25], ["wolf", 10], ["bat", 10], ["boarrider", 10], ["orc", 5], ["armored", 5], ["troll", 3]],
