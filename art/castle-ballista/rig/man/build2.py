@@ -53,7 +53,7 @@ for k in range(3):
                         elif far(p,base.getpixel((x,y))) and p[3] and not (k==2 and y>36): o.putpixel((x,y),p)
                 r.append(clean(stand(o,ref)))
             return r
-        out['wind']=carry(F,st(f'F_{a}_{k0}'),f'wind_{a}',8)
+        out['wind']=carry(F,st(f'F_{a}_{k0}'),'wd_full_21' if a=='down' else f'wind_{a}',8)
         out['idle']=[string(f,a,k,F,L) for f in carry(L,st(f'L_{a}_{k0}'),f'idle_{a}',8)]
         n=f'load_{a}_{k}'+('_12' if (a,k)==('down',2) else '')
         out['load']=[string(clean(stand(fr(n,i),ref)),a,k,F,L) for i in range(1,12)]+[string(L,a,k,F,L)]
