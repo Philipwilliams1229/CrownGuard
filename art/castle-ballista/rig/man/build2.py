@@ -7,7 +7,7 @@ import os,sys
 OUT=sys.argv[1]; AIMS=('level','up','down'); Z={'level':55,'up':55,'down':50}; Z2={'level':46,'up':43,'down':42}
 STR=dict(level=dict(u=[(29,14),(34,13)],t=(48,26),b=(46,36),l=[(29,45),(34,43)]),up=dict(u=[(39,10),(42,12)],t=(50,32),b=(46,40),l=[(28,43),(29,45)]),down=dict(u=[(21,19),(22,19)],t=(47,25),b=(49,33),l=[(37,49),(37,48)]))
 def hard(im): a=im.split()[3].point(lambda v:255 if v>127 else 0); b=Image.new('RGBA',im.size); im=im.copy(); im.putalpha(a); b.paste(im,(0,0),a); return b
-st=lambda n:Image.open(f'st/{n}.png').convert('RGBA'); fr=lambda n,i:hard(Image.open(f'out/{n}/{i}.png').convert('RGBA'))
+st=lambda n:hard(Image.open(f'st/{n}.png').convert('RGBA')); fr=lambda n,i:hard(Image.open(f'out/{n}/{i}.png').convert('RGBA'))
 far=lambda p,q:(p[3]>0)!=(q[3]>0) or p[3]>0 and sum(abs(a-b) for a,b in zip(p[:3],q[:3]))>70
 def clean(im,least=9):
     """specks: anything of a few pixels that touches nothing"""
@@ -56,7 +56,8 @@ for k in range(3):
         out['wind']=carry(F,st(f'{h}F_{a}_{k0}'),'h_wd_full_21' if a=='down' else f'wind_{a}',8)
         out['idle']=[string(f,a,k,F,L) for f in carry(L,st(f'{h}L_{a}_{k0}'),f'{h}idle_{a}',8)]
         n=f'{h}load_{a}_{k}'+('_12' if (a,k)==('down',2) else '')
-        out['load']=[string(clean(stand(fr(n,i),ref),26),a,k,F,L) for i in range(1,12)]+[string(L,a,k,F,L)]
+        out['load']=[string(clean(stand(fr(n,i),ref),60),a,k,F,L) for i in range(1,12)]+[string(L,a,k,F,L)]
+        if (a,k)==('down',1): out['load'][0].paste((0,0,0,0),(53,51,62,63))      # a stray hook by the stand
         for nm,fs in out.items():
             p=f'{OUT}/{k+1}/{nm}_{a}'; os.makedirs(p,exist_ok=True)
             for i,im in enumerate(fs): im.save(f'{p}/frame_{i:03d}.png')
