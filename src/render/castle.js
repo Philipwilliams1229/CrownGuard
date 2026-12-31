@@ -2894,7 +2894,7 @@ const paintWorks = (ctx, g, town) => {
       } else f = loopFrame(MAGE, "idle", time + k * 0.7, k);
       shadow(ctx, x, y + 1, 6, 1.6, 0.3);
       if (fresh) {
-        // PixelLab's court wizard (tiers 1-2) or archmage (3-4): his staff's own crystal or flame is drawn, so only its light
+        // PixelLab's court wizard (tiers 1-2) or gold-shouldered archmage (3-4), both in the wall's royal blue: his staff's own flame or crystal is drawn, so only its light
         // swells as the next cast gathers
         const who = wiz.chain ? "archmage" : "court", W = WALLMEN[who], nm = since < rate * 1.35 ? "attack" : "idle";
         const ff = nm === "attack" ? shotFrame(W, nm, rate - since, rate) : loopFrame(W, "idle", time + k * 0.7, k);
