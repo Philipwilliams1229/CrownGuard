@@ -45,7 +45,7 @@ export const drawPinnedChains = (ctx, g) => {
       const ex = hx + (ax - hx) * k, ey = hy + (ay - 3 - hy) * k;
       if (k >= 1) stake(ctx, ax, ay);
       chain(ctx, hx, hy, ex, ey, k < 1 ? 0 : 0.3);
-      if (e.pinAng != null) drawStuckBolt(ctx, hx, hy, e.pinAng);
+      if (e.pinAng != null) drawStuckBolt(ctx, hx, hy, e.pinAng, "royal");
     } else if (tms - e.pinUntil < SNAP_OUT) {
       // snapped: a flash where it broke, the stake's half falls flat on the road, the bolt's half
       // whips back and goes slack against the foe, three links spin off from the break and fall
@@ -57,7 +57,7 @@ export const drawPinnedChains = (ctx, g) => {
       // the bolt's half: whipped back, the free end flung past the foe then hanging under it
       const wx = hx + (hx - mx) * 0.4 * Math.sin(ease * Math.PI), wy = my + (hy + 6 - my) * ease;
       chain(ctx, hx, hy, wx, wy, 0.5, 1 - f * 0.5);
-      if (e.pinAng != null && f < 0.8) drawStuckBolt(ctx, hx, hy, e.pinAng);
+      if (e.pinAng != null && f < 0.8) drawStuckBolt(ctx, hx, hy, e.pinAng, "royal");
       // the links that flew from the break
       ctx.fillStyle = LINK_LT;
       for (let i = 0; i < 3; i++) {

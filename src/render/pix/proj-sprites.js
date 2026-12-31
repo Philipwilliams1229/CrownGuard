@@ -91,6 +91,8 @@ const ARROWS = {
   poison: { len: 9, head: hexes("#eaffd0", "#9ccc6a", "#5c8c40", "#34602c"), wood: hexes("#c8a670", "#88683e"), vane: hexes("#d6f2a4", "#4a8a34", "#2e5e28"), bind: hx("#4a8a34"), hw: 1.9, streak: "#c8f0a0", sa: 110 },
   pierce: { len: 9, head: hexes("#fff8dc", "#e2b440", "#a87a20", "#6a4a18"), wood: hexes("#d4a870", "#8c6642"), vane: hexes("#fff0b0", "#c89a30", "#8a6a20"), bind: hx("#c89a30"), hw: 1.9, streak: "#f8e08a", sa: 170 },
   big: { len: 13, head: hexes("#f6f8fb", "#aab0bc", "#6c7484", "#3e4252"), wood: hexes("#b88a58", "#6e4c30"), vane: hexes("#fbf4e2", "#a8483c", "#74302c"), bind: hx("#a8483c"), hw: 2.5, streak: "#f4ecd8", sa: 110, thick: true },
+  // the Gate Ballista's: the same bolt feathered in the wall's royal blue, as the one its crew man lays in the groove (owner, 2026-12-31)
+  royal: { len: 13, head: hexes("#f6f8fb", "#aab0bc", "#6c7484", "#3e4252"), wood: hexes("#b88a58", "#6e4c30"), vane: hexes("#6a9ae0", "#2a55b4", "#1c2f6e"), bind: hx("#2a55b4"), hw: 2.5, streak: "#f4ecd8", sa: 110, thick: true },
   quarrel: { len: 7, head: hexes("#f0f2f6", "#aab0bc", "#6c7484", "#3e4252"), wood: hexes("#8a6a4a", "#52402e"), vane: hexes("#cac4b8", "#8a847c", "#5a544e"), bind: hx("#6c7484"), hw: 1.8, streak: "#e8e2d4", sa: 110, quarrel: true },
   // a barrow archer's black arrow: bone head, grave-black shaft, teal fletching
   grave: { len: 9, head: hexes("#fbf6e8", "#d2c8aa", "#968a70", "#5a5242"), wood: hexes("#4a4450", "#2a2630"), vane: hexes("#b8f4dc", "#4aa888", "#2e6e5e"), bind: hx("#4aa888"), hw: 1.9, streak: "#9ce8cc", sa: 110 },
@@ -131,7 +133,7 @@ export const stoneSprite = (d) => memo(`st|${d}`, () => bakeRot(d, 16, (lx, ly, 
 }, [5, 10, hx("#e6e2d6"), 150]));
 export const arrowSprite = (v, d) => v === "stone" ? stoneSprite(d) : memo(`ar|${v}|${d}`, () => {
   const A = ARROWS[v] || ARROWS.plain;
-  return bakeRot(d, A.len * PXS + 22, arrowShape(A), [A.len * PXS + 2, v === "big" ? 20 : 14, hx(A.streak), A.sa]);
+  return bakeRot(d, A.len * PXS + 22, arrowShape(A), [A.len * PXS + 2, A.thick ? 20 : 14, hx(A.streak), A.sa]);
 });
 
 // ---- the musket ball: a lead pea with a cream glint, a hard comet tail ---------------------------

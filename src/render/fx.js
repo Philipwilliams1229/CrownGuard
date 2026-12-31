@@ -894,7 +894,7 @@ export const drawFlash = (ctx, fx) => {
 const DIRS = 32;
 const dirOf = (ang) => ((Math.round((ang / (Math.PI * 2)) * DIRS) % DIRS) + DIRS) % DIRS;
 // a ballista bolt stuck in a foe at the angle it flew, its head buried (render/chains.js)
-export const drawStuckBolt = (ctx, x, y, ang) => put(ctx, PJ.arrowSprite("big", dirOf(ang)), x - Math.cos(ang) * 4, y - Math.sin(ang) * 4);
+export const drawStuckBolt = (ctx, x, y, ang, kind = "big") => put(ctx, PJ.arrowSprite(kind, dirOf(ang)), x - Math.cos(ang) * 4, y - Math.sin(ang) * 4);
 
 
 
@@ -1060,7 +1060,7 @@ export const drawProjectile = (ctx, p, time) => {
     return;
   }
   if (p.kind === "arrow") {
-    const v = p.poison ? "poison" : p.big ? "big" : p.pierce ? "pierce" : "plain";
+    const v = p.poison ? "poison" : p.royal ? "royal" : p.big ? "big" : p.pierce ? "pierce" : "plain";
     put(ctx, PJ.arrowSprite(v, dirOf(ang)), p.x, p.y);
     if (p.burn) {
       // a pitch-soaked head, burning in flight

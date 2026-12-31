@@ -12,7 +12,8 @@
 - **How the machine was drawn** (`rig/`, in order): `guide.py` turns the bow about its yoke by script as a rough guide, `j1..j5.py` have PixelLab redraw it clean (three machines on one 208 x 72 sheet: 6 generations, and they stay alike);
   the painted string is lifted off (`destring.py`, `loosed.py`); `a2.py` / `a3.py` animate fired -> loaded with both ends pinned (1 generation each, right nearly at once: say the bolt comes FROM THE WINCH); `build.py` keeps the stand still.
   The bowstring is ours, a line between the bow's drawn tips, hauled back in eight steps. About 107 generations.
-- Weak: the red-feathered bolt in flight is the old one, the same for all three; his crank hands pass over the painted crank, so its handle comes and goes; a target more than about 25 degrees off is shot at from the up or down pose. Not seen on a phone.
+- **The bolt in flight** is the game's own, feathered royal blue by us (owner, 2026-12-31: "just color them blue yourself without pixellab"): `royal` in `src/render/pix/proj-sprites.js`; the harpoon stuck in a foe too. The Archer Tower's siege bow and Wren's Heartseeker keep the red one (`big`).
+- Weak: the bolt in flight has the same plain head for all three looks; his crank hands pass over the painted crank, so its handle comes and goes; a target more than about 25 degrees off is shot at from the up or down pose. Not seen on a phone.
 
 ## The concept round
 
