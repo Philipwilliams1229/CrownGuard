@@ -57,7 +57,8 @@ horde massing at the Warrens.
 **Owner, 2026-12-31:** no dragon, no young upstart. The goblin king is the leader who has UNITED the monsters and the half-clever beasts of the
 Greenwood and leads raids into the weakened kingdom: an iron-plated hobgoblin, the one the Warchiefs answer to. The first raid (the Vale Road,
 Greenwood 1) was staged by the Marshal, which the guard only find out later; every raid after it is the goblin king's own, since he sees his
-chance with the king dead. That suits the Marshal very well. Open: how the first raid was staged. The paragraph below is the old idea;
+chance with the king dead. That suits the Marshal very well. He staged it by only opening the way: he emptied the
+outpost and let word slip into the woods, so the goblins never knew they were used. The paragraph below is the old idea;
 "Cleared" still stands.
 
 *Old:* **The goblin king on his dragon.** A young, reckless upstart who tamed the dragon and thinks himself

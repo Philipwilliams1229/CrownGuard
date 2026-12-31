@@ -110,7 +110,8 @@ keep both in step when the owner decides something.
   dead. Works out well for marshal." So: the Vale Road's raid is the Marshal's staging (found out later); every raid after it is the goblin
   king's own. It is why goblins, orcs, trolls, wolves, boars and bats march together. His look is in the line of the Hobgoblin Warchief, an
   iron-plated hobgoblin (`art/briefs/iron-hobgoblin-r1.md`; no PixelLab until a baseline is agreed).
-  OPEN: how the first raid was staged (paid goblins, a false tip, the Marshal's own men), and whether the goblin king ever knew.
+  How the first raid was staged (owner's pick, same day): the Marshal ONLY OPENED THE WAY: he emptied the outpost and let word of it slip into the
+  woods. No gold and no deal, so the goblins, their king included, never knew they were used.
 - *(old)* **The goblin king is young and reckless:** an upstart who tamed the dragon and thinks himself
   unstoppable now the old king is dead.
 - **The Rime Jarl is an old foe:** beaten by the young king in the heyday panels, now old himself,
