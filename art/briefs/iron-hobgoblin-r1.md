@@ -132,7 +132,7 @@ Weak: 1 is the widest, and his hip axe shows only its haft; 2 got no more plate 
   behind him); 3 the axe throw (at a hero or an archer standing back; he pulls a spare from his belt).
 - **Weapons:** axe in one hand, the skull banner as a spear in the other, a small horn on his belt: `pl/king-armed.png` (edit_image_pro_flash on the pick with the old axe painted out first, 36 generations over six tries; head, crown, banner and spear arm are
   the pick's own pixels). The axe is held upright and out to the side: in front of the dark coat it was a tangle every time.
-- **The Warchief lost his skull banner** for a plain spear (`redo/warchief-spear/README.md`), in the game's frames on this branch.
+- **The Warchief lost his skull banner** for a plain spear (`redo/warchief-spear/README.md`), in the game's frames.
 **The armed King** (owner, 2026-12-31): "King looks great, get pixellab to handle the axe and the spear hands though so they look like the rest of him", then "Have it redraw how he holds the axe too. I don't like it splayed out."
 **Animations** (owner, same day): "Basic attack and walk animations would be good for now. We can rig the rest of it come January 23rd" (when the generations refill): horn, kick, axe throw and death wait until then.
 **Drawn** (same day, 49 generations, 67.8 left; art only, nothing in `src/`): stills `pick/{side,front,back}.png` (the axe hangs low at his side; the front wears the side's own crown, `front.py`), walk in three views (12 frames, 1100 ms) and the attack
@@ -150,7 +150,7 @@ They switch when he walks to the left"): the fault was in the STILL (a sickle hu
 its own right-hand horn there, turned round (frames 3-17; turned down-left on 3 and 17), under the fist; 0 generations. Nothing else on the page was turned down.
 
 
-## Wired (2026-12-31, on the branch; owner: "give me a private version")
+## Wired (2026-12-31; owner: "give me a private version", then, after three rounds, live: "Yeah do it")
 - `scripts/build-greenwood-horde.sh` packs `art/hordes/greenwood/game/goblinking.json` and `goblinking-left.json`. The left-facing drawings are stored turned round (`"flip": true`), so the game's own mirror turns them back as drawn; `enemies.js` `TWIN` picks them.
 - The horn's times, the +50% / 10 s and every damage number are the lead's; the owner chose who comes. He cannot be slowed, he can be stunned once in 12 s (a stun breaks a move off). A foe that reaches the gate costs 5 hearts like any boss; then nobody scatters.
 - `faceSet`: he never turns round in the middle of a blow. A kicked man flies on his back (`kicked`, render/kingfall.js).
