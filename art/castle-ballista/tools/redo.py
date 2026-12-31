@@ -1,0 +1,5 @@
+"""redo.py -> redo.json: two second tries at the chain harpoon."""
+import json,os
+H=os.getcwd(); K=" Keep everything else exactly as it is: same machine, same view, same size and place, pointing to the left, same colours and outline. Everything stays inside the picture."
+json.dump([dict(name='2_harpoon',tool='edit_image_pro_flash',args=dict(image_url=H+'/out/2_breaker/0.png',seed=5,description="Upgrade this wooden castle machine: change the square steel block at its front into a big steel anchor-shaped point with two swept-back hooks, and add a big iron drum wound with grey chain under the middle of the frame, one loop of chain running from the drum to the front."+K)),
+ dict(name='4_harpoon',tool='edit_image_pro_flash',args=dict(image_url=H+'/out/C_royal/8.png',seed=5,description="Upgrade this castle machine: out of the golden lion's open mouth sticks a big steel harpoon point with two swept-back barbs, pointing left; under the blue barrel hangs a big iron drum wound with grey chain, and a short loop of chain hangs from the drum to the lion's mouth. The bow arms are thicker steel."+K))],open('redo.json','w'))

@@ -7,7 +7,7 @@
 import { RESPAWN_MS, W, H, MX, MXR, BUILD_TIME, CASTLE_HP, BASE_SPEED, PATH_HALF, LANE_OFF, pickLane } from "../data/constants.js";
 import { SANDBOX, INFINITE_GOLD } from "../data/sandbox.js";
 import { addTowerXp, DUTY_XP, WAGE_SHARE } from "../data/towerxp.js";
-import { workTier, worksBonusHp, bowmenSpots, ballistaSpots, ballistaMuzzle, BOW_X, guardSpots, GUARD_X, wizardSpots } from "../data/castle.js";
+import { workTier, worksBonusHp, bowmenSpots, ballistaSpots, BOW_X, guardSpots, GUARD_X, wizardSpots } from "../data/castle.js";
 import { cityOf } from "../data/city.js";
 import { MILITIA, heroStats, heroXpFor, HERO_MAX_LEVEL, heroAbilities, HERO_RETINUE, retinueAt, KNIGHT_REGEN, KNIGHT_REST_REGEN, HURT_REST_MS } from "../data/bands.js";
 import { RIVER_ROUTE, riverRouteAt, seaRoute, seaDepthAt, underBridge, routeSpans, clearOfSpans, stationQ, patrolOf } from "../data/terrain.js";
@@ -32,7 +32,7 @@ import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
 import { within } from "./near.js";
 import { slowFoe, settleSlow, canFreeze, freezeFoe, onIce, iced, aloft } from "./slow.js";
-import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, wallKey, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
+import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, wallKey, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip, ballistaNose } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
 // A cast bird reaches its prey STOOP_HIT ms later (following it down) and is
@@ -2537,7 +2537,7 @@ const castleWorks = (g, sdt, tms) => {
           if (big) {
             const ar = cd._ar || (cd._ar = {});
             for (let k = 0; k < (bal.twin ? 2 : 1); k++) {
-              const [bx2, by2] = ballistaMuzzle(ballistaSpots(gy, bal.twin)[k]);
+              const [bx2, by2] = ballistaNose(ballistaSpots(gy, bal.twin)[k], cd.balAim?.[k]);
               const [lx2, ly2] = leadPoint(big, bx2, by2, 560, tms);
               (cd.balAim || (cd.balAim = []))[k] = easeAim(ar, "b" + k, Math.atan2(ly2 - by2, lx2 - bx2) * 180 / Math.PI, sdt, true) * Math.PI / 180;
             }
@@ -2551,13 +2551,13 @@ const castleWorks = (g, sdt, tms) => {
             cd.ballista = bal.rate / (bal.twin ? 2 : 1);
             cd.bow = ((cd.bow ?? 0) + 1) % 2;   // (whose turn: a count of the ballistae's own, not the bowmen's `shot`)
             // the bolt leaves the ballista drawn on the gate tower's open top
-            const [bx, by] = ballistaMuzzle(ballistaSpots(gy, bal.twin)[bal.twin ? cd.bow : 0]);
+            const [bx, by] = ballistaNose(ballistaSpots(gy, bal.twin)[bal.twin ? cd.bow : 0], cd.balAim?.[bal.twin ? cd.bow : 0]);
             // aimed straight at where the foe will be; `cd.balAim[slot]` is the world angle of its line (castle.js)
             const [lax, lay2] = leadPoint(best, bx, by, 560, tms);
             const bk = bal.twin ? cd.bow : 0, ar2 = cd._ar || (cd._ar = {});
             if (ar2["b" + bk] == null) ar2["b" + bk] = Math.atan2(lay2 - by, lax - bx) * 180 / Math.PI;
             (cd.balAim || (cd.balAim = []))[bk] = ar2["b" + bk] * Math.PI / 180;
-            g.projectiles.push({ id: nextId(), x: bx, y: by, straight: true, targetId: best.id, tx: lax, ty: lay2, speed: 560, delay: 0, dmg: bal.dmg, dtype: "phys", pierce: true, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0, kind: "arrow", src: null, big: true, pin: harpoon(cd, bal, best), breaker: bal.breaker || null, ox: bx, oy: by });   // (the harpoon: every third bolt, owner)
+            g.projectiles.push({ id: nextId(), x: bx, y: by, straight: true, targetId: best.id, tx: lax, ty: lay2, speed: 560, delay: 0, dmg: bal.dmg, dtype: "phys", pierce: true, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0, kind: "arrow", src: null, big: true, royal: true, pin: harpoon(cd, bal, best), breaker: bal.breaker || null, ox: bx, oy: by });   // (the harpoon: every third bolt, owner)
             sfx.play("bolt");
           }
         }

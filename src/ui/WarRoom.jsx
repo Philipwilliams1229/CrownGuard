@@ -126,7 +126,7 @@ function SkillNode({ n, owned, free, tree, onBuy, armed, armId, z = 1 }) {
   const afford = cost != null && free >= cost;
   const buyable = !maxed && open && afford;
   return (
-    <button data-arm={armId} disabled={!buyable} onClick={() => buyable && onBuy(n)}
+    <button data-arm={armId} data-teach={buyable ? "skill" : undefined} disabled={!buyable} onClick={() => buyable && onBuy(n)}
       style={{
         ...btn, position: "relative", overflow: "hidden", textAlign: "left", padding: 8 * z, display: "flex", flexDirection: "column", gap: 4 * z,
         width: "100%", height: "100%", boxSizing: "border-box", justifyContent: "flex-start",
@@ -251,7 +251,8 @@ const TABS = [["castle", "CASTLE"], ["towers", "TOWERS"], ["heroes", "HEROES"]];
 
 export default function WarRoom({ profile, setProfile, progress, treasury = 0, onBuyWork, onRefundAll, onClose: close }) {
   const [kind, setKind] = useState(KINDS[0]);
-  const [hero, setHero] = useState(HERO_KEYS[0]);
+  // (the hero with the most valor to spend, so the page never opens on a bare purse beside a full one)
+  const [hero, setHero] = useState(() => HERO_KEYS.reduce((a, k) => (heroRecord(profile, k).points > heroRecord(profile, a).points ? k : a)));
   const [tab, setTab] = useState("castle");   // always opens on the castle (owner)
   const [seen, setSeen] = useState(loadSeen);
   const [helpOn, setHelp] = useState(false);
@@ -351,7 +352,7 @@ export default function WarRoom({ profile, setProfile, progress, treasury = 0, o
     <div style={{ display: "flex", gap: 6, flexShrink: 0, ...(upright ? { width: "100%" } : {}) }}>
       <style>{GLOW_CSS}</style>
       {TABS.map(([id, label]) => (
-        <button key={id} onClick={() => { if (id !== tab) leave(tab); setTab(id); setHelp(false); arm.clear(); }} aria-pressed={tab === id}
+        <button key={id} data-teach={`tab-${id}`} onClick={() => { if (id !== tab) leave(tab); setTab(id); setHelp(false); arm.clear(); }} aria-pressed={tab === id}
           title={glows[id] ? "Something here can be bought" : undefined}
           style={{
             // (every tab a layer of its own, in turn, so each still covers the light of the one before it)

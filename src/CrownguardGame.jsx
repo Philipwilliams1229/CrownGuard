@@ -39,7 +39,7 @@ import { MILITIA, militiaStats, militiaBlurb, HEROES, heroXpFor, HERO_MAX_LEVEL,
 import { PTS, onRoad, onRoadNear } from "./engine/path.js";
 import { loadCheckpoint, saveCheckpoint, clearCheckpoint } from "./data/checkpoint.js";
 import { readSlots, SLOTS } from "./data/saveSlots.js";
-import { loadProfile, bankLevel, bankFreeRun, heroRecord, bankHeroStars, bankTowerXp, bankedTowerXp, MAX_STARS } from "./data/profile.js";
+import { loadProfile, bankLevel, bankFreeRun, heroRecord, bankHeroStars, bankTowerXp, bankedTowerXp, starsFree, MAX_STARS } from "./data/profile.js";
 import { tierGate, TIER_XP, HARM_XP } from "./data/towerxp.js";
 import { getStats, aimModes, forcedAim, powderCrew } from "./engine/towers.js";
 import { pickSolo } from "./engine/band.js";
@@ -71,6 +71,7 @@ import HomeScreen from "./ui/HomeScreen.jsx";
 import { readyWin } from "./ui/worldMap.js";
 import CampaignMap from "./ui/CampaignMap.jsx";
 import WarRoom from "./ui/WarRoom.jsx";
+import Lessons from "./ui/Lessons.jsx";
 import FieldGuide, { describe } from "./ui/FieldGuide.jsx";
 import { BookIcon, Star } from "./ui/Glyphs.jsx";
 import { hasRig } from "./render/rigs.js";
@@ -234,6 +235,8 @@ export default function Crownguard() {
   const [banked, setBanked] = useState(0);   // gold carried home from the last won level
   const [leftBehind, setLeftBehind] = useState(0);   // ...and what its last wave's hall sales left on the field
   const [gift, setGift] = useState(0);       // the crown's gift for a first win of the first level (FIRST_WIN_GIFT)
+  const [held, setHeld] = useState(false);   // a lesson holds the horn back until it is done (ui/Lessons.jsx)
+  const [hush, setHush] = useState(false);   // a lesson with the hero in it: the top ribbon keeps quiet
   // which hero rides with the crown; chosen in the pause menu, kept in the browser
   const [heroKey, setHeroKey] = useState(() => { try { return HEROES[localStorage.getItem("crownguard.hero")] ? localStorage.getItem("crownguard.hero") : "aldric"; } catch { return "aldric"; } });
   const pickHero = (key) => { setHeroKey(key); try { localStorage.setItem("crownguard.hero", key); } catch { /* private mode */ } };
@@ -415,6 +418,7 @@ export default function Crownguard() {
       // Master Builds: free play and the endless march only, and only once
       // the coffers have seen real money — masterSeen keeps it from blinking
       freeplay, masterBuild: false, masterSeen: false, masterPick: null,
+      fixedHero: !!opts.fixedHero,   // the level names its hero (the intro's Wren): no "Change hero"
     };
     // the hero rides out and waits before the gate: level 1 on every new
     // map, with the talents bought on the Home Screen. What level he ends a
@@ -508,7 +512,7 @@ export default function Crownguard() {
     const want = lv.window?.heroes;
     const heroKeys = (import.meta.env.DEV && typeof window !== "undefined" && window.__cgHeroes)
       || (Array.isArray(want) ? want : want > 1 ? heroesFor(want) : want?.with ? heroesWith(want) : null);
-    initGame(lv.gold, false, loadCastle(castleScope.current), heroKeys ? { heroKeys } : {});
+    initGame(lv.gold, false, loadCastle(castleScope.current), heroKeys ? { heroKeys, fixedHero: !!lv.window.fixedHero } : {});
     const g = G.current;
     g.ckLevel = lv.id;
     g.noWatch = !towerUnlocked("riverwatch", loadProgress());   // no River Watch yet: its water is not made ready (render/draw.js)
@@ -831,7 +835,8 @@ export default function Crownguard() {
       // frame is played in even steps of about a 2x tick, four at most so a struggling phone isn't handed more
       // than it can run. A change of phase ends the frame, so tickCheckpoint sees each one.
       const steps = g.paused ? 1 : Math.min(4, Math.max(1, Math.ceil((dt * g.speed * BASE_SPEED) / 0.034))), was = g.phase;
-      try { for (let i = 0; i < steps && g.phase === was; i++) updateGame(g, dt / steps); }
+      // (a lesson in the middle of a wave holds the battle still: ui/Lessons.jsx)
+      try { if (!(g.teachHold > performance.now())) for (let i = 0; i < steps && g.phase === was; i++) updateGame(g, dt / steps); }
       catch (err) { const k = String(err?.message); if (!step.seen?.has(k)) { (step.seen ||= new Set()).add(k); console.error("updateGame failed", err); noteCrash("update", err); } }
       const updMs = performance.now() - tUpd;
       try { tickCheckpoint(g); } catch (err) { console.error("checkpoint failed", err); }
@@ -1107,6 +1112,7 @@ export default function Crownguard() {
       return;
     }
     if (g.buildMode) {
+      if (g.teachSpot && Math.hypot(x - g.teachSpot.x, y - g.teachSpot.y) < 40) ({ x, y } = g.teachSpot);   // (a lesson's light: ui/Lessons.jsx)
       if (g.masterBuild && (g.freeplay || g.victory)) {
         const pick = g.masterPick && g.masterPick.kind === g.buildMode ? g.masterPick : null;
         placeMasterTower(g, g.buildMode, x, y, pick);
@@ -1312,6 +1318,25 @@ export default function Crownguard() {
       onClose={() => setRoomOpen(false)} />
   );
 
+  // the halls a first win teaches (not one an older save already had: data/campaign.js, order 3)
+  const newHalls = (id) => unlocksFor(id).filter((k) => !progress.halls?.includes(k));
+  // The intro's lessons and the few further down the road (data/lessons.js), over the battle, the map and the War Room.
+  const lessons = (
+    <Lessons onLesson={({ block, hush }) => { setHeld(block); setHush(hush); }}
+      look={() => {
+        const g = G.current;
+        if (!g || upright || menuOpen || guideOpen || settingsOpen || realmOpen || (screen === "game" && (mode !== "campaign" || (g.paused && ui.result == null) || ui.result === "lost"))) return null;
+        const won = ui.result === "won" && !!award, works = won || screen === "map" ? loadCastle("crown") : {};   // (read off the disk: not ten times a second in a battle)
+        return { g, eng: { heroBand, heroAbilityState, buildableAt }, lv: mode === "campaign" ? levelId : null, screen, won, drag: !!dragGhost, room: roomOpen, tab: roomOpen ? document.querySelector('[data-teach^="tab-"][aria-pressed="true"]')?.dataset.teach.slice(4) : null, stars: starsFree(profile), cleared: progress.cleared, treasury: progress.treasury || 0,
+          works: Object.keys(emptyWorks()).reduce((n, k) => n + (works[k] || 0), 0), learned: won && award.first ? newHalls(levelId) : [], hallOpen: (k) => towerUnlocked(k, progress), menu: talentsOpen };
+      }}
+      toScreen={(x, y) => {
+        const cv = canvasRef.current, g = G.current; if (!cv || !g) return null;
+        const r = cv.getBoundingClientRect(), k = r.width / (VIEW.x1 - VIEW.x0), z = g.cam.zoom;
+        return [r.left + ((x - g.cam.x) * z - VIEW.x0) * k, r.top + ((y - g.cam.y) * z - VIEW.y0) * k, k * z];
+      }} />
+  );
+
   // Title screen: the campaign goes through the map, Free Play through realm select.
   if (screen === "home") {
     return (
@@ -1349,6 +1374,7 @@ export default function Crownguard() {
           onQuiet={readyLevel}
         />
         {treasuryRoom}
+        {lessons}
       </>
     );
   }
@@ -1395,7 +1421,7 @@ export default function Crownguard() {
       maxWidth: Math.min(boardCss.vw * 0.8, boardCss.vw - 2 * (compact ? Math.max(0, inset.left + 164 * s - boardCss.x) : 0)) / s,
       transform: `translateX(-50%) scale(${s})`, transformOrigin: "50% 0",
     }}>
-      <div className="cg-ribbon cg-pop" style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 4px 4px 12px" }}>
+      <div data-teach="ribbon" className="cg-ribbon cg-pop" style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 4px 4px 12px" }}>
         <span>{text}</span>
         <button className="cg-btn cg-btn--slate cg-x" aria-label={label} onClick={cancel} style={{ pointerEvents: "auto" }}><CloseIcon size={11} /></button>
       </div>
@@ -1487,7 +1513,7 @@ export default function Crownguard() {
   const purse = (
     <>
       <Live of={hud.gold}>{(n) => <GoldChip gold={mode === "free" && SANDBOX?.infiniteGold ? "∞" : n} />}</Live>
-      <Live of={hud.lives}>{(n) => <LivesChip lives={n} max={ui.maxLives || CASTLE_HP} base={CASTLE_HP} />}</Live>
+      <span data-teach="lives" style={{ display: "flex" }}><Live of={hud.lives}>{(n) => <LivesChip lives={n} max={ui.maxLives || CASTLE_HP} base={CASTLE_HP} />}</Live></span>
       {level && boardCss.vw > 760 && (
         <div className="cg-panel cg-chip" style={{ gap: 6 }}>
           <span className="cg-label">Ch. {level.chapter.numeral}</span>
@@ -1668,7 +1694,7 @@ export default function Crownguard() {
       const nxt = selDef.levels[L];
       const can = canPay(nxt.cost), armed = upArm.is(armId("level"));
       return (
-        <button data-arm={armId("level")} className={cls("cg-btn", "cg-btn--parch", armed && "is-armed", !can && "is-poor")} disabled={!can}
+        <button data-arm={armId("level")} data-teach="upgrade" className={cls("cg-btn", "cg-btn--parch", armed && "is-armed", !can && "is-poor")} disabled={!can}
           style={{ width: "100%", flex: 1, padding: "7px 10px 8px", flexDirection: "column", alignItems: "stretch", justifyContent: "space-between", gap: 10 }}
           onClick={buy2("level", { level: L + 1 }, (tt) => upgradeTower(G.current, tt))}>
           <span className="cg-dim" style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
@@ -1757,7 +1783,7 @@ export default function Crownguard() {
             fleet={fleet} who={who} onWho={setTargetWho} onPick={pickAim} explain={sel.kind === "assassin"} crewName={CREW_NAME[sel.kind] || "Skiff"} crewLabels={CREW_LABELS[sel.kind]} />
         )}
         {rallies && (
-          <button className={cls("cg-btn cg-btn--slate", aimingFlag && "is-on")} style={{ width: "100%" }}
+          <button data-teach="rally" className={cls("cg-btn cg-btn--slate", aimingFlag && "is-on")} style={{ width: "100%" }}
             onClick={() => { setTowerLayer(null); if (G.current) G.current.rallyFor = aimingFlag ? null : sel.id; }}>
             <FlagIcon size={14} /> {sel.kind === "catapult" ? "Aim the Roll" : "Move Rally Flag"}
           </button>
@@ -2068,7 +2094,7 @@ export default function Crownguard() {
               ? <>It can't stand there — drag on the board to slide <b>{(ui.masterOn && ui.masterPickName) || TOWERS[ui.buildMode].name}</b> to a clear spot, then lift.</>
               : <>Placing <b>{(ui.masterOn && ui.masterPickName) || TOWERS[ui.buildMode].name}</b> — tap the {TOWERS[ui.buildMode].water ? "water" : "grass"}{ui.buildMode === "knight" ? "; knights muster south of the hall" : ""}.</>,
             "Cancel placement", () => { if (G.current) G.current.buildMode = null; })}
-          {ui.rallyFor === "hero" && ribbon(
+          {ui.rallyFor === "hero" && !hush && ribbon(
             <><b>{hero?.name}</b> awaits your word — tap where on the road the hero should stand.</>, "Cancel hero move", cancelRally)}
           {ui.rallyFor === "barricade" && ribbon(
             <>The <b>masons</b> wait — tap the road where the barricade should stand (not on a bridge).</>, "Cancel barricade", cancelRally)}
@@ -2135,7 +2161,7 @@ export default function Crownguard() {
                   {/* stars won, and what they were worth */}
                   {campaign && won && award && (
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-                      <div style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
+                      <div data-teach="stars" style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
                         {/* five stars in a shallow arch, the middle one biggest */}
                         {Array.from({ length: MAX_STARS }, (_, k) => k + 1).map((i) => {
                           const off = Math.abs(i - (MAX_STARS + 1) / 2);
@@ -2168,7 +2194,7 @@ export default function Crownguard() {
                   ))}
 
                   {campaign && won && (banked > 0 || leftBehind > 0) && (
-                    <div className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
+                    <div data-teach="treasury" className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
                       <CoinIcon size={22} />
                       <span><b className="cg-num" style={{ fontSize: 15, color: "var(--gold-lt)", textShadow: "1px 1px 0 var(--ink)" }}>{banked.toLocaleString("en-US")}</b> gold to the treasury<br />
                         <span style={{ color: "var(--muted)" }}>{(progress.treasury || 0).toLocaleString("en-US")} banked</span>
@@ -2184,7 +2210,7 @@ export default function Crownguard() {
                   )}
                   {/* what the halls learned in this battle (data/towerxp.js) */}
                   {campaign && xpAward && Object.keys(xpAward.gained).length > 0 && (
-                    <div className="cg-well" style={{ display: "flex", flexDirection: "column", gap: 5, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.35 }}>
+                    <div data-teach="hallxp" className="cg-well" style={{ display: "flex", flexDirection: "column", gap: 5, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.35 }}>
                       <span className="cg-label" style={{ fontSize: 10 }}>Hall experience</span>
                       {Object.entries(xpAward.gained).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => {
                         const opened = xpAward.opened.filter((o) => o.kind === k).map((o) => (o.tier === 4 ? "Paths open!" : "Final forms open!"));
@@ -2204,10 +2230,10 @@ export default function Crownguard() {
                     </div>
                   )}
                   </div>
-                  {campaign && won && award?.first && unlocksFor(level.id).length > 0 && (
+                  {campaign && won && award?.first && newHalls(level.id).length > 0 && (
                     <div className="cg-parch" style={{ display: "flex", alignItems: "center", gap: 14, padding: "8px 14px" }}>
-                      {unlocksFor(level.id).map((k) => (
-                        <div key={k} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      {newHalls(level.id).map((k) => (
+                        <div key={k} data-teach={`new-${k}`} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <TowerPortrait kind={k} size={44} />
                           <div style={{ textAlign: "left" }}>
                             <div className="cg-display" style={{ fontSize: 10, letterSpacing: 1, color: "#8a5a2a" }}>NEW HALL</div>
@@ -2256,7 +2282,7 @@ export default function Crownguard() {
                   </div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
                     {campaign && won && (
-                      <button className="cg-btn cg-btn--slate" onClick={() => setRoomOpen(true)}>
+                      <button data-teach="warroom" className="cg-btn cg-btn--slate" onClick={() => setRoomOpen(true)}>
                         <CastleIcon size={14} /> War Room
                       </button>
                     )}
@@ -2287,7 +2313,7 @@ export default function Crownguard() {
             )}
             <div style={{ display: "flex", alignItems: "stretch", gap: 6 }}>
               <div style={{ display: "flex", alignItems: "stretch" }}>
-                <button className={cls("cg-btn", fighting ? "cg-btn--slate" : "cg-btn--gold", !fighting && ui.counting && "cg-horn")} disabled={fighting}
+                <button data-teach="horn" className={cls("cg-btn", fighting ? "cg-btn--slate" : "cg-btn--gold", !fighting && ui.counting && "cg-horn", held && !fighting && "is-off")} disabled={fighting || held}
                   style={{ minHeight: 54, padding: "0 10px 0 9px", gap: 8, ...(fighting ? { filter: "none", cursor: "default" } : {}) }}
                   aria-label={fighting ? `Wave ${ui.wave} on the field` : `Sound the horn: start wave ${ui.wave + 1}`}
                   onClick={() => startWave(G.current)}>
@@ -2465,7 +2491,7 @@ export default function Crownguard() {
                 // a hall the sandbox left out, rather than one still to be won
                 const benched = !open && mode === "free" && !!SANDBOX;
                 return (
-                  <button key={key} title={open ? def.blurb : benched ? "Left out of this sandbox run." : `Locked — clear ${need?.name || "the campaign"} to learn this hall.`}
+                  <button key={key} data-teach={`tile-${key}`} title={open ? def.blurb : benched ? "Left out of this sandbox run." : `Locked — clear ${need?.name || "the campaign"} to learn this hall.`}
                     className={cls("cg-btn cg-btn--slate", active && "is-on", open && !can && "is-poor", !open && "is-off")}
                     style={{ width: "100%", flexDirection: "column", gap: 3, padding: "6px 3px 6px", minHeight: compact && !roomy ? 88 : 100, touchAction: "pan-y" }}
                     onPointerDown={(e) => { if (can) startTileDrag(e, key); }}
@@ -2504,6 +2530,8 @@ export default function Crownguard() {
           </div>
         </div>
       </div>
+
+            {lessons}
 
             {/* Free Play's way in: the sandbox setup (presets, then any setting) */}
             {realmOpen && (

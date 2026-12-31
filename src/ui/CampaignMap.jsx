@@ -555,7 +555,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
       </div>
       <div style={{ flexShrink: 0, padding: "0 8px 8px", display: "flex", flexDirection: "column", gap: 8 }}>
         {resumeHere && <button style={marchStyle} onClick={onResume}>Resume at wave {resume.wave}</button>}
-        <button data-arm="over" style={resumeHere ? { ...woodBtn, width: "100%", minHeight: 40, fontSize: 12, textAlign: "center", ...(startOver ? ARMED : null) } : marchStyle} disabled={!selUnlocked} onClick={start}>{marchLabel}</button>
+        <button data-arm="over" data-teach="march" style={resumeHere ? { ...woodBtn, width: "100%", minHeight: 40, fontSize: 12, textAlign: "center", ...(startOver ? ARMED : null) } : marchStyle} disabled={!selUnlocked} onClick={start}>{marchLabel}</button>
       </div>
     </div>
   );
@@ -592,7 +592,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
       </div>
       <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
         {resumeHere && <button style={{ ...marchStyle, flex: 2, padding: "10px 8px", fontSize: 13, minHeight: 48 }} onClick={onResume}>Resume at wave {resume.wave}</button>}
-        <button data-arm="over" style={resumeHere ? { ...woodBtn, flex: 1, minHeight: 48, fontSize: 12, textAlign: "center", ...(startOver ? { ...ARMED, padding: "0 6px", lineHeight: 1.2 } : null) } : { ...marchStyle, flex: 1, padding: "10px 8px", fontSize: 13, minHeight: 48 }} disabled={!selUnlocked} onClick={start}>{marchLabel}</button>
+        <button data-arm="over" data-teach="march" style={resumeHere ? { ...woodBtn, flex: 1, minHeight: 48, fontSize: 12, textAlign: "center", ...(startOver ? { ...ARMED, padding: "0 6px", lineHeight: 1.2 } : null) } : { ...marchStyle, flex: 1, padding: "10px 8px", fontSize: 13, minHeight: 48 }} disabled={!selUnlocked} onClick={start}>{marchLabel}</button>
       </div>
     </div>
   );
@@ -606,7 +606,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
         <div style={{ fontFamily: HEAD, fontSize: compact ? 13 : 17, fontWeight: "bold", letterSpacing: compact ? 2 : 4, color: "#e8c65a", textShadow: `2px 2px 0 ${INK}`, whiteSpace: "nowrap" }}>THE CAMPAIGN</div>
         <div style={{ fontSize: compact ? 9 : 9.5, letterSpacing: 1.5, opacity: 0.7, marginTop: 2 }}>{clearedCount} of {LEVELS.length} held</div>
       </div>
-      <button title="The War Room: the castle's works, the towers' skills, the heroes' talents" aria-label="War Room"
+      <button data-teach="warroom" title="The War Room: the castle's works, the towers' skills, the heroes' talents" aria-label="War Room"
         style={{ ...woodBtn, padding: compact ? "0 10px" : "0 12px", fontSize: 13, display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }} onClick={onWarRoom}>
         <CastleIcon size={18} />
         <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", lineHeight: 1.1 }}>

@@ -187,7 +187,7 @@ async function weather(name, id, up, skip) {
 const PARTS = {
   // a new save: the first level, a loss, every way of leaving and coming back, a win, the War Room off the card, the march to the second
   async campaign() {
-    const R = await robot("campaign"), { p } = R, [a, b, c] = spots("greenwood", ["archer", "wizard", "archer"]);
+    const R = await robot("campaign", { "crownguard.lessons.v1": '{"off":true}' }), { p } = R, [a, b, c] = spots("greenwood", ["archer", "archer", "archer"]);   // (the lessons have a test of their own: lessons-test.mjs)
     await R.look("title"); await R.tap(/NEW CAMPAIGN/); await R.at("the map"); await R.until(() => !/unrolling/i.test(document.body.innerText), 40000); await R.nap(1500); await R.look("map"); await R.turn("map");
     await R.tap(/^March on/i); await R.at("the first battle"); await R.battle(); await p.evaluate(() => { window.__G().gold += 600; }); const h = await R.raise(a, true); await R.raise(b, false); await R.look("two halls");
     if (h) { await R.touch(...await R.where(h.x, h.y - 4)); await R.nap(300); await R.look("tower menu"); await R.tap('button[aria-label^="Targets"]'); await R.nap(250); await R.look("targets");
@@ -212,7 +212,7 @@ const PARTS = {
     if ((await R.s()).t !== t) R.fault("the clock runs while the game is hidden"); await R.hide(false); await R.nap(300); if (!(await R.has(/PAUSED/))) R.fault("no pause menu on coming back");
     await R.resume(); await R.turn("battle"); if (await R.see(/^\s*Resume\s*$/i)) await R.resume();
     await R.at("two fingers"); { const m = await R.where(420, 280); await R.pinch(m, 30, 110); const z = (await R.s()); if (!(z.zoom > 1.3)) R.fault(`a pinch did not zoom (${z.zoom})`); await R.slide(m, [m[0] - 90, m[1]]); if ((await R.s()).cx === z.cx) R.fault("a drag did not move the zoomed board"); await R.look("zoomed in"); await R.pinch(m, 130, 20); await R.pinch(m, 130, 20); if ((await R.s()).zoom > 1.01) R.fault("a pinch did not bring the whole board back"); }
-    await R.at("a win"); await R.hurry("s.phase === 'won'", { skip: 17 }); await R.nap(1500); await R.look("victory card"); const g0 = (await R.save()).gold; await R.tap(/^War Room$/i);
+    await R.at("a win"); await R.hurry("s.phase === 'won'", { skip: 8 }); await R.nap(1500); await R.look("victory card"); const g0 = (await R.save()).gold; await R.tap(/^War Room$/i);
     await R.nap(500); await R.look("War Room off the card"); await R.twice('button[data-arm^="work:"]:not([disabled])', "a castle work", async () => (await R.save()).gold < g0); await R.tap(/Back/);
     await R.nap(300);
     await R.at("the march on"); await R.tap(/^March On/); await R.nap(6000); await R.look("map after the first win"); await R.tap(/^March on Thornbrook/i, 15000); await R.battle();

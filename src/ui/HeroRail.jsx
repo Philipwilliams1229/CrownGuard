@@ -48,7 +48,7 @@ function Tab({ abilities }) {
 function HeroTile({ h, t, dim, picked, moving, onTap }) {
   const hpf = h.dead ? 0 : h.hp / h.maxHp;
   return (
-    <button aria-label={`${h.name}: move and abilities`} title={HEROES[h.key]?.blurb}
+    <button data-teach="hero" aria-label={`${h.name}: move and abilities`} title={HEROES[h.key]?.blurb}
       className="cg-btn cg-btn--slate"
       style={{ width: t, height: t, minWidth: t, minHeight: t, padding: 0, position: "relative", overflow: "visible", flexShrink: 0, pointerEvents: "auto", ...FLOAT,
         ...(picked ? { background: "#4a5162", boxShadow: `inset 0 -3px 0 ${CREAM}, 0 3px 0 rgba(20,12,22,0.45)` } : null) }}
@@ -79,7 +79,7 @@ function HeroTile({ h, t, dim, picked, moving, onTap }) {
 function CrewTile({ kind, c, t, on, onTap }) {
   const cooling = c.sec > 0;
   return (
-    <button aria-label={kind === "masons" ? "Call the masons: set a barricade" : "Call the militia"} title={c.title}
+    <button data-teach={kind} aria-label={kind === "masons" ? "Call the masons: set a barricade" : "Call the militia"} title={c.title}
       className={["cg-btn", on && "is-on"].filter(Boolean).join(" ")} disabled={cooling}
       style={{ width: t, height: t, minWidth: t, minHeight: t, padding: 0, position: "relative", overflow: "hidden", flexShrink: 0, pointerEvents: "auto", ...FLOAT }}
       onClick={onTap}>
@@ -98,7 +98,7 @@ function Fan({ h, up, icons, others, onFire, onSwap }) {
   const row = { width: 150, minHeight: 40, height: 40, padding: "0 6px 0 4px", gap: 6, justifyContent: "flex-start", position: "relative", overflow: "hidden", pointerEvents: "auto" };
   const list = up ? [...h.abilities].reverse() : h.abilities;
   const swapRow = (h.canSwap || h.swapping) && (
-    <div key="swap" style={{ display: "flex", alignItems: "center", gap: 4, pointerEvents: "auto" }}>
+    <div key="swap" data-teach="swap" style={{ display: "flex", alignItems: "center", gap: 4, pointerEvents: "auto" }}>
       {swapOpen && !h.swapping && others.map((key) => (
         <button key={key} className="cg-btn cg-btn--slate" title={`${HEROES[key].name} ${HEROES[key].title || ""}`} aria-label={`Change hero to ${HEROES[key].name}`}
           style={{ width: 36, height: 36, minWidth: 36, minHeight: 36, padding: 0, ...FLOAT }} onClick={() => { setSwapOpen(false); onSwap(key); }}>
@@ -128,7 +128,7 @@ function Fan({ h, up, icons, others, onFire, onSwap }) {
           const sub = ready ? (a.aim === "none" ? "tap to use" : a.aim === "foe" ? "tap, then a foe" : "tap, then aim")
             : a.state === "cooling" ? `${a.sec}s` : a.state === "locked" ? `wakes at Lv ${a.unlock}` : "hero is down";
           return (
-            <button key={a.id} title={a.desc} className={["cg-btn", ready ? "cg-btn--gold" : "cg-btn--slate is-off"].join(" ")} disabled={!ready} style={row} onClick={() => onFire(a)}>
+            <button key={a.id} data-teach={`ability-${a.id}`} title={a.desc} className={["cg-btn", ready ? "cg-btn--gold" : "cg-btn--slate is-off"].join(" ")} disabled={!ready} style={row} onClick={() => onFire(a)}>
               {a.state === "cooling" && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.round(100 * Math.min(1, a.frac))}%`, background: "rgba(20,12,22,0.4)" }} />}
               <span className="cg-well" style={{ width: 28, height: 28, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", position: "relative",
                 background: ready ? "var(--gold-dk)" : "var(--slate-in)" }}>

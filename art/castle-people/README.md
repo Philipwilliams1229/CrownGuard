@@ -56,3 +56,12 @@ On the "New towers" switch (`prefs.newHalls`; `?oldhalls=1`), the old sculpted f
 - **Shots leave the drawing:** `newunits/castlemarks.js` (bow fist, crossbow nose, staff head), read by engine/muzzles.js. `castle-people-lab.html?tag=` shows every figure big with a red dot
   where each shot starts; `levy-lab.html?tier=0..4` the militia on the real engine; `works-lab.html?works=archers:4,wizards:4,guards:4` the wall.
 - **Weak / not done:** the militia archer shoots level (as Wren's follower does); the masons on the wall are still the old figure;. Not seen on a phone.
+
+## The mages in royal blue (2026-12-31)
+Owner: "we just have this royal blue thing going on top of the wall so I want to make it match. A bit of purple is still good though. Let's do the archmage that's in the game now as the new base mage, and then gold shoulders as
+the upgraded version. Purple is ok for the hat and staff ... add some of the royal blue into his fit. Like the undergarment and the cape."
+- `court` (tiers 1-2) is now the old plain archmage, his teal mantle, cape and the panel under his robe put on the wall crossbowman's blues, frame by frame (`mages2/blue.py base`). `archmage` (tiers 3-4) is the gold-shouldered
+  take `round1/tries/A_archmage/1`: PixelLab gave him a full cape (`mages2/src/gold-cape.png`), `blue.py gold` brings its electric blue to the wall's. The first Court Wizard is kept as `frames/court_old`.
+- `python3 mages2/build.py` writes both men's frames and prints the staff heads for `castlemarks.js` STAFF; then `tools/game.py`, `sh scripts/build-castle-people.sh court archmage`.
+- Lesson: "casting a spell", "brightening" and "thrusts" all bring a painted flash, whatever "no glow" says. "Leans his walking staff forward, the stone stays the same plain stone, nothing else appears", pinned between two clean frames, came clean first time.
+- Spent: 24 generations. Look only. Not seen on a phone.

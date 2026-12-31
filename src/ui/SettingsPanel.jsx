@@ -15,6 +15,7 @@ import SoundPanel from "./SoundPanel.jsx";
 import { prefs, setPrefs, onPrefs } from "../data/prefs.js";
 import { makeSaveCode, readSaveCode, restoreSave, eraseAll } from "../data/backup.js";
 import { resetProgress } from "../data/campaign.js";
+import { replayLessons } from "../data/lessons.js";
 import { crashReport, crashCount, clearCrashes } from "../native/crashlog.js";
 import { offlineStatus, onOffline } from "../native/offline.js";
 import "./hud/hud.css";
@@ -66,6 +67,17 @@ function OfflineSwitch() {
   );
 }
 
+// The intro's lessons once more (data/lessons.js): they wait for the next time The Vale Road is ridden out on.
+function ReplayLessons() {
+  const [set, done] = useState(false);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <button className="cg-btn" disabled={set} onClick={() => { replayLessons(); done(true); }}>{set ? "Ready to replay" : "Replay lessons"}</button>
+      <div style={note}>Sir Aldric explains the game again the next time you start The Vale Road (Greenwood 1).</div>
+    </div>
+  );
+}
+
 function DisplayPanel() {
   const [, bump] = useReducer((n) => n + 1, 0);
   useEffect(() => onPrefs(bump), []);
@@ -95,6 +107,7 @@ function DisplayPanel() {
       <Switch label="Frame counter" on={prefs.showFps} onFlip={() => setPrefs({ showFps: !prefs.showFps })}>
         A small green number in the upper right corner of a battle: how many frames were drawn in the last second.
       </Switch>
+      <ReplayLessons />
       <OfflineSwitch />
     </div>
   );

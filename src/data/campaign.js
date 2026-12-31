@@ -51,7 +51,9 @@ export const CHAPTERS = [
       // six twenty-wave levels to learn the vale...
       {
         id: "gw1", name: "The Vale Road", realm: "greenwood", short: "Vale Road",
-        window: { from: 1, to: 12, count: 20, waves: GW.gw1, swap: NO_PLATE, tough: 1.6 }, gold: 250,
+        // THE INTRO LEVEL (owner, 2026-12-31): ten gentle waves that teach the game (data/lessons.js), Wren alone on the
+        // road (`heroes` by name, and she can't be changed: `fixedHero`), no big hordes
+        window: { from: 1, to: 6, count: 10, waves: GW.gw1, swap: NO_PLATE, tough: 1, heroes: ["wren"], fixedHero: true }, gold: 250,
         blurb: "Goblin raiding parties on the country road — a flood of small blades, badly led. Hold the lane and learn the ground.",
       },
       {
@@ -213,13 +215,13 @@ const KEY = "crownguard.campaign.v1";
 
 // ---- a save from before the chapters changed places (2026-12-21) ----
 // Wins are kept by level id, so nothing won is lost. What the old ORDER had given is worked out
-// once, from the old order, and kept in the save beside the wins (`order: 2` says it is done):
+// once, from the old order, and kept in the save beside the wins (`order` 2 or more says it is done):
 //   early   the levels already won then (they no longer teach the halls "before" them)
 //   halls   every hall already learned
 //   opened  the next level of any chapter already begun, and the level of a battle left unfinished,
 //           so nothing a player was in the middle of locks
 // A chapter not yet begun waits its new turn, and Continue goes to the first level not yet won.
-const ORDER_V = 2;
+const ORDER_V = 3;
 const OLD_ORDER = ("gw1 gw2 gullwick millrace foxmere gw3 bramblewick gw4 wolfrun thistlecrag kingstones ravenscar blackbriar cinderholt gw5 " +
   "ir1 muster ir2 brinewick ironmouth gallowscross ir3 kestrel ir4 coldwater crowstair wardenmoor blackcliff undercliff ir5 " +
   "hl1 saltgrave hl2 bellmarsh stillmere lanternfen abbeymere hl3 drownholm barrowdowns hl4 reedmaze lichgate deadweir hl5 " +
@@ -227,13 +229,26 @@ const OLD_ORDER = ("gw1 gw2 gullwick millrace foxmere gw3 bramblewick gw4 wolfru
 const OLD_UNLOCKS = { spiker: "gw1", catapult: "gullwick", support: "gw3", riverwatch: "gw4", trapsmith: "ravenscar", goldworks: "gw5",
   falconry: "brinewick", assassin: "kestrel", gunpowder: "wardenmoor", sunforge: "hl1", band: "stillmere" };
 const list = (a) => (Array.isArray(a) ? a : []);
+// ORDER 3 (owner, 2026-12-31): the wizard, the Warden Mage and the River Watch are learned later than they were, so a
+// save that already had one keeps it: the wizard in any campaign already begun, the others from the level that taught them.
+const LATER = { support: "gw3", riverwatch: "gw4" };
+const keepHalls = (o, won) => {
+  const ids = LEVELS.map((l) => l.id), last = ids.findLastIndex((id) => won[id] && !o.early.includes(id)), had = new Set(o.halls);
+  if (Object.keys(won).length) had.add("wizard");
+  for (const [k, id] of Object.entries(LATER)) if (last >= ids.indexOf(id) || won[id]) had.add(k);
+  return { ...o, order: ORDER_V, halls: [...had] };
+};
 export function upgradeOrder(raw, keptLevel = null) {
-  if (raw.order >= ORDER_V) return { order: raw.order, early: list(raw.early), halls: list(raw.halls), opened: list(raw.opened) };
+  const o = orderTwo(raw, keptLevel);
+  return raw.order >= ORDER_V ? { ...o, order: raw.order } : keepHalls(o, raw.cleared && typeof raw.cleared === "object" ? raw.cleared : {});
+}
+function orderTwo(raw, keptLevel) {
+  if (raw.order >= 2) return { order: raw.order, early: list(raw.early), halls: list(raw.halls), opened: list(raw.opened) };
   const won = raw.cleared && typeof raw.cleared === "object" ? raw.cleared : {};
   const early = OLD_ORDER.filter((id) => won[id]), last = OLD_ORDER.findLastIndex((id) => won[id]);
   const halls = Object.keys(OLD_UNLOCKS).filter((k) => OLD_ORDER.indexOf(OLD_UNLOCKS[k]) <= last);
   const opened = OLD_ORDER.filter((id, i) => !won[id] && ((i % 15 && won[OLD_ORDER[i - 1]]) || id === keptLevel));
-  return { order: ORDER_V, early, halls, opened };
+  return { order: 2, early, halls, opened };
 }
 const keptBattle = () => { try { return JSON.parse(localStorage.getItem("crownguard.checkpoint.v1") || "null")?.levelId || null; } catch { return null; } };
 
@@ -340,21 +355,21 @@ export const hasProgress = (p) => Object.keys(p.cleared).length > 0;
 export const UNLOCK_ALL = false;
 
 // ---- the towers, earned ----
-// The crown marches out with three halls: archers, knights and the wizard.
-// The rest are learned on the road, ten of them in the order the war needs
-// them (2026-10-05, owner: the Bladewheel first, then the Catapult, then the
-// Warden Mage, and more road between them than before): clear the named
-// level and the hall is yours from the next one on. Free Play opens them all.
-// Spread across the continent's sixty levels the gaps run 2, 3, 2, 4, 3, 4,
-// 4, 4, 4 — a hall to learn, and a few maps to learn it on.
+// The crown marches out with two halls: archers and soldiers. The rest are
+// learned on the road: clear the named level and the hall is yours from the
+// next one on. Free Play opens them all. The Greenwood's order is the owner's
+// (2026-12-31): Bladewheel, Catapult, Trapsmith, Wizard, Warden, River Watch,
+// Gold Works. The wizard waits for the first foe in plate (the Ironclad, on
+// Wolfrun Ford, 9): before it nothing on the road needs magic.
 export const TOWER_UNLOCKS = {
   spiker: "gw1",          //  1  Bladewheel
   catapult: "gullwick",   //  3  Catapult
-  support: "gw3",         //  6  Warden Mage
-  riverwatch: "gw4",      //  8  River Watch (Wolfrun's river is next)
-  trapsmith: "ravenscar", // 12  Trapsmith
+  trapsmith: "foxmere",   //  5  Trapsmith
+  wizard: "gw4",          //  8  Wizard Spire (Wolfrun's Ironclads are next)
+  support: "thistlecrag", // 10  Warden Mage
+  riverwatch: "kingstones", // 11  River Watch (Ravenscar's shore is next)
   goldworks: "gw5",       // 15  Gold Works (owner, 2026-11-07: not before the
-                          //     Greenwood is won; swapped with the Trapsmith)
+                          //     Greenwood is won)
   falconry: "whalebone",  // 19  Falconry            (these three stood on Iron levels until the
   assassin: "glacierfoot",// 23  Assassin's Covert    chapters changed places, 2026-12-21: the same
   gunpowder: "bergwater", // 27  Powder Works         numbers on the road, now in the Rimewater)

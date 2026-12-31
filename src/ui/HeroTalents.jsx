@@ -166,7 +166,7 @@ function HeroSheet({ hkey, profile, onBuy, arm, cols, z, portrait, note }) {
             <span style={{ ...NUM, fontSize: 8.5 * z }}>{best || "—"}</span>
           </div>
         </div>
-        <div style={{
+        <div data-teach="valor" style={{
           flexShrink: 0, textAlign: "center", padding: `${5 * z}px ${10 * z}px`, border: `2px solid ${INK}`, minWidth: 64 * z,
           background: points ? "#5a4f2c" : "#262b35", boxShadow: points ? "inset 0 0 0 2px #7a6a3c" : "none",
         }}>
