@@ -73,6 +73,7 @@ const roads = (kind, f, g) => {
 };
 
 export function playLevel(id, genes, seed = 1, opts = {}) {
+  const king = {};
   const G = { ...GENES[genes.skill || "strong"], ...genes };
   const lv = opts.level || LEVELS.find((l) => l.id === id);
   Math.random = rngOf(seed * 104729 + 7);               // the engine's dice
@@ -306,6 +307,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
         const had = g.lives, late = g.enemies.filter((e) => !e.dead && !e.neutral && e.dist > LEN - 45);
         const near = g.enemies.filter((e) => e.dist > LEN - 60);
         updateGame(g, DT); g.effects.length = 0; guard++;
+        const kg = king && !king.fell ? g.enemies.find((e) => e.type === "goblinking") : null; if (kg && !king.at) king.at = g.time; if (kg) { king.far = +(kg.dist / LEN).toFixed(2); king.left = +(kg.hp / kg.maxHp).toFixed(2); king.most = Math.max(king.most || 0, g.enemies.length); } else if (king.at && !king.fell) { king.fell = true; king.secs = Math.round(g.time - king.at); king.hearts = g.lives; }
         if (g.lives < had && late.length) { const c = {}; for (const e of late) if (e.dead || !g.enemies.includes(e)) c[classOf(e.type)] = 1; const ks = Object.keys(c); for (const k of ks) { hurt[k] = (hurt[k] || 0) + (had - g.lives) / ks.length; scare[k] = (scare[k] || 0) + (had - g.lives) / ks.length; } }
         if (g.lives < hearts) { const left = new Set(g.enemies); for (const e of near) if (!left.has(e) && e.hp > 0) through[e.type] = (through[e.type] || 0) + (e.castleDmg || 1); } hearts = g.lives;
         if (g.time >= nextLook) { nextLook = g.time + G.react; hands(); most = Math.max(most, g.enemies.length); for (const e of g.enemies) if (e.setRange || e.wailEvery) seen.set(e.id, [e.type, +(e.dist / LEN).toFixed(2)]); for (const e of g.enemies) if (!e.dead && e.dist > deep) deep = e.dist; }
@@ -325,5 +327,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     id: lv.id, seed, genes: G, won: !!g.victory, stuck: guard >= 1e9 || guard >= 30 * 60 * 90, wave: g.wave, lives: g.lives, maxLives, lost: waves.reduce((n, w) => n + w.lost, 0),
     gold: Math.floor(g.gold), earned: Math.round(g.run.goldEarned), spent: g.towers.reduce((n, t) => n + t.invested, 0), secs: Math.round(g.time),
     towers: g.towers.map((t) => `${t.kind}${formKey(t)}@${t.x},${t.y}`), dmg, heroes: A.heroBands(g).map((b) => ({ key: b.hero, level: b.level, kills: b.kills || 0 })), towerXp: g.towerXp, run: g.run, waves, log, scare,
+    kept: opts.keep ? g.snapshot : undefined,   // (the last horn's own record, as the game keeps a battle: scripts/player/keep.mjs)
+    king: king.at ? { ...king, horns: g.kingHorns || 0, spears: g.kingSpears || 0, kicks: g.kingKicks || 0, axes: g.kingAxes || 0 } : null,   // (the Goblin King: how far he got, how long he lived, what he did)
   };
 }

@@ -169,6 +169,7 @@ export const kingFalls = (g, e) => {
     const c = { ...o, dead: false, engaged: false, hp: o.maxHp, stunUntil: 0, slowUntil: 0, burnUntil: 0, poisonUntil: 0, chillUntil: 0, frozenUntil: 0, pinUntil: 0, guard: 0, calmAtk: null, hurryUntil: 0, atkAnim: 0, summonCd: null, healCd: null, rangedAtk: 0, net: null, born: undefined, kingsMan: true };
     g.effects.push({ type: "flee", e: c, x: o.x, y: o.y, vx: Math.cos(to) * v, vy: Math.sin(to) * v, wait, ttl, life: ttl });
   }
+  g.kingFellAtRoad = e.dist / TOTAL_LEN;   // (read by the tests)
   g.kingFled = n; g.kingFellAt = tms;
 };
 export const FALL_MS = 5200;             // his death clip, the crown at rest a moment, then he fades (render/kingfall.js)

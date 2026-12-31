@@ -34,7 +34,7 @@ import { drawTraps, drawTrapBalloons } from "./traps.js";
 import { drawBarricades, drawBarricadeBars } from "./barricade.js";
 import { drawPinnedChains, drawRope } from "./chains.js";
 import { bombMarks, bombsAir } from "./bombs.js";
-import { pushKingFall, kickLift } from "./kingfall.js";
+import { pushKingFall, kicked } from "./kingfall.js";
 import { drawLog } from "./logs.js";
 import { drawHeroUnder, drawHeroFx, heroLights } from "./heroes/index.js";
 
@@ -137,7 +137,6 @@ const lifeOfHit = (fx) => fx._l || (fx._l = Math.max(fx.ttl, 220));
 // for good, so the next frame starts by resetting the canvas whole (assigning its width does). Not when it throws: a
 // fault on every frame would then show nothing, where now each frame stands as far as it got (2026-12-27).
 let torn = null;
-const lifted = (ctx, up, fn) => { if (!up) return fn(); ctx.save(); ctx.translate(0, -up); fn(); ctx.restore(); };   // (a soldier in the air, kingfall.js)
 export function draw(g, canvas, bufRef) {
   iceFrame(g);
   const cv = canvas;
@@ -478,14 +477,14 @@ export function draw(g, canvas, bufRef) {
       },
     });
     // (a hall still going up keeps its knights, blades and skiffs back: engine/build.js)
-    if (t.units && isBuilt(t, g)) for (const u of t.units) if (!underSpan.has(u)) drawables.push({ y: u.y + 9, fn: () => onDeck(u.x, u.y, () => lifted(ctx, kickLift(u, g), () => drawKnightUnit(ctx, u, t, g.time)), 9) });
+    if (t.units && isBuilt(t, g)) for (const u of t.units) if (!underSpan.has(u)) drawables.push({ y: u.y + 9, fn: () => onDeck(u.x, u.y, () => kicked(ctx, u, g, () => drawKnightUnit(ctx, u, t, g.time)), 9) });
     // a new hall's builders, on their run out from the gate and back (builders.js)
     // — still, if the hall was reworked while it went up (t.raised.build)
     const br = t.raised && (t.raised.how === "build" ? t.raised : t.raised.build);
     if (br && g.time >= br.at) for (const d of builderDrawables(ctx, t, g.time, br)) drawables.push(d);
   }
   if (g.bands) for (const b of g.bands) {
-    for (const u of b.units) drawables.push({ y: u.y + 9, fn: () => onDeck(u.x, u.y, () => { if (u.fade != null) { ctx.save(); ctx.globalAlpha *= Math.max(0.02, u.fade); drawBandUnit(ctx, u, b, g.time); ctx.restore(); } else lifted(ctx, kickLift(u, g), () => drawBandUnit(ctx, u, b, g.time)); }, 9) });
+    for (const u of b.units) drawables.push({ y: u.y + 9, fn: () => onDeck(u.x, u.y, () => { if (u.fade != null) { ctx.save(); ctx.globalAlpha *= Math.max(0.02, u.fade); drawBandUnit(ctx, u, b, g.time); ctx.restore(); } else kicked(ctx, u, g, () => drawBandUnit(ctx, u, b, g.time)); }, 9) });
     // a fallen hero's ghost of a marker, and the militia's dwindling time
     if (b.kind === "hero" && b.units[0].state === "dead") drawables.push({ y: b.rally.y, fn: () => {
       const left = Math.max(0, Math.ceil(b.units[0].respawn / 1000));

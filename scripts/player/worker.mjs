@@ -8,12 +8,14 @@ const S = await import("./save.mjs");
 const { saveProfile, loadProfile } = await import("../../src/data/profile.js");
 const { TOWERS } = await import("../../src/data/towers.js");
 const { LEVELS } = await import("../../src/data/campaign.js");
+const { ENEMIES } = await import("../../src/data/enemies.js"), FOES = JSON.stringify(ENEMIES);
 let patched = "";
 // opts.prices { l2, l3, path, final } (shares of today's price) and opts.levels { id: { window, gold } }: numbers tried without editing the game
 const BASE = JSON.stringify(TOWERS), WIN = Object.fromEntries(LEVELS.map((l) => [l.id, { window: l.window, gold: l.gold }]));
 const patch = (o) => {
-  const key = JSON.stringify([o.prices || 0, o.levels || 0]); if (key === patched) return; patched = key;
+  const key = JSON.stringify([o.prices || 0, o.levels || 0, o.foes || 0]); if (key === patched) return; patched = key;
   const b = JSON.parse(BASE), p = o.prices || {};
+  for (const k of Object.keys(o.foes || {})) { const was = JSON.parse(FOES)[k], n = o.foes[k]; Object.assign(ENEMIES[k], was, n); for (const s of ["horn", "spear", "kick", "axe"]) if (n[s]) ENEMIES[k][s] = { ...was[s], ...n[s] }; }   // opts.foes { type: { hp, ... } }: a foe's numbers tried the same way
   for (const [k, d] of Object.entries(TOWERS)) {
     const c = (v, base) => (typeof v === "function" ? v(base) : v);
     const f = (was, m) => (m == null ? was : Math.round(was * m / 5) * 5);

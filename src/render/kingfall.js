@@ -26,5 +26,9 @@ export const pushKingFall = (drawables, ctx, g) => {
     }
   }
 };
-// a man booted down the road flies in a low arc (the engine moves him along the ground)
-export const kickLift = (u, g) => { const r = u.haul; if (!r?.kick) return 0; const k = Math.max(0, Math.min(1, (g.time * 1000 - r.at) / r.ms)); return 16 * 4 * k * (1 - k); };
+// a man booted down the road flies in a low arc, thrown over on his back at the top of it (the engine moves him along the ground)
+export const kicked = (ctx, u, g, fn) => {
+  const r = u.haul; if (!r?.kick) return fn();
+  const k = Math.max(0, Math.min(1, (g.time * 1000 - r.at) / r.ms)), up = 18 * 4 * k * (1 - k), a = 1.35 * Math.sin(Math.PI * k) * (r.x1 < r.x0 ? -1 : 1);
+  ctx.save(); ctx.translate(u.x, u.y - up); ctx.rotate(a); ctx.translate(-u.x, -u.y); fn(); ctx.restore();
+};

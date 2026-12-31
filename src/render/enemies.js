@@ -117,7 +117,7 @@ const ROOM = {
   crypt: { back: 24, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
   armored: { back: 14, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
   trollwarlord: { back: 24, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
-  goblinking: { back: 16, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
+  goblinking: { back: 24, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
   amalgam: { back: 22, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
 };
 const fightRoom = (e, tms) => {

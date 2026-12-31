@@ -148,3 +148,10 @@ They switch when he walks to the left"): the fault was in the STILL (a sickle hu
 
 **The left-facing horn (owner, 2026-12-31: "the horn in the left view is really big compared to the right" — the "only issue with all of these"):** PixelLab's left roll drew it half as big again. `build.py` `horn()` now puts
 its own right-hand horn there, turned round (frames 3-17; turned down-left on 3 and 17), under the fist; 0 generations. Nothing else on the page was turned down.
+
+
+## Wired (2026-12-31, on the branch; owner: "give me a private version")
+- `scripts/build-greenwood-horde.sh` packs `art/hordes/greenwood/game/goblinking.json` and `goblinking-left.json`. The left-facing drawings are stored turned round (`"flip": true`), so the game's own mirror turns them back as drawn; `enemies.js` `TWIN` picks them.
+- The horn's times, the +50% / 10 s and every damage number are the lead's; the owner chose who comes. He cannot be slowed, he can be stunned (a stun breaks a move off). A foe that reaches the gate costs 5 hearts like any boss; then nobody scatters.
+- `faceSet`: he never turns round in the middle of a blow. The kick turns him down the road first. A kicked man flies on his back (`kicked`, render/kingfall.js).
+- Weak: he blows, kicks and throws side-on on a road running up or down; when he stands behind a tall hall most of a move is hidden; the fled pay nothing. Not seen on a phone.

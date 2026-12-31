@@ -475,8 +475,11 @@ const KING = { ...blow(3, 20), per: 4.2, casts: [
   { clip: "kick", clock: "kickLeft", every: "kickEvery", when: "kicking", lead: 400, hold: 600, once: true },
   { clip: "throw", clock: "throwLeft", every: "throwEvery", when: "throwing", lead: 346, hold: 1154, once: true },
   { clip: "horn", clock: "summonCd", every: "summonEvery", lead: 580, hold: 1620, once: true }] };
-NEW_HEROES.goblinking = sheetFoe("gw-goblinking", gw_goblinking, KING);
-NEW_HEROES.goblinkingLeft = { ...sheetFoe("gw-goblinkingLeft", gw_goblinkingLeft, KING), views: NEW_HEROES.goblinking.views };
+Object.assign(NEW_HEROES, {
+  goblinking: sheetFoe("gw-goblinking", gw_goblinking, KING),
+  goblinkingLeft: sheetFoe("gw-goblinkingLeft", gw_goblinkingLeft, KING),
+});
+NEW_HEROES.goblinkingLeft.views = NEW_HEROES.goblinking.views;
 for (const k of ["harpooner", "tusker", "frostowl", "bombardier", "goblinking", "goblinkingLeft"]) PIX[k] = { ...NEW_HEROES[k] };
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
 // (foes with no old figure keep their own drawing with "New heroes" off: the gravecaller's would say the wrong thing)

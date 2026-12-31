@@ -13,7 +13,7 @@
   import { selectFaction } from "/src/data/factions.js";
   import { TOTAL_LEN, posAt, angleAt } from "/src/engine/path.js";
   import { updateGame, spawnAt } from "/src/engine/update.js";
-  import { dealDamage, placeTower, buildableAt, upgradeTower } from "/src/engine/actions.js";
+  import { fieldHero, dealDamage, placeTower, buildableAt, upgradeTower } from "/src/engine/actions.js";
   import { draw } from "/src/render/draw.js";
   import { loadHalls } from "/src/render/pix/newhalls/index.js";
   const q = new URLSearchParams(location.search), num = (k, d) => Number(q.get(k)) || d, TAG = q.get("tag") || "x", SC = num("scale", 2);
@@ -26,11 +26,11 @@
   let d0 = TOTAL_LEN * num("at", 0.4); const want = q.get("head");
   if (want) for (let k = 80; k < TOTAL_LEN - 200; k += 4) if ([0, 20, 40, 60, 80].every((j) => { const s = Math.sin(angleAt(k + j)); return want === "up" ? s < -0.9 : want === "down" ? s > 0.9 : Math.cos(angleAt(k + j)) > 0.9; })) { d0 = k; break; }
   const [hx, hy] = posAt(d0 + 45);
-  const put = (kind) => { for (let r = num("far", 44); r < 170; r += 6) for (let a = 0; a < 24; a++) { const x = hx + Math.cos(a / 24 * 6.283) * r, y = hy + Math.sin(a / 24 * 6.283) * r; if (y < H - 40 && buildableAt(g, x, y, kind)) return placeTower(g, kind, x, y); } };
+  const put = (kind) => { for (let r = kind === "knight" ? num("kfar", num("far", 44)) : num("far", 44); r < 170; r += 6) for (let a = 0; a < 24; a++) { const x = hx + Math.cos(a / 24 * 6.283) * r, y = hy + Math.sin(a / 24 * 6.283) * r; if (y < H - 40 && buildableAt(g, x, y, kind)) return placeTower(g, kind, x, y); } };
   if (!q.get("walk")) put("knight"); for (const k of (q.get("halls") || "archer,wizard").split(",")) put(k);
   for (let i = 0; i < 2; i++) for (const t of g.towers) upgradeTower(g, t);
   run(300); g.phase = "combat";
-  const e = spawnAt(g, KING ? "goblinking" : "trollwarlord", 400, d0, 0); if (KING) { e.kickCd = num("kick", 1e7); e.throwCd = num("axe", 1e7); e.summonCd = num("horn", 20000); } if (q.get("crowd")) for (const [t, n] of [["goblin", 14], ["wolf", 4], ["orc", 3], ["troll", 2], ["boarrider", 3], ["bat", 4], ["armored", 2]]) for (let i = 0; i < n; i++) spawnAt(g, t, 400, d0 - 90 + Math.random() * 150, 0); e.mult = 1; if (q.get("troll")) spawnAt(g, "troll", 400, d0 - 40, 0); window.__g = g; window.__e = e;
+  const e = spawnAt(g, KING ? "goblinking" : "trollwarlord", 400, d0, 0); if (q.get("hero")) { const [ux, uy] = posAt(d0 + num("off", 130)); fieldHero(g, "wren", 8, ux, uy); } if (KING) { e.kickCd = num("kick", 1e7); e.throwCd = num("axe", 1e7); e.summonCd = num("horn", 20000); } if (q.get("crowd")) for (const [t, n] of [["goblin", 14], ["wolf", 4], ["orc", 3], ["troll", 2], ["boarrider", 3], ["bat", 4], ["armored", 2]]) for (let i = 0; i < n; i++) spawnAt(g, t, 400, d0 - 90 + Math.random() * 150, 0); e.mult = 1; if (q.get("troll")) spawnAt(g, "troll", 400, d0 - 40, 0); window.__g = g; window.__e = e;
   if (q.get("slam")) e.slamCd = +q.get("slam"); if (q.get("hurl")) e.hurlCd = +q.get("hurl"); if (q.get("cry")) e.summonCd = +q.get("cry");
   const say = () => (KING ? (e.dead ? "falls" : e.comboing ? "combo " + Math.round(e.comboLeft) : e.kicking ? "kick " + Math.round(e.kickLeft) : e.throwing ? "throw " + Math.round(e.throwLeft) : e.summonCd <= 580 || e.summonEvery - e.summonCd < 1620 ? "horn " + Math.round(e.summonCd) : e.blockedBy ? "fights" : "walks") : e.slamming ? "slam " + Math.round(e.slamLeft) : e.hurling ? "throw " + Math.round(e.hurlLeft) : e.summonCd <= 500 || e.summonEvery - e.summonCd < 1000 ? "cry " + Math.round(e.summonCd) : e.blockedBy ? "fights" : "walks") + (g.bombs?.length ? " ROCK" : "") + (g.towers.some((t) => t.shockLeft > 0) ? " hall struck" : "");
   let fx = null, fy;

@@ -184,12 +184,12 @@ board();
 board("warrens", "greenwood");
 { // ---- the Goblin King (engine/goblinking.js; owner, 2026-12-31) ----
   const K = (g, o = {}) => foe(g, "goblinking", D(), { summonCd: 20000, kickCd: 1e7, throwCd: 1e7, hp: 1e6, maxHp: 1e6, ...o });
-  const g = game({ spawnQueue: [] }), e = K(g, { summonCd: 700, summonEvery: 25000 }); run(g, 0.8); const n = {}; for (const s of [...g.spawnQueue, ...g.enemies]) if (s.type !== "goblinking") n[s.type] = (n[s.type] || 0) + 1;
+  const g = game({ spawnQueue: [] }), e = K(g, { summonCd: 700, summonEvery: 20000 }); run(g, 0.8); const n = {}; for (const s of [...g.spawnQueue, ...g.enemies]) if (s.type !== "goblinking") n[s.type] = (n[s.type] || 0) + 1;
   ok("the Goblin King's horn calls some of every tribe and no warchief", Object.values(n).reduce((a, b) => a + b, 0) === 68 && n.goblin === 25 && !n.hobgoblin, JSON.stringify(n));
-  run(g, 9); const fast = g.enemies.find((o) => o.type === "goblin" && o.hurryUntil > g.time * 1000); run(g, 14); const slow = g.enemies.filter((o) => o.type === "goblin").every((o) => !(o.bannerSpeed > 0));
+  run(g, 8); const fast = g.enemies.find((o) => o.type === "goblin" && o.hurryUntil > g.time * 1000); run(g, 10); const slow = g.enemies.filter((o) => o.type === "goblin").every((o) => !(o.bannerSpeed > 0));
   ok("   they run half again as fast, for ten seconds", fast?.bannerSpeed === 0.5 || !!fast, `one still running: ${!!fast}; all calm after: ${slow}`);
-  const gaps = [1, 0.6, 0.3].map((k) => { const q = game(), c = K(q, { summonCd: 4000, summonEvery: 25000 }); c.hp = c.maxHp * k; let at = [], was = c.summonCd; run(q, 60, (_, s) => { c.hp = c.maxHp * k; if (c.summonCd > was + 100) at.push(s); was = c.summonCd; q.enemies = q.enemies.filter((o) => o === c); q.spawnQueue.length = 0; q.spawnQueue.push({ type: "goblin", at: 1e9, mult: 1 }); }); return at[2] - at[1] || at[1] - at[0]; });
-  ok("   and he blows oftener as he weakens", Math.abs(gaps[0] - 25) < 0.5 && Math.abs(gaps[1] - 18) < 0.5 && Math.abs(gaps[2] - 12) < 0.5, gaps.map((v) => v.toFixed(1)).join(" / ") + " s");
+  const gaps = [1, 0.6, 0.3].map((k) => { const q = game(), c = K(q, { summonCd: 4000, summonEvery: 20000 }); c.hp = c.maxHp * k; let at = [], was = c.summonCd; run(q, 60, (_, s) => { c.hp = c.maxHp * k; if (c.summonCd > was + 100) at.push(s); was = c.summonCd; q.enemies = q.enemies.filter((o) => o === c); q.spawnQueue.length = 0; q.spawnQueue.push({ type: "goblin", at: 1e9, mult: 1 }); }); return at[2] - at[1] || at[1] - at[0]; });
+  ok("   and he blows oftener as he weakens", Math.abs(gaps[0] - 20) < 0.5 && Math.abs(gaps[1] - 15) < 0.5 && Math.abs(gaps[2] - 10) < 0.5, gaps.map((v) => v.toFixed(1)).join(" / ") + " s");
   const men = (lv, o) => { const q = game(), t = hall(q, "knight", D(), 45); t.level = lv; run(q, 4); const at = P.nearestOnPath(t.rally.x, t.rally.y).dist; const c = K(q, { ...o, speed: 35 }); c.dist = at - 40; return [q, t, c]; };
   { const [q, t, c] = men(3, {}); let hurtAtOnce = 0, hp = t.units.map((u) => u.hp), spears = 0; run(q, 12, () => { if ((q.kingSpears || 0) > spears) { spears = q.kingSpears; } hurtAtOnce = Math.max(hurtAtOnce, t.units.filter((u, i) => u.hp < hp[i]).length); hp = t.units.map((u) => u.hp); });
     ok("   his spear follows the axe in", spears > 0, `${spears} stabs in 12 s, ${hurtAtOnce} men struck in one tick`); }
