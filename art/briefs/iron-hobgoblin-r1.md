@@ -145,3 +145,6 @@ They switch when he walks to the left"): the fault was in the STILL (a sickle hu
 - `frames/`: `walk/{south-east,south-west,south,north}`, `attack` (axe on frame 3, spear on 11), `horn`, `kick` (4), `throw` (the axe leaves on 3; `axe.png` is what flies), `death` (the crown rolls clear), each with `-w`. `clips.json` has the times and blow frames. 12.8 generations left until 2027-01-23.
 - Lessons: ask for "no longer than his forearm, the same size from beginning to end" or a prop swells; "puffed cheeks" became a green ball; say that the other hand's weapon stays "planted, always visible, never let go"; a stretched handle is mended by sliding the head back along it (`haft` in build.py).
 - Weak: his right-facing attack chops with the coat blown back over a turned body, the left one more upright; the spare axe comes from under the cloak in two quick frames. Not seen on a phone. Same page, updated.
+
+**The left-facing horn (owner, 2026-12-31: "the horn in the left view is really big compared to the right" — the "only issue with all of these"):** PixelLab's left roll drew it half as big again. `build.py` `horn()` now puts
+its own right-hand horn there, turned round (frames 3-17; turned down-left on 3 and 17), under the fist; 0 generations. Nothing else on the page was turned down.
