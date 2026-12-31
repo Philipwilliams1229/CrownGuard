@@ -6,7 +6,7 @@ fs=sorted(glob.glob(sys.argv[1]+'/*/frame_*.png')); ims={f:Image.open(f).convert
 for im in ims.values():
     for c,p in im.getcolors(9999):
         if p[3]: n[p[:3]]+=c
-d=lambda a,b:(2*(a[0]-b[0])**2+4*(a[1]-b[1])**2+3*(a[2]-b[2])**2)
+d=lambda a,b:(2*(a[0]-b[0])**2+4*(a[1]-b[1])**2+3*(a[2]-b[2])**2+4*((a[0]-a[2])-(b[0]-b[2]))**2)
 to={c:c for c in n}; live=dict(n)
 while len(live)>79:
     best=min(((d(a,b)*min(live[a],live[b])**.5,a,b) for i,a in enumerate(live) for b in list(live)[:i]),key=lambda t:t[0])

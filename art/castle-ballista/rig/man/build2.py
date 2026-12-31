@@ -9,7 +9,7 @@ STR=dict(level=dict(u=[(29,14),(34,13)],t=(48,26),b=(46,36),l=[(29,45),(34,43)])
 def hard(im): a=im.split()[3].point(lambda v:255 if v>127 else 0); b=Image.new('RGBA',im.size); im=im.copy(); im.putalpha(a); b.paste(im,(0,0),a); return b
 st=lambda n:Image.open(f'st/{n}.png').convert('RGBA'); fr=lambda n,i:hard(Image.open(f'out/{n}/{i}.png').convert('RGBA'))
 far=lambda p,q:(p[3]>0)!=(q[3]>0) or p[3]>0 and sum(abs(a-b) for a,b in zip(p[:3],q[:3]))>70
-def clean(im):
+def clean(im,least=9):
     """specks: anything of a few pixels that touches nothing"""
     P=im.load(); W,H=im.size; seen=set()
     for y in range(H):
@@ -22,7 +22,7 @@ def clean(im):
                     for dy in(-1,0,1):
                         n=(a+dx,b+dy)
                         if 0<=n[0]<W and 0<=n[1]<H and n not in seen and P[n][3]: seen.add(n); q.append(n)
-            if len(c)<9:
+            if len(c)<least:
                 for n in c: P[n]=(0,0,0,0)
     return im
 def stand(im,ref): im.paste(ref.crop((20,54,58,72)),(20,54)); return im
@@ -41,7 +41,7 @@ def string(im,a,k,F,L):
 for k in range(3):
     ref=st(f'L_level_{k}')
     for a in AIMS:
-        F,L=st(f'F_{a}_{k}'),st(f'L_{a}_{k}'); k0=0 if a=='level' else 1; out={}
+        h='h_' if a=='down' else ''; F,L=st(f'{h}F_{a}_{k}'),st(f'{h}L_{a}_{k}'); k0=0 if a=='level' else 1; out={}
         def carry(still,base,clip,n):
             r=[]
             for i in range(n):
@@ -53,10 +53,10 @@ for k in range(3):
                         elif far(p,base.getpixel((x,y))) and p[3] and not (k==2 and y>36): o.putpixel((x,y),p)
                 r.append(clean(stand(o,ref)))
             return r
-        out['wind']=carry(F,st(f'F_{a}_{k0}'),'wd_full_21' if a=='down' else f'wind_{a}',8)
-        out['idle']=[string(f,a,k,F,L) for f in carry(L,st(f'L_{a}_{k0}'),f'idle_{a}',8)]
-        n=f'load_{a}_{k}'+('_12' if (a,k)==('down',2) else '')
-        out['load']=[string(clean(stand(fr(n,i),ref)),a,k,F,L) for i in range(1,12)]+[string(L,a,k,F,L)]
+        out['wind']=carry(F,st(f'{h}F_{a}_{k0}'),'h_wd_full_21' if a=='down' else f'wind_{a}',8)
+        out['idle']=[string(f,a,k,F,L) for f in carry(L,st(f'{h}L_{a}_{k0}'),f'{h}idle_{a}',8)]
+        n=f'{h}load_{a}_{k}'+('_12' if (a,k)==('down',2) else '')
+        out['load']=[string(clean(stand(fr(n,i),ref),26),a,k,F,L) for i in range(1,12)]+[string(L,a,k,F,L)]
         for nm,fs in out.items():
             p=f'{OUT}/{k+1}/{nm}_{a}'; os.makedirs(p,exist_ok=True)
             for i,im in enumerate(fs): im.save(f'{p}/frame_{i:03d}.png')
