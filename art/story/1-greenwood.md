@@ -52,7 +52,10 @@ Millrace...) clear the goblin bands; the middle (the Barrowfields, the Kingstone
 forts and the marks of the old wars; the last levels (Ravenscar, Blackbriar, Cinderholt) are the
 horde massing at the Warrens.
 
-## The boss: the Goblin Warrens (decided)
+## The boss: the Goblin Warrens (being redone)
+
+**Owner, 2026-12-31:** no dragon, and not a young upstart: someone in the line of the Hobgoblin Warchief. Design open
+(no PixelLab generations until a baseline is agreed). What follows is the old idea; only "Cleared" still stands.
 
 **The goblin king on his dragon.** A young, reckless upstart who tamed the dragon and thinks himself
 unstoppable now the old king is dead. The goblins are an old enemy taking their chance. They are

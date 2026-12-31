@@ -104,7 +104,10 @@ keep both in step when the owner decides something.
 - **The Greenwood chapter:** both a campaign and a hunt. Town by town the guard retake the
   Greenwood's villages and old forts from the goblin bands, and the Marshal names the goblin king
   the first suspect ("his raid came the night my brother died"); it ends at the Goblin Warrens.
-- **The goblin king is young and reckless:** an upstart who tamed the dragon and thinks himself
+- **CHANGED (owner, 2026-12-31): the Greenwood's boss is no dragon and no young upstart**, but someone "more in the line of
+  the hobgoblin warchief" (design open, inspiration stage; no PixelLab generations until a baseline is agreed). He takes the goblin
+  king's place as the first suspect. The next line, and the dragon-riding boss above, are the old idea.
+- *(old)* **The goblin king is young and reckless:** an upstart who tamed the dragon and thinks himself
   unstoppable now the old king is dead.
 - **The Rime Jarl is an old foe:** beaten by the young king in the heyday panels, now old himself,
   taking the king's death to renew his assault. His treaty was with the KING, not the kingdom.
