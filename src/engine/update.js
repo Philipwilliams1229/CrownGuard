@@ -2557,7 +2557,7 @@ const castleWorks = (g, sdt, tms) => {
             const bk = bal.twin ? cd.bow : 0, ar2 = cd._ar || (cd._ar = {});
             if (ar2["b" + bk] == null) ar2["b" + bk] = Math.atan2(lay2 - by, lax - bx) * 180 / Math.PI;
             (cd.balAim || (cd.balAim = []))[bk] = ar2["b" + bk] * Math.PI / 180;
-            g.projectiles.push({ id: nextId(), x: bx, y: by, straight: true, targetId: best.id, tx: lax, ty: lay2, speed: 560, delay: 0, dmg: bal.dmg, dtype: "phys", pierce: true, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0, kind: "arrow", src: null, big: true, pin: harpoon(cd, bal, best), breaker: bal.breaker || null, ox: bx, oy: by });   // (the harpoon: every third bolt, owner)
+            g.projectiles.push({ id: nextId(), x: bx, y: by, straight: true, targetId: best.id, tx: lax, ty: lay2, speed: 560, delay: 0, dmg: bal.dmg, dtype: "phys", pierce: true, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0, kind: "arrow", src: null, big: true, royal: true, pin: harpoon(cd, bal, best), breaker: bal.breaker || null, ox: bx, oy: by });   // (the harpoon: every third bolt, owner)
             sfx.play("bolt");
           }
         }
