@@ -92,3 +92,15 @@ meet and talk. If either answer is yes, fix it before reporting. About 40 tool c
 **What came out (round 2, 2026-12-31):** private Artifact "Crownguard: the Iron Hobgoblin, round 2" (slug 465aba76-ee16-47f8-a99b-ea3a27ccd4b5; https://claude.ai/artifact/9gtJ9ZoajTfyNtj7NXnS8L);
 page `ironhob/page2.py` + `notes2.json`. 0 PixelLab generations. All three 92-94 px to the crown, body 47-48 wide, mouths shut. Weak: D shows little green, big horns; E reads as a samurai, dark middle; F is more wise than
 dangerous, less armor to shed, bat-wing hem barely shows. Mostly drawn new in the Warchief's colours (only his skulls were lifted). **Awaiting the pick**, then the armor-off picture.
+
+# Round 3: crowns, on all three bodies (2026-12-31)
+The owner, before looking at round 2: "Crown variations instead of the horned helm", then "redraw first with the crowns then I'll look". So: four new heads, each with its crown, set on the bodies of D, E and F
+= 12 pictures. Nothing below the neck changes (E's horsetail goes with his helm). **No horns and no helm on any of them.**
+With the helm off his own head shows: olive-gold skin, long pointed hobgoblin ears (they must read at 1x: they say he is no human), grey hair, a calm older face, trimmed beard, shut mouth, two tusk tips clear of the beard, an
+amber eye. Head without crown at most 16 wide (ears out), top of the skull at the same height as now (92-94 px), the crown rising 5-10 px over it. Round 2's face rules stand. Each crown must differ in SILHOUETTE at 1x, sit down
+ON the hair as a ring seen a little from above (the far rim visible behind), and lay a dark line on the brow.
+- **1, the forged iron crown:** his own smiths' work: a heavy dark-iron band with tall straight spikes, rivets, a thin gold edge. Hair swept back and tied.
+- **2, the stolen gold crown:** a human king's crown off some sacked hall: bright gold, tall leaf points, red stones, one point bent. No crosses, no royal blue. Hair long and loose to the collar.
+- **3, the crown of the tribes:** boar tusks and wolf fangs standing up from an iron band wound with crimson cord, bone-pale against grey hair in two neat braids. The tusks stand UP like points: they must not read as horns.
+- **4, the war crown:** a mail hood round his face with a tall spiked gold-and-iron crown forged over it, the ears through slits: the most armored, and the piece that gets knocked off in the fight.
+One artist draws the four heads once (one neck anchor) and fits them to each body: `ironhob/crowns.py` (imports d.py, e.py, f.py, changing nothing in them) writes `d1..d4.png`, `e1..e4.png`, `f1..f4.png`, 168 x 168, feet y 160.
