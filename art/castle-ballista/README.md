@@ -1,6 +1,6 @@
 # The Gate Ballista, PixelLab (2026-12-30)
 
-**PICKED: 3, Royal blue, and rigged up** (owner, 2026-12-31: "Rig it up. Also drop its rate of fire by like 50%"). In the game's code on the "New towers" switch; NOT on main until the owner says so.
+**PICKED: 3, Royal blue, and rigged up** (owner, 2026-12-31: "Rig it up. Also drop its rate of fire by like 50%"). In the game's code on the "New towers" switch; ON MAIN since 2026-12-31 (owner: "Perfect put him on main").
 - **In the game:** `src/render/pix/newunits/castleballista.js` (drawn never mirrored: lit from the upper left, facing left) from `cp_ballista<1|2|3>.js` (GENERATED: `sh scripts/build-castle-ballista.sh`, from `game/*.json` and `frames/`).
   Three aims (`castlemarks.js` `balPose`: past 11 degrees up or down), three clips each: `wind` (eight frames round), `load` (twelve, the last ready), `idle` (four kept). The bolt leaves the nose as drawn
   (`BAL_NOSE`, muzzles.js `ballistaNose`), on screen only: sims at the same reload are identical. The old sculpt stays as the fallback.
