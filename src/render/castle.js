@@ -2862,7 +2862,7 @@ const paintWorks = (ctx, g, town) => {
       if (newBallista()) {
         const period = bal.rate / (bal.twin ? 2 : 1), mine = bal.twin ? (cd.bow ?? 0) === k : true;
         POSE[k] = balPose(cd.balAim?.[bal.twin ? k : 0], POSE[k]);
-        drawGateBallista(ctx, spots[k], ballistaLook(bal), POSE[k], left <= 0 ? 1e9 : mine ? period - left : 2 * period - left, bal.rate);
+        drawGateBallista(ctx, spots[k], ballistaLook(bal), POSE[k], left <= 0 ? 1e9 : mine ? period - left : 2 * period - left, bal.rate, time);
         continue;
       }
       const pitch = ballistaAim(g, k, spots[k], [gx, gy], bal.range, time, cd.balAim?.[bal.twin ? k : 0]);

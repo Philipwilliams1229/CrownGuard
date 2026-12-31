@@ -10,7 +10,7 @@ export const WALL_SHOT = {
 export const LEVY_BOW = [17, -34.5];                                // the militia archer on the road (drawn level)
 // the Gate Ballista (castleballista.js): its foot from the deck's spot (board units), its nose from its foot (art px), a drawn aim
 // each. `rad` is the bolt's world angle: the machine looks west, minus is up the screen.
-export const BAL_AT = [4, 1];
+export const balAt = (town) => (town ? [-8, 1] : [-1.5, 1]);      // machine and man together fill the top of the tower: a town's round one, or the stone castle's deck
 export const BAL_NOSE = { level: [-23, -35], up: [-23, -43], down: [-25, -25] };
 export const balPose = (rad, was) => { const d = rad == null ? 0 : Math.atan2(-Math.sin(rad), -Math.cos(rad)) * 180 / Math.PI, s = (p) => (was === p ? 2 : 0); return d > 11 - s("up") ? "up" : d < -11 + s("down") ? "down" : "level"; };
 // the head of a Court Wizard's staff, a frame of his clips each (castlewall.js: idle, attack); the cast leaves on the attack's `hit`

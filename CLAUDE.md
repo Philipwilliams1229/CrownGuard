@@ -786,7 +786,7 @@ same. He is their captain after all", "Militia soldiers following more aldrics s
 the building crew and the castle's masons on "New towers" (`newunits/buildcrew.js`: which drawing answers each of builders.js's old pose names; builders.js keeps every timing). `art/helpers/tools/game.py`, then `scripts/build-helpers.sh` -> `newunits/hp_<who>.js` (GENERATED). The old
 sculpts are the fallback; the drawings of 2026-12-14 left the game (`concept/hero-rig-<squire|archer|templar|apprentice>.js` stay). `helpers-lab.html`; `raise-lab.html?board=1&bps=`. Rule: a hero's men wear his family look, plainer, and stand shorter than he does.
 
-**The Gate Ballista** (2026-12-30, owner: "upgrade the visuals on the ballistae as well for the wall"): PICKED "3. Royal blue" and rigged up (2026-12-31: "Rig it up. Also drop its rate of fire by like 50%"), on the "New towers" switch, on `claude/keen-dijkstra-rfu36q`,
+**The Gate Ballista** (2026-12-30, owner: "upgrade the visuals on the ballistae as well for the wall"): PICKED "3. Royal blue" and rigged up (2026-12-31: "Rig it up. Also drop its rate of fire by like 50%"; "a worker as well that winds it up": a crew man in the same frames), on the "New towers" switch, on `claude/keen-dijkstra-rfu36q`,
 NOT on main yet: `art/castle-ballista/README.md`, `src/render/pix/newunits/castleballista.js`, `sh scripts/build-castle-ballista.sh`; reload doubled at every tier (data/castle.js). Private Artifact "Crownguard Gate Ballista (PixelLab)" (slug a62e721d-b038-4885-b39f-e8690eb5e1b1), every move playing. Not seen on a phone.
 
 ## The maps' art from PixelLab: the Greenwood, round 1 (2026-12-27, owner: "start generating the elements ... for the actual game maps")
