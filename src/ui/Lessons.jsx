@@ -73,7 +73,7 @@ export default function Lessons({ look, toScreen, onLesson }) {
   const keep = [...now.marks, ...named("ribbon").map(boxOf).filter(Boolean)];
   const lo = { x: safe.left + 8, y: safe.top + 8 }, hi = { x: W - safe.right - 8 - w, y: H - safe.bottom - 8 - h };
   const fit = (x, y) => ({ x: Math.max(lo.x, Math.min(hi.x, x)), y: Math.max(lo.y, Math.min(hi.y, y)), w, h });
-  const cost = (b) => keep.reduce((n, k) => n + over(b, k, 8), 0), hides = named("horn").map(boxOf).filter(Boolean);   // (better not over the horn either)
+  const cost = (b) => keep.reduce((n, k) => n + over(b, k, 8), 0), hides = [...named("horn"), ...document.querySelectorAll('[data-teach^="tab-"]')].map(boxOf).filter(Boolean);   // (better not over the horn, or the War Room's other pages)
   const at = `${now.id}|${w}|${h}|${W}|${H}`;
   if (!put.current || put.current.at !== at || cost(put.current.box) > 0) {
     const m = now.marks[now.marks.length - 1], mx = m ? m.x + m.w / 2 : W * 0.4, my = m ? m.y + m.h / 2 : H * 0.5;

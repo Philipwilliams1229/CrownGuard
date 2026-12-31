@@ -15,13 +15,13 @@
 //   done   the player has done it (`was`: what `start` noted as the card came up)
 //   say    his words, a string or, for a lesson of several steps, what fits the step the player is at
 //   at     what glows: names, or { x, y } spots on the board (world units)
-//   ok     the button of a card that is only read
+//   ok     the button of a card that is only read (or a function: null while there is something to tap first)
 //   block  the horn is held back until it is over (time stands still between waves anyway)
 //   hold   the battle itself stands still meanwhile (a card in the middle of a wave)
 //   hush   the ribbon across the top ("tap where the hero should stand") keeps quiet: tapping the hero arms his move too, and
 //          then the card and the ribbon would ask for two things at once
 //
-// c (ui/Lessons.jsx): { g, lv: level id, won, room: the War Room is open, screen, cleared, works: castle works built,
+// c (ui/Lessons.jsx): { g, lv: level id, won, room: the War Room is open, tab: which of its pages (castle, towers, heroes), stars: not yet spent, screen, cleared, works: castle works built,
 //   treasury, learned: the halls this win has just taught, hallOpen(kind), menu: the hero's menu is open, taught(id), eng: { heroBand, heroAbilityState, buildableAt } of
 //   engine/actions.js (handed over, not imported: Settings reads this file before the engine has loaded, an old import cycle) }
 import { posAt, TOTAL_LEN } from "../engine/path.js";
@@ -91,9 +91,9 @@ const LESSONS = [
       : sel(c)?.id === k.id ? "Take up their flag." : "Your soldiers go where you post them. Tap the Garrison."; } },
   { id: "orcs", block: true, on: (c) => build(c) && c.g.wave === 7, gone: (c) => c.g.wave > 7 || (build(c) && c.g.wave === 7 && !raise(c) && c.g.gold < TOWERS.knight.cost),
     start: (c) => steps(c), done: (c, was) => steps(c) > was, at: (c) => (sel(c) && raise(c) === sel(c) ? ["upgrade"] : ["tile-archer", "tile-knight", ...c.g.towers.filter((t) => nextUp(t) && nextUp(t).cost <= c.g.gold)]),
-    say: "Orcs next. Slow, but one takes a lot of killing. Gold does nothing in your purse: build another hall, or raise one you have." },
+    say: "Orcs next. Slow, but one takes a lot of killing. You've gold to spare, so put some of it to work: build another hall, or raise one you have." },
   { id: "last", ok: "Got it", on: (c) => build(c) && c.g.wave === 9, gone: (c) => c.g.wave > 9, at: () => ["horn"],
-    say: "The last wave, and it's all of them at once. Spend what you have. Then we finish this." },
+    say: "The last wave, and it's all of them at once. Build whatever you still need. Then we finish this." },
 
   // ---- the level won ----
   { id: "stars", ok: "Got it", on: (c) => won(c) && !c.room, gone: after, at: () => ["stars"],
@@ -103,8 +103,13 @@ const LESSONS = [
   { id: "gift", on: (c) => c.taught("goal") && !!c.cleared[INTRO] && !c.works && c.treasury >= 5000 && (won(c) || c.screen === "map"), gone: (c) => c.works > 0 || later(c),
     done: (c) => c.room, at: () => ["warroom"],
     say: "The crown sends 5,000 gold for a good start. Open the War Room and we'll spend it." },
-  { id: "works", ok: "Got it", on: (c) => c.room && c.taught("gift") && !c.works, gone: (c) => c.works > 0 || later(c), done: (c) => c.works > 0, at: () => [],
-    say: "What you build here makes the castle stronger in every battle to come. Pick one and tap it twice." },
+  // the War Room, all three of its pages (owner, 2026-12-31: "it should do all three"), in whatever order the player opens them
+  { id: "works", ok: (c) => (c.tab === "castle" ? "Got it" : null), on: (c) => page(c, "castle"), gone: (c) => c.works > 0 || later(c), done: (c) => c.works > 0, at: (c) => (c.tab === "castle" ? [] : ["tab-castle"]),
+    say: (c) => (c.tab === "castle" ? "Gold is for the castle. What you build here makes it stronger in every battle to come. Pick one and tap it twice." : "Now the castle. That's what the crown's gold is for.") },
+  { id: "skills", ok: (c) => (c.tab === "towers" ? "Got it" : null), on: (c) => page(c, "towers"), gone: later, start: (c) => c.stars, done: (c, was) => c.stars < was, at: (c) => (c.tab === "towers" ? ["skill"] : ["tab-towers"]),
+    say: (c) => (c.tab === "towers" ? "Stars are for your towers. A skill makes every tower of that kind better, for good. Pick one and tap it twice." : "Good. The towers have a page of their own. Tap it.") },
+  { id: "valor", ok: (c) => (c.tab === "heroes" ? "Got it" : null), on: (c) => page(c, "heroes"), gone: later, at: (c) => (c.tab === "heroes" ? ["valor"] : ["tab-heroes"]),
+    say: (c) => (c.tab === "heroes" ? "Valor is for the heroes. Each one earns their own with every level they help to win. Save it up, then make them stronger here." : "One page left: the heroes. Tap it.") },
   { id: "march", ok: "Got it", on: (c) => c.screen === "map" && !c.room && c.taught("goal") && !!c.cleared[INTRO], gone: later, at: () => ["march"],
     say: "That land is ours again. Every win opens more of the road. March on when you're ready." },
 
@@ -122,6 +127,9 @@ const LESSONS = [
     say: "From here on the next wave comes by itself when the count runs out. Sound the horn early and it pays you a little extra." },
   { id: "bats", ok: "Got it", on: (c) => second(c) && c.g.phase === "build" && c.g.wave === 2, gone: (c) => c.g.wave > 2, at: () => ["horn"],
     say: "Bats next. They fly right over our soldiers, and the Bladewheel can't reach them. Archers can, so build more if you're short." },
+  // ...and won: where the gold left over goes (owner, same day: an explanation that it "goes to the bank for you to spend on castle upgrades")
+  { id: "bank", ok: "Got it", on: (c) => c.lv === "gw2" && c.screen === "game" && c.won && !c.room && c.taught("goal"), gone: (c) => !!c.cleared.gullwick, at: () => ["treasury"],
+    say: "Whatever gold you have left at the end of a level goes home to the treasury. It's there for the castle: spend it in the War Room whenever you like." },
   // The Barrowfields (Greenwood 8) won: its boss, the Troll Warlord, is the first foe in armor worth the name, and that is WHY the
   // mages come (owner, 2026-12-31). Only when the wizard is new to this save; Wolfrun Ford (9) then takes it up, with the first Ironclads
   { id: "mages", ok: "Got it", on: (c) => c.lv === "gw4" && c.screen === "game" && c.won && !c.room && c.learned.includes("wizard"), gone: (c) => !!c.cleared.wolfrun, at: () => ["new-wizard"],
@@ -131,6 +139,9 @@ const LESSONS = [
     say: "The mages are here, and just in time. That troll was only the first: Ironclads march this road in heavy plate. Magic goes straight through it. Build a Wizard Spire." },
 ];
 function won(c) { return c.lv === INTRO && c.screen === "game" && c.won && c.taught("goal"); }
+// a page of the War Room is spoken of while it is open, or pointed at once the open one has been explained
+const PAGES = { castle: "works", towers: "skills", heroes: "valor" };
+function page(c, tab) { return c.room && c.taught("gift") && (c.tab === tab || (!!c.tab && c.taught(PAGES[c.tab]))); }
 function after(c) { return (c.screen === "map" && !!c.cleared[INTRO]) || later(c); }   // (the victory card left behind)
 function later(c) { return !!c.cleared.gw2; }
 
@@ -158,7 +169,7 @@ export function lessonNow(c) {
     if (up === l && l.done?.(c, was)) { endLesson(l.id); up = null; continue; }
     if (!l.on(c)) continue;
     if (up !== l) { up = l; was = l.start ? l.start(c) : null; if (!l.start && l.done?.(c, null)) { endLesson(l.id); up = null; continue; } }
-    return { id: l.id, say: typeof l.say === "function" ? l.say(c) : l.say, at: l.at(c).filter(Boolean), ok: l.ok || null, block: !!l.block, hold: !!l.hold, hush: !!l.hush };
+    return { id: l.id, say: typeof l.say === "function" ? l.say(c) : l.say, at: l.at(c).filter(Boolean), ok: (typeof l.ok === "function" ? l.ok(c) : l.ok) || null, block: !!l.block, hold: !!l.hold, hush: !!l.hush };
   }
   up = null;
   return null;

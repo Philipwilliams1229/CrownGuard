@@ -39,7 +39,7 @@ import { MILITIA, militiaStats, militiaBlurb, HEROES, heroXpFor, HERO_MAX_LEVEL,
 import { PTS, onRoad, onRoadNear } from "./engine/path.js";
 import { loadCheckpoint, saveCheckpoint, clearCheckpoint } from "./data/checkpoint.js";
 import { readSlots, SLOTS } from "./data/saveSlots.js";
-import { loadProfile, bankLevel, bankFreeRun, heroRecord, bankHeroStars, bankTowerXp, bankedTowerXp, MAX_STARS } from "./data/profile.js";
+import { loadProfile, bankLevel, bankFreeRun, heroRecord, bankHeroStars, bankTowerXp, bankedTowerXp, starsFree, MAX_STARS } from "./data/profile.js";
 import { tierGate, TIER_XP, HARM_XP } from "./data/towerxp.js";
 import { getStats, aimModes, forcedAim, powderCrew } from "./engine/towers.js";
 import { pickSolo } from "./engine/band.js";
@@ -1327,7 +1327,7 @@ export default function Crownguard() {
         const g = G.current;
         if (!g || upright || menuOpen || guideOpen || settingsOpen || realmOpen || (screen === "game" && (mode !== "campaign" || (g.paused && ui.result == null) || ui.result === "lost"))) return null;
         const won = ui.result === "won" && !!award, works = won || screen === "map" ? loadCastle("crown") : {};   // (read off the disk: not ten times a second in a battle)
-        return { g, eng: { heroBand, heroAbilityState, buildableAt }, lv: mode === "campaign" ? levelId : null, screen, won, drag: !!dragGhost, room: roomOpen, cleared: progress.cleared, treasury: progress.treasury || 0,
+        return { g, eng: { heroBand, heroAbilityState, buildableAt }, lv: mode === "campaign" ? levelId : null, screen, won, drag: !!dragGhost, room: roomOpen, tab: roomOpen ? document.querySelector('[data-teach^="tab-"][aria-pressed="true"]')?.dataset.teach.slice(4) : null, stars: starsFree(profile), cleared: progress.cleared, treasury: progress.treasury || 0,
           works: Object.keys(emptyWorks()).reduce((n, k) => n + (works[k] || 0), 0), learned: won && award.first ? newHalls(levelId) : [], hallOpen: (k) => towerUnlocked(k, progress), menu: talentsOpen };
       }}
       toScreen={(x, y) => {
@@ -2194,7 +2194,7 @@ export default function Crownguard() {
                   ))}
 
                   {campaign && won && (banked > 0 || leftBehind > 0) && (
-                    <div className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
+                    <div data-teach="treasury" className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
                       <CoinIcon size={22} />
                       <span><b className="cg-num" style={{ fontSize: 15, color: "var(--gold-lt)", textShadow: "1px 1px 0 var(--ink)" }}>{banked.toLocaleString("en-US")}</b> gold to the treasury<br />
                         <span style={{ color: "var(--muted)" }}>{(progress.treasury || 0).toLocaleString("en-US")} banked</span>

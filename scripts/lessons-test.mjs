@@ -1,7 +1,7 @@
 // LESSONS TEST: a brand-new player follows Sir Aldric's cards through the intro level, the War Room and the map, by the real
 // buttons in headless Chromium, and does exactly what each card says and nothing else.
 //   node scripts/lessons-test.mjs [view=844x390] [shots=.shots/lessons]      the dev server on 5173 (or CG_DEV=); ~1 min
-//   ... part=open | fight | win | skip | second | later | kept   one part alone (all run side by side otherwise: from the first card; from wave 4; from wave 8 to the map; the skip; Thornbrook Ford's first waves: the Bladewheel, the heroes, the clock, the bats; The Barrowfields won, why the mages come, and Wolfrun Ford; the same win on an older save that had the wizard already)
+//   ... part=open | fight | win | skip | second | later | kept   one part alone (all run side by side otherwise: from the first card; from wave 4; from wave 8 to the map; the skip; Thornbrook Ford's first waves: the Bladewheel, the heroes, the clock, the bats, the treasury once it is won; The Barrowfields won, why the mages come, and Wolfrun Ford; the same win on an older save that had the wizard already)
 // FAULTS (exit 1): a lesson that never comes, comes back, or can't be done by touching what glows; a card over what it speaks of or
 // off the screen; the horn open while a lesson holds it back; the level lost; a console error; a skip that does not last.
 import { createRequire } from "node:module";
@@ -18,7 +18,7 @@ if (!arg.part) {
   process.exit(codes.some(Boolean) ? 1 : 0);
 }
 // each part: the lessons it must see, and the wave it begins after (with the halls and the lessons a player has by then)
-const ALL = ["goal", "archer", "knight", "horn", "upgrade", "hero", "volley", "wolves", "militia", "rally", "orcs", "last", "stars", "learn", "gift", "works", "march"];
+const ALL = ["goal", "archer", "knight", "horn", "upgrade", "hero", "volley", "wolves", "militia", "rally", "orcs", "last", "stars", "learn", "gift", "works", "skills", "valor", "march"];
 const [FROM, TO, WAVE] = { open: ["goal", "hero", 0], fight: ["volley", "rally", 3], win: ["orcs", "march", 7], skip: ["goal", "goal", 0], second: ["goal", "goal", 0], later: ["goal", "goal", 0], kept: ["goal", "goal", 0] }[arg.part], want = ALL.slice(ALL.indexOf(FROM), ALL.indexOf(TO) + 1);
 const faults = [], fault = (s) => { faults.push(s); console.log("  FAULT", s); };
 const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: VW, height: VH }, hasTouch: true, deviceScaleFactor: 2 }), p = await ctx.newPage();
@@ -59,6 +59,8 @@ if (arg.part === "second") {   // each card in its turn, by what glows; `see` wa
   for (let i = 0; i < 40 && (await card()); i++) await nap(250); if (await card()) fault("heroes: still there after the change"); await nap(500);
   const clear = async () => { await horn.tap(); for (let i = 0; i < 120 && (await G((g) => g.phase)) === "combat"; i++) { await G((g) => { g.speed = 4; for (const e of g.enemies) e.hp = 0; g.enemies.length = 0; }); await nap(150); } };
   await clear(); await see("clock"); await got(); await nap(400); await clear(); await see("bats"); await got(); await nap(500); if (await card()) fault("a card after the bats'");
+  await G((g) => { g.wave = 19; g.gold = 300; }); await horn.tap(); for (let i = 0; i < 100 && (await G((g) => g.phase)) !== "won"; i++) { await G((g) => { g.speed = 4; g.spawnQueue.length = Math.min(g.spawnQueue.length, 1); for (const e of g.enemies) e.hp = 0; g.enemies.length = 0; }); await nap(200); }
+  await see("bank"); await got(); await nap(500); if (await card()) fault("a card after the treasury's");
   await b.close(); console.log(faults.length ? `${faults.length} FAULTS` : "OK", `${Math.round(performance.now() / 1000)} s`); process.exit(faults.length ? 1 : 0);
 }
 if (["later", "kept"].includes(arg.part)) {   // the last wave of The Barrowfields, its foes felled as they come
@@ -80,11 +82,11 @@ while (Date.now() - t0 < 80000) {
   if (`${st.w}${st.ph}` !== phase) { phase = `${st.w}${st.ph}`; console.log(`  wave ${st.w} ${st.ph}, ${st.lives} hearts, ${st.gold} gold`); }
   if (!c) {
     stuck = 0;
-    const back = p.locator("button", { hasText: /^\W*back/i }).filter({ visible: true }); if (seen.includes("works") && await back.count()) { await back.first().tap(); await nap(400); }
+    const back = p.locator("button", { hasText: /^\W*back/i }).filter({ visible: true }); if (seen.includes("valor") && await back.count()) { await back.first().tap(); await nap(400); }
     if (seen.includes(TO)) break;
     if (st.ph === "build" && st.w < 10) { await nap(500); if (await card()) continue; await p.locator('[data-teach="horn"]').tap(); await G((g) => { g.speed = 4; }); }
     else if (st.ph === "combat" && st.w !== 4 && st.w !== 5) await G((g) => { if (g.enemies.length) for (const e of g.enemies) e.hp = Math.min(e.hp, 1); });   // (hurried openly, but for the two waves with a lesson in them: player/campaign.mjs says how hard the level is)
-    else if (st.ph === "won" && seen.includes("works")) { const x = p.locator("button", { hasText: /March On/ }).filter({ visible: true }); if (await x.count()) await x.first().tap(); }
+    else if (st.ph === "won" && seen.includes("valor")) { const x = p.locator("button", { hasText: /March On/ }).filter({ visible: true }); if (await x.count()) await x.first().tap(); }
     await nap(400); continue;
   }
   const step = `${c.id}: ${c.text}`;
@@ -98,6 +100,8 @@ while (Date.now() - t0 < 80000) {
   if (c.id === "volley" && await p.locator('[data-teach="ribbon"]').filter({ hasText: /awaits/ }).count()) fault("volley: the ribbon asks for something else");
   if (["volley", "militia"].includes(c.id) && !st.held) fault(`${c.id}: the battle ran on`);
   if (c.id === "works") { const x = p.locator('[data-arm="work:archers"]'); await x.scrollIntoViewIfNeeded(); await x.tap(); await nap(300); await x.tap(); await nap(500); continue; }
+  if (c.id === "skills" && c.ok) { const free = () => p.evaluate(() => JSON.parse(localStorage.getItem("crownguard.profile.v1"))?.perks || {}), x = p.locator('[data-teach="skill"]').first(); await x.tap(); await nap(300); await x.tap(); await nap(500); if (!Object.keys(await free()).length) fault("skills: no skill was bought"); continue; }
+  if (c.id === "valor" && c.ok && !c.marks.length) fault("valor: nothing glows");
   if (c.ok) { await p.locator("[data-lesson] .cg-btn--gold").tap(); await nap(350); continue; }
   if (!c.marks.length) { fault(`${c.id}: nothing glows`); break; }
   const spot = c.marks.find((m) => m.spot);
