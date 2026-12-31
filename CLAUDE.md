@@ -1217,7 +1217,7 @@ tassel) of the flag, 1 of the shield, are drawn and unused. Seen animating in Ch
 
 ## The intro level and its lessons (2026-12-31, owner request)
 
-The Vale Road (Greenwood 1) is TEN gentle waves now (20 waves of up to 159 foes before; now 131 foes in all, 22 at most in a wave) that teach the game while it is played. Pending the owner's play; not seen on a phone.
+The Vale Road (Greenwood 1) is TEN gentle waves now (20 waves of up to 159 foes before; now 131 foes in all, 22 at most in a wave) that teach the game while it is played. ON MAIN since 2026-12-31 (owner, after playing the preview: "yes push"); not seen on a phone by a session.
 The owner's picks, card by card: "Play along" (a small card, the thing glows, it goes once DONE; the horn waits), Sir Aldric talks, "Just wren for the first mission" on the road (`heroes: ["wren"]`, `fixedHero`: no
 Change hero), goblins / wolves from wave 5 / orcs from wave 8, it can be lost but gently, two-tap "Skip lessons" + "Replay lessons" (Settings > Display), nothing said of blue shields. "Keep big hordes down" = level 1 ONLY.
 - **`src/data/lessons.js`** is the script (its header has every field); **`src/ui/Lessons.jsx`** draws the card and the glow. A lesson points at `data-teach="<name>"`, never at a place: **the HUD may be rearranged freely (the owner

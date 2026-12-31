@@ -91,7 +91,7 @@ const LESSONS = [
       : sel(c)?.id === k.id ? "Take up their flag." : "Your soldiers go where you post them. Tap the Garrison."; } },
   { id: "orcs", block: true, on: (c) => build(c) && c.g.wave === 7, gone: (c) => c.g.wave > 7 || (build(c) && c.g.wave === 7 && !raise(c) && c.g.gold < TOWERS.knight.cost),
     start: (c) => steps(c), done: (c, was) => steps(c) > was, at: (c) => (sel(c) && raise(c) === sel(c) ? ["upgrade"] : ["tile-archer", "tile-knight", ...c.g.towers.filter((t) => nextUp(t) && nextUp(t).cost <= c.g.gold)]),
-    say: "Orcs next. Slow, but one takes a lot of killing. You've gold to spare, so put some of it to work: build another hall, or raise one you have." },
+    say: "Orcs next. Slow, but one takes a lot of killing. You've gold to spare, so put some of it to work: build another hall, or upgrade one you have." },
   { id: "last", ok: "Got it", on: (c) => build(c) && c.g.wave === 9, gone: (c) => c.g.wave > 9, at: () => ["horn"],
     say: "The last wave, and it's all of them at once. Build whatever you still need. Then we finish this." },
 
