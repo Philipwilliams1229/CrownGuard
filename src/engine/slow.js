@@ -1,7 +1,7 @@
 // ============ THE SLOWS THAT RUN ON A CLOCK ============
 // Every timed slow is laid here: barbs, spike strips, harpoons, logs, an Earthshaker's stone, the Sunforge's beam, the War
-// Horn, Osric's ground. (The auras are laid afresh each tick, `auraSlow`; the ice that only slows, Ysolde's and the Warden's on a
-// boss, keeps its own `chill` fields.)
+// Horn, Osric's ground. (The auras are laid afresh each tick, `auraSlow`; Ysolde's Frost Aura, `auraChill`, too; the Warden's ice on a
+// boss, which only slows, keeps its own `chill` fields.)
 // `e.slowPct` holds until `e.slowUntil`; whoever moves, leads or draws a foe reads those two and nothing else.
 // Each slow lasts its OWN time. The stronger of two rules while it runs, and the weaker, if it outlasts it, waits in
 // `slow2` and takes over for what it has left (settleSlow, asked once a tick by moveFoes). Before 2026-12-26 a foe kept the
@@ -26,7 +26,7 @@ export const slowFoe = (e, pct, until, tms) => {
 
 // ============ THE WARDEN MAGE'S FREEZE ============ (owner, 2026-12-30)
 // Her ring of ice stops whoever it takes (a stun that looks like ice: `frozenUntil`). A blue shield keeps it out, as it does
-// Ysolde's. A Rime foe is held a third as long (until then the clans shrugged it off whole). A boss, or a foe nothing can
+// Ysolde's cold. A Rime foe is held a third as long (until then the clans shrugged it off whole). A boss, or a foe nothing can
 // stun, is never held: it is slowed BOSS_CHILL for as long instead (`chill`, which slows even the slow-proof).
 // Nor does her ice touch what is in the air (owner, 2026-12-30: "frozen flyers makes no sense"): no freeze, no blow, no slow, and a sky
 // full of bats never sets a ring off; only the Rimecaller line's cold between rings slows them. A flier in the Masons' net is still one.
@@ -54,6 +54,6 @@ export const freezeFoe = (e, ms, tms, by) => {
 export const iced = (e, tms) => e.frozenUntil > tms && !e.immStun && !(e.guard > 0);
 // What a frozen foe takes from whoever fights him hand to hand (owner: "more susceptible to physical damage. Like from
 // knights", "all melee fighters"): knights, militia, gate guards, the melee heroes and their own strikes, the Covert's blades,
-// Paladins and Osric too though their blows are magic. Not arrows, stones or spells. Ysolde's Freeze Blast counts as well.
+// Paladins and Osric too though their blows are magic. Not arrows, stones or spells.
 export const ICED_BLOW = 1.5;
 export const onIce = (e, tms) => (iced(e, tms) ? ICED_BLOW : 1);

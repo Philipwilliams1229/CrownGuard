@@ -3551,8 +3551,10 @@ and `marathon.mjs --to 40` (no errors). The sims never build a Trapsmith.
 "Her slow effect is underwhelming as the only thing her tower does. I think the main function should be the freeze, and the slow can be added up one of the
 trees." The owner picked every number in pop-ups. Provisional, pending their play. The rules are `src/engine/slow.js` (`canFreeze`, `freezeFoe`, `onIce`), the ring in update.js `supportAuras`.
 - **Every form's ring of ice** goes off every 6 s, as soon as there is someone in it she can freeze (owner kept that timing): 1.0 / 1.5 / 2.0 s at levels 1-3 (reach 75 / 82 / 90, no slow),
-  Rimecaller 2.2 s + a 20% slow between (reach 72 -> 90), Absolute Zero 2.2 s + 45% + cold 6 a second (was 11 in a smaller ring), Permafrost Heart 2.6 s + 20%, the Lifebinder line 2.0 s within 90 (`novaR`, a second pale ring when selected) and no slow.
-- **Soldiers hit a frozen foe x1.5** (`ICED_BLOW`; "like from knights", "all melee fighters"): knights, Paladins, militia, gate guards, melee heroes and their strikes, the Covert's blades; not arrows, stones, spells. Ysolde's Freeze Blast counts. A new hand-to-hand blow must multiply by `onIce(e, tms)`.
+  Rimecaller 2.2 s + a 20% slow between (reach 72 -> 90), Absolute Zero 2.2 s + 25% + cold 6 a second (was 11 in a smaller ring), Permafrost Heart 2.6 s + 20%, the Lifebinder line 2.0 s within 90 (`novaR`, a second pale ring when selected) and no slow.
+- **Absolute Zero's slow 45% -> 25%** (owner, 2027-01-02: "wayyyy to strong. Combined with the freezing enemies can barely get around a corner she sits on"): the skill tree lifts her slow AND her freeze by up to 45% each, so in play it was 65% + 3.2 s frozen in every 6.
+  Time for a column of orcs to get round her corner on Millrace (Greenwood 4), against no Warden: skills maxed x5.7 -> x2.5-2.8 (Permafrost Heart x2.9, Rimecaller x2.5), no skills x2.1 -> x1.7. Cold and freeze untouched. Next lever if still too much: the tree's freeze (towers.js `withPerks`). Provisional.
+- **Soldiers hit a frozen foe x1.5** (`ICED_BLOW`; "like from knights", "all melee fighters"): knights, Paladins, militia, gate guards, melee heroes and their strikes, the Covert's blades; not arrows, stones, spells. A new hand-to-hand blow must multiply by `onIce(e, tms)`.
 - **Shatter** (Permafrost Heart): a foe killed while frozen does 15% of its health to every foe within 38, a physical blow (`shatterFoe`, effect `iceshatter` in rings.js, sound `shatter`); one that dies of it frozen shatters too. Brittle still +35% to every physical blow for 4 s.
 - **The Lifebinder's ring** also heals soldiers 10% of their health at once (`pulse`).
 - **Never for good:** thawed, a foe is safe from other Wardens 2.5 s, from the same one 1 s. **Bosses and the stun-proof** are slowed 40% for as long. **Rime foes** freeze a third as long (none before); her slow and cold still do nothing to them. A blue shield keeps it out.
@@ -3564,7 +3566,7 @@ trees." The owner picked every number in pop-ups. Provisional, pending their pla
 - **A frozen foe does nothing at all** (owner, same day: "some enemies are still attacking even when frozen"): his blows were already stopped, but a foe caught before his first blow had no attack clock, so his swing looped under the ice; and healers,
   warders, horns, bells and necromancers really did keep casting. Now slow.js `iced(e, tms)` stops those clocks (freeze only; an ordinary stun still lets them cast), and enemies.js holds his picture on the frame the ice caught (`e._ice`). A new thing a foe does on a clock must ask `iced`.
 - **Nothing in the air freezes** (owner, same day: "let's not have ice affect flying foes. The slow aura would. But frozen flyers makes no sense"): slow.js `aloft` (flying, or in the Masons' net). Her ring neither freezes, hurts nor slows a
-  flier (bosses too), and never goes off for one; only the Rimecaller line's cold slows it. Ysolde's Freeze Blast still slows fliers 40%, as it does bosses (the lead's reading: tell the owner if asked).
+  flier (bosses too), and never goes off for one; only the Rimecaller line's cold slows it. Ysolde's Frost Aura slows fliers too.
 - **The frozen-solid look is the ICE STATUE** (owner's pick of three, same day: "A is great. This is the one."; "No Pixellab"): `src/render/icestatue.js` (its header has the beats and the cost) carves the very frame a foe was caught in into ice, any
   figure, any view, nothing hand-placed; `enemies.js` draws it IN PLACE of his picture, the pieces burst where he stood as he thaws, and a foe felled in the ice goes to pieces with it (draw.js "death", `fx.ice`). The old block in fx.js is gone.
   Carved ahead while a ring gathers, so a crowd freezes at once: forty foes, thirteen of them caught, 7.7 -> ~10 ms a frame in software Chromium during the ring, back to ~8 after. At most 24 MB. Caught frames are shared: four poses of a walk, seven of a blow (`icePose`).
@@ -4273,8 +4275,9 @@ the shamans now walking in the thick of the warband).
   no soldier on Consecrate can fall. It works through osric.js `spare`, asked by update.js `killUnit`: a call to `killUnit` may leave the man standing, so check `u.state`.
 - **Wren, the hunter:** `hunts` (update.js `huntRank`): fliers first (x2 damage), then healers / raisers / warders, then the nearest. Plain arrows a fifth weaker, and one every 620 ms, was 470 (owner, same day); whoever she hits takes 15% more
   (`mark`, 1.5 s), Heartseeker's mark 30% for 8 s (`markFoe`: a weaker mark never stretches a stronger).
-- **Ysolde, the storm:** bolts unchanged. **Freeze Blast** (id `storm` kept for saved talents): all within 78 frozen 4 s; bosses, Rime foes and the stun-proof slowed 40% (`e.chillUntil`, which slows even `immSlow`);
-  a blue shield keeps it out (owner). **Sunfall** (id `thunder`): 1.5 s of growing a fireball over her staff, then it flies where tapped: 170 +20 a level in 62, then lava 5 s. She falls while charging = the charge is
+- **Ysolde, the storm:** bolts unchanged. **Frost Aura** (id `storm` kept for saved talents; owner, 2027-01-02: her freeze "replaced by like a 10 second 50% slow aura instead"): one cold blow (30 +5 a level, as before), then for 10 s (+0.5 s a talent rank) every foe within 78 of her
+  walks at half speed, and the cold goes where she goes: bosses, fliers, Rime foes and the slow-proof too (the lead's reading; the freeze slowed those 40% for 4 s). `u.frost`, laid each tick by her `buffs` hook as `e.auraChill`; never adds to another slow (the stronger rules); a blue shield keeps it out (owner); it ends if she falls.
+  Nobody is frozen by her any more, so soldiers' x1.5 on the frozen is the Warden's alone. Drawn in render/heroes/ysolde.js (`frostGround`, left behind by the house nova; snow). `bench-hero.mjs` levels 5 / 10: damage and foes let past about as before. `rules-test.mjs` has its block. Not seen on a phone. **Sunfall** (id `thunder`): 1.5 s of growing a fireball over her staff, then it flies where tapped: 170 +20 a level in 62, then lava 5 s. She falls while charging = the charge is
   handed back. Drawn in render/heroes/ysolde.js (baked ball) with the Thunderclap's clip; the blast and lava are the game's own. Chain Storm and Thunderclap are gone.
 
 **Measuring the heroes:** `node scripts/bench-hero.mjs` (one hero alone against a steady stream: damage, foes held, falls;
@@ -4362,7 +4365,7 @@ own, so several sessions can work on heroes side by side:
   on his (runMelee's ganging-up). Dead, he leaves them at the last spot.
   `hale-lab.html?fire=brace|levy` snaps either on the real engine. Provisional.
 - **Ysolde**: ranged magic lightning that chains and prefers bare targets
-  (magic glances off pips); her specials are Freeze Blast and Sunfall since 2026-12-26 (above). Retinue (owner, 2026-12-12): two apprentices at levels 10 and 15 (PIX `apprentice` = the
+  (magic glances off pips); her specials are Frost Aura and Sunfall (above). Retinue (owner, 2026-12-12): two apprentices at levels 10 and 15 (PIX `apprentice` = the
   Wizard Spire's level-1 mage), in her robe with white trim (fig-mage.js livery `ysolde`), casting the Spire's purple orb (magic, homing: `st.magic` in runRangedBand,
   a look-only arcane burst `BAND_BLAST` 22); their palm orb is drawn at the figure's `tip` mark (drawBandUnit).
 - Measured (sims, best post and doctrine, seeds 1-2; abilities never fire

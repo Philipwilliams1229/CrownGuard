@@ -1,6 +1,7 @@
 // ysolde's effects on the board (see ./index.js for the hooks). Her ordinary bolt is the house chain lightning
-// (fx.js drawChain, an effect "bolt" with `pts`), her Freeze Blast the house frost nova (rings.js "frostnova", with the
-// ice shells fx.js drawStatus puts on whoever is frozen). Here is what only she throws: SUNFALL (g.sunfalls,
+// (fx.js drawChain, an effect "bolt" with `pts`), her Frost Aura bursts out as the house frost nova (rings.js
+// "frostnova"), and the foes in it wear the cold mist (fx.js drawStatus). Here is what only she throws: the FROST GROUND
+// that goes with her while the aura lasts (u.frost), and SUNFALL (g.sunfalls,
 // engine/heroes/ysolde.js), the ball of fire that grows over her raised staff and flies to the spot; its blast is the
 // fire wizard's ("fireboom") and its pool the Hellburner's lava. Plus her pose while she casts.
 // The ball is baked: per size step (R_STEP art px) and churn frame, in Dragonbreath's colours (flightfire.js FIRE),
@@ -66,8 +67,38 @@ const at = (sf, tms) => {
   return { q, R: FULL, x: sf.sx + (sf.x - sf.sx) * e, y: y0 + (sf.y - FULL / PX * 0.5 - y0) * e - Math.sin(q * Math.PI) * 10 };
 };
 
+// ---- the cold round her ----------------------------------------------------------------------------------------------
+// One sprite a reach: a rim of hoarfrost with ice standing up off it, its dust thinning toward her; the nova's own
+// angle (rings.js SQ 0.55), since it is what the nova leaves behind. Snow falls in it, live.
+const ICE = [[244, 252, 255], [200, 236, 250], [140, 200, 232], [86, 144, 196]], SQ = 0.55, FADE = 1200;
+const FROST = new Map();
+export const frostGround = (r) => {
+  let s = FROST.get(r); if (s) return s;
+  const R = Math.round(r * PX), Ry = Math.round(R * SQ), w = R * 2 + 12, h = Ry * 2 + 24, cx = w >> 1, cy = (h >> 1) + 5, d = new Uint8ClampedArray(w * h * 4);
+  const put = (x, y, c, a) => { if (x < 0 || y < 0 || x >= w || y >= h) return; const i = (y * w + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = a; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (x + 0.5 - cx) / R, dy = (y + 0.5 - cy) / Ry, q = Math.hypot(dx, dy); if (q > 1) continue;
+    const t = Math.atan2(dy, dx) / TAU + 0.5, crust = 0.022 + 0.06 * vn(t * 46, 1, 46, 21) * (0.4 + 0.6 * vn(t * 11, 2, 11, 22));
+    if (q > 1 - crust) { put(x, y, q > 0.985 || q < 1 - crust + 0.007 ? ICE[2] : bay(x, y) < 0.35 - 0.3 * (dx + dy) ? ICE[0] : ICE[1], 215); continue; }
+    const drift = vn(x / 15, y / 8, 999, 23), dens = 0.05 + 0.5 * Math.pow(q, 5) + Math.max(0, drift - 0.6) * 0.9 * q;
+    if (bay(x, y) < dens) put(x, y, drift > 0.66 ? ICE[0] : ICE[1], 130);
+  }
+  // splinters of ice standing on the rim, lit from the upper left
+  for (let i = 0; i < 30; i++) {
+    const a = ((i + hash(i, 31) * 0.7) / 30) * TAU, X = Math.round(cx + Math.cos(a) * (R - 3)), Y = Math.round(cy + Math.sin(a) * (Ry - 2)), H = 4 + Math.floor(hash(i, 32) * 6), W = H > 6 ? 2 : 1;
+    for (let j = 0; j <= H; j++) { const n = Math.round(W * (1 - j / H)); for (let k = -n - 1; k <= n + 1; k++) put(X + k, Y - j, Math.abs(k) > n ? ICE[3] : k < 0 || j === H ? ICE[0] : ICE[1], Math.abs(k) > n ? 200 : 245); }
+  }
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  cv.getContext("2d").putImageData(new ImageData(d, w, h), 0, 0);
+  FROST.set(r, (s = { cv, cx, cy }));
+  return s;
+};
+// how strongly it lies there now: in behind the nova's sweep, and melting over its last moments
+const frostK = (f, tms) => Math.ceil(clamp01(Math.min((tms - f.t0 - 250) / 450, (f.until - tms) / FADE)) * 8) / 8;
+const chilled = (g, fn) => { for (const b of g.bands || []) if (b.hero === "ysolde") for (const u of b.units) if (u.frost && u.state !== "dead") { const k = frostK(u.frost, g.time * 1000); if (k > 0) fn(u, k); } };
+
 export default {
-  // the staff goes up (the Thunderclap's clip) and stays up while the ball grows, dropping as she hurls it; for the ice
+  // the staff goes up (the Thunderclap's clip) and stays up while the ball grows, dropping as she hurls it; for the cold
   // it is up for a blink. (`clip` / `p`: the new-style figure's own cast; the old figure plays the "sky" sheet.)
   pose(b, u, time) {
     const c = u.cast;
@@ -75,7 +106,7 @@ export default {
     const tms = time * 1000;
     if (tms >= c.until || tms < c.t0) return null;
     const p = (tms - c.t0) / (c.until - c.t0);
-    if (c.kind === "freeze") return { sheet: "sky", frame: Math.min(3, Math.floor(p * 4)), clip: "thunder", p: 0.22 + p * 0.5 };
+    if (c.kind === "frost") return { sheet: "sky", frame: Math.min(3, Math.floor(p * 4)), clip: "thunder", p: 0.22 + p * 0.5 };
     // fourteen frames: 0-2 the lift (160 ms), 3-11 held high, 12-13 the throw (the last 260 ms, engine `until`)
     const ms = tms - c.t0, left = c.until - tms;
     const f = ms < 160 ? Math.floor(ms / 54) : left < 260 ? (left > 130 ? 12 : 13) : 3 + (Math.floor((ms - 160) / 110) % 9);
@@ -84,6 +115,12 @@ export default {
 
   // on the ground: the ring it will strike (while it grows and flies), and the ball's own shadow as it comes in
   under(ctx, g) {
+    chilled(g, (u, k) => {
+      const s = frostGround(u.frost.r), a0 = ctx.globalAlpha;
+      ctx.globalAlpha = a0 * k * 0.9;
+      ctx.drawImage(s.cv, Math.round(u.x * PX - s.cx) / PX, Math.round((u.y + 6) * PX - s.cy) / PX, s.cv.width / PX, s.cv.height / PX);
+      ctx.globalAlpha = a0;
+    });
     if (!g.sunfalls?.length) return;
     const tms = g.time * 1000, a0 = ctx.globalAlpha;
     for (const sf of g.sunfalls) {
@@ -97,6 +134,18 @@ export default {
   },
 
   fx(ctx, g) {
+    // snow in the cold air round her, each flake falling to its own spot and starting again somewhere else
+    chilled(g, (u, k) => {
+      const t = g.time, r = u.frost.r, a0 = ctx.globalAlpha;
+      for (let i = 0; i < 26; i++) {
+        const v = t * (0.55 + 0.3 * hash(i, 41)) + hash(i, 42), n = Math.floor(v), q = v - n, a = hash(i + n * 0.37, 43) * TAU, d = Math.sqrt(hash(i + n * 0.53, 44)) * r * 0.94;
+        const x = u.x + Math.cos(a) * d + Math.sin(t * 1.7 + i) * 2.5, y = u.y + 6 + Math.sin(a) * d * SQ - (1 - q) * 30, z = i % 4 ? 0.5 : 1;
+        ctx.globalAlpha = a0 * k * (q > 0.85 || q < 0.12 ? 0.45 : 0.9);
+        ctx.fillStyle = i % 3 ? "#f4fcff" : "#b8e0f4";
+        ctx.fillRect(Math.round(x * PX) / PX, Math.round(y * PX) / PX, z, z);
+      }
+      ctx.globalAlpha = a0;
+    });
     if (!g.sunfalls?.length) return;
     const tms = g.time * 1000, a0 = ctx.globalAlpha;
     for (const sf of g.sunfalls) {

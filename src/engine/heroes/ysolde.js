@@ -2,8 +2,8 @@
 // data/heroes/ysolde.js for the numbers). Her bolts are lightning, her two spells
 // ice and fire (owner, 2026-12-26), all MAGIC: it hurts a wraith (less its mres) and
 // glances off a shield pip without breaking it (dealDamage); a shielded foe also
-// shrugs off the ice.
-// - Freeze Blast (`fire`, id `storm`): a ring round her; `chill` below.
+// shrugs off the cold.
+// - Frost Aura (`fire`, id `storm`): `u.frost` { t0, until, r, slow } on her; `buffs` lays it each tick.
 // - Sunfall (`fire`, id `thunder`): g.sunfalls, run by `world`. It grows over her staff
 //   (t0..loose; she stands still for it, and if she falls first it is lost and the
 //   charge handed back), flies to the spot (loose..land), then its blast runs out to
@@ -11,7 +11,6 @@
 import { dealDamage } from "../actions.js";
 import { isRising } from "../towers.js";
 import { WX } from "../weather.js";
-import { aloft } from "../slow.js";
 import { sfx } from "../../audio/sfx.js";
 import * as CR from "../../render/rigs-crown.js";
 import { sheetsOn } from "../muzzles.js";
@@ -49,15 +48,6 @@ const nearestTo = (g, x, y, reach, hit, tms) => {
     if (d <= bd) { bd = d; best = e; }
   }
   return best;
-};
-// the ice takes a foe: frozen where it stands, or only slowed (a boss, a cold-hardy Rime foe, a flier, one built to shrug
-// off a stun); behind a standing shield nothing at all. `chill` slows even a slow-proof foe (update.js movement).
-const chill = (e, a, tms) => {
-  if (e.dead || e.guard > 0) return 0;
-  if (e.boss || e.frostProof || e.immStun || aloft(e)) { e.chillUntil = tms + a.freeze; e.chillPct = a.slow; return 1; }
-  e.stunUntil = Math.max(e.stunUntil || 0, tms + a.freeze);
-  e.frozenUntil = Math.max(e.frozenUntil || 0, tms + a.freeze);   // (looks like ice: fx.js drawStatus)
-  return 2;
 };
 // The player's own buttons play in the same real time at 1x, 2x and 4x (as
 // Aldric's slam does): the look is stretched by the speed, never the rules.
@@ -103,15 +93,11 @@ export default {
 
   fire(g, b, u, a, id, x, y, tms) {
     if (id === "storm") {
-      // Freeze Blast: the ice bursts out round her
+      // Frost Aura: one cold blow all round her, then the cold stays with her (`buffs` below)
       const k = slow(g);
-      u.cast = { kind: "freeze", t0: tms, until: tms + 320 * k };
-      for (const e of g.enemies) {
-        if (!leapable(e, tms) || Math.hypot(e.x - u.x, e.y - u.y) > a.r) continue;
-        const got = chill(e, a, tms);
-        if (got) g.ysFrozen = (g.ysFrozen || 0) + (got === 2 ? 1 : 0);
-        dealDamage(g, e, a.dmg, "magic", false, false, b.id);
-      }
+      u.cast = { kind: "frost", t0: tms, until: tms + 320 * k };
+      u.frost = { t0: tms, until: tms + a.dur, r: a.r, slow: a.slow };
+      for (const e of g.enemies) if (leapable(e, tms) && Math.hypot(e.x - u.x, e.y - u.y) <= a.r) dealDamage(g, e, a.dmg, "magic", false, false, b.id);
       g.effects.push({ type: "frostnova", x: u.x, y: u.y + 6, ttl: 800 * k, life: 800 * k, r: a.r });
       g.shake = Math.max(g.shake || 0, 3);
       sfx.play("nova");
@@ -132,12 +118,22 @@ export default {
   },
 
   // While she casts she does nothing else (render/heroes/ysolde.js pose):
-  // a blink for the ice, the whole growing of the ball for Sunfall.
+  // a blink for the cold, the whole growing of the ball for Sunfall.
   tick(g, b, u, sdt, tms) {
     if (!u.cast) return false;
     if (tms >= u.cast.until) { u.cast = null; return false; }
     u.state = "fighting";
     return true;
+  },
+
+  // The cold round her: `auraChill`, cleared with the other auras each tick (update.js), slows even the slow-proof and the
+  // Rime Clans; who stands behind a blue shield feels none of it (update.js movement). It goes out if she falls.
+  buffs(g, sdt, tms) {
+    for (const b of g.bands || []) if (b.hero === "ysolde") for (const u of b.units) {
+      if (!u.frost) continue;
+      if (u.state === "dead" || tms >= u.frost.until) { u.frost = null; continue; }
+      for (const e of g.enemies) if (leapable(e, tms) && Math.hypot(e.x - u.x, e.y - u.y) <= u.frost.r) e.auraChill = Math.max(e.auraChill || 0, u.frost.slow);
+    }
   },
 
   world(g, sdt, tms) {
@@ -176,6 +172,6 @@ export default {
   // a retried wave drops any fire still in the air
   reset(g) {
     g.sunfalls = [];
-    for (const b of g.bands || []) if (b.hero === "ysolde") for (const u of b.units) u.cast = null;
+    for (const b of g.bands || []) if (b.hero === "ysolde") for (const u of b.units) { u.cast = null; u.frost = null; }
   },
 };

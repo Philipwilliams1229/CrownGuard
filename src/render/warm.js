@@ -16,6 +16,7 @@ import { shipJobs } from "./rimefx.js";
 import { lavaJobs, drawBlast } from "./fx.js";
 import { bedJobs } from "./flames.js";
 import { drawTraps, drawTrapBalloons } from "./traps.js";
+import { frostGround } from "./heroes/ysolde.js";
 import { SUN, hallDusk } from "./sunset.js";
 import { moonWaveOf, weatherDef } from "../engine/weather.js";
 import { lightingOn } from "../data/prefs.js";
@@ -28,10 +29,10 @@ const played = (draw, fx, steps) => Array.from({ length: steps * 2 }, (_, i) => 
   draw(unseen(), { ...fx, x: 0, y: 0, ttl }, ttl, i & 1 ? "a" : "g");
 });
 const ring = (c, fx, ttl, layer) => drawRingFx(c, fx, Math.min(1, ttl / 300), null, layer), blast = (c, fx, ttl, layer) => drawBlast(c, fx, layer);
-// Aldric's Shield Slam and Ysolde's Freeze Blast (as engine/actions.js and heroes/ysolde.js push them), from the moment he or she takes the field
+// Aldric's Shield Slam and Ysolde's Frost Aura (as engine/actions.js and heroes/ysolde.js push them), from the moment he or she takes the field
 const HERO = {
   aldric: ({ slam: a }) => [...played(ring, { type: "slam", life: 1450, wave: 450, r: a.r }, 12), ...played(blast, { type: "dust", life: 420, r: a.r * 0.8 }, 8)],
-  ysolde: ({ storm: a }) => played(ring, { type: "frostnova", life: 800, r: a.r }, 14),
+  ysolde: ({ storm: a }) => played(ring, { type: "frostnova", life: 800, r: a.r }, 14).concat(() => frostGround(a.r)),
 };
 // a Trapsmith's traps, laid at a dozen spots for their two or three looks and both ways of the road (he lays them all out at the horn)
 const trapJobs = (t, st) => Array.from({ length: 24 }, (_, i) => () => {

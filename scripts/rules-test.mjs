@@ -131,6 +131,18 @@ board();
   const one = harm(1 / 75), k = harm(2 / 75) / one - 1, q = harm(0.056) / one - 1; ok("a Steel Tempest's volley does the same harm at every speed", Math.abs(k) < 0.025 && Math.abs(q) < 0.05, `against 1x, ${(k * 100).toFixed(1)}% at 2x and 4x, ${(q * 100).toFixed(1)}% at 4x on a phone gone slow (56 ms a tick)`);
 }
 board();
+{ // ---- Ysolde's Frost Aura (owner, 2027-01-02) ----
+  const step = (type, o = {}, lv = 1) => { seed(7); const g = game(), b = A.fieldHero(g, "ysolde", lv, ...P.posAt(D())), u = b.units[0]; run(g, 0.3); u.state = "rally"; u.x = P.posAt(D())[0]; u.y = P.posAt(D())[1];
+    const e = foe(g, type, D() - 40, { atk: 0, rangedAtk: 0, ...o }); u.atkCd = 1e9; let far = null, secs = 0, froze = false; if (o.far) { e.dist = D() - 200; [e.x, e.y] = P.posAt(e.dist); }
+    A.fireHeroAbility(g, "storm", u.x, u.y); run(g, 14, (q) => { u.atkCd = 1e9; if (o.kill && q.time > 103 && u.state !== "dead") U.killUnit ? U.killUnit(q, b, u) : (u.state = "dead", u.respawn = 1e9); if (e.auraChill > 0) { secs += 1 / 60; far = e.auraChill; } if (e.frozenUntil > 0) froze = true; }); return { secs, slow: far || 0, froze, lost: hurt(e) }; };
+  const o = step("orc"), k = step("ram"), m = step("bat"), f = step("orc", { far: true }), d = step("orc", { kill: true });
+  ok("Ysolde's Frost Aura slows by half for ten seconds and freezes nobody", Math.abs(o.secs - 10) < 0.15 && o.slow === 0.5 && !o.froze && o.lost > 0, `${o.secs.toFixed(1)} s at ${o.slow}, frozen ${o.froze}`);
+  ok("   the slow-proof and fliers as well, nobody out of its reach, and it goes out if she falls", k.slow === 0.5 && m.slow === 0.5 && f.secs === 0 && d.secs > 0 && d.secs < 4, `ram ${k.slow}, bat ${m.slow}, far off ${f.secs}, fallen after ${d.secs.toFixed(1)} s`);
+  const walk = (guard, cast) => { const g = game(), b = A.fieldHero(g, "ysolde", 1, ...P.posAt(D())), u = b.units[0]; run(g, 0.3); u.atkCd = 1e9; const e = foe(g, "orc", D() + 24, { speed: 20, guard, atk: 0 }); if (cast) A.fireHeroAbility(g, "storm", u.x, u.y); const at = e.dist; run(g, 2, () => { u.atkCd = 1e9; }); return e.dist - at; };
+  const bare = walk(0, false), cold = walk(0, true), pips = walk(3, true);
+  ok("   he covers half the ground, and all of it behind a blue shield", Math.abs(cold / bare - 0.5) < 0.05 && Math.abs(pips / bare - 1) < 0.05, `${(cold / bare).toFixed(2)} and ${(pips / bare).toFixed(2)} of his stride`);
+}
+board();
 { // ---- the Warden Mage's freeze (owner, 2026-12-30) ----
   const held = (e, q) => Math.max(0, e.frozenUntil - q.time * 1000), one = (lvl, br, r4, type = "skeleton", o = {}, secs = 16) => { seed(2); const g = game(), t = hall(g, "support", D(), 50, br, r4, lvl), e = foe(g, type, D(), o); let most = 0, chill = 0, t0 = null, gaps = [], was = 0; run(g, secs, (q, at) => { const h = held(e, q); if (h > 0 && !was) { if (t0 != null) gaps.push(at - t0); t0 = at; } was = h; most = Math.max(most, h || 0); if (e.chillUntil > q.time * 1000) chill = Math.max(chill, e.chillPct); }); return { g, t, e, most: Math.round(most / 50) * 50, chill, gaps }; };
   const l = [1, 2, 3].map((n) => one(n)), r = one(3, "a"), ph = one(3, "a", "b"), lb = one(3, "b");

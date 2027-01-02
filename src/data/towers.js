@@ -360,6 +360,7 @@ export const TOWERS = {
     // Reworked 2026-12-30 (owner: "the main function should be the freeze, and the slow can be added up one of the trees"):
     // a ring of frost every `novaEvery` ms stops every foe in it for `novaFreeze`; soldiers' blows land half again as hard on a
     // frozen foe; nothing in the air is touched (engine/slow.js, which has every rule of the freeze). `slow` is the Rimecaller line's alone.
+    // (her skill tree lifts `slow` AND the freeze by up to 45% each, so they multiply: Absolute Zero's old 0.45 was 65% in play, 2027-01-02)
     // `novaR` = the freeze's own reach where the aura is wider (the Lifebinder's mending light); `pulse` = the share of a
     // soldier's health each ring gives back; `shatter` = a foe killed while frozen bursts (update.js runShatters).
     blurb: "A frost-touched mage on an altar: her rings of ice freeze every foe on the ground near her, easy prey for your soldiers.",
@@ -372,7 +373,7 @@ export const TOWERS = {
       a: {
         name: "Rimecaller", cost: 405, stats: { nova: 20, novaFreeze: 2200, novaEvery: 6000, slow: 0.2, range: 90 }, desc: "The cold lingers: foes near her stay slowed between freezes.",
         rank4: {
-          a: { name: "Absolute Zero", cost: 915, stats: { nova: 24, novaFreeze: 2200, novaEvery: 6000, slow: 0.45, colddps: 6, range: 94 }, desc: "The cold itself kills: foes near her crawl and lose health." },
+          a: { name: "Absolute Zero", cost: 915, stats: { nova: 24, novaFreeze: 2200, novaEvery: 6000, slow: 0.25, colddps: 6, range: 94 }, desc: "The cold itself kills: foes near her slow down and lose health." },
           b: { name: "Permafrost Heart", cost: 915, stats: { nova: 20, novaFreeze: 2600, novaEvery: 6000, slow: 0.2, range: 94, brittle: 0.35, brittleDur: 4000, shatter: { r: 38, share: 0.15 } }, desc: "Longest freeze. Frozen foes turn brittle, and SHATTER if slain." },
         },
       },

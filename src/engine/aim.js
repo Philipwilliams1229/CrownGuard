@@ -57,7 +57,7 @@ const moving = (e, tms) => !!e && !e.dead && e.speed > 0 && e.dist != null && e.
 // stopped or stunned foe is not led.
 export const leadPoint = (e, sx, sy, speed, tms) => {
   if (!moving(e, tms) || !(speed > 0)) return [e.x, e.y];
-  const slow = Math.max(e.slowUntil > tms ? e.slowPct || 0 : 0, e.auraSlow || 0);
+  const slow = Math.max(e.slowUntil > tms ? e.slowPct || 0 : 0, e.auraSlow || 0, e.auraChill || 0);
   const v = e.speed * (1 - slow);
   const at = (d) => (e.airline ? foePos(e, d) : posAt(d)), [bx, by] = at(e.dist);
   let ax = e.x, ay = e.y;

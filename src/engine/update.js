@@ -2265,7 +2265,7 @@ const moveFoes = (g, sdt, tms) => {
       // everything you built between the gate and the bridge.
       if (e.swimming) {
         if (!stunned) {
-          const slowW = e.guard > 0 ? 0 : Math.max(e.chillUntil > tms ? e.chillPct : 0, e.immSlow ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0));
+          const slowW = e.guard > 0 ? 0 : Math.max(e.chillUntil > tms ? e.chillPct : 0, e.auraChill || 0, e.immSlow ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0));
           e.swimD += e.speed * 0.85 * (1 - slowW) * sdt * e.swimDir;
         }
         const done = e.swimDir > 0 ? e.swimD >= RIVER_ROUTE.exitSwim : e.swimD <= RIVER_ROUTE.exitSwim;
@@ -2295,8 +2295,8 @@ const moveFoes = (g, sdt, tms) => {
       // the Warchief stops for his horn: he plants the banner, blows, takes it up again and marches on (`summonHalt`)
       const calling = e.summonHalt && e.silencedUntil <= tms && e.summonCd != null && (e.summonCd <= e.summonHalt[0] || e.summonEvery - e.summonCd < e.summonHalt[1]);
       if (!stunned && !held && !standing && !waiting && !rising && !calling && !(e.haltUntil > tms)) {
-        // (chill: Ysolde's Freeze Blast on whoever it can't freeze; it slows even the slow-proof, bosses and the Rime Clans' giants alike)
-        const slow = e.guard > 0 ? 0 : Math.max(e.chillUntil > tms ? e.chillPct : 0, e.immSlow ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0));
+        // (chill: a Warden's ice on whoever it can't freeze; auraChill: Ysolde's Frost Aura; they slow even the slow-proof, bosses and the Rime Clans' giants alike)
+        const slow = e.guard > 0 ? 0 : Math.max(e.chillUntil > tms ? e.chillPct : 0, e.auraChill || 0, e.immSlow ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0));
         // (WX: weather.js — a squall's flierSpeed, the storm's mud (foeSpeed: ground foes
         // only, never fliers or ships); 1 on a clear day)
         // (a ram sinks deeper in the mud, WX.ramMud; and anyone wades slower through a flooded stretch, floodFoe)
@@ -3216,7 +3216,7 @@ const fireHalls = (g, sdt, tms) => {
         const rockSpeed = t.branch === "a" ? 270 : 240;
         sfx.play("catapult");
         const d0 = Math.hypot(target.x - t.x, target.y - t.y);
-        const slowNow = Math.max(target.slowUntil > tms ? target.slowPct : 0, target.auraSlow || 0);
+        const slowNow = Math.max(target.slowUntil > tms ? target.slowPct : 0, target.auraSlow || 0, target.auraChill || 0);
         const lead = Math.min(target.dist + target.speed * (1 - slowNow) * (d0 / rockSpeed) * 0.85, TOTAL_LEN - 1);
         const [lx, ly] = target.airline ? foePos(target, lead) : posAt(lead);
         const la = angleAt(lead);
@@ -3858,7 +3858,7 @@ export function updateGame(g, dt) {
     if (!g.corpses) g.corpses = []; // fresh kills a necromancer may raise
     // auraCold / auraDrag only say WHICH kind of slow it is, for the picture (fx.js drawStatus: the cold mist or the
     // dust and drag); the rules read auraSlow alone
-    for (const e of g.enemies) { e.auraSlow = 0; e.auraCold = 0; e.auraDrag = 0; e.bannerSpeed = 0; e.bannerArmor = 0; e.shredAura = 0; if (e.calmAtk != null) { e.atk = e.calmAtk; e.calmAtk = null; } if (e.hurryUntil > tms) e.bannerSpeed = HURRY; }
+    for (const e of g.enemies) { e.auraSlow = 0; e.auraChill = 0; e.auraCold = 0; e.auraDrag = 0; e.bannerSpeed = 0; e.bannerArmor = 0; e.shredAura = 0; if (e.calmAtk != null) { e.atk = e.calmAtk; e.calmAtk = null; } if (e.hurryUntil > tms) e.bannerSpeed = HURRY; }
     // A Lord Marshal's banner drives everything marching near it: quicker feet
     // and harder plate for as long as he is on his.
     for (const b of g.enemies) {

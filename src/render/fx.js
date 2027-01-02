@@ -1264,7 +1264,7 @@ const sizeBucket = (s) => Math.max(8, Math.min(40, Math.round((s || 14) / 4) * 4
 //   SLOW   (slowUntil / auraSlow — frost orbs, the Frost warden's aura,
 //          beams, logs, caltrops): dizzy stars wheeling lazily round the
 //          head — more of them, and lazier, the harder the slow (slowPct).
-//   FREEZE (frozenUntil — a Warden's ring of ice, Ysolde's Freeze Blast): the foe himself is ice, drawn in place of
+//   FREEZE (frozenUntil — a Warden's ring of ice): the foe himself is ice, drawn in place of
 //          his own picture (icestatue.js), so nothing is laid here.
 //   STUN   (stunUntil otherwise — a paladin's blow, a dive, a log's knock, a
 //          zap, Shield Slam): a jagged gold ring spinning fast over the crown
@@ -1370,7 +1370,7 @@ export const drawStatus = (ctx, e, time, tms, feet, top) => {
   // cold mist; every other slow (traps, caltrops, Hamstringer, Earthshaker, Harpooners, the Moon Prism, the War
   // Horn, logs, Osric: the timed slowUntil and the caltrops' auraDrag) wears the dust and drag. Both can show at once.
   const lvOf = (v) => v <= 0 ? 0 : v < 0.3 ? 1 : v < 0.6 ? 2 : 3;
-  const coldLv = lvOf(Math.max(e.chillUntil > tms ? e.chillPct || 0 : 0, e.immSlow ? 0 : e.auraCold || 0));   // (chillUntil: Ysolde's Freeze Blast on a foe it can only slow)
+  const coldLv = lvOf(Math.max(e.chillUntil > tms ? e.chillPct || 0 : 0, e.auraChill || 0, e.immSlow ? 0 : e.auraCold || 0));   // (chillUntil: a Warden's ice on a foe it can only slow; auraChill: Ysolde's Frost Aura)
   const dragLv = e.immSlow ? 0 : lvOf(Math.max(e.slowUntil > tms ? e.slowPct || 0.3 : 0, e.auraDrag || 0));
   const hot = e.calmAtk != null || e.hurryUntil > tms;   // (hurryUntil: called by the Goblin King, running to catch him up)
   if (!frozen && (hot || e._hot > 0)) { const s = statusRouse(ctx, e, time, hot); if (s) wearRouse(ctx, s, e, feet); }   // the Warchief's horn (never on a foe turned to ice)
