@@ -20,7 +20,7 @@ import { ENEMIES } from "../data/enemies.js";
 import { H, W } from "../data/constants.js";
 import { TOTAL_LEN, lanePos } from "./path.js";
 import { getStats } from "./towers.js";
-import { iced } from "./slow.js";
+import { iced, armPace } from "./slow.js";
 import { seaToolsRef } from "./serpent.js";
 import { sfx } from "../audio/sfx.js";
 
@@ -66,7 +66,7 @@ const kickedDown = (g, ms, tms) => {
       if (n >= MOB) break;
       if (o.dead || o.boss || o.neutral || o.flying || o.swimming || o.crush || o.swarms || o.mobbing || o.blockedBy || !(o.atk > 0) || o.riseAt !== undefined || busy(o, tms) || Math.abs(o.x - u.x) > MOB_R || Math.hypot(o.x - u.x, o.y - u.y) > MOB_R) continue;
       n++; o.mobbing = o.clawing = true; o.face = u.x >= o.x ? 1 : -1;
-      o.meleeCd -= ms;
+      o.meleeCd -= ms * armPace(o);
       if (o.meleeCd > 0) continue;
       o.meleeCd = o.atkRate; o.atkAnim = 200; g.kingMobbed = (g.kingMobbed || 0) + 1;
       if (!strike(g, h, u, o.atk)) break;

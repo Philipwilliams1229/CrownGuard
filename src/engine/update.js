@@ -32,7 +32,7 @@ import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
 import { within } from "./near.js";
-import { slowFoe, settleSlow, canFreeze, freezeFoe, onIce, iced, aloft } from "./slow.js";
+import { slowFoe, settleSlow, canFreeze, freezeFoe, onIce, iced, aloft, armPace } from "./slow.js";
 import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, wallKey, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip, ballistaNose } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
@@ -273,7 +273,7 @@ const gangOnEagle = (g, eg, tms, sdt) => {
     // a fresh attacker winds up before its first blow
     if (fresh && e.meleeCd <= 0) e.meleeCd = e.atkRate * 0.45;
     e.airFightAt = tms;
-    e.meleeCd -= sdt * 1000;
+    e.meleeCd -= sdt * 1000 * armPace(e);
     if (e.meleeCd <= 0) {
       e.meleeCd = e.atkRate;
       e.atkAnim = 200;
@@ -916,7 +916,7 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
         held.engaged = true;
         held.face = u.x >= held.x ? 1 : -1;
         if (held.stunUntil <= tms || held.guard > 0) {
-          held.meleeCd -= sdtAll * 1000 * floodFoe(held);
+          held.meleeCd -= sdtAll * 1000 * floodFoe(held) * armPace(held);
           if (held.meleeCd <= 0) {
             held.meleeCd = held.atkRate;
             held.atkAnim = 200;
@@ -1052,7 +1052,7 @@ const barricadePass = (g, e, stunned, sdt, tms) => {
     e.barred = tms;
     // (held by a man, or in the Masons' net, his blows are for them: their code runs the same clock, `meleeCd`)
     if (stunned || e.net || (e.blockedBy && e.engaged)) return;
-    e.meleeCd -= sdt * 1000 * floodFoe(e);
+    e.meleeCd -= sdt * 1000 * floodFoe(e) * armPace(e);
     if (e.meleeCd <= 0) {
       e.meleeCd = e.atkRate;
       e.atkAnim = 200;
@@ -1475,7 +1475,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
               if (target.dead) { u.targetId = null; u.state = "rally"; }
             }
             if (holds && !target.dead && (target.stunUntil <= tms || target.guard > 0) && target.atk > 0) {
-              target.meleeCd -= sdtAll * 1000 * floodFoe(target);
+              target.meleeCd -= sdtAll * 1000 * floodFoe(target) * armPace(target);
               if (target.meleeCd <= 0) {
                 target.meleeCd = target.atkRate;
                 target.atkAnim = 200;
@@ -2357,7 +2357,7 @@ const moveFoes = (g, sdt, tms) => {
       // Crossbowmen: they shoot your knights from outside sword reach and
       // never break stride to do it. Nothing blocks this — only killing them.
       if (e.rangedAtk && !stunned) {
-        e.rangedCd -= sdt * 1000 * floodFoe(e);
+        e.rangedCd -= sdt * 1000 * floodFoe(e) * armPace(e);
         {
           let mark = null, markTower = null, bd = e.rangedRange, grip = false;
           for (const t of hosts) {
@@ -2449,7 +2449,7 @@ const moveFoes = (g, sdt, tms) => {
         e.clawing = !!prey;
         if (prey) {
           e.face = prey.x >= e.x ? 1 : -1;
-          e.meleeCd -= sdt * 1000 * floodFoe(e);
+          e.meleeCd -= sdt * 1000 * floodFoe(e) * armPace(e);
           if (e.meleeCd <= 0) {
             e.meleeCd = e.atkRate;
             e.atkAnim = 200;
@@ -2577,7 +2577,7 @@ const castleWorks = (g, sdt, tms) => {
       for (const e of g.enemies) {
         if (!e.net || e.dead) continue;
         if (e.stunUntil > tms) continue;
-        e.meleeCd -= sdt * 1000;
+        e.meleeCd -= sdt * 1000 * armPace(e);
         if (e.meleeCd > 0) continue;
         e.meleeCd = e.atkRate || 900;
         e.atkAnim = 200;
@@ -3858,7 +3858,7 @@ export function updateGame(g, dt) {
     if (!g.corpses) g.corpses = []; // fresh kills a necromancer may raise
     // auraCold / auraDrag only say WHICH kind of slow it is, for the picture (fx.js drawStatus: the cold mist or the
     // dust and drag); the rules read auraSlow alone
-    for (const e of g.enemies) { e.auraSlow = 0; e.auraChill = 0; e.auraCold = 0; e.auraDrag = 0; e.bannerSpeed = 0; e.bannerArmor = 0; e.shredAura = 0; if (e.calmAtk != null) { e.atk = e.calmAtk; e.calmAtk = null; } if (e.hurryUntil > tms) e.bannerSpeed = HURRY; }
+    for (const e of g.enemies) { e.auraSlow = 0; e.auraChill = 0; e.auraNumb = 0; e.auraCold = 0; e.auraDrag = 0; e.bannerSpeed = 0; e.bannerArmor = 0; e.shredAura = 0; if (e.calmAtk != null) { e.atk = e.calmAtk; e.calmAtk = null; } if (e.hurryUntil > tms) e.bannerSpeed = HURRY; }
     // A Lord Marshal's banner drives everything marching near it: quicker feet
     // and harder plate for as long as he is on his.
     for (const b of g.enemies) {

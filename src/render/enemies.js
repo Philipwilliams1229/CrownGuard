@@ -614,8 +614,10 @@ export const drawBandUnit = (ctx, u, b, time) => {
   if (own && own.clip && hasClip(kind, own.clip)) { psheet = "clip:" + own.clip; frame = own.p; }
   if (!own && sky < 0) {
     if (u.state === "moving") frame = walkByTime(kind, time, u.id);
-    else if (fighting) { psheet = "atk"; frame = atkFrac(kind, u.atkCd, u.bow ? b.st.bow.rate : b.st?.rate); }
-    else { psheet = "idle"; frame = time + u.id * 1.3; }
+    else if (fighting) { psheet = "atk"; frame = atkFrac(kind, u.atkCd, u.bow ? b.st.bow.rate : b.st?.rate);
+      // (Ysolde waits a whole second between bolts: she breathes through it rather than stand like a statue)
+      if (kind === "heroStorm" && !frame) { psheet = "idle"; frame = time + u.id * 1.3; }
+    } else { psheet = "idle"; frame = time + u.id * 1.3; }
   }
   if (u.state === "moving") footfall(ctx, u.x, u.y + 9, u.face, 8, u.id, 0.3, time);
   { const sk = shortShade(LOD.long, time); if (sk > 0) softShadow(ctx, u.x + 1, u.y + 9, hero ? 7 : 6, 2.6, 0.3 * sk); }

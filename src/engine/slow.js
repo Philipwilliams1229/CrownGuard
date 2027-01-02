@@ -24,6 +24,11 @@ export const slowFoe = (e, pct, until, tms) => {
   e.slowPct = pct; e.slowUntil = until;
 };
 
+// How fast a foe's arms are: every clock that brings his next blow, shot or claw runs at this pace. No slow touches it but
+// Ysolde's Frost Aura (`auraNumb`, laid beside her `auraChill`; owner, 2027-01-02: "50 percent slow on the attacks too").
+// Spells, horns, mending and a boss's special moves keep their own time; behind a blue shield nobody feels it.
+export const armPace = (e) => (e.guard > 0 ? 1 : 1 - (e.auraNumb || 0));
+
 // ============ THE WARDEN MAGE'S FREEZE ============ (owner, 2026-12-30)
 // Her ring of ice stops whoever it takes (a stun that looks like ice: `frozenUntil`). A blue shield keeps it out, as it does
 // Ysolde's cold. A Rime foe is held a third as long (until then the clans shrugged it off whole). A boss, or a foe nothing can

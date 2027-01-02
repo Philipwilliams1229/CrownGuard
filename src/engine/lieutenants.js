@@ -20,6 +20,7 @@
 import { ENEMIES } from "../data/enemies.js";
 import { isBuilt, takesShock } from "./build.js";
 import { getStats } from "./towers.js";
+import { armPace } from "./slow.js";
 import { seaToolsRef } from "./serpent.js";
 import { sfx } from "../audio/sfx.js";
 
@@ -142,7 +143,7 @@ export const lieutTick = (g, sdt, tms) => {
     if (!d.slam?.wind) continue;
     const move = e.slamming || e.hurling;
     if (move && e.summonCd != null && e.summonCd <= e.summonHalt[0] + ms) e.summonCd = e.summonHalt[0] + ms;   // the war-cry waits its turn
-    if (move || calling(e)) e.meleeCd = Math.max(e.meleeCd + ms, 60);                                         // and so do his ordinary blows
+    if (move || calling(e)) e.meleeCd = Math.max(e.meleeCd + ms * armPace(e), 60);                                         // and so do his ordinary blows
   }
   // a struck hall comes round even on a level with no weather (weather.js does it otherwise)
   if (!g.weather) for (const t of g.towers) if (t.shockLeft > 0) t.shockLeft = g.phase === "combat" ? Math.max(0, t.shockLeft - ms) : 0;

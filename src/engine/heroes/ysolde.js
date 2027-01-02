@@ -3,7 +3,7 @@
 // ice and fire (owner, 2026-12-26), all MAGIC: it hurts a wraith (less its mres) and
 // glances off a shield pip without breaking it (dealDamage); a shielded foe also
 // shrugs off the cold.
-// - Frost Aura (`fire`, id `storm`): `u.frost` { t0, until, r, slow } on her; `buffs` lays it each tick.
+// - Frost Aura (`fire`, id `storm`): `u.frost` { t0, until, r, slow, numb } on her; `buffs` lays it each tick.
 // - Sunfall (`fire`, id `thunder`): g.sunfalls, run by `world`. It grows over her staff
 //   (t0..loose; she stands still for it, and if she falls first it is lost and the
 //   charge handed back), flies to the spot (loose..land), then its blast runs out to
@@ -96,7 +96,7 @@ export default {
       // Frost Aura: one cold blow all round her, then the cold stays with her (`buffs` below)
       const k = slow(g);
       u.cast = { kind: "frost", t0: tms, until: tms + 320 * k };
-      u.frost = { t0: tms, until: tms + a.dur, r: a.r, slow: a.slow };
+      u.frost = { t0: tms, until: tms + a.dur, r: a.r, slow: a.slow, numb: a.numb };
       for (const e of g.enemies) if (leapable(e, tms) && Math.hypot(e.x - u.x, e.y - u.y) <= a.r) dealDamage(g, e, a.dmg, "magic", false, false, b.id);
       g.effects.push({ type: "frostnova", x: u.x, y: u.y + 6, ttl: 800 * k, life: 800 * k, r: a.r });
       g.shake = Math.max(g.shake || 0, 3);
@@ -127,12 +127,12 @@ export default {
   },
 
   // The cold round her: `auraChill`, cleared with the other auras each tick (update.js), slows even the slow-proof and the
-  // Rime Clans; who stands behind a blue shield feels none of it (update.js movement). It goes out if she falls.
+  // Rime Clans, and `auraNumb`, their blows (slow.js armPace); who stands behind a blue shield feels none of it (update.js movement). It goes out if she falls.
   buffs(g, sdt, tms) {
     for (const b of g.bands || []) if (b.hero === "ysolde") for (const u of b.units) {
       if (!u.frost) continue;
       if (u.state === "dead" || tms >= u.frost.until) { u.frost = null; continue; }
-      for (const e of g.enemies) if (leapable(e, tms) && Math.hypot(e.x - u.x, e.y - u.y) <= u.frost.r) e.auraChill = Math.max(e.auraChill || 0, u.frost.slow);
+      for (const e of g.enemies) if (leapable(e, tms) && Math.hypot(e.x - u.x, e.y - u.y) <= u.frost.r) { e.auraChill = Math.max(e.auraChill || 0, u.frost.slow); e.auraNumb = Math.max(e.auraNumb || 0, u.frost.numb); }
     }
   },
 

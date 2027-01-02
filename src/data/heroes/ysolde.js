@@ -18,17 +18,19 @@ export default {
     // hits wraiths), a little worse in the Iron Marches — alone on a warded
     // column her bolts glance off (bench: ~6-14 dps to Wren's ~21-43) and
     // she lives on what the halls strip bare.
-    base: { hp: 200, dmg: 26, rate: 950, range: 140, unitSpeed: 110, respawnMs: 10000, ranged: true, magic: true, chain: 1, chainRange: 60, chainFall: 0.6 },
+    // Half as often, two leaps more (owner, 2027-01-02: "almost looks silly how much she pops up and down"; 950 ms and one leap before);
+    // a leap keeps 0.8 of the last blow (0.6 before), or the two new ones gave back almost nothing.
+    base: { hp: 200, dmg: 26, rate: 1900, range: 140, unitSpeed: 110, respawnMs: 10000, ranged: true, magic: true, chain: 3, chainRange: 60, chainFall: 0.8 },
     perLevel: { hp: 24, dmg: 5 },
   },
   abilities: [
     // FROST AURA (id `storm` kept so saved talents hold; until 2027-01-02 the Freeze Blast, four seconds frozen solid.
     // Owner: "replaced by like a 10 second 50% slow aura instead"): one cold blow as it bursts out, then for `dur` ms
-    // every foe within `r` of her, wherever she walks, marches `slow` slower: bosses, fliers, the Rime Clans and the
+    // every foe within `r` of her, wherever she walks, marches `slow` slower and strikes and shoots `numb` slower: bosses, fliers, the Rime Clans and the
     // slow-proof too. A standing blue shield keeps it out. It never adds to another slow: the stronger one rules.
     { id: "storm", name: "Frost Aura", aim: "none", unlock: 1, cd: 20000, icon: "storm",
-      desc: "Bitter cold bursts out round her and goes where she goes: for ten seconds every foe near her walks at half speed, bosses too. Blue shields keep it out.",
-      base: { dmg: 30, r: 78, dur: 10000, slow: 0.5 }, perLevel: { dmg: 5 } },
+      desc: "Bitter cold bursts out round her and goes where she goes: for ten seconds every foe near her walks and strikes at half speed, bosses too. Blue shields keep it out.",
+      base: { dmg: 30, r: 78, dur: 10000, slow: 0.5, numb: 0.5 }, perLevel: { dmg: 5 } },
     // SUNFALL (id `thunder` kept; owner, same day: "spirit bomb style fire attack with a charge up then looses where
     // the player points ... leaves a pool of lava ... Big fiyah damage"): `delay` ms of growing a fireball over her
     // raised staff, then it flies to the spot at `speed`; its blast strikes everything within `r` as the wave reaches
